@@ -23,13 +23,13 @@ OPTIONS = [
     {"name": "Hotovo", "color": "GREEN", "description": "Změna je dokončená."},
     {"name": "Hlášení", "color": "RED", "description": "Nahlášené chyby a provozní problémy."},
 ]
-LIST = """query($owner:String!,$repo:String!,$after:String,$skip:Boolean! = false) {
+LIST = """query($owner:String!,$repo:String!,$after:String,$skip:Boolean!) {
   user(login:$owner) @skip(if:$skip) { id databaseId projectsV2(first:100,after:$after) {
     nodes { id title number url closed } pageInfo { hasNextPage endCursor }
   } }
   repository(owner:$owner,name:$repo) @skip(if:$skip) { id }
 }"""
-DETAIL = """query($id:ID!,$skip:Boolean! = false) { node(id:$id) @skip(if:$skip) { ... on ProjectV2 {
+DETAIL = """query($id:ID!,$skip:Boolean!) { node(id:$id) @skip(if:$skip) { ... on ProjectV2 {
   id number url public items(first:1) { totalCount }
   repositories(first:100) { nodes { id } }
   fields(first:100) { nodes { ... on ProjectV2SingleSelectField { id databaseId name options { id name } } } }
@@ -53,7 +53,12 @@ PRIVATE = """mutation($project:ID!,$skip:Boolean!) {
 }"""
 
 
-def api(query, **variables):
+def api(query, *, skip=False, **variables):
+    # GitHub odmítá nepředanou Boolean! proměnnou i s defaultem v dotazu.
+    # Posíláme vždy skutečný JSON boolean, nikoli null ani řetězec.
+    if not isinstance(skip, bool):
+        raise ValueError("Parametr skip musí být bool.")
+    variables["skip"] = skip
     result = subprocess.run(
         ["gh", "api", "graphql", "--input", "-"],
         input=json.dumps({"query": query, "variables": variables}, ensure_ascii=False),
