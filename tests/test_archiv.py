@@ -205,6 +205,31 @@ class TestNormalizeWithArchive(unittest.TestCase):
         self.assertEqual(left, ["content.json", "sources.json"])  # starý výřez accounts smazán
         self.assertEqual(rep["verdikt"], "připraveno")
 
+    def test_accounts_from_archive(self):
+        sheets = {"Facebook": [fb()], "YouTube": [yt()],
+                  "Instagram": [ig(), ig(Odkaz="https://www.instagram.com/p/Two/", Účet="Rádio A Region", **{"Sledujících účtu": 500}),
+                                ig(Odkaz="https://www.instagram.com/p/Old/", **{"Sledujících účtu": 900, "Měřeno k": D - 5})]}
+        content, problems, summary = import_archiv.convert(sheets, LABELS)
+        acc = import_archiv.accounts(sheets, content)
+        self.assertEqual([(a["radio"], a["platform"], a["followers"]) for a in acc],
+                         [("Rádio A", "Facebook", None), ("Rádio A", "Instagram", 1500), ("Rádio A", "YouTube", None)])
+        self.assertEqual(schema.validate("accounts", acc), [])
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "accounts": acc, "problemy": problems}, f)
+            rep = normalize.normalize(d, "2026-11-03", config={}, mapa={})
+            out = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "accounts.json"))
+            src = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "sources.json"))
+        ig_acc = next(a for a in out if a["platform"] == "Instagram")
+        self.assertEqual((ig_acc["posts30"], ig_acc["erBasis"]), (3, "reach"))
+        self.assertAlmostEqual(ig_acc["er"], 0.1, places=4)  # 3 × 40 interakcí / 3 × 400 dosahu
+        fb_acc = next(a for a in out if a["platform"] == "Facebook")
+        self.assertEqual((fb_acc["posts30"], fb_acc["er"]), (1, None))  # Facebook bez dosahu
+        self.assertEqual(rep["verdikt"], "připraveno")
+        self.assertTrue(all(s["real"] for s in src))
+
     def test_dashboard_cut_over_limit_blocks(self):
         content, _, _ = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}, LABELS)
         sets = {name: [] for name in normalize.SETS}
