@@ -63,7 +63,8 @@ class Schema(unittest.TestCase):
         self.assertIn((1, "published"), kinds)       # špatné datum
         self.assertIn((1, "reach"), kinds)           # NaN není číslo
         self.assertIn((1, "id"), kinds)              # duplicita
-        self.assertIn((2, "reach/views"), kinds)     # chybí jmenovatel
+        self.assertFalse(any(p["radek"] == 2 for p in probs))  # bez jmenovatele smí být (hlásí kontrola.json)
+        self.assertEqual(normalize.without_denominator([{"platform": "Facebook"}, {"platform": "Facebook", "reach": 3}]), {"Facebook": 1})
 
 
 class Normalize(unittest.TestCase):

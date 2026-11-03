@@ -39,6 +39,15 @@ test('weekly12: součet napříč dosahem a zhlédnutími je N/A, ne smíchaný 
   eq(mOf(wkOf(['A'], ['TikTok'])[WEEKS - 1], 'reach'), 1000);
 });
 
+test('příspěvek bez dosahu i zhlédnutí (Facebook z archivu) se počítá jen do počtu a interakcí', () => {
+  setData({content: [post({platform: 'Facebook', mediaType: 'text', reach: null, views: null, likes: 7, comments: 1, shares: null, saves: null}), post({platform: 'Facebook', reach: 50, likes: 5, comments: 0, shares: 0, saves: 0})], accounts: [], weekly: []});
+  const d = rowsOf('derived');
+  eq(d[0].den, null); eq(d[0].er, null);
+  const c = wkOf(['A'], ['Facebook'])[WEEKS - 1];
+  eq(c.posts, 2); eq(c.inter, 13); eq(mOf(c, 'reach'), 50);
+  rowsOf('peers'); rowsOf('kpi');
+});
+
 // 2. Chybějící hodnoty nejsou nula ani nekonečno
 test('bench: chybějící čísla zůstávají null', () => {
   setData({accounts: [{radio: 'A', platform: 'Instagram', status: 'connected', followers: null, growth30: '', er: null, posts30: null}], competitors: [{brand: 'K', platform: 'Instagram', followers: 'x', growth30: null, er: null, postsWeek: null}]});

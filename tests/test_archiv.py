@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Regresní testy importu archivu (pipeline/import_archiv.py, pipeline/xlsx.py): python3 tests/test_archiv.py
+
+Vzorek je vymyšlený a anonymní; má stejné sloupce a stejné zvláštnosti jako skutečný export.
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+import zipfile
+from xml.sax.saxutils import escape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+
+import import_archiv  # noqa: E402
+import normalize  # noqa: E402
+import schema  # noqa: E402
+import xlsx  # noqa: E402
+
+D = 46329  # 2026-11-03 jako excelové pořadové číslo dne
+LABELS = {"stitky": {"goal": {"#objevovani": "discovery"}}}
+
+
+def fb(**o):
+    r = {"Stanice": "Rádio A", "Stránka": "Rádio A", "Publikováno": D - 2 + 0.5, "Datum vydání": D - 2, "Typ obsahu": "foto",
+         "Text (prvních 300 znaků)": "Ranní show #objevovani", "Odkaz": "https://www.facebook.com/photo.php?fbid=111&set=a.1&type=3",
+         "Interakce": 12, "Reakce celkem": 10, "Komentáře": 2, "Sdílení": None, "Prokliky": None,
+         "Zhlédnutí videa (za život)": None, "Čas sledování (s)": None, "Měřeno k": D}
+    r.update(o)
+    return r
+
+
+def ig(**o):
+    r = {"Stanice": "Rádio A", "Účet": "Rádio A", "Sledujících účtu": 1000, "Publikováno": D - 1 + 0.3, "Typ obsahu": "FEED",
+         "Typ média": "CAROUSEL_ALBUM", "Text (prvních 300 znaků)": "Soutěž", "Odkaz": "https://www.instagram.com/p/AbC123/",
+         "Dosah": 400, "Zhlédnutí": 900, "Interakce": 50, "To se mi líbí": 30, "Komentáře": 5, "Uložení": 3, "Sdílení": 2, "Měřeno k": D}
+    r.update(o)
+    return r
+
+
+def yt(**o):
+    r = {"Stanice": "Rádio A", "Kanál": "Rádio A", "Název videa": "Klip", "Publikováno": D - 30 + 0.7, "Délka (s)": 200, "Typ obsahu": "klip",
+         "Odkaz": "https://www.youtube.com/watch?v=vid_1", "Zhlédnutí celkem (za život videa)": 5000, "To se mi líbí celkem": 80,
+         "Komentáře celkem": 4, "Statistiky k": D - 3 + 0.5, "Zhlédnutí": 100, "Minuty sledování": 150.0, "Interakce": 3,
+         "To se mi líbí": 2, "Komentáře": 1, "Sdílení": 0, "Dokoukanost (%)": 45.5}
+    r.update(o)
+    return r
+
+
+def write_xlsx(path, sheets):
+    """Minimální .xlsx (vložené řetězce), aby šlo otestovat čtení bez openpyxl."""
+    def cell(ci, ri, v):
+        ref = chr(65 + ci) + str(ri)
+        if v is None:
+            return ""
+        if isinstance(v, bool):
+            return f'<c r="{ref}" t="b"><v>{int(v)}</v></c>'
+        if isinstance(v, (int, float)):
+            return f'<c r="{ref}"><v>{v}</v></c>'
+        return f'<c r="{ref}" t="inlineStr"><is><t>{escape(v)}</t></is></c>'
+    with zipfile.ZipFile(path, "w") as z:
+        names = list(sheets)
+        z.writestr("xl/workbook.xml", '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                   'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+                   + "".join(f'<sheet name="{n}" sheetId="{i + 1}" r:id="rId{i + 1}"/>' for i, n in enumerate(names)) + "</sheets></workbook>")
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   + "".join(f'<Relationship Id="rId{i + 1}" Target="worksheets/sheet{i + 1}.xml"/>' for i in range(len(names))) + "</Relationships>")
+        for i, n in enumerate(names):
+            rows = sheets[n]
+            header = list(rows[0])
+            body = [f'<row r="1">{"".join(cell(c, 1, h) for c, h in enumerate(header))}</row>']
+            body += [f'<row r="{ri}">{"".join(cell(c, ri, r.get(h)) for c, h in enumerate(header))}</row>' for ri, r in enumerate(rows, 2)]
+            z.writestr(f"xl/worksheets/sheet{i + 1}.xml", '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+                       + "".join(body) + "</sheetData></worksheet>")
+
+
+class TestXlsx(unittest.TestCase):
+    def test_reads_sheets_types_and_empty_cells(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "a.xlsx")
+            write_xlsx(p, {"Facebook": [fb(), fb(Odkaz="x", **{"Reakce celkem": 0})]})
+            rows = xlsx.read_sheets(p)["Facebook"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["Reakce celkem"], 10)
+        self.assertIsNone(rows[0]["Sdílení"])
+        self.assertEqual(rows[1]["Reakce celkem"], 0)
+        self.assertEqual(xlsx.excel_date(rows[0]["Měřeno k"]), "2026-11-03")
+        self.assertEqual(xlsx.excel_date(rows[0]["Publikováno"]), "2026-11-01")
+
+
+class TestConvert(unittest.TestCase):
+    def convert(self, **sheets):
+        base = {"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}
+        base.update(sheets)
+        return import_archiv.convert(base, LABELS)
+
+    def test_rows_match_schema(self):
+        content, problems, summary = self.convert()
+        self.assertEqual(schema.validate("content", content), [])
+        self.assertEqual({s: v["prispevku"] for s, v in summary.items()}, {"Facebook": 1, "Instagram": 1, "YouTube": 1})
+
+    def test_facebook_has_no_reach_and_keeps_missing_shares_na(self):
+        content, problems, _ = self.convert()
+        f = next(r for r in content if r["platform"] == "Facebook")
+        self.assertEqual((f["id"], f["mediaType"], f["reach"], f["views"]), ("facebook-111", "photo", None, None))
+        self.assertEqual((f["likes"], f["comments"], f["shares"]), (10, 2, None))
+        self.assertEqual((f["goal"], f["published"], f["fetchedAt"], f["ageDays"]), ("discovery", "2026-11-01", "2026-11-03", 2))
+        self.assertTrue(any("bez sdílení" in p["problem"] for p in problems))
+
+    def test_facebook_types_and_video_views(self):
+        rows = [fb(**{"Typ obsahu": "status", "Odkaz": "https://www.facebook.com/123/posts/pfbidX1"}),
+                fb(**{"Typ obsahu": "video", "Odkaz": "https://www.facebook.com/reel/77/", "Zhlédnutí videa (za život)": 500, "Čas sledování (s)": 2500}),
+                fb(**{"Typ obsahu": "created_event", "Odkaz": "https://www.facebook.com/events/88/"})]
+        content, _, _ = self.convert(Facebook=rows)
+        by = {r["id"]: r for r in content if r["platform"] == "Facebook"}
+        self.assertEqual(by["facebook-pfbidX1"]["mediaType"], "text")
+        self.assertEqual((by["facebook-77"]["mediaType"], by["facebook-77"]["views"], by["facebook-77"]["avgWatchS"]), ("reel", 500, 5.0))
+        self.assertEqual(by["facebook-88"]["mediaType"], "link")
+
+    def test_cross_posted_facebook_post_stays_with_owner_page(self):
+        link = "https://www.facebook.com/900/posts/555"
+        rows = [fb(Stránka="Rádio A", Odkaz="https://www.facebook.com/900/posts/1"), fb(Stránka="Rádio A", Odkaz="https://www.facebook.com/900/posts/2"),
+                fb(Stanice="Rádio B", Stránka="Rádio B", Odkaz=link), fb(Stránka="Rádio A", Odkaz=link)]
+        content, problems, _ = self.convert(Facebook=rows)
+        dup = [r for r in content if r["id"] == "facebook-555"]
+        self.assertEqual([(r["radio"], r["account"]) for r in dup], [("Rádio A", "Rádio A")])
+        self.assertEqual(schema.validate("content", content), [])
+        self.assertTrue(any("dvou stránkách" in p["problem"] for p in problems))
+
+    def test_instagram_uses_components_not_archive_total(self):
+        content, problems, _ = self.convert(Instagram=[ig(Interakce=99)])
+        i = next(r for r in content if r["platform"] == "Instagram")
+        self.assertEqual((i["id"], i["mediaType"], i["reach"], i["views"]), ("instagram-AbC123", "carousel", 400, 900))
+        self.assertEqual((i["likes"], i["comments"], i["saves"], i["shares"]), (30, 5, 3, 2))
+        self.assertTrue(any("Interakce" in p["problem"] for p in problems))
+
+    def test_youtube_lifetime_values_and_skipped_rows(self):
+        rows = [yt(), yt(Odkaz="https://www.youtube.com/watch?v=gone", Publikováno=None, **{"Název videa": None}),
+                yt(Odkaz="https://www.youtube.com/watch?v=neg", **{"To se mi líbí": -2, "Typ obsahu": "short", "Zhlédnutí": 9000})]
+        content, problems, _ = self.convert(YouTube=rows)
+        by = {r["id"]: r for r in content if r["platform"] == "YouTube"}
+        self.assertEqual(set(by), {"youtube-vid_1", "youtube-neg"})
+        v = by["youtube-vid_1"]
+        self.assertEqual((v["mediaType"], v["views"], v["likes"], v["comments"], v["reach"]), ("long", 5000, 80, 4, None))
+        self.assertEqual((v["avgWatchS"], v["completion"], v["fetchedAt"], v["ageDays"]), (90.0, 0.455, "2026-10-31", 27))
+        self.assertNotIn("shares", v)
+        self.assertEqual(by["youtube-neg"]["mediaType"], "short")
+        text = " ".join(p["problem"] for p in problems)
+        self.assertIn("bez názvu", text)
+        self.assertIn("záporné", text)
+        self.assertIn("vyšší než celková", text)
+
+    def test_changed_export_format_skips_sheet(self):
+        bad = [{k: v for k, v in yt().items() if k != "Statistiky k"}]
+        content, problems, summary = self.convert(YouTube=bad)
+        self.assertNotIn("YouTube", summary)
+        self.assertFalse(any(r["platform"] == "YouTube" for r in content))
+        self.assertTrue(any("chybí sloupce" in p["problem"] for p in problems))
+
+    def test_deterministic(self):
+        self.assertEqual(json.dumps(self.convert()), json.dumps(self.convert()))
+
+
+class TestNormalizeWithArchive(unittest.TestCase):
+    def test_archive_flows_into_clean_content(self):
+        content, problems, summary = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"soubor": "t.xlsx", "content": content, "problemy": problems, "souhrn": summary}, f)
+            rep = normalize.normalize(d, "2026-11-03", config={"stanice": ["Rádio A"]}, mapa={})
+            clean = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "content.json"))
+        self.assertEqual(rep["verdikt"], "připraveno")
+        self.assertEqual(len(clean), 3)
+        self.assertEqual(rep["bezJmenovatele"], {"Facebook": 1})
+        self.assertEqual(next(s for s in rep["zdroje"] if s["id"] == "archiv")["status"], "connected")
+        self.assertTrue(any(p.get("zdroj") == "archiv" for p in rep["problemy"]))
+
+    def test_same_post_from_two_sources_counts_once_newest_wins(self):
+        old = {"id": "instagram-x", "radio": "A", "platform": "Instagram", "mediaType": "photo", "published": "2026-11-01", "reach": 10, "fetchedAt": "2026-11-02"}
+        new = dict(old, reach=40, fetchedAt="2026-11-03T05:00:00+00:00")
+        self.assertEqual(normalize.merge_content([old], [new]), [new])
+        self.assertEqual(normalize.merge_content([new], [old]), [new])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

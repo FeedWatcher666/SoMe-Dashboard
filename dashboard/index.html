@@ -1355,7 +1355,7 @@
         } else if (c.goal === 'attention') {
           if (VIDEO.includes(mt)) { primary = r.avd; benchKey = 'avd'; if (primary == null) primaryReason = ytLag ? 'data YouTube Analytics ještě nedorazila' : 'chybí doba sledování'; }
           else if (mt === 'photo' || mt === 'carousel') { primary = r.saveRate; benchKey = 'saveRate'; if (primary == null) primaryReason = `${p} uložení nevrací`; }
-          else primaryReason = 'u odkazu se pozornost neměří';
+          else primaryReason = 'u odkazu a textu se pozornost neměří';
         } else if (c.goal === 'loyalty') {
           primary = r.returning; benchKey = 'returning';
           if (primary == null) primaryReason = ytLag ? 'data YouTube Analytics ještě nedorazila' : `${p} nevrací vracející se diváky`;
@@ -1481,7 +1481,7 @@
       const pmap = new Map(peers.map((p) => [p.id, p]));
       const best = derived.filter((r) => r.published > weekAgo && !r.paid && pmap.has(r.id) && pmap.get(r.id).N >= 5 && pmap.get(r.id).index != null)
         .reduce((a, b) => (!a || pmap.get(b.id).index > pmap.get(a.id).index ? b : a), null);
-      const MTL = {photo: 'fotka', carousel: 'carousel', reel: 'krátké video', short: 'Short', long: 'dlouhé video', link: 'odkaz'};
+      const MTL = {photo: 'fotka', carousel: 'carousel', reel: 'krátké video', short: 'Short', long: 'dlouhé video', link: 'odkaz', text: 'text'};
       if (best) out.push({id: `peer-${best.id}`, severity: 'good', radio: best.radio, platform: best.platform, title: 'Nejvýš nad svým mediánem', text: `„${best.title}“ (${MTL[best.mediaType]}): ${pmap.get(best.id).index.toFixed(1).replace('.', ',')}× medián ${pmap.get(best.id).N} srovnatelných příspěvků. Námět na opakování, ne důkaz příčiny.`});
       sources.filter((x) => x.status !== 'planned' && x.lastComplete && x.lastComplete < lastPub).forEach((x) => {
         const d = new Date(String(x.lastComplete) + 'T00:00:00Z');
@@ -1655,7 +1655,7 @@
   document.querySelectorAll('[data-close-detail]').forEach((b) => b.addEventListener('click', () => dash.setParams({account: null})));
 
   // Media type and goal (v8.1 metric selection)
-  const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Krátké video', short: 'Short', long: 'Dlouhé video', link: 'Odkaz'};
+  const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Krátké video', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const MT_ORDER = Object.keys(MT);
   const VIDEO_MT = ['reel', 'short', 'long'];
   const GOAL = {discovery: 'Objevování', attention: 'Pozornost', traffic: 'Návštěvnost', registration: 'Registrace', community: 'Komunita', loyalty: 'Věrnost'};
@@ -1721,13 +1721,13 @@
     cpreg: ['Cena registrace', 'CRM a náklady (Fáze 3)', 'CRM, Fáze 3'],
     contributors: ['Vracející se přispěvatelé', 'chybí ID autorů komentářů (Fáze 2)', 'ID autorů, Fáze 2'],
     sentiment: ['Sentiment příspěvku', 'po příspěvcích zatím není; souhrn v záložce Komunita', 'viz Komunita'],
-    noattention: ['Pozornost', 'u odkazu se pozornost neměří', 'u odkazu se neměří'],
+    noattention: ['Pozornost', 'u odkazu a textu se pozornost neměří', 'u odkazu a textu se neměří'],
   };
   const goalSpec = (goal, mt) => {
     if (goal === 'discovery') return {primary: 'nonfollower', explain: ['nonfollowerShare', 'shareRate'], guards: ['cpm', 'region']};
     if (goal === 'attention') {
       if (VIDEO_MT.includes(mt)) return {primary: 'avd', explain: ['hold', 'apv'], guards: ['durationS', 'den']};
-      if (mt === 'link') return {primary: 'noattention', explain: ['shareRate', 'commentRate'], guards: ['den', 'cpm']};
+      if (mt === 'link' || mt === 'text') return {primary: 'noattention', explain: ['shareRate', 'commentRate'], guards: ['den', 'cpm']};
       return {primary: 'saveRate', explain: ['profileRate', 'shareRate'], guards: ['dwell', 'den']};
     }
     if (goal === 'traffic') return {primary: 'sessions', explain: ['ctr', 'delivery'], guards: ['utm', 'cpc']};

@@ -13,6 +13,7 @@ Vstupy (co chybí, se přeskočí):
   data/raw/<datum>/youtube.json         výstup youtube_fetch.py (ověřený tvar)
   data/raw/<datum>/instagram.json       výstup ig_discovery.py (ověřený tvar)
   data/raw/<datum>/ayrshare_*.json      odpovědi Ayrshare; převádí se podle pipeline/ayrshare_mapa.json
+  data/raw/<datum>/archiv.json          výstup import_archiv.py (archiv příspěvků z .xlsx)
   data/historie/sledujici.csv           datum,radio,platform,followers (pro weekly)
   pipeline/config.json                  stanice, profily Ayrshare, štítky cílů a formátů
 
@@ -265,6 +266,26 @@ def build_weekly(csv_path, stations, weeks=52):
 
 # ---------- kontrola ----------
 
+def merge_content(*groups):
+    """Příspěvky ze všech zdrojů; stejné id se počítá jednou, platí novější měření."""
+    best = {}
+    for rows in groups:
+        for r in rows:
+            prev = best.get(r["id"])
+            if prev is None or str(r.get("fetchedAt") or "") > str(prev.get("fetchedAt") or ""):
+                best[r["id"]] = r
+    return sorted(best.values(), key=lambda r: (r.get("published") or "", r["id"]))
+
+
+def without_denominator(content):
+    """Kolik příspěvků na síti nemá dosah ani zhlédnutí: počítají se do počtu a interakcí, ne do měr."""
+    out = {}
+    for c in content:
+        if c.get("reach") is None and c.get("views") is None:
+            out[c["platform"]] = out.get(c["platform"], 0) + 1
+    return dict(sorted(out.items()))
+
+
 def coverage(content):
     cov = {}
     for c in content:
@@ -325,6 +346,10 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     ig_acc, ig_comp = from_connector(ig_rows, "Instagram", "followers", "instagram")
     ay_content, ay_acc = from_ayrshare(raw_dir, mapa, config, run_at, problems)
     ay_acc = account_rates(ay_acc, ay_content, run_at)
+    archiv = read_json(os.path.join(raw_dir, "archiv.json"))
+    ar_content = (archiv or {}).get("content") or []
+    problems += [{"zdroj": "archiv", **p} for p in (archiv or {}).get("problemy") or []]
+    content = merge_content(ar_content, ay_content)
     used_ayrshare = bool(ay_content or ay_acc)
     if used_ayrshare and not mapa.get("verified"):
         blockers.append("mapování polí Ayrshare není ověřené na skutečné odpovědi (pipeline/ayrshare_mapa.json)")
@@ -338,7 +363,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     stations = {s for s in config.get("stanice") or [] if not is_placeholder(s)} | {a["radio"] for a in accounts}
 
     sets = {
-        "content": ay_content,
+        "content": content,
         "accounts": accounts,
         "competitors": yt_comp + ig_comp,
         "weekly": build_weekly(os.path.join(root, "data", "historie", "sledujici.csv"), stations),
@@ -348,6 +373,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
         ("ayrshare", "Vlastní účty (Ayrshare)", 1, "příspěvky, dosah, zhlédnutí, interakce, sledující", ay_rows),
         ("youtube", "YouTube Data API", 1, "odběratelé, videa, zhlédnutí, interakce (vlastní i konkurence)", yt_rows),
         ("instagram", "Instagram Business Discovery", 2, "sledující a příspěvky konkurence", ig_rows),
+        ("archiv", "Archiv příspěvků (xlsx)", 1, "příspěvky Facebook, Instagram, YouTube", None if archiv is None else ar_content),
     ], run_at, fresh_days)
 
     schema_problems = [p for name in SETS for p in schema.validate(name, sets[name])]
@@ -366,8 +392,8 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     report = {
         "datum": run_date, "at": run_at.isoformat(timespec="seconds"),
         "verdikt": "připraveno" if not blockers else "blokováno: " + "; ".join(blockers),
-        "sady": written, "zdroje": sets["sources"], "coverage": coverage(ay_content),
-        "podezreleNuly": suspicious_zeros(ay_content), "problemy": problems + schema_problems,
+        "sady": written, "zdroje": sets["sources"], "coverage": coverage(content),
+        "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "problemy": problems + schema_problems,
         "ayrshareMapaOverena": bool(mapa.get("verified")),
     }
     write_json_atomic(os.path.join(out_dir, "kontrola.json"), report)
