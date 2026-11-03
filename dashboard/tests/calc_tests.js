@@ -293,7 +293,58 @@ test('model: analytika a listening nad filtrem, neznámý pohled = přehled', ()
   eq(model(c, [], P({page: 'nic'})).page, 'prehled');
 });
 
-// 11. Celá stránka nad ukázkovými daty
+// 11. Obsah a reporty
+test('prep: klíč příspěvku je odkaz, bez odkazu účet, síť, čas a začátek textu', () => {
+  eq(prep(post({url: 'https://x/1'})).key, 'https://x/1');
+  eq(prep(post({url: null, account: 'A', title: 'Ahoj'})).key, 'A|Instagram|2026-11-01T10:00|Ahoj');
+});
+test('contentList: záložky jen neprázdných typů, hledání v hashtagu, řazení podle komentářů', () => {
+  const rs = [post({mediaType: 'reel', comments: 3, title: 'Video #leto'}), post({mediaType: 'short', comments: 9}), post({mediaType: 'photo', comments: null}), post({mediaType: 'photo', comments: 1})].map(prep);
+  const c = contentList(rs, baselines(rs), '2026-11-05', 'video', 'comments', '');
+  eq(c.counts.map((x) => `${x.k}:${x.n}`).join(','), ':4,video:2,photo:2'); eq(c.ctype, 'video'); eq(c.list.map((x) => x.r.comments).join(','), '9,3');
+  eq(contentList(rs, new Map(), '2026-11-05', 'link', 'x', '#LETO').ctype, '', 'prázdný typ = vše');
+  eq(contentList(rs, new Map(), '2026-11-05', '', 'new', '#leto').list.length, 1);
+  eq(contentList(rs, new Map(), '2026-11-05', '', 'comments', '').list.map((x) => x.r.comments).join(','), '9,3,1,');
+});
+test('postDetail: obvyklý příspěvek účtu, pořadí, míra interakce, další příspěvky; neznámý klíč = null', () => {
+  const rs = many(11, {likes: 10, comments: 0}, (i) => ({url: 'u' + i, published: `2026-10-${String(10 + i).padStart(2, '0')}`, publishedAt: `2026-10-${String(10 + i).padStart(2, '0')}T10:00`}))
+    .concat([post({url: 'top', likes: 40, comments: 0, reach: 200, published: '2026-11-01'})]).map(prep);
+  const d = postDetail(rs, baselines(rs), '2026-11-02', 'top');
+  eq(d.base, 10); eq(d.idx, 4); eq(d.rank, 1); eq(d.ranked, 12); eq(d.er, 0.2); eq(d.erBasis, 'dosah'); eq(d.fresh, true); eq(d.more.length, 5); eq(d.usual.reach, 100);
+  eq(postDetail(rs, baselines(rs), '2026-11-02', 'nic'), null); eq(postDetail(rs, baselines(rs), '2026-11-02', ''), null);
+});
+test('typePerf a bestType: typ s nejvyšším výkonem potřebuje 5 příspěvků', () => {
+  const rs = many(10, {likes: 10, comments: 0}).concat(many(5, {mediaType: 'reel', likes: 30, comments: 0}), many(4, {mediaType: 'carousel', likes: 90, comments: 0})).map(prep), b = baselines(rs);
+  const t = typePerf(rs, b);
+  eq(t[0].mt, 'photo'); eq(t[0].n, 10); eq(t.find((x) => x.mt === 'reel').med, 30);
+  const bt = bestType(rs, b);
+  eq(bt.mt, 'reel', 'carousel má jen 4'); eq(bt.platform, 'Instagram'); eq(bt.n, 5);
+  eq(bestType([], b), null);
+});
+test('reportData: měsíc = poslední celý měsíc, týden = 7 dní, neznámá šablona = null; doporučení jsou texty', () => {
+  const c = many(20, {}, (i) => ({published: addDays('2026-09-01', i * 3), publishedAt: addDays('2026-09-01', i * 3) + 'T10:00'})).concat(many(3, {published: '2026-11-03'}));
+  const m = model(c, [], P());
+  const mo = reportData(c, [], P({rep: 'month'}), m);
+  eq(mo.m.period.key, 'm2026-10'); eq(mo.title, 'Měsíční výkon'); ok(Array.isArray(mo.recs));
+  eq(reportData(c, [], P({rep: 'week', period: '28'}), model(c, [], P({period: '28'}))).m.days, 7);
+  eq(reportData(c, [], P({rep: 'nets'}), m).m, m, 'stejné období = stejný model');
+  eq(reportData(c, [], P({rep: 'nic'}), m), null);
+  eq(reportPeriod('month', model(c, [], P({period: 'm2026-09'}))), 'm2026-09');
+});
+test('export: CSV se středníkem a desetinnou čárkou, uvozovky jen když je třeba, report jako HTML', () => {
+  eq(csvCell(1.5), '1,5'); eq(csvCell(null), ''); eq(csvCell('a;b'), '"a;b"'); eq(csvCell('řekl "ahoj"'), '"řekl ""ahoj"""'); eq(slug('Rádio Blaník / IG'), 'radio-blanik-ig');
+  const c = many(12, {title: 'Text; s "uvozovkami"', url: null}, (i) => ({publishedAt: `2026-11-01T1${i % 10}:00`, likes: i}));
+  const m = model(c, [], P());
+  const f = exportFile('posts', m, null), lines = f.data.split('\r\n');
+  eq(f.name, `radia-prispevky-skupina-${m.from}_${m.to}.csv`); eq(lines.length, 13); ok(lines[0].indexOf('﻿datum;cas;stanice') === 0); ok(lines[1].indexOf('"Text; s ""uvozovkami"""') > 0);
+  eq(exportFile('accts', m, null).data.split('\r\n').length, 2); eq(exportFile('pairs', m, null).data.split('\r\n')[1].split(';')[0], 'A');
+  eq(exportFile('report', m, null), null); eq(exportFile('posts', null, null), null);
+  const rep = reportData(c, [], P({rep: 'audit'}), m), doc = exportFile('report', m, rep);
+  ok(doc.name.indexOf('radia-report-audit-skupina-') === 0 && doc.name.endsWith('.html')); ok(doc.data.indexOf('<!doctype html>') === 0); ok(doc.data.indexOf('Audit obsahu') > 0);
+  ['month', 'week', 'nets', 'stations', 'audit', 'exec'].forEach((id) => { const h = reportHtml(reportData(c, [], P({rep: id}), m), true); ok(h.indexOf('NaN') < 0 && h.indexOf('undefined') < 0, id); });
+});
+
+// 12. Celá stránka nad ukázkovými daty
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
@@ -309,6 +360,11 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   dash.setParams({page: 'analytika', anet: 'reach'}); render();
   dash.setParams({page: 'listening', station: st[1]}); render();
   dash.setParams({page: 'analytika', net: 'Instagram'}); render();
-  dash.setParams({page: 'prehled', station: '', net: '', period: '7'}); render();
+  const key = prep(rowsOf('content')[0]).key;
+  dash.setParams({page: 'obsah', station: '', net: '', ctype: 'video', csort: 'comments', cq: 'a', cN: '60', post: key}); render();
+  dash.setParams({page: 'obsah', ctype: 'nic', post: 'neexistuje'}); render();
+  ['month', 'week', 'nets', 'stations', 'audit', 'exec', 'nic'].forEach((rep) => { dash.setParams({page: 'reporty', rep}); render(); });
+  dash.setParams({page: 'reporty', rep: 'exec', station: st[0], net: 'Instagram'}); render();
+  dash.setParams({page: 'prehled', station: '', net: '', period: '7', rep: '', post: ''}); render();
   model(rowsOf('content'), rowsOf('accounts'), P()).periods.forEach((o) => JSON.stringify(model(rowsOf('content'), rowsOf('accounts'), P({period: o.key})), (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(o.key + '.' + k + ' = ' + x); return x; }));
 });
