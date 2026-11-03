@@ -179,6 +179,40 @@ class TestNormalizeWithArchive(unittest.TestCase):
         self.assertEqual(next(s for s in rep["zdroje"] if s["id"] == "archiv")["status"], "connected")
         self.assertTrue(any(p.get("zdroj") == "archiv" for p in rep["problemy"]))
 
+    def test_dashboard_cut_keeps_recent_posts_without_nulls(self):
+        old = ig(Odkaz="https://www.instagram.com/p/Old1/", Publikováno=D - 200)
+        content, problems, summary = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig(), old], "YouTube": [yt()]}, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "problemy": problems, "souhrn": summary}, f)
+            stale = os.path.join(d, "data", "clean", "2026-11-03", "dashboard")
+            os.makedirs(stale)
+            with open(os.path.join(stale, "accounts.json"), "w") as f:
+                f.write("[]")
+            rep = normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
+            full = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "content.json"))
+            cut = normalize.read_json(os.path.join(stale, "content.json"))
+            left = sorted(os.listdir(stale))
+        self.assertEqual(len(full), 4)
+        self.assertEqual(sorted(r["id"] for r in cut), ["facebook-111", "instagram-AbC123", "youtube-vid_1"])
+        self.assertFalse(any(v is None for r in cut for v in r.values()))
+        self.assertFalse(any(k in r for r in cut for k in normalize.DASHBOARD_DROP))
+        self.assertIn("account", full[0])
+        self.assertEqual(rep["dashboard"]["odData"], "2026-07-06")
+        self.assertEqual(rep["dashboard"]["sady"]["content"]["radku"], 3)
+        self.assertEqual(left, ["content.json", "sources.json"])  # starý výřez accounts smazán
+        self.assertEqual(rep["verdikt"], "připraveno")
+
+    def test_dashboard_cut_over_limit_blocks(self):
+        content, _, _ = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}, LABELS)
+        sets = {name: [] for name in normalize.SETS}
+        sets["content"] = content
+        files, summary, too_big = normalize.dashboard_cut(sets, "2026-11-03", 120, 0)
+        self.assertEqual(list(files), ["content"])
+        self.assertEqual(len(too_big), 1)
+
     def test_same_post_from_two_sources_counts_once_newest_wins(self):
         old = {"id": "instagram-x", "radio": "A", "platform": "Instagram", "mediaType": "photo", "published": "2026-11-01", "reach": 10, "fetchedAt": "2026-11-02"}
         new = dict(old, reach=40, fetchedAt="2026-11-03T05:00:00+00:00")

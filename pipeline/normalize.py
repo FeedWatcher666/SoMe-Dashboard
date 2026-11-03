@@ -20,6 +20,8 @@ Vstupy (co chybí, se přeskočí):
 Výstupy:
   data/clean/<datum>/<sada>.json        jen neprázdné sady: content, accounts, competitors, weekly, sources
   data/clean/<datum>/kontrola.json      verdikt, problémy, pokrytí metrik, čerstvost zdrojů
+  data/clean/<datum>/dashboard/         výřez k nahrání do dashboardu: příspěvky za posledních
+                                        dashboardDni dní (config.json), bez prázdných polí, zhuštěný JSON
 
 Verdikt „připraveno“ vyžaduje: žádný problém se schématem, aspoň jeden čerstvý zdroj a u dat
 z Ayrshare ověřené mapování polí ("verified": true v ayrshare_mapa.json).
@@ -42,6 +44,9 @@ PLAT_NAME["twitter"] = "X"
 REACH_PLATFORMS = ("Facebook", "Instagram")  # síť vrací dosah; jinde je jmenovatel zhlédnutí
 COVERAGE_METRICS = ("reach", "views", "likes", "comments", "shares", "saves", "goal", "format")
 SETS = ("content", "accounts", "competitors", "weekly", "sources")
+DASHBOARD_DAYS, DASHBOARD_MAX_KB = 120, 5000  # výchozí hodnoty, přepíše config.json
+DASHBOARD_DROP = ("fetchedAt", "ageDays", "source", "account")  # stránka je nečte; zůstávají v plné sadě
+DASHBOARD_TITLE = 80
 
 
 def is_placeholder(v):
@@ -286,6 +291,28 @@ def without_denominator(content):
     return dict(sorted(out.items()))
 
 
+def dashboard_cut(sets, run_date, days, max_kb):
+    """Výřez sad pro dashboard: příspěvky publikované za posledních `days` dní (počítáno od data běhu),
+    u všech řádků bez polí s null (stránka chybějící pole čte jako N/A); u příspěvků navíc bez polí,
+    která stránka nečte, a s názvem zkráceným na DASHBOARD_TITLE znaků. Vrací {sada: text JSON} a přehled."""
+    since = (date.fromisoformat(run_date) - timedelta(days=days)).isoformat()
+    files, summary, too_big = {}, {}, []
+    for name in SETS:
+        rows = sets[name]
+        if name == "content":
+            rows = [{**{k: v for k, v in r.items() if k not in DASHBOARD_DROP}, "title": (r.get("title") or "")[:DASHBOARD_TITLE] or None}
+                    for r in rows if (r.get("published") or "") >= since]
+        if not rows:
+            continue
+        text = json.dumps([{k: v for k, v in r.items() if v is not None} for r in rows], ensure_ascii=False, separators=(",", ":"))
+        kb = round(len(text.encode("utf-8")) / 1024)
+        files[name] = text
+        summary[name] = {"radku": len(rows), "kB": kb}
+        if kb > max_kb:
+            too_big.append(f"{name} {kb} kB")
+    return files, {"odData": since, "dni": days, "maxKB": max_kb, "sady": summary}, too_big
+
+
 def coverage(content):
     cov = {}
     for c in content:
@@ -382,17 +409,32 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     if not any(s["status"] in ("connected", "partial") for s in sets["sources"]):
         blockers.append("žádný čerstvý zdroj")
 
+    cut, cut_summary, too_big = dashboard_cut(sets, run_date, config.get("dashboardDni", DASHBOARD_DAYS), config.get("dashboardMaxKB", DASHBOARD_MAX_KB))
+    if too_big:
+        blockers.append("výřez pro dashboard je větší než limit: " + ", ".join(too_big))
+
     out_dir = os.path.join(root, "data", "clean", run_date)
     os.makedirs(out_dir, exist_ok=True)
+    if cut:
+        os.makedirs(os.path.join(out_dir, "dashboard"), exist_ok=True)
     written = {}
     for name in SETS:
         if sets[name]:
             write_json_atomic(os.path.join(out_dir, f"{name}.json"), sets[name])
             written[name] = len(sets[name])
+    for name in SETS:
+        path = os.path.join(out_dir, "dashboard", f"{name}.json")
+        if name in cut:
+            tmp = f"{path}.tmp-{os.getpid()}"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(cut[name])
+            os.replace(tmp, path)
+        elif os.path.exists(path):
+            os.remove(path)  # starý výřez by se jinak nahrál s novými daty
     report = {
         "datum": run_date, "at": run_at.isoformat(timespec="seconds"),
         "verdikt": "připraveno" if not blockers else "blokováno: " + "; ".join(blockers),
-        "sady": written, "zdroje": sets["sources"], "coverage": coverage(content),
+        "sady": written, "dashboard": cut_summary, "zdroje": sets["sources"], "coverage": coverage(content),
         "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "problemy": problems + schema_problems,
         "ayrshareMapaOverena": bool(mapa.get("verified")),
     }
@@ -409,6 +451,8 @@ def main():
     print(f"Datum {run_date}: {rep['verdikt']}")
     for name, n in rep["sady"].items():
         print(f"  {name:<12} {n:>6} řádků")
+    d = rep["dashboard"]
+    print(f"  výřez pro dashboard (od {d['odData']}): " + ", ".join(f"{k} {v['radku']} řádků / {v['kB']} kB" for k, v in d["sady"].items()))
     for s in rep["zdroje"]:
         print(f"  zdroj {s['id']:<10} {s['status']:<10} {s['lastComplete'] or '–'}")
     if rep["problemy"]:
