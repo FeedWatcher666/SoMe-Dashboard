@@ -3102,8 +3102,9 @@
         if (!a) return null;
         series = a.map((c, i) => ({week: weekEnd(i), v: mOf(c, mm)}));
       }
-      if (series.length < 2) return null;
-      const v = series[series.length - 1].v, p = series[series.length - 2].v;
+      if (!series.length) return null;
+      // S jediným týdnem historie je hodnota známá, změna proti předchozímu týdnu ne
+      const v = series[series.length - 1].v, p = series.length > 1 ? series[series.length - 2].v : null;
       return {value: v, delta: v == null || p == null ? null : isRate(m) ? v - p : p ? v / p - 1 : null, series};
     } catch (e) { return null; }
   }
