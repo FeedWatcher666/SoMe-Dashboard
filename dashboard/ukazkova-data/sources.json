@@ -1,0 +1,66 @@
+[
+ {
+  "id": "ayrshare",
+  "label": "Ayrshare: vlastní účty",
+  "phase": 1,
+  "status": "connected",
+  "lastComplete": "2026-11-01",
+  "covers": "dosah, views, interakce, sledující, Stories, Live"
+ },
+ {
+  "id": "ytanalytics",
+  "label": "YouTube Analytics",
+  "phase": 1,
+  "status": "connected",
+  "lastComplete": "2026-10-30",
+  "covers": "doba sledování, retence, Stayed to watch, vracející se diváci (zpoždění 48–72 h)"
+ },
+ {
+  "id": "tags",
+  "label": "Redakční tagy",
+  "phase": 1,
+  "status": "partial",
+  "lastComplete": "2026-11-01",
+  "covers": "cíl, pořad, moderátor, formát"
+ },
+ {
+  "id": "worklog",
+  "label": "Redakční evidence",
+  "phase": 2,
+  "status": "partial",
+  "lastComplete": "2026-11-01",
+  "covers": "čas výroby, AI asistence, opravy (pilot)"
+ },
+ {
+  "id": "ga4",
+  "label": "GA4 a UTM odkazy",
+  "phase": 2,
+  "status": "planned",
+  "lastComplete": null,
+  "covers": "zapojené návštěvy, doručení po kliku"
+ },
+ {
+  "id": "player",
+  "label": "Vlastní player",
+  "phase": 2,
+  "status": "planned",
+  "lastComplete": null,
+  "covers": "kvalifikovaný poslech, návrat k epizodě, přivedený poslech"
+ },
+ {
+  "id": "crm",
+  "label": "CRM registrací",
+  "phase": 3,
+  "status": "planned",
+  "lastComplete": null,
+  "covers": "registrace, aktivace D7, retence D30"
+ },
+ {
+  "id": "listening",
+  "label": "Social listening",
+  "phase": 3,
+  "status": "planned",
+  "lastComplete": null,
+  "covers": "zmínky, share of voice, sentiment mimo vlastní účty"
+ }
+]

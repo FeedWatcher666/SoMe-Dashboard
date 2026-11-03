@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+# výstupy z API a stažená data
+youtube-napojeni/output/
+meta-napojeni/output/
+meta-napojeni/snapshots/
+data/
+reporty/
+navrhy/
+.env
+.claude/settings.local.json

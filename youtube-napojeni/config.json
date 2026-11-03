@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {"brand": "Konkurent 1", "own": false, "channel": "@DOPLNIT"},
+    {"brand": "Konkurent 2", "own": false, "channel": "@DOPLNIT"},
+    {"brand": "Konkurent 3", "own": false, "channel": "@DOPLNIT"},
+    {"brand": "Naše stanice 1", "own": true, "channel": "@DOPLNIT"}
+  ]
+}

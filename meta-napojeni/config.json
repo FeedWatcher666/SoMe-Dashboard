@@ -1,0 +1,13 @@
+{
+  "country": "CZ",
+  "instagram": [
+    {"brand": "Konkurent 1", "own": false, "username": "@DOPLNIT"},
+    {"brand": "Konkurent 2", "own": false, "username": "@DOPLNIT"},
+    {"brand": "Naše stanice 1", "own": true, "username": "@DOPLNIT"}
+  ],
+  "ads": [
+    {"brand": "Konkurent 1", "own": false, "pageId": "DOPLNIT", "searchTerms": null},
+    {"brand": "Konkurent 2", "own": false, "pageId": "DOPLNIT", "searchTerms": null},
+    {"brand": "Naše stanice 1", "own": true, "pageId": "DOPLNIT", "searchTerms": null}
+  ]
+}
