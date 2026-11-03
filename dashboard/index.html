@@ -532,7 +532,7 @@
   <header class="rn-head">
     <h1 class="rn-title" data-draw="wk-title" data-source="derived">Rádia na sítích</h1>
     <p class="rn-lede">Posledních 7 dní, <b data-draw="k-scope" data-short="1" data-source="derived">celá síť stanic</b>: součet dosahu příspěvků <b data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti týdnu předtím), zhlédnutí <b data-draw="kv" data-metric="views" data-scope="filter" data-source="derived">—</b> a interakce na dosah <b data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</b>. Napojeno je <b data-draw="k-connected" data-source="summary" data-field="connected">—</b> z <b data-draw="k-total" data-source="summary" data-field="total">—</b> účtů, <b data-draw="k-attention" data-source="summary" data-field="attention">—</b> potřebuje zásah.</p>
-    <span class="rn-sample">Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
+    <span class="rn-sample" data-sample-note>Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
     <div class="rn-bar" role="group" aria-label="Aktuálnost dat a období">
       <span class="rn-upd">Poslední stažení dat: <b data-draw="upd" data-source="runs">—</b></span>
       <button type="button" class="rn-btn" data-reload>Načíst aktuální data</button>
@@ -1778,6 +1778,13 @@
     const pr = params();
     const hist = !!asOf();
     document.querySelectorAll('[data-hist-note]').forEach((e) => { e.hidden = !hist; });
+    // Skutečné zdroje mají v sadě sources příznak real (zapisuje ho pipeline/normalize.py)
+    const src = dash.data('sources'), real = src.status === 'ok' ? src.data.filter((r) => r.real) : [];
+    document.querySelectorAll('[data-sample-note]').forEach((e) => {
+      e.textContent = real.length
+        ? `Skutečná data: ${real.map((r) => r.label).join(', ')}. Záložky, ke kterým zdroj zatím není, ukazují ukázková data.`
+        : 'Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.';
+    });
     document.querySelectorAll('[data-asof-latest]').forEach((b) => b.setAttribute('aria-pressed', String(!hist)));
     if (reloading && !['runs', 'content', 'accounts'].some((id) => dash.data(id).refreshing)) {
       reloading = false;
@@ -3095,8 +3102,9 @@
         if (!a) return null;
         series = a.map((c, i) => ({week: weekEnd(i), v: mOf(c, mm)}));
       }
-      if (series.length < 2) return null;
-      const v = series[series.length - 1].v, p = series[series.length - 2].v;
+      if (!series.length) return null;
+      // S jediným týdnem historie je hodnota známá, změna proti předchozímu týdnu ne
+      const v = series[series.length - 1].v, p = series.length > 1 ? series[series.length - 2].v : null;
       return {value: v, delta: v == null || p == null ? null : isRate(m) ? v - p : p ? v / p - 1 : null, series};
     } catch (e) { return null; }
   }

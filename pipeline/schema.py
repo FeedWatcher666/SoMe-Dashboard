@@ -66,6 +66,7 @@ SCHEMAS = {
             "id": ("str", True, None), "label": ("str", True, None), "phase": ("int", True, None),
             "status": ("str", True, ("connected", "partial", "planned", "error", "stale")),
             "lastComplete": ("date", False, None), "covers": ("str", False, None), "note": ("str", False, None),
+            "real": ("bool", False, None),  # řádek z normalize.py; ukázková data pole nemají
         },
     },
     "runs": {

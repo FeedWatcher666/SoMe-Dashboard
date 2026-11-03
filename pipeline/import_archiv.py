@@ -5,9 +5,12 @@ Použití:
   python3 pipeline/import_archiv.py ~/Downloads/Socialni_site_prispevky_2026-11-03.xlsx
   python3 pipeline/import_archiv.py archiv.xlsx --datum 2026-11-03 --root /cesta/k/projektu
 
-Výstup: data/raw/<datum>/archiv.json = {"soubor", "content": [...], "problemy": [...], "souhrn": {...}}.
+Výstup: data/raw/<datum>/archiv.json = {"soubor", "content": [...], "accounts": [...], "problemy": [...], "souhrn": {...}}.
 Datum běhu je nejnovější den měření v archivu, pokud není zadané. Řádky „content“ mají tvar sady content
 (pipeline/schema.py); normalize.py je přidá k ostatním příspěvkům a zkontroluje.
+
+Účty: jeden řádek na stanici a síť, na které má stanice v archivu příspěvky. Sledující jsou jen u Instagramu
+(součet posledního stavu „Sledujících účtu“ za účty stanice); Facebook a YouTube je v archivu nemají.
 
 Převod (co archiv neobsahuje, zůstává null):
   Facebook  dosah v archivu není. likes = všechny reakce, views jen u videí, linkClicks = prokliky.
@@ -162,6 +165,23 @@ def youtube(rows, labels, problems):
 CONVERT = {"Facebook": facebook, "Instagram": instagram, "YouTube": youtube}
 
 
+def accounts(sheets, content):
+    """Účty stanic podle sítí, na kterých mají příspěvky; sledující jen z Instagramu (poslední stav každého účtu)."""
+    latest = {}  # (stanice, účet) -> (měřeno, sledující)
+    for r in sheets.get("Instagram") or []:
+        fol, measured = num(r.get("Sledujících účtu"), True), excel_date(r.get("Měřeno k"))
+        k = (r.get("Stanice"), r.get("Účet"))
+        if fol is not None and measured and (k not in latest or latest[k][0] < measured):
+            latest[k] = (measured, fol)
+    out = []
+    for radio, platform in sorted({(c["radio"], c["platform"]) for c in content}):
+        fetched = max((c["fetchedAt"] for c in content if c["radio"] == radio and c["platform"] == platform and c.get("fetchedAt")), default=None)
+        fol = [v[1] for k, v in latest.items() if k[0] == radio] if platform == "Instagram" else []
+        out.append({"radio": radio, "platform": platform, "status": "connected", "followers": sum(fol) if fol else None,
+                    "fetchedAt": fetched, "stale": False, "source": "archiv"})
+    return out
+
+
 def convert(sheets, config=None):
     """Listy archivu → (content, problemy, souhrn). Stejný vstup dává stejný výstup."""
     labels = (config or {}).get("stitky") or {}
@@ -193,15 +213,18 @@ def main():
         sys.exit(__doc__)
     root = opt("--root") or os.path.dirname(HERE)
     config = read_json(os.path.join(HERE, "config.json"), {}) or {}
-    content, problems, summary = convert(read_sheets(files[0]), config)
+    sheets = read_sheets(files[0])
+    content, problems, summary = convert(sheets, config)
+    acc = accounts(sheets, content)
     run_date = opt("--datum") or max((r["fetchedAt"] for r in content if r.get("fetchedAt")), default=date.today().isoformat())
     out_dir = os.path.join(root, "data", "raw", run_date)
     os.makedirs(out_dir, exist_ok=True)
     write_json_atomic(os.path.join(out_dir, "archiv.json"),
-                      {"soubor": os.path.basename(files[0]), "content": content, "problemy": problems, "souhrn": summary})
+                      {"soubor": os.path.basename(files[0]), "content": content, "accounts": acc, "problemy": problems, "souhrn": summary})
     print(f"Archiv {os.path.basename(files[0])} → data/raw/{run_date}/archiv.json")
     for name, s in summary.items():
         print(f"  {name:<10} {s['prispevku']:>6} příspěvků z {s['radku']} řádků, publikováno {s['publikovano'][0]} až {s['publikovano'][1]}")
+    print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")
     print(f"Další krok: python3 pipeline/normalize.py {run_date}")

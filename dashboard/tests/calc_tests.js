@@ -48,6 +48,12 @@ test('příspěvek bez dosahu i zhlédnutí (Facebook z archivu) se počítá je
   rowsOf('peers'); rowsOf('kpi');
 });
 
+test('sledující s jediným týdnem historie: hodnota ano, změna N/A', () => {
+  setData({content: [post({})], accounts: [{radio: 'A', platform: 'Instagram', status: 'connected', followers: 1000}], weekly: [{radio: 'A', week: '2026-10-26', followers: 1000}]});
+  const k = kpiScoped('followers');
+  eq(k.value, 1000); eq(k.delta, null);
+});
+
 // 2. Chybějící hodnoty nejsou nula ani nekonečno
 test('bench: chybějící čísla zůstávají null', () => {
   setData({accounts: [{radio: 'A', platform: 'Instagram', status: 'connected', followers: null, growth30: '', er: null, posts30: null}], competitors: [{brand: 'K', platform: 'Instagram', followers: 'x', growth30: null, er: null, postsWeek: null}]});
