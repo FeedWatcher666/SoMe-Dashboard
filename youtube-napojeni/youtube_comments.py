@@ -100,10 +100,13 @@ def main():
         sys.exit("V config.json ještě chybí kanály: " + ", ".join(c["brand"] for c in todo))
 
     rows, errors = run(config, key, arg("--videos", 10), arg("--per-video", 50))
+    if not rows:  # nic se nestáhlo: poslední dobrý výstup nepřepisovat
+        for e in errors:
+            print("CHYBA", e, file=sys.stderr)
+        sys.exit("Nic se nestáhlo, output/youtube_comments.json zůstal beze změny.")
     os.makedirs(os.path.join(HERE, "output"), exist_ok=True)
-    out = {"fetchedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "videos": rows}
-    with open(os.path.join(HERE, "output", "youtube_comments.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
+    out = {"fetchedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "status": "partial" if errors else "ok", "errors": errors, "videos": rows}
+    yt.write_json_atomic(os.path.join(HERE, "output", "youtube_comments.json"), out, ensure_ascii=False, indent=2)
     total = sum(len(r["comments"]) for r in rows)
     print(f"Uloženo {total} komentářů k {len(rows)} videím do output/youtube_comments.json")
     for e in errors:
