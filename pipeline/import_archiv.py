@@ -31,7 +31,7 @@ from datetime import date
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from normalize import num, read_json, tags_of, write_json_atomic  # noqa: E402
-from xlsx import excel_date, read_sheets  # noqa: E402
+from xlsx import excel_date, excel_datetime, read_sheets  # noqa: E402
 
 REQUIRED = {
     "Facebook": ("Stanice", "Stránka", "Publikováno", "Typ obsahu", "Odkaz", "Reakce celkem", "Komentáře", "Měřeno k"),
@@ -53,9 +53,11 @@ def _text(v, limit=200):
 
 def _common(r, station, account, platform, pid, labels):
     title = _text(r.get("Text (prvních 300 znaků)") or r.get("Název videa"))
+    at = excel_datetime(r.get("Publikováno"))
     return {"id": f"{platform.lower()}-{pid}", "radio": station, "account": account, "platform": platform,
             "goal": tags_of(title, labels.get("goal")), "format": tags_of(title, labels.get("format")),
-            "published": excel_date(r.get("Publikováno")), "title": title, "source": "archiv"}
+            "published": excel_date(r.get("Publikováno")), "publishedAt": at.strftime("%Y-%m-%dT%H:%M") if at else None,
+            "title": title, "url": _text(r.get("Odkaz"), 300), "source": "archiv"}
 
 
 def _age(published, measured):

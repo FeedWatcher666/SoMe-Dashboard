@@ -196,10 +196,13 @@ class TestNormalizeWithArchive(unittest.TestCase):
             cut = normalize.read_json(os.path.join(stale, "content.json"))
             left = sorted(os.listdir(stale))
         self.assertEqual(len(full), 4)
-        self.assertEqual(sorted(r["id"] for r in cut), ["facebook-111", "instagram-AbC123", "youtube-vid_1"])
+        self.assertEqual(sorted(r["url"] for r in cut), ["https://www.facebook.com/photo.php?fbid=111&set=a.1&type=3",
+                                                         "https://www.instagram.com/p/AbC123/", "https://www.youtube.com/watch?v=vid_1"])
+        self.assertEqual(sorted(r["publishedAt"] for r in cut), ["2026-10-04T16:48", "2026-11-01T12:00", "2026-11-02T07:12"])
         self.assertFalse(any(v is None for r in cut for v in r.values()))
         self.assertFalse(any(k in r for r in cut for k in normalize.DASHBOARD_DROP))
-        self.assertIn("account", full[0])
+        self.assertIn("id", full[0])
+        self.assertTrue(all(r.get("account") for r in cut))
         self.assertEqual(rep["dashboard"]["odData"], "2026-07-06")
         self.assertEqual(rep["dashboard"]["sady"]["content"]["radku"], 3)
         self.assertEqual(left, ["content.json", "sources.json"])  # starý výřez accounts smazán

@@ -45,8 +45,8 @@ REACH_PLATFORMS = ("Facebook", "Instagram")  # síť vrací dosah; jinde je jmen
 COVERAGE_METRICS = ("reach", "views", "likes", "comments", "shares", "saves", "goal", "format")
 SETS = ("content", "accounts", "competitors", "weekly", "sources")
 DASHBOARD_DAYS, DASHBOARD_MAX_KB = 120, 5000  # výchozí hodnoty, přepíše config.json
-DASHBOARD_DROP = ("fetchedAt", "ageDays", "source", "account")  # stránka je nečte; zůstávají v plné sadě
-DASHBOARD_TITLE = 80
+DASHBOARD_DROP = ("id", "fetchedAt", "ageDays", "source")  # stránka je nečte; zůstávají v plné sadě
+DASHBOARD_TITLE = 70
 
 
 def is_placeholder(v):
