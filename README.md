@@ -183,7 +183,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.3 | 3. 11. 2026 | zatím necommitnuto | stránka rozdělená na 3 soubory; lišta „Poslední stažení dat“ a tlačítko „Načíst aktuální data“; výběr „Stav k“ pro listování historií; denní běh v 6:00 (skill `denni-beh`, naplánovaná úloha); datová sada `runs`; tento README |
+| 0.3 | 3. 11. 2026 | `9488c7a` | stránka rozdělená na 3 soubory; lišta „Poslední stažení dat“ a tlačítko „Načíst aktuální data“; výběr „Stav k“ pro listování historií; denní běh v 6:00 (skill `denni-beh`, naplánovaná úloha); datová sada `runs`; tento README |
 | 0.2 | 3. 11. 2026 | `bfad55a` | tmavý vzhled podle unslopu, postranní panel se záložkami a stanicemi, hlavní graf po sítích |
 | 0.1 | 3. 11. 2026 | `2791726` | první verze: dashboard, agenti, napojení na YouTube a Meta |
 
