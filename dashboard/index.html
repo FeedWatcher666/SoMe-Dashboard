@@ -440,11 +440,82 @@
   .rn-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
   [data-dash-source-state=empty] { color: transparent; }
   [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+
+  .rn { --color-bg: #141415; --color-panel: #19191b; --rn-raised: #232325; --rn-deep: #0f0f10; --color-fg: #ededed; --rn-fg2: #a1a1a6; --color-fg-muted: #8f8f95;
+    --color-border-line: rgba(237,237,237,.08); --cds-border: rgba(237,237,237,.1); --cds-chart-grid: rgba(237,237,237,.06); --cds-chart-axis: rgba(237,237,237,.18); --cds-chart-reference: rgba(237,237,237,.35); --cds-chart-muted: #5e5e64;
+    --cds-surface-popover: #232325; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.4); --color-ok: #4cc38a; --color-bad: #e5484d; --color-warn: #e2a336; --rn-div-pos: #3987e5; --rn-div-neg: #e66767;
+    --rn-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; --cds-radius: 10px;
+    color-scheme: dark; color: var(--color-fg); background: var(--color-bg); grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 100vh; }
+  html, body { background: #141415; }
+  @media (min-width: 64rem) { .rn { grid-template-columns: 248px minmax(0, 1fr); } .rn-side { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--color-border-line); } }
+  .rn-side > * { min-width: 0; }
+  @media (max-width: 64rem) { .rn-sidest { display: flex; flex-wrap: wrap; } }
+  .rn-side { background: var(--rn-deep); padding: 20px 12px; display: grid; align-content: start; gap: 24px; overflow-y: auto; }
+  .rn-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px; font-size: 17px; font-weight: 500; }
+  .rn-brand svg { width: 22px; height: 22px; }
+  .rn svg.rn-ico, .rn-brand svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .rn-sidelab { margin: 0 0 8px; padding: 0 10px; font: 12px/16px var(--rn-mono); color: var(--color-fg-muted); }
+  .rn-main { display: grid; gap: 24px; align-content: start; padding: 32px; min-width: 0; max-width: 1440px; }
+  @media (max-width: 40rem) { .rn-main { padding: 20px 16px; } }
+  .rn .rn-tabs { display: grid; gap: 2px; border: 0; overflow: visible; }
+  @media (max-width: 64rem) { .rn .rn-tabs { display: flex; overflow-x: auto; } }
+  .rn .rn-tabs button, .rn-sidest button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--rn-fg2); font: inherit; font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+  .rn .rn-tabs button:hover, .rn-sidest button:hover { background: var(--color-panel); color: var(--color-fg); }
+  .rn .rn-tabs button[aria-selected="true"], .rn-sidest button[aria-pressed="true"] { background: var(--rn-raised); color: var(--color-fg); font-weight: 500; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.05); }
+  .rn-sidest { display: grid; gap: 2px; }
+  .rn-sidest button span:nth-of-type(1) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .rn-mono, .rn-sidest button span:nth-of-type(2) { font-family: var(--rn-mono); font-size: 12px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .rn-title { font-family: inherit; font-size: 36px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }
+  .rn-title-y { color: var(--color-fg-muted); }
+  .rn-lede { color: var(--rn-fg2); }
+  .rn .rn-lede b { color: var(--color-fg); font-weight: 500; }
+  .rn-card, .rn-kpi, .rn-filters, .rn-summary { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; }
+  .rn-card { padding: 24px; gap: 16px; }
+  .rn-kpi { padding: 20px 24px; border-radius: 14px; gap: 6px; }
+  .rn-kpi-label, .rn-h { color: var(--rn-fg2); font-size: 15px; font-weight: 400; }
+  .rn-kpi-value { font-size: 30px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .rn-kpi-delta { font-size: 12px; }
+  .rn-kpi-delta, .rn-delta, .rn-tip, .rn svg text, .rn-sevcount, .rn-meta-line { font-family: var(--rn-mono); }
+  .rn .rn-kpi-delta b { font-weight: 400; }
+  .rn-note, .rn-hint { color: var(--color-fg-muted); }
+  .rn-summary-text { font-family: inherit; font-size: 17px; line-height: 1.6; color: var(--rn-fg2); }
+  .rn .rn-summary-text b { color: var(--color-fg); font-weight: 500; }
+  .rn-toggle { border-radius: 8px; background: var(--color-bg); }
+  .rn-toggle button[aria-pressed="true"] { background: var(--rn-raised); font-weight: 500; }
+  .rn-chip { border-radius: 8px; padding: 4px 10px; }
+  .rn-chip[aria-pressed="true"] { background: var(--rn-raised); color: var(--color-fg); border-color: rgba(237,237,237,.18); font-weight: 500; }
+  .rn-chip[aria-pressed="true"] .rn-dot { box-shadow: none; }
+  .rn-filter select, .rn-search { background: var(--color-bg); color: var(--color-fg); border-color: var(--color-border-line); }
+  .rn-sample { border-color: rgba(237,237,237,.14); }
+  .rn-strend[data-big] { min-height: 320px; }
+  .rn .rn-stpick button[aria-pressed="true"] { background: var(--rn-raised); color: var(--color-fg); border-color: rgba(237,237,237,.18); font-weight: 500; }
+  .rn-detail-title, .rn-score-num { font-family: inherit; font-weight: 400; letter-spacing: -.01em; }
 </style>
 
 <div class="rn">
+<aside class="rn-side">
+<div class="rn-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>Rádia na sítích</div>
+<nav><p class="rn-sidelab">Navigace</p>
+  <div class="rn-tabs" role="tablist" aria-label="Části přehledu">
+    <button type="button" role="tab" id="tab-prehled" data-tab="prehled" aria-selected="true"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Přehled</button>
+    <button type="button" role="tab" id="tab-stanice" data-tab="stanice" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5M14 13h4M14 16h4"/><circle cx="8.5" cy="14" r="2"/></svg>Stanice</button>
+    <button type="button" role="tab" id="tab-cofunguje" data-tab="cofunguje" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Co funguje</button>
+    <button type="button" role="tab" id="tab-napojeni" data-tab="napojeni" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg>Napojení</button>
+    <button type="button" role="tab" id="tab-vykon" data-tab="vykon" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Výkon</button>
+    <button type="button" role="tab" id="tab-obsah" data-tab="obsah" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>Obsah</button>
+    <button type="button" role="tab" id="tab-strategie" data-tab="strategie" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Strategie a plán</button>
+    <button type="button" role="tab" id="tab-komunita" data-tab="komunita" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/></svg>Komunita a publikum</button>
+    <button type="button" role="tab" id="tab-zminky" data-tab="zminky" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Zmínky a trendy</button>
+    <button type="button" role="tab" id="tab-placena" data-tab="placena" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/></svg>Placená podpora</button>
+    <button type="button" role="tab" id="tab-konkurence" data-tab="konkurence" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Konkurence</button>
+    <button type="button" role="tab" id="tab-redakce" data-tab="redakce" aria-selected="false"><svg class="rn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Redakce</button>
+  </div>
+</nav>
+<div><p class="rn-sidelab">Stanice</p><div class="rn-sidest" data-draw="side-st" data-source="accounts" role="group" aria-label="Stanice"></div></div>
+</aside>
+<div class="rn-main">
   <header class="rn-head">
-    <h1 class="rn-title">Rádia na sítích</h1>
+    <h1 class="rn-title" data-draw="wk-title" data-source="derived">Rádia na sítích</h1>
     <p class="rn-lede">Posledních 7 dní, <b data-draw="k-scope" data-short="1" data-source="derived">celá síť stanic</b>: dosah <b data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti týdnu předtím) a míru interakce <b data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</b>. Napojeno je <b data-draw="k-connected" data-source="summary" data-field="connected">—</b> z <b data-draw="k-total" data-source="summary" data-field="total">—</b> účtů, <b data-draw="k-attention" data-source="summary" data-field="attention">—</b> potřebuje zásah.</p>
     <span class="rn-sample">Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
   </header>
@@ -455,50 +526,34 @@
     <div class="rn-kpi">
       <span class="rn-kpi-label">Dosah</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</span>
-      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti min. týdnu</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Interakce</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="engagements" data-scope="filter" data-source="derived">—</span>
-      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="engagements" data-scope="filter" data-source="derived">—</b> proti min. týdnu</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="engagements" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Interakce na dosah</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</span>
-      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="er" data-scope="filter" data-source="derived">—</b> proti min. týdnu</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="er" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Sledující</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="followers" data-scope="filter" data-source="derived">—</span>
-      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="followers" data-scope="filter" data-source="derived">—</b> proti min. týdnu</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="followers" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Příspěvky</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="posts" data-scope="filter" data-source="derived">—</span>
-      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="posts" data-scope="filter" data-source="derived">—</b> proti min. týdnu</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="posts" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
   </div>
   </div>
 
-  <div class="rn-tabs" role="tablist" aria-label="Části přehledu">
-    <button type="button" role="tab" id="tab-prehled" data-tab="prehled" aria-selected="true">Master</button>
-    <button type="button" role="tab" id="tab-stanice" data-tab="stanice" aria-selected="false">Stanice</button>
-    <button type="button" role="tab" id="tab-cofunguje" data-tab="cofunguje" aria-selected="false">Co funguje</button>
-    <button type="button" role="tab" id="tab-napojeni" data-tab="napojeni" aria-selected="false">Napojení</button>
-    <button type="button" role="tab" id="tab-vykon" data-tab="vykon" aria-selected="false">Výkon</button>
-    <button type="button" role="tab" id="tab-obsah" data-tab="obsah" aria-selected="false">Obsah</button>
-    <button type="button" role="tab" id="tab-strategie" data-tab="strategie" aria-selected="false">Strategie a plán</button>
-    <button type="button" role="tab" id="tab-komunita" data-tab="komunita" aria-selected="false">Komunita a publikum</button>
-    <button type="button" role="tab" id="tab-zminky" data-tab="zminky" aria-selected="false">Zmínky a trendy</button>
-    <button type="button" role="tab" id="tab-placena" data-tab="placena" aria-selected="false">Placená podpora</button>
-    <button type="button" role="tab" id="tab-konkurence" data-tab="konkurence" aria-selected="false">Konkurence</button>
-    <button type="button" role="tab" id="tab-redakce" data-tab="redakce" aria-selected="false">Redakce</button>
-  </div>
+
 
   <div class="rn-filters" id="filtry">
-    <label class="rn-filter" for="rn-station">Stanice
-      <select id="rn-station" data-draw="station-select" data-source="accounts"></select>
-    </label>
     <div class="rn-chips rn-chips-all" role="group" aria-label="Sociální sítě">
       <button type="button" class="rn-chip rn-chip-all" data-platform-all aria-pressed="true">Všechny sítě</button>
       <button type="button" class="rn-chip" data-platform="Facebook" aria-pressed="false" title="Klik: jen Facebook. Ctrl/⌘ + klik: přidat k výběru."><i class="rn-dot"></i>Facebook</button>
@@ -535,8 +590,8 @@
     <div class="rn-card" id="trendy">
       <div class="rn-card-head">
         <div>
-          <h2 class="rn-h">Trendy: <span data-draw="mm-name" data-source="derived">dosah</span> po týdnech</h2>
-          <p class="rn-note">Organické příspěvky za posledních 12 týdnů po 7 dnech, poslední týden končí <span data-draw="mm-to" data-source="derived">—</span>. Dosah je u Instagramu a Facebooku dosah, u TikToku a YouTube zhlédnutí. Kliknutím na stanici otevřete její stránku.</p>
+          <h2 class="rn-h">Vývoj po sítích: <span data-draw="mm-name" data-source="derived">dosah</span></h2>
+          <p class="rn-note">Organické příspěvky, 12 týdnů po 7 dnech do <span data-draw="mm-to" data-source="derived">—</span>. Nahoře vybraný ukazatel, dole zrcadlově počet příspěvků. U TikToku a YouTube je dosah zhlédnutí. Stanici vyberete vlevo.</p>
         </div>
         <div class="rn-toggle" role="group" aria-label="Ukazatel">
           <button type="button" data-mm="reach" aria-pressed="true">Dosah</button>
@@ -545,7 +600,7 @@
           <button type="button" data-mm="posts" aria-pressed="false">Příspěvky</button>
         </div>
       </div>
-      <div class="rn-mtrend dash-skeleton" data-draw="mm-trend" data-source="derived"></div>
+      <div class="rn-strend dash-skeleton" data-draw="st-trend" data-big data-source="derived"></div>
     </div>
 
     <div class="rn-grid-wide">
@@ -1126,6 +1181,7 @@
     </div>
   </section>
 </div>
+</div>
 
 <script>
   dash.calc('summary', {
@@ -1661,13 +1717,6 @@
     document.querySelectorAll('[data-signals-empty]').forEach((e) => { e.hidden = sg.status !== 'ok' || signalsShown().length > 0; });
   });
 
-  dash.draw('station-select', (sel) => {
-    const s = dash.data('accounts');
-    const radios = s.status === 'ok' ? [...new Set(s.data.map((r) => r.radio))] : [];
-    sel.replaceChildren(new Option('Všechny stanice', ''), ...radios.map((r) => new Option(r, r)));
-    sel.value = station() ?? '';
-    sel.onchange = () => dash.setParams({station: sel.value || null});
-  });
 
   // Account detail
   const dField = (name, fmt, color) => dash.draw(name, (el) => {
@@ -2842,14 +2891,14 @@
   // Master a Stanice: týdenní trendy organických příspěvků po stanicích a platformách
   const MM = {reach: 'Dosah', inter: 'Interakce', er: 'Míra interakce', posts: 'Příspěvky'};
   let mMetric = 'reach';
-  const MM_DRAWS = ['mm-name', 'mm-trend', 'mm-matrix', 'mm-movers', 'st-plats', 'st-trend'];
+  const MM_DRAWS = ['mm-name', 'mm-matrix', 'mm-movers', 'st-plats', 'st-trend'];
   document.querySelectorAll('[data-mm]').forEach((b) => b.addEventListener('click', () => {
     mMetric = b.dataset.mm;
     document.querySelectorAll('[data-mm]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mm === mMetric)));
     MM_DRAWS.forEach((n) => dash.draw(n));
   }));
   const gotoStation = (radio) => { dash.setParams({station: radio}); openTab('stanice'); dash.setLink('stanice'); };
-  ['mm-trend', 'mm-matrix', 'mm-movers', 'st-plats'].forEach((n) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((c) => c.addEventListener('click', (e) => {
+  ['mm-matrix', 'mm-movers', 'st-plats'].forEach((n) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((c) => c.addEventListener('click', (e) => {
     const t = e.target.closest('[data-goto]');
     if (t) gotoStation(t.dataset.goto);
   })));
@@ -2939,25 +2988,6 @@
   dash.draw('mm-name', (el) => { el.textContent = MM[mMetric].toLowerCase(); });
   dash.draw('mm-to', (el) => { const t = lastDay(); el.textContent = t ? df(t) : '—'; });
 
-  dash.draw('mm-trend', (el) => {
-    const s = dash.data('derived');
-    if (pending(el, s)) return;
-    const plats = mPlats(), radios = radiosAll();
-    const tiles = [{name: 'Celá síť', radios, all: true}, ...radios.map((r) => ({name: r, radios: [r]}))];
-    el.replaceChildren(...tiles.map((t) => {
-      const a = wkOf(t.radios, plats);
-      const cur = mOf(a[WEEKS - 1]), prev = mOf(a[WEEKS - 2]);
-      const l4 = mOf(span(a, WEEKS - 4, WEEKS)), p4 = mOf(span(a, WEEKS - 8, WEEKS - 4));
-      const box = el$('div', 'rn-mtile' + (t.all ? ' rn-mtile-all' : ' rn-clickable') + (!t.all && !stationOn(t.name) ? ' rn-dim' : ''));
-      if (!t.all) { box.dataset.goto = t.name; box.title = `Otevřít stránku: ${t.name}`; }
-      if (!a.some((c) => c.posts)) { box.append(el$('span', 'rn-mini-name', t.name), el$('span', 'rn-mtile-v', '—'), el$('span', 'rn-note', 'Na vybraných sítích nemá příspěvky.')); return box; }
-      const ds = el$('div', 'rn-mtile-d');
-      ds.append(deltaEl(mDelta(cur, prev), 'za týden'), deltaEl(mDelta(l4, p4), 'za 4 týdny'));
-      box.append(el$('span', 'rn-mini-name', t.name), el$('span', 'rn-mtile-v', mFmt(cur)), ds, spark(a.map((c) => mOf(c)), t.all ? 'var(--color-fg)' : dash.colors[0]));
-      return box;
-    }));
-    tableView(el, 'mm-trend', ['Týden do', ...tiles.map((t) => t.name)], Array.from({length: WEEKS}, (_, i) => [df(weekEnd(i)), ...tiles.map((t) => mFmt(mOf(wkOf(t.radios, plats)[i])))]));
-  });
 
   dash.draw('mm-matrix', (el) => {
     const s = dash.data('derived');
@@ -3115,42 +3145,74 @@
     el.replaceChildren(...(cards.length ? cards : [el$('p', 'rn-note', 'Stanice nemá na vybraných platformách žádné účty.')]));
   });
 
+  dash.draw('wk-title', (el) => { const t = lastDay(); if (!t) return; el.replaceChildren(`Týden do ${df(t)} `, el$('span', 'rn-title-y', t.slice(0, 4))); });
+  const ST_DOT = {missing: ['var(--color-warn)', 'Některý účet není napojený'], expired: ['var(--color-warn)', 'Některému účtu vypršel token'], ok: ['var(--color-ok)', 'Všechny účty napojené']};
+  dash.draw('side-st', (el) => {
+    const s = dash.data('accounts');
+    if (s.status !== 'ok') { el.replaceChildren(); return; }
+    const rows = accountsRows(s).filter((x) => x.status !== 'none');
+    const item = (key, label, rs) => {
+      const a = rows.filter((x) => rs.includes(x.radio));
+      const [c, t] = ST_DOT[a.some((x) => x.status === 'missing') ? 'missing' : a.some((x) => x.status === 'expired') ? 'expired' : 'ok'];
+      const b = el$('button'); b.type = 'button'; b.dataset.st = key; b.title = t; b.setAttribute('aria-pressed', String((station() || '') === key));
+      const d = el$('i', 'rn-dot'); d.style.background = c;
+      b.append(d, el$('span', null, label), el$('span', null, cf.format(d3.sum(a, (x) => x.followers || 0))));
+      return b;
+    };
+    const radios = radiosAll();
+    el.replaceChildren(item('', 'Celá síť', radios), ...radios.map((r) => item(r, r, [r])));
+  });
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('.rn-sidest [data-st]'); if (t) dash.setParams({station: t.dataset.st || null}); });
+
   dash.draw('st-trend', (el) => {
     const s = dash.data('derived');
     if (pending(el, s)) return;
     const radios = station() ? [station()] : radiosAll();
     const series = mPlats().map((p) => ({p, v: wkOf(radios, [p]).map((c) => (c.posts ? mOf(c) : null))})).filter((x) => x.v.some((v) => v != null));
-    const W = el.clientWidth || 600, H = 240;
+    const big = 'big' in el.dataset, mirror = mMetric !== 'posts';
+    const posts = mPlats().map((p) => ({p, v: wkOf(radios, [p]).map((c) => c.posts || 0)})).filter((x) => series.some((sr) => sr.p === x.p));
+    const W = el.clientWidth || 600, H = big ? 320 : 240, top = mirror ? Math.round(H * 0.6) : H - 26;
     el.replaceChildren();
     if (!series.length) { el.append(el$('p', 'rn-note', 'Pro tento výběr nejsou data o příspěvcích.')); return; }
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').style('font-size', 'var(--cds-font-size-caption)').text('Instagram 00,0 tis.');
     const right = Math.ceil(probe.node().getComputedTextLength()) + 22;
     probe.remove();
-    const m = {top: 10, right, bottom: 26, left: 48};
+    const m = {top: 10, right, bottom: mirror ? H - top : 26, left: 64};
     const x = d3.scaleLinear([0, WEEKS - 1], [m.left, W - m.right]);
     const y = d3.scaleLinear([0, (d3.max(series.flatMap((sr) => sr.v)) || 1) * 1.1], [H - m.bottom, m.top]).nice();
+    const y2 = d3.scaleLinear([0, (d3.max(posts.flatMap((sr) => sr.v)) || 1) * 1.1], [top + 26, H - 4]).nice();
     const gy = svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => mFmt(v)).tickSize(-(W - m.left - m.right)));
     gy.attr('font-size', null).attr('font-family', null).select('.domain').remove();
     gy.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
     gy.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').attr('dx', '-4');
-    [0, 3, 6, 9, 11].forEach((i) => svg.append('text').attr('x', x(i)).attr('y', H - 8).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(df(weekEnd(i))));
-    const line = d3.line().defined((d) => d != null).x((d, i) => x(i)).y((d) => y(d));
+    if (mirror) {
+      const g2 = svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y2).ticks(2).tickFormat((v) => (v ? nf.format(v) : '')).tickSize(-(W - m.left - m.right)));
+      g2.attr('font-size', null).attr('font-family', null).select('.domain').remove();
+      g2.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
+      g2.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').attr('dx', '-4');
+      svg.append('text').attr('x', W - m.right + 8).attr('y', top + 40).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('příspěvky');
+      const l2 = d3.line().curve(d3.curveMonotoneX).x((d, i) => x(i)).y((d) => y2(d));
+      posts.forEach((sr, k) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-opacity', 0.75 - k * 0.1).attr('stroke-width', 1.5).attr('d', l2));
+    }
+    [0, 3, 6, 9, 11].forEach((i) => svg.append('text').attr('x', x(i)).attr('y', mirror ? top + 16 : H - 8).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(df(weekEnd(i))));
+    const line = d3.line().curve(d3.curveMonotoneX).defined((d) => d != null).x((d, i) => x(i)).y((d) => y(d));
+    series.forEach((sr) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', pColor(sr.p)).attr('stroke-opacity', 0.18).attr('stroke-width', 7).attr('stroke-linecap', 'round').attr('d', line));
     series.forEach((sr) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', pColor(sr.p)).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line));
     const ends = series.map((sr) => { const i = sr.v.length - 1; return {p: sr.p, val: sr.v[i], yy: y(sr.v[i] ?? 0)}; }).sort((a, b) => a.yy - b.yy);
     ends.forEach((e, i) => { if (i > 0 && e.yy - ends[i - 1].yy < 13) e.yy = ends[i - 1].yy + 13; });
     ends.forEach((e) => { svg.append('circle').attr('cx', W - m.right + 8).attr('cy', e.yy).attr('r', 4).attr('fill', pColor(e.p)); svg.append('text').attr('x', W - m.right + 16).attr('y', e.yy + 4).attr('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text(`${e.p} ${mFmt(e.val)}`); });
-    const rule = svg.append('line').attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+    const rule = svg.append('line').attr('y1', m.top).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
     const t = tip(el);
-    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom).attr('fill', 'transparent')
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - 4).attr('fill', 'transparent')
       .on('pointermove', (e) => {
         const [px] = d3.pointer(e); const i = Math.max(0, Math.min(WEEKS - 1, Math.round(x.invert(px))));
         rule.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
         const b = el.getBoundingClientRect();
-        showTip(t, el, `týden do ${df(weekEnd(i))}`, series.map((sr) => [pColor(sr.p), `${sr.p}: ${mFmt(sr.v[i])}`]), e.clientX - b.left, e.clientY - b.top);
+        showTip(t, el, `týden do ${df(weekEnd(i))}`, series.map((sr, k) => [pColor(sr.p), `${sr.p}: ${mFmt(sr.v[i])}${mirror ? ` · ${nf.format(posts[k].v[i])} příspěvků` : ''}`]), e.clientX - b.left, e.clientY - b.top);
       })
       .on('pointerleave', () => { rule.attr('visibility', 'hidden'); t.hidden = true; });
-    tableView(el, 'st-trend', ['Týden do', ...series.map((sr) => sr.p)], Array.from({length: WEEKS}, (_, i) => [df(weekEnd(i)), ...series.map((sr) => mFmt(sr.v[i]))]));
+    tableView(el, big ? 'st-trend-m' : 'st-trend', ['Týden do', ...series.map((sr) => sr.p)], Array.from({length: WEEKS}, (_, i) => [df(weekEnd(i)), ...series.map((sr) => mFmt(sr.v[i]))]));
   });
 
   dash.draw('media-select', (sel) => {
