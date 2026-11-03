@@ -1,0 +1,12 @@
+{
+  "_napoveda": "Názvy stanic musí být stejné jako 'brand' vlastních účtů v youtube-napojeni/config.json a meta-napojeni/config.json. ayrshareProfily: název souboru profilu v data/raw (ayrshare_posts_<profil>.json) → stanice. stitky: text v popisku příspěvku → cíl nebo formát. dashboardDni: kolik dní příspěvků dostane výřez pro dashboard; dashboardMaxKB: největší povolená sada výřezu. Hodnoty DOPLNIT se ignorují.",
+  "stanice": ["DOPLNIT"],
+  "ayrshareProfily": {"DOPLNIT": "DOPLNIT"},
+  "cerstvostDni": 2,
+  "dashboardDni": 120,
+  "dashboardMaxKB": 5000,
+  "stitky": {
+    "goal": {"#objevovani": "discovery", "#pozornost": "attention", "#navstevnost": "traffic", "#registrace": "registration", "#komunita": "community", "#vernost": "loyalty"},
+    "format": {}
+  }
+}

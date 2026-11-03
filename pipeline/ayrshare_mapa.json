@@ -1,0 +1,64 @@
+{
+  "verified": false,
+  "_napoveda": "Kde v odpovědích Ayrshare leží jednotlivá pole. Každé pole je seznam tečkových cest, bere se první nalezená. Názvy zatím NEJSOU ověřené na skutečné odpovědi (dokumentace Ayrshare je neuvádí): po prvním skutečném stažení porovnej s data/raw/<datum>/ayrshare_*.json, oprav cesty, přidej odpověď jako fixture do tests/fixtures a teprve pak nastav verified na true. Dokud je false, kontrola dat s daty z Ayrshare nedá verdikt „připraveno“.",
+  "analyticsListKeys": ["analytics", "posts", "data"],
+  "history": {
+    "listKeys": ["history", "posts", "data"],
+    "id": ["id"],
+    "published": ["publishDate", "created", "scheduleDate"],
+    "title": ["post"],
+    "platformIds": ["postIds"],
+    "platformKey": "platform",
+    "nativeIdKey": "id"
+  },
+  "post": {
+    "facebook": {
+      "reach": ["analytics.impressionsUnique", "analytics.reach"],
+      "views": ["analytics.videoViews", "analytics.impressions"],
+      "likes": ["analytics.likeCount", "analytics.reactions.total"],
+      "comments": ["analytics.commentCount", "analytics.comments"],
+      "shares": ["analytics.shareCount", "analytics.shares"],
+      "saves": [],
+      "linkClicks": ["analytics.clicksUnique", "analytics.clicks"],
+      "mediaType": {"paths": ["analytics.mediaType"], "historyPaths": [], "values": {"photo": "photo", "video": "reel", "link": "link", "album": "carousel"}, "default": null}
+    },
+    "instagram": {
+      "reach": ["analytics.reachCount", "analytics.reach"],
+      "views": ["analytics.viewsCount", "analytics.playsCount", "analytics.views"],
+      "likes": ["analytics.likeCount", "analytics.likes"],
+      "comments": ["analytics.commentsCount", "analytics.comments"],
+      "shares": ["analytics.sharesCount", "analytics.shares"],
+      "saves": ["analytics.savedCount", "analytics.saved"],
+      "linkClicks": [],
+      "mediaType": {"paths": ["analytics.mediaProductType", "analytics.mediaType"], "historyPaths": [], "values": {"REELS": "reel", "VIDEO": "reel", "CAROUSEL_ALBUM": "carousel", "IMAGE": "photo", "FEED": "photo"}, "default": null}
+    },
+    "tiktok": {
+      "reach": [],
+      "views": ["analytics.videoViews", "analytics.viewCount", "analytics.views"],
+      "likes": ["analytics.likeCount", "analytics.likes"],
+      "comments": ["analytics.commentsCount", "analytics.commentCount", "analytics.comments"],
+      "shares": ["analytics.shareCount", "analytics.shares"],
+      "saves": ["analytics.favoriteCount", "analytics.saves"],
+      "linkClicks": [],
+      "durationS": ["analytics.duration", "analytics.videoDuration"],
+      "mediaType": {"paths": [], "historyPaths": [], "values": {}, "default": "reel"}
+    },
+    "youtube": {
+      "reach": [],
+      "views": ["analytics.views", "analytics.viewCount"],
+      "likes": ["analytics.likes", "analytics.likeCount"],
+      "comments": ["analytics.comments", "analytics.commentCount"],
+      "shares": ["analytics.shares"],
+      "saves": [],
+      "linkClicks": [],
+      "durationS": ["analytics.duration"],
+      "mediaType": {"paths": [], "historyPaths": [], "values": {}, "default": null}
+    }
+  },
+  "account": {
+    "facebook": {"followers": ["analytics.followersCount", "analytics.fanCount", "analytics.followers"]},
+    "instagram": {"followers": ["analytics.followersCount", "analytics.followers"]},
+    "tiktok": {"followers": ["analytics.followerCount", "analytics.followersCount"]},
+    "youtube": {"followers": ["analytics.subscriberCount", "analytics.subscribers"]}
+  }
+}

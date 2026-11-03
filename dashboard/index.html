@@ -16,7 +16,8 @@
   .rn-kpis-wrap { display: grid; gap: var(--cds-gap-sm); }
   .rn-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); }
   .rn-kpis > :last-child { grid-column: 1 / -1; }
-  @media (min-width: 52rem) { .rn-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } .rn-kpis > :last-child { grid-column: auto; } }
+  @media (min-width: 52rem) { .rn-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 90rem) { .rn-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); } .rn-kpis > :last-child { grid-column: auto; } }
 
   .rn-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
   .rn-filter { display: inline-flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -530,8 +531,8 @@
 <div class="rn-main">
   <header class="rn-head">
     <h1 class="rn-title" data-draw="wk-title" data-source="derived">Rádia na sítích</h1>
-    <p class="rn-lede">Posledních 7 dní, <b data-draw="k-scope" data-short="1" data-source="derived">celá síť stanic</b>: dosah <b data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti týdnu předtím) a míru interakce <b data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</b>. Napojeno je <b data-draw="k-connected" data-source="summary" data-field="connected">—</b> z <b data-draw="k-total" data-source="summary" data-field="total">—</b> účtů, <b data-draw="k-attention" data-source="summary" data-field="attention">—</b> potřebuje zásah.</p>
-    <span class="rn-sample">Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
+    <p class="rn-lede">Posledních 7 dní, <b data-draw="k-scope" data-short="1" data-source="derived">celá síť stanic</b>: součet dosahu příspěvků <b data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti týdnu předtím), zhlédnutí <b data-draw="kv" data-metric="views" data-scope="filter" data-source="derived">—</b> a interakce na dosah <b data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</b>. Napojeno je <b data-draw="k-connected" data-source="summary" data-field="connected">—</b> z <b data-draw="k-total" data-source="summary" data-field="total">—</b> účtů, <b data-draw="k-attention" data-source="summary" data-field="attention">—</b> potřebuje zásah.</p>
+    <span class="rn-sample" data-sample-note>Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
     <div class="rn-bar" role="group" aria-label="Aktuálnost dat a období">
       <span class="rn-upd">Poslední stažení dat: <b data-draw="upd" data-source="runs">—</b></span>
       <button type="button" class="rn-btn" data-reload>Načíst aktuální data</button>
@@ -550,9 +551,14 @@
   <p class="rn-hint"><span data-draw="k-scope" data-source="derived">Celá síť stanic, všechny sítě</span> · posledních 7 dní, organické příspěvky. Čísla se řídí filtrem stanice a sítí.</p>
   <div class="rn-kpis" aria-label="Klíčové ukazatele za poslední týden">
     <div class="rn-kpi">
-      <span class="rn-kpi-label">Dosah</span>
+      <span class="rn-kpi-label" title="Součet dosahů jednotlivých příspěvků na Facebooku a Instagramu. Jeden člověk se může započítat víckrát, nejde o počet lidí.">Dosah příspěvků (součet)</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</span>
       <span class="rn-kpi-delta"><b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> za týden</span>
+    </div>
+    <div class="rn-kpi">
+      <span class="rn-kpi-label" title="Součet zhlédnutí příspěvků bez údaje o dosahu (TikTok, YouTube). S dosahem se nesčítá.">Zhlédnutí</span>
+      <span class="rn-kpi-value" data-draw="kv" data-metric="views" data-scope="filter" data-source="derived">—</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="views" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Interakce</span>
@@ -563,6 +569,11 @@
       <span class="rn-kpi-label">Interakce na dosah</span>
       <span class="rn-kpi-value" data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</span>
       <span class="rn-kpi-delta"><b data-draw="kd" data-metric="er" data-scope="filter" data-source="derived">—</b> za týden</span>
+    </div>
+    <div class="rn-kpi">
+      <span class="rn-kpi-label">Interakce na zhlédnutí</span>
+      <span class="rn-kpi-value" data-draw="kv" data-metric="erViews" data-scope="filter" data-source="derived">—</span>
+      <span class="rn-kpi-delta"><b data-draw="kd" data-metric="erViews" data-scope="filter" data-source="derived">—</b> za týden</span>
     </div>
     <div class="rn-kpi">
       <span class="rn-kpi-label">Sledující</span>
@@ -609,18 +620,18 @@
   <section class="rn-panel" id="prehled" data-panel="prehled" role="tabpanel" aria-labelledby="tab-prehled">
     <div class="rn-summary" id="shrnuti">
       <h2 class="rn-h">Shrnutí týdne</h2>
-      <p class="rn-summary-text">Síť stanic oslovila <b data-draw="kv" data-metric="reach" data-scope="net" data-source="derived">—</b> lidí (<b data-draw="kd" data-metric="reach" data-scope="net" data-source="derived">—</b> proti týdnu předtím) s poměrem interakcí k dosahu <b data-draw="kv" data-metric="er" data-scope="net" data-source="derived">—</b>. Za posledních 7 dní bylo <b data-draw="sum-peers" data-pick="above" data-source="peers">—</b> příspěvků nad běžným rozmezím svých srovnatelných a <b data-draw="sum-peers" data-pick="below" data-source="peers">—</b> pod ním; nejvýrazněji <b data-draw="sum-peers" data-pick="best" data-source="peers">—</b>. Cíle na 4. čtvrtletí plní podle plánu <b data-draw="sum-goals" data-source="goalprog">—</b> stanic. K okamžitému řešení je <b data-draw="sum-urgent" data-source="signals">—</b> signálů, nejdůležitější: <b data-draw="sum-top" data-source="signals">—</b>.</p>
+      <p class="rn-summary-text">Součet dosahu příspěvků sítě stanic na Facebooku a Instagramu byl <b data-draw="kv" data-metric="reach" data-scope="net" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="net" data-source="derived">—</b> proti týdnu předtím; jde o součet dosahů, ne o počet lidí) s poměrem interakcí k dosahu <b data-draw="kv" data-metric="er" data-scope="net" data-source="derived">—</b>. Příspěvky na TikToku a YouTube měly <b data-draw="kv" data-metric="views" data-scope="net" data-source="derived">—</b> zhlédnutí (<b data-draw="kd" data-metric="views" data-scope="net" data-source="derived">—</b>) a interakce na zhlédnutí <b data-draw="kv" data-metric="erViews" data-scope="net" data-source="derived">—</b>. Za posledních 7 dní bylo <b data-draw="sum-peers" data-pick="above" data-source="peers">—</b> příspěvků nad běžným rozmezím svých srovnatelných a <b data-draw="sum-peers" data-pick="below" data-source="peers">—</b> pod ním; nejvýrazněji <b data-draw="sum-peers" data-pick="best" data-source="peers">—</b>. Cíle na 4. čtvrtletí plní podle plánu <b data-draw="sum-goals" data-source="goalprog">—</b> stanic. K okamžitému řešení je <b data-draw="sum-urgent" data-source="signals">—</b> signálů, nejdůležitější: <b data-draw="sum-top" data-source="signals">—</b>.</p>
       <p class="rn-note">Poskládáno automaticky z dat celé sítě, nezávisle na filtru. Podrobnosti najdete níže a v dalších záložkách.</p>
     </div>
 
     <div class="rn-card" id="trendy">
       <div class="rn-card-head">
         <div>
-          <h2 class="rn-h">Vývoj po sítích: <span data-draw="mm-name" data-source="derived">dosah</span></h2>
-          <p class="rn-note">Organické příspěvky, 12 týdnů po 7 dnech do <span data-draw="mm-to" data-source="derived">—</span>. Nahoře vybraný ukazatel, dole zrcadlově počet příspěvků. U TikToku a YouTube je dosah zhlédnutí. Stanici vyberete vlevo.</p>
+          <h2 class="rn-h">Vývoj po sítích: <span data-draw="mm-name" data-source="derived">dosah / zhlédnutí</span></h2>
+          <p class="rn-note">Organické příspěvky, 12 týdnů po 7 dnech do <span data-draw="mm-to" data-source="derived">—</span>. Nahoře vybraný ukazatel, dole zrcadlově počet příspěvků. U Facebooku a Instagramu jde o součet dosahu příspěvků, u TikToku a YouTube o zhlédnutí; obojí se nesčítá. Stanici vyberete vlevo.</p>
         </div>
         <div class="rn-toggle" role="group" aria-label="Ukazatel">
-          <button type="button" data-mm="reach" aria-pressed="true">Dosah</button>
+          <button type="button" data-mm="reach" aria-pressed="true">Dosah / zhlédnutí</button>
           <button type="button" data-mm="inter" aria-pressed="false">Interakce</button>
           <button type="button" data-mm="er" aria-pressed="false">Míra interakce</button>
           <button type="button" data-mm="posts" aria-pressed="false">Příspěvky</button>
@@ -633,7 +644,7 @@
       <div class="rn-card" id="zmeny">
         <div>
           <h2 class="rn-h">Změny: stanice × platformy</h2>
-          <p class="rn-note">Posledních 28 dní proti předchozím 28, u Celkem a Celá síť součet. Modře růst, červeně pokles, sytost podle velikosti změny. Políčka s méně než 3 příspěvky v jednom z období se nehodnotí. Týdenní pohyb najdete v Trendech výše. X a Threads zatím nemají data o příspěvcích. Kliknutím na řádek otevřete stanici.</p>
+          <p class="rn-note">Posledních 28 dní proti předchozím 28, u Celkem a Celá síť součet. Dosah (Facebook, Instagram) a zhlédnutí (TikTok, YouTube) se nesčítají, takže jejich společný součet i míra interakce přes obě jednotky ukazuje „—“. Modře růst, červeně pokles, sytost podle velikosti změny. Políčka s méně než 3 příspěvky v jednom z období se nehodnotí. Týdenní pohyb najdete v Trendech výše. X a Threads zatím nemají data o příspěvcích. Kliknutím na řádek otevřete stanici.</p>
         </div>
         <div class="rn-scroll">
           <div class="dash-skeleton" style="min-height: 12rem; position: relative" data-draw="mm-matrix" data-source="derived"></div>
@@ -687,7 +698,7 @@
           <p class="rn-note">Organické příspěvky vybrané stanice (nebo celé sítě), 12 týdnů po 7 dnech. Najetím myší uvidíte hodnoty v týdnu.</p>
         </div>
         <div class="rn-toggle" role="group" aria-label="Ukazatel">
-          <button type="button" data-mm="reach" aria-pressed="true">Dosah</button>
+          <button type="button" data-mm="reach" aria-pressed="true">Dosah / zhlédnutí</button>
           <button type="button" data-mm="inter" aria-pressed="false">Interakce</button>
           <button type="button" data-mm="er" aria-pressed="false">Míra interakce</button>
           <button type="button" data-mm="posts" aria-pressed="false">Příspěvky</button>
@@ -1224,22 +1235,31 @@
   dash.calc('netweekly', {
     inputs: ['derived', 'accounts', 'weekly'],
     title: 'Síť po týdnech',
-    description: 'Organické příspěvky ve 12 sedmidenních oknech končících posledním dnem v datech, stejně jako Master a Stanice. Dosah = dosah, u TikToku a YouTube zhlédnutí; interakce = lajky + komentáře + sdílení + uložení. Sledující = dnešní součet všech účtů stanic (i nenapojených, kde je číslo veřejné), zpětně přepočtený podle týdenních snímků stanic.',
+    description: 'Organické příspěvky ve 12 sedmidenních oknech končících posledním dnem v datech, stejně jako Master a Stanice. Dosah = součet dosahů jednotlivých příspěvků tam, kde síť dosah vrací (Facebook, Instagram); není to počet unikátních lidí. Zhlédnutí = součet zhlédnutí příspěvků bez dosahu (TikTok, YouTube); s dosahem se nesčítají. Interakce = lajky + komentáře + sdílení + uložení. Míra interakce podle dosahu a podle zhlédnutí se počítá zvlášť, jen z příspěvků se známými interakcemi. Sledující = dnešní součet všech účtů stanic (i nenapojených, kde je číslo veřejné), zpětně přepočtený podle týdenních snímků stanic.',
     fn: (derived, accounts, weekly) => {
       const WEEKS = 12;
+      const num = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
       const to = derived.reduce((m, r) => (r.published > m ? r.published : m), '');
       const toMs = Date.parse(to + 'T00:00:00Z');
-      const rows = Array.from({length: WEEKS}, (_, i) => ({week: new Date(toMs - 7 * (WEEKS - 1 - i) * 864e5).toISOString().slice(0, 10), reach: 0, engagements: 0, posts: 0, followers: null}));
+      if (!Number.isFinite(toMs)) return [];
+      const rows = Array.from({length: WEEKS}, (_, i) => ({week: new Date(toMs - 7 * (WEEKS - 1 - i) * 864e5).toISOString().slice(0, 10), reach: 0, views: 0, engagements: 0, engagementsReach: 0, reachEr: 0, engagementsViews: 0, viewsEr: 0, posts: 0, followers: null}));
       derived.forEach((r) => {
         if (r.paid) return;
         const w = Math.floor((toMs - Date.parse(r.published + 'T00:00:00Z')) / 864e5 / 7);
-        if (w < 0 || w >= WEEKS) return;
+        if (!(w >= 0 && w < WEEKS)) return;
         const c = rows[WEEKS - 1 - w];
-        c.reach += r.den || 0; c.engagements += (r.likes || 0) + (r.comments || 0) + (r.shares || 0) + (r.saves || 0); c.posts += 1;
+        const counts = [r.likes, r.comments, r.shares, r.saves].map(num);
+        const inter = counts.some((v) => v != null) ? counts.reduce((t, v) => t + (v || 0), 0) : null;
+        const den = num(r.den);
+        c.posts += 1;
+        if (inter != null) c.engagements += inter;
+        if (den == null) return;
+        if (r.denKind === 'reach') { c.reach += den; if (inter != null) { c.engagementsReach += inter; c.reachEr += den; } }
+        else { c.views += den; if (inter != null) { c.engagementsViews += inter; c.viewsEr += den; } }
       });
-      const now = accounts.filter((a) => a.status !== 'none').reduce((t, a) => t + (Number(a.followers) || 0), 0);
+      const now = accounts.filter((a) => a.status !== 'none').reduce((t, a) => t + (num(a.followers) || 0), 0);
       const byWeek = new Map();
-      weekly.forEach((w) => { const k = String(w.week).slice(0, 10); byWeek.set(k, (byWeek.get(k) || 0) + Number(w.followers)); });
+      weekly.forEach((w) => { const f = num(w.followers); if (f == null) return; const k = String(w.week).slice(0, 10); byWeek.set(k, (byWeek.get(k) || 0) + f); });
       const snaps = [...byWeek.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-WEEKS).map((e) => e[1]);
       const lastSnap = snaps[snaps.length - 1];
       snaps.forEach((v, i) => { rows[WEEKS - snaps.length + i].followers = lastSnap ? Math.round(now * v / lastSnap) : null; });
@@ -1250,14 +1270,18 @@
   dash.calc('kpi', {
     inputs: ['netweekly'],
     title: 'Ukazatele za poslední týden',
-    description: 'Posledních 7 dní a relativní změna proti předchozím 7 (organické příspěvky, viz Síť po týdnech); míra interakce = interakce ÷ dosah.',
+    description: 'Posledních 7 dní a změna proti předchozím 7 (organické příspěvky, viz Síť po týdnech). Míra interakce podle dosahu = interakce ÷ dosah, podle zhlédnutí = interakce ÷ zhlédnutí; u měr je změna v procentních bodech (deltaPp) i relativně (delta). Chybějící hodnota je null.',
     fn: (network) => {
       const w = [...network].sort((a, b) => String(a.week).localeCompare(String(b.week)));
+      if (w.length < 2) return [];
       const last = w[w.length - 1], prev = w[w.length - 2];
-      const get = (r, m) => m === 'er' ? Number(r.engagements) / Number(r.reach) : Number(r[m]);
-      return ['reach', 'engagements', 'er', 'followers', 'posts'].map((metric) => {
+      const num = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
+      const div = (a, b) => (a == null || b == null || !b ? null : a / b);
+      const get = (r, m) => m === 'er' ? div(num(r.engagementsReach), num(r.reachEr)) : m === 'erViews' ? div(num(r.engagementsViews), num(r.viewsEr)) : num(r[m]);
+      return ['reach', 'views', 'engagements', 'er', 'erViews', 'followers', 'posts'].map((metric) => {
         const value = get(last, metric), before = get(prev, metric);
-        return {metric, value, delta: value / before - 1};
+        const rate = metric === 'er' || metric === 'erViews';
+        return {metric, value, delta: value == null || !before ? null : value / before - 1, deltaPp: rate && value != null && before != null ? value - before : null};
       });
     },
   });
@@ -1267,7 +1291,9 @@
     title: 'Nejlepší čas na publikování',
     description: 'Dvouhodinové okno s nejvyšší průměrnou mírou interakce.',
     fn: (timing) => {
-      const best = timing.reduce((a, b) => (Number(b.er) > Number(a.er) ? b : a));
+      const rows = timing.filter((t) => t.er != null && t.er !== '' && Number.isFinite(Number(t.er)));
+      if (!rows.length) return [];
+      const best = rows.reduce((a, b) => (Number(b.er) > Number(a.er) ? b : a));
       return [{weekday: Number(best.weekday), hour: Number(best.hour), er: Number(best.er)}];
     },
   });
@@ -1277,14 +1303,15 @@
     title: 'Plnění cílů Q4',
     description: 'Postup = (sledující v posledním týdnu − stav na začátku) ÷ (cíl − stav na začátku); očekávaný postup = podíl uplynulých dní čtvrtletí k poslednímu týdnu v datech.',
     fn: (goals, weekly) => {
+      const num = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
       const lastWeek = weekly.map((w) => String(w.week).slice(0, 10)).sort().pop();
       return goals.map((g) => {
-        const row = weekly.find((w) => w.radio === g.radio && String(w.week).slice(0, 10) === lastWeek);
-        const current = row ? Number(row.followers) : null;
-        const s = new Date(g.startDate + 'T00:00:00Z'), e = new Date(g.deadline + 'T00:00:00Z'), n = new Date(lastWeek + 'T00:00:00Z');
-        const expected = Math.max(0, Math.min(1, (n - s) / (e - s)));
-        const progress = (current - Number(g.start)) / (Number(g.target) - Number(g.start));
-        return {radio: g.radio, current, target: Number(g.target), progress, expected, gap: Number(g.target) - current};
+        const row = lastWeek ? weekly.find((w) => w.radio === g.radio && String(w.week).slice(0, 10) === lastWeek) : null;
+        const current = row ? num(row.followers) : null, start = num(g.start), target = num(g.target);
+        const s = Date.parse(g.startDate + 'T00:00:00Z'), e = Date.parse(g.deadline + 'T00:00:00Z'), n = Date.parse(lastWeek + 'T00:00:00Z');
+        const expected = Number.isFinite(s) && Number.isFinite(e) && Number.isFinite(n) && e > s ? Math.max(0, Math.min(1, (n - s) / (e - s))) : null;
+        const progress = current != null && start != null && target != null && target !== start ? (current - start) / (target - start) : null;
+        return {radio: g.radio, current, target, progress, expected, gap: current != null && target != null ? target - current : null};
       });
     },
   });
@@ -1294,7 +1321,7 @@
     title: 'Odvozené metriky příspěvků',
     description: 'Sazby se počítají z dosahu, kde ho síť vrací (Instagram, Facebook), jinak ze zhlédnutí (TikTok, YouTube); jmenovatel je uložený u každého řádku. Primární výsledek podle cíle: objevování = dosah či zhlédnutí mimo sledující, pozornost = průměrná doba sledování u videa a míra uložení u fotky a carouselu, věrnost = podíl vracejících se diváků. Kde primární výsledek nelze změřit, srovnává se náhradně vysvětlující ukazatel (CTR u návštěvnosti a registrací, míra komentování u komunity). Chybějící hodnota je null s důvodem, nikdy 0.',
     fn: (content) => {
-      const n = (v) => (v == null || v === '' ? null : Number(v));
+      const n = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
       const div = (a, b) => (a == null || b == null || !b ? null : a / b);
       const VIDEO = ['reel', 'short', 'long'];
       return content.map((c) => {
@@ -1309,15 +1336,15 @@
         const r = {
           id: c.id, radio: c.radio, platform: p, mediaType: mt, goal: c.goal, format: c.format, show: c.show || null, moderator: c.moderator || null,
           published: String(c.published).slice(0, 10), title: c.title, paid: c.paid === true || c.paid === 'true', spend: n(c.spend),
-          durationS: dur, durBucket: !VIDEO.includes(mt) ? null : mt === 'long' ? (dur <= 600 ? 'do 10 min' : 'nad 10 min') : (dur <= 30 ? 'do 30 s' : dur <= 60 ? '31–60 s' : 'nad 60 s'),
+          durationS: dur, durBucket: !VIDEO.includes(mt) || dur == null ? null : mt === 'long' ? (dur <= 600 ? 'do 10 min' : 'nad 10 min') : (dur <= 30 ? 'do 30 s' : dur <= 60 ? '31–60 s' : 'nad 60 s'),
           reach, views, den, denKind, followersAtPub: n(c.followersAtPub), likes, comments, shares, saves,
           nonfollower: nfCount, nonfollowerShare: div(nfCount, den),
           shareRate: div(shares, den), saveRate: div(saves, den), commentRate: div(comments, den),
-          er: div((likes || 0) + (comments || 0) + (shares || 0) + (saves || 0), den),
+          er: [likes, comments, shares, saves].some((v) => v != null) ? div((likes || 0) + (comments || 0) + (shares || 0) + (saves || 0), den) : null,
           profileRate: div(n(c.profileVisits), reach), follows: n(c.follows),
           avd: n(c.avgWatchS), apv: div(n(c.avgWatchS), dur), hold, holdLabel,
           ctr: div(n(c.linkClicks), reach), linkClicks: n(c.linkClicks), returning: n(c.returningShare),
-          cpm: c.paid ? div(n(c.spend), den) * 1000 : null, cpc: c.paid ? div(n(c.spend), n(c.linkClicks)) : null,
+          cpm: c.paid && div(n(c.spend), den) != null ? div(n(c.spend), den) * 1000 : null, cpc: c.paid ? div(n(c.spend), n(c.linkClicks)) : null,
           prod: n(c.prodMinutes), ai: c.ai == null ? null : c.ai === true || c.ai === 'true', corrections: n(c.corrections), reactionMin: n(c.reactionMin),
           ytLag,
         };
@@ -1328,7 +1355,7 @@
         } else if (c.goal === 'attention') {
           if (VIDEO.includes(mt)) { primary = r.avd; benchKey = 'avd'; if (primary == null) primaryReason = ytLag ? 'data YouTube Analytics ještě nedorazila' : 'chybí doba sledování'; }
           else if (mt === 'photo' || mt === 'carousel') { primary = r.saveRate; benchKey = 'saveRate'; if (primary == null) primaryReason = `${p} uložení nevrací`; }
-          else primaryReason = 'u odkazu se pozornost neměří';
+          else primaryReason = 'u odkazu a textu se pozornost neměří';
         } else if (c.goal === 'loyalty') {
           primary = r.returning; benchKey = 'returning';
           if (primary == null) primaryReason = ytLag ? 'data YouTube Analytics ještě nedorazila' : `${p} nevrací vracející se diváky`;
@@ -1344,12 +1371,12 @@
   dash.calc('peers', {
     inputs: ['derived'],
     title: 'Srovnání se srovnatelnými příspěvky',
-    description: 'Pro každý příspěvek medián a rozmezí P25–P75 srovnávané hodnoty u příspěvků stejné stanice, platformy, typu média, cíle, délkového koše a organického či placeného režimu publikovaných v předchozích 90 dnech. Při N < 3 bez verdiktu; nad P75 = nad běžným rozmezím, pod P25 = pod ním. Ani N ≥ 3 neznamená prokázaný rozdíl. Index = hodnota ÷ medián.',
+    description: 'Pro každý příspěvek medián a rozmezí P25–P75 srovnávané hodnoty u příspěvků stejné stanice, platformy, typu média, formátu, cíle, délkového koše a organického či placeného režimu publikovaných v předchozích 90 dnech. Při N < 3 bez verdiktu; nad P75 = nad běžným rozmezím, pod P25 = pod ním. Ani N ≥ 3 neznamená prokázaný rozdíl. Index = hodnota ÷ medián. Omezení: hodnoty jsou z posledního stažení, ne ve stejném stáří od publikace (snímky 24 h, 7 a 30 dní zatím nejsou), takže čerstvé příspěvky mohou vycházet níž.',
     fn: (derived) => {
       const q = (s, p) => { const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
       const groups = new Map();
-      derived.filter((r) => r.bench != null).forEach((r) => {
-        const k = [r.radio, r.platform, r.mediaType, r.goal, r.durBucket, r.paid].join('|');
+      derived.filter((r) => r.bench != null && Number.isFinite(Number(r.bench))).forEach((r) => {
+        const k = [r.radio, r.platform, r.mediaType, r.format, r.goal, r.durBucket, r.paid].join('|');
         if (!groups.has(k)) groups.set(k, []);
         groups.get(k).push(r);
       });
@@ -1408,19 +1435,19 @@
       }
       const allWeeks = [...new Set(sentiment.map((s) => String(s.week).slice(0, 10)))].sort();
       const recent = allWeeks.slice(-2);
-      const negOf = (s) => Number(s.negative) / (Number(s.positive) + Number(s.neutral) + Number(s.negative));
+      const negOf = (s) => { const t = Number(s.positive) + Number(s.neutral) + Number(s.negative); return t > 0 ? Number(s.negative) / t : null; };
       const qv = (v, p) => { const i = (v.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return v[lo] + (v[hi] - v[lo]) * (i - lo); };
       [...new Set(sentiment.map((s) => s.radio))].forEach((radio) => {
         const rows = sentiment.filter((s) => s.radio === radio);
-        const hist = rows.filter((s) => !recent.includes(String(s.week).slice(0, 10))).map(negOf).sort((a, b) => a - b);
+        const hist = rows.filter((s) => !recent.includes(String(s.week).slice(0, 10))).map(negOf).filter((v) => v != null).sort((a, b) => a - b);
         if (hist.length < 4) return;
         const limit = qv(hist, 0.75) + 1.5 * (qv(hist, 0.75) - qv(hist, 0.25));
-        rows.filter((s) => recent.includes(String(s.week).slice(0, 10)) && negOf(s) > limit).forEach((s) => {
+        rows.filter((s) => recent.includes(String(s.week).slice(0, 10)) && negOf(s) != null && negOf(s) > limit).forEach((s) => {
           const d = new Date(String(s.week).slice(0, 10) + 'T00:00:00Z');
           out.push({id: `sent-${s.radio}-${s.week}`, severity: 'bad', radio: s.radio, platform: null, title: 'Skok negativních komentářů', text: `V týdnu do ${d.getUTCDate()}. ${d.getUTCMonth() + 1}. bylo ${(negOf(s) * 100).toFixed(0)} % komentářů negativních (${Number(s.negative).toLocaleString('cs-CZ')}), běžně u stanice ${(qv(hist, 0.5) * 100).toFixed(0)} %. Stojí za to projít, co se stalo.`});
         });
       });
-      response.filter((r) => Number(r.medianMinutes) > 240).forEach((r) => out.push({id: `resp-${r.radio}`, severity: 'warn', radio: r.radio, platform: null, title: 'Pomalé odpovědi na komentáře', text: `Nad interním SLA 4 h: medián doby do odpovědi je ${Math.floor(Number(r.medianMinutes) / 60)} h${Number(r.medianMinutes) % 60 ? ` ${Number(r.medianMinutes) % 60} min` : ''}, odpovídá se na ${Math.round(Number(r.answered30) / Number(r.comments30) * 100)} % komentářů.`}));
+      response.filter((r) => Number(r.medianMinutes) > 240).forEach((r) => out.push({id: `resp-${r.radio}`, severity: 'warn', radio: r.radio, platform: null, title: 'Pomalé odpovědi na komentáře', text: `Nad interním SLA 4 h: medián doby do odpovědi je ${Math.floor(Number(r.medianMinutes) / 60)} h${Number(r.medianMinutes) % 60 ? ` ${Number(r.medianMinutes) % 60} min` : ''}, odpovídá se na ${Number(r.comments30) > 0 ? Math.round(Number(r.answered30) / Number(r.comments30) * 100) + ' %' : 'N/A'} komentářů.`}));
       const pct = (v) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %`;
       const day = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return `${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`; };
       const big = (v) => Math.round(v).toLocaleString('cs-CZ');
@@ -1439,20 +1466,22 @@
       });
       const conn = accounts.filter((a) => a.status === 'connected');
       conn.filter((a) => Number(a.growth30) <= -0.01).forEach((a) => out.push({id: `down-${a.radio}-${a.platform}`, severity: 'warn', radio: a.radio, platform: a.platform, title: 'Sledující ubývají', text: `${pct(Number(a.growth30))} za posledních 30 dní.`}));
-      const top = conn.reduce((a, b) => (Number(b.growth30) > Number(a.growth30) ? b : a));
-      out.push({id: `top-${top.radio}-${top.platform}`, severity: 'good', radio: top.radio, platform: top.platform, title: 'Nejrychleji rostoucí účet', text: `${pct(Number(top.growth30))} sledujících za 30 dní.`});
+      const grow = conn.filter((a) => a.growth30 != null && a.growth30 !== '' && Number.isFinite(Number(a.growth30)));
+      const top = grow.length ? grow.reduce((a, b) => (Number(b.growth30) > Number(a.growth30) ? b : a)) : null;
+      if (top) out.push({id: `top-${top.radio}-${top.platform}`, severity: 'good', radio: top.radio, platform: top.platform, title: 'Nejrychleji rostoucí účet', text: `${pct(Number(top.growth30))} sledujících za 30 dní.`});
       const w = [...network].sort((a, b) => String(a.week).localeCompare(String(b.week)));
-      const changes = w.slice(1).map((r, i) => Number(r.reach) / Number(w[i].reach) - 1);
-      const ch = changes[changes.length - 1];
-      const usual = changes.slice(0, -1).map(Math.abs).sort((a, b) => a - b);
+      const changes = w.slice(1).map((r, i) => (Number(w[i].reach) > 0 && Number.isFinite(Number(r.reach)) ? Number(r.reach) / Number(w[i].reach) - 1 : null));
+      const ch = changes.length ? changes[changes.length - 1] : null;
+      const usual = changes.slice(0, -1).filter((v) => v != null).map(Math.abs).sort((a, b) => a - b);
       const typical = usual.length ? qv(usual, 0.5) : null;
-      if (typical != null && usual.length >= 4 && Math.abs(ch) > 2 * typical) out.push({id: 'reach', severity: ch > 0 ? 'good' : 'warn', radio: null, platform: null, title: `Dosah sítě ${ch > 0 ? 'vzrostl' : 'klesl'} o ${pct(Math.abs(ch)).replace('+', '')}`, text: `Běžný týdenní výkyv je kolem ${pct(typical).replace('+', '')}, tahle změna je víc než dvojnásobná.`});
+      if (ch != null && typical != null && usual.length >= 4 && Math.abs(ch) > 2 * typical) out.push({id: 'reach', severity: ch > 0 ? 'good' : 'warn', radio: null, platform: null, title: `Součet dosahu příspěvků ${ch > 0 ? 'vzrostl' : 'klesl'} o ${pct(Math.abs(ch)).replace('+', '')}`, text: `Běžný týdenní výkyv je kolem ${pct(typical).replace('+', '')}, tahle změna je víc než dvojnásobná.`});
       const lastPub = derived.reduce((m, r) => (r.published > m ? r.published : m), '');
-      const weekAgo = new Date(new Date(lastPub + 'T00:00:00Z').getTime() - 7 * 864e5).toISOString().slice(0, 10);
+      const lastMs = Date.parse(lastPub + 'T00:00:00Z');
+      const weekAgo = Number.isFinite(lastMs) ? new Date(lastMs - 7 * 864e5).toISOString().slice(0, 10) : '9999';
       const pmap = new Map(peers.map((p) => [p.id, p]));
       const best = derived.filter((r) => r.published > weekAgo && !r.paid && pmap.has(r.id) && pmap.get(r.id).N >= 5 && pmap.get(r.id).index != null)
         .reduce((a, b) => (!a || pmap.get(b.id).index > pmap.get(a.id).index ? b : a), null);
-      const MTL = {photo: 'fotka', carousel: 'carousel', reel: 'krátké video', short: 'Short', long: 'dlouhé video', link: 'odkaz'};
+      const MTL = {photo: 'fotka', carousel: 'carousel', reel: 'krátké video', short: 'Short', long: 'dlouhé video', link: 'odkaz', text: 'text'};
       if (best) out.push({id: `peer-${best.id}`, severity: 'good', radio: best.radio, platform: best.platform, title: 'Nejvýš nad svým mediánem', text: `„${best.title}“ (${MTL[best.mediaType]}): ${pmap.get(best.id).index.toFixed(1).replace('.', ',')}× medián ${pmap.get(best.id).N} srovnatelných příspěvků. Námět na opakování, ne důkaz příčiny.`});
       sources.filter((x) => x.status !== 'planned' && x.lastComplete && x.lastComplete < lastPub).forEach((x) => {
         const d = new Date(String(x.lastComplete) + 'T00:00:00Z');
@@ -1467,10 +1496,13 @@
     inputs: ['accounts', 'competitors'],
     title: 'Značky podle platforem',
     description: 'Napojené účty vašich stanic spojené s čísly konkurence; u vašich stanic příspěvky za týden = příspěvky za 30 dní ÷ 30 × 7.',
-    fn: (accounts, competitors) => [
-      ...accounts.filter((a) => a.status === 'connected').map((a) => ({brand: a.radio, own: true, platform: a.platform, followers: Number(a.followers), growth30: Number(a.growth30), er: Number(a.er), postsWeek: Number(a.posts30) / 30 * 7})),
-      ...competitors.map((c) => ({brand: c.brand, own: false, platform: c.platform, followers: Number(c.followers), growth30: Number(c.growth30), er: Number(c.er), postsWeek: Number(c.postsWeek)})),
-    ],
+    fn: (accounts, competitors) => {
+      const num = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
+      return [
+        ...accounts.filter((a) => a.status === 'connected').map((a) => ({brand: a.radio, own: true, platform: a.platform, followers: num(a.followers), growth30: num(a.growth30), er: num(a.er), postsWeek: num(a.posts30) == null ? null : num(a.posts30) / 30 * 7})),
+        ...competitors.map((c) => ({brand: c.brand, own: false, platform: c.platform, followers: num(c.followers), growth30: num(c.growth30), er: num(c.er), postsWeek: num(c.postsWeek)})),
+      ];
+    },
   });
 
   dash.calc('benchinsights', {
@@ -1482,10 +1514,9 @@
       const plats = [...new Set(bench.map((b) => b.platform))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
       return plats.map((platform) => {
         const rows = bench.filter((b) => b.platform === platform);
-        const lead = rows.reduce((a, b) => (b.followers > a.followers ? b : a));
-        const top = rows.reduce((a, b) => (b.er > a.er ? b : a));
-        const own = rows.filter((r) => r.own).reduce((a, b) => (!a || b.er > a.er ? b : a), null);
-        return {platform, leader: lead.brand, leaderOwn: lead.own, leaderFollowers: lead.followers, topEr: top.brand, topErOwn: top.own, topErValue: top.er, bestOwn: own ? own.brand : null, bestOwnEr: own ? own.er : null};
+        const max = (list, k) => list.filter((r) => r[k] != null).reduce((a, b) => (!a || b[k] > a[k] ? b : a), null);
+        const lead = max(rows, 'followers'), top = max(rows, 'er'), own = max(rows.filter((r) => r.own), 'er');
+        return {platform, leader: lead ? lead.brand : null, leaderOwn: lead ? lead.own : null, leaderFollowers: lead ? lead.followers : null, topEr: top ? top.brand : null, topErOwn: top ? top.own : null, topErValue: top ? top.er : null, bestOwn: own ? own.brand : null, bestOwnEr: own ? own.er : null};
       });
     },
   });
@@ -1494,10 +1525,14 @@
     inputs: ['boosts'],
     title: 'Efektivita propagace',
     description: 'Pro každý propagovaný příspěvek: cena za 1 000 oslovených = výdaje ÷ placený dosah × 1 000, cena za interakci = výdaje ÷ interakce, cena za proklik = výdaje ÷ prokliky.',
-    fn: (boosts) => boosts.map((b) => {
-      const spend = Number(b.spend), paid = Number(b.paidReach), eng = Number(b.engagements), clicks = Number(b.clicks);
-      return {id: b.id, radio: b.radio, platform: b.platform, title: b.title, start: b.start, spend, paidReach: paid, organicReach: Number(b.organicReach), engagements: eng, clicks, cpm: spend / paid * 1000, cpe: spend / eng, cpc: spend / clicks};
-    }),
+    fn: (boosts) => {
+      const num = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
+      const div = (a, b) => (a == null || b == null || !b ? null : a / b);
+      return boosts.map((b) => {
+        const spend = num(b.spend), paid = num(b.paidReach), eng = num(b.engagements), clicks = num(b.clicks);
+        return {id: b.id, radio: b.radio, platform: b.platform, title: b.title, start: b.start, spend, paidReach: paid, organicReach: num(b.organicReach), engagements: eng, clicks, cpm: div(spend, paid) == null ? null : div(spend, paid) * 1000, cpe: div(spend, eng), cpc: div(spend, clicks)};
+      });
+    },
   });
 
   dash.calc('sov', {
@@ -1509,7 +1544,7 @@
       mentions.forEach((d) => { const w = String(d.week).slice(0, 10); totals.set(w, (totals.get(w) || 0) + Number(d.mentions)); });
       return mentions.map((d) => {
         const week = String(d.week).slice(0, 10);
-        return {week, brand: d.brand, own: d.own === true || d.own === 'true', mentions: Number(d.mentions), total: totals.get(week), share: Number(d.mentions) / totals.get(week)};
+        return {week, brand: d.brand, own: d.own === true || d.own === 'true', mentions: Number(d.mentions), total: totals.get(week), share: totals.get(week) > 0 ? Number(d.mentions) / totals.get(week) : null};
       });
     },
   });
@@ -1520,14 +1555,16 @@
     description: 'Zmínky v posledním týdnu, změna proti průměru čtyř předchozích týdnů a podíl negativních zmínek.',
     fn: (mentions) => {
       const weeks = [...new Set(mentions.map((d) => String(d.week).slice(0, 10)))].sort();
+      if (!weeks.length) return [];
       const last = weeks[weeks.length - 1], prev = weeks.slice(-5, -1);
       return [...new Set(mentions.map((d) => d.brand))].map((brand) => {
         const v = mentions.filter((d) => d.brand === brand);
         const cur = v.find((d) => String(d.week).slice(0, 10) === last);
         const before = v.filter((d) => prev.includes(String(d.week).slice(0, 10)));
-        const avg = before.reduce((t, d) => t + Number(d.mentions), 0) / before.length;
-        return {brand, own: cur.own === true || cur.own === 'true', mentions: Number(cur.mentions), change: Number(cur.mentions) / avg - 1, negShare: Number(cur.negative) / Number(cur.mentions)};
-      }).sort((a, b) => b.mentions - a.mentions);
+        const avg = before.length ? before.reduce((t, d) => t + Number(d.mentions), 0) / before.length : null;
+        const m = cur ? Number(cur.mentions) : null;
+        return {brand, own: v.some((d) => d.own === true || d.own === 'true'), mentions: m, change: m != null && avg ? m / avg - 1 : null, negShare: m ? Number(cur.negative) / m : null};
+      }).sort((a, b) => (b.mentions ?? -1) - (a.mentions ?? -1));
     },
   });
 
@@ -1535,7 +1572,7 @@
     inputs: ['hashtags'],
     title: 'Rostoucí hashtagy',
     description: 'Růst = použití za poslední týden ÷ použití za týden předtím − 1.',
-    fn: (hashtags) => hashtags.map((h) => ({tag: h.tag, topic: h.topic, uses: Number(h.uses), prev: Number(h.prev), growth: Number(h.uses) / Number(h.prev) - 1, usedBy: Array.isArray(h.usedBy) ? h.usedBy : typeof h.usedBy === 'string' && h.usedBy.trim() ? (h.usedBy.trim().startsWith('[') ? JSON.parse(h.usedBy) : h.usedBy.split(/\s*[,;|]\s*/)) : []})).sort((a, b) => b.growth - a.growth),
+    fn: (hashtags) => hashtags.map((h) => ({tag: h.tag, topic: h.topic, uses: Number(h.uses), prev: Number(h.prev), growth: Number(h.prev) > 0 ? Number(h.uses) / Number(h.prev) - 1 : null, usedBy: Array.isArray(h.usedBy) ? h.usedBy : typeof h.usedBy === 'string' && h.usedBy.trim() ? (h.usedBy.trim().startsWith('[') ? JSON.parse(h.usedBy) : h.usedBy.split(/\s*[,;|]\s*/)) : []})).sort((a, b) => b.growth - a.growth),
   });
 
   const nf = new Intl.NumberFormat('cs-CZ');
@@ -1618,7 +1655,7 @@
   document.querySelectorAll('[data-close-detail]').forEach((b) => b.addEventListener('click', () => dash.setParams({account: null})));
 
   // Media type and goal (v8.1 metric selection)
-  const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Krátké video', short: 'Short', long: 'Dlouhé video', link: 'Odkaz'};
+  const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Krátké video', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const MT_ORDER = Object.keys(MT);
   const VIDEO_MT = ['reel', 'short', 'long'];
   const GOAL = {discovery: 'Objevování', attention: 'Pozornost', traffic: 'Návštěvnost', registration: 'Registrace', community: 'Komunita', loyalty: 'Věrnost'};
@@ -1684,13 +1721,13 @@
     cpreg: ['Cena registrace', 'CRM a náklady (Fáze 3)', 'CRM, Fáze 3'],
     contributors: ['Vracející se přispěvatelé', 'chybí ID autorů komentářů (Fáze 2)', 'ID autorů, Fáze 2'],
     sentiment: ['Sentiment příspěvku', 'po příspěvcích zatím není; souhrn v záložce Komunita', 'viz Komunita'],
-    noattention: ['Pozornost', 'u odkazu se pozornost neměří', 'u odkazu se neměří'],
+    noattention: ['Pozornost', 'u odkazu a textu se pozornost neměří', 'u odkazu a textu se neměří'],
   };
   const goalSpec = (goal, mt) => {
     if (goal === 'discovery') return {primary: 'nonfollower', explain: ['nonfollowerShare', 'shareRate'], guards: ['cpm', 'region']};
     if (goal === 'attention') {
       if (VIDEO_MT.includes(mt)) return {primary: 'avd', explain: ['hold', 'apv'], guards: ['durationS', 'den']};
-      if (mt === 'link') return {primary: 'noattention', explain: ['shareRate', 'commentRate'], guards: ['den', 'cpm']};
+      if (mt === 'link' || mt === 'text') return {primary: 'noattention', explain: ['shareRate', 'commentRate'], guards: ['den', 'cpm']};
       return {primary: 'saveRate', explain: ['profileRate', 'shareRate'], guards: ['dwell', 'den']};
     }
     if (goal === 'traffic') return {primary: 'sessions', explain: ['ctr', 'delivery'], guards: ['utm', 'cpc']};
@@ -1741,6 +1778,13 @@
     const pr = params();
     const hist = !!asOf();
     document.querySelectorAll('[data-hist-note]').forEach((e) => { e.hidden = !hist; });
+    // Skutečné zdroje mají v sadě sources příznak real (zapisuje ho pipeline/normalize.py)
+    const src = dash.data('sources'), real = src.status === 'ok' ? src.data.filter((r) => r.real) : [];
+    document.querySelectorAll('[data-sample-note]').forEach((e) => {
+      e.textContent = real.length
+        ? `Skutečná data: ${real.map((r) => r.label).join(', ')}. Záložky, ke kterým zdroj zatím není, ukazují ukázková data.`
+        : 'Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.';
+    });
     document.querySelectorAll('[data-asof-latest]').forEach((b) => b.setAttribute('aria-pressed', String(!hist)));
     if (reloading && !['runs', 'content', 'accounts'].some((id) => dash.data(id).refreshing)) {
       reloading = false;
@@ -1845,7 +1889,7 @@
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { openTab(b.dataset.tab); dash.setLink(b.dataset.tab); }));
 
   // Headline figures
-  const KFMT = {reach: cf.format, engagements: cf.format, er: pf.format, followers: cf.format, posts: nf.format};
+  const KFMT = {reach: cf.format, views: cf.format, engagements: cf.format, er: pf.format, erViews: pf.format, followers: cf.format, posts: nf.format};
   const kpiRow = (m) => { const s = dash.data('kpi'); return s.status === 'ok' ? s.data.find((r) => r.metric === m) : null; };
   dash.draw('kv', (el) => {
     const m = el.dataset.metric, r = el.dataset.scope ? kpiScoped(m, el.dataset.scope === 'net') : kpiRow(m);
@@ -1854,7 +1898,7 @@
   dash.draw('kd', (el) => {
     const r = el.dataset.scope ? kpiScoped(el.dataset.metric, el.dataset.scope === 'net') : kpiRow(el.dataset.metric);
     if (!r || r.delta == null) { el.textContent = '—'; el.style.color = ''; return; }
-    el.textContent = el.dataset.scope && el.dataset.metric === 'er' ? dFmt(r.delta, 'er') : sf.format(r.delta);
+    el.textContent = el.dataset.scope && isRate(el.dataset.metric) ? dFmt(r.delta, 'er') : sf.format(r.delta);
     el.style.color = Math.abs(r.delta) < 0.0005 ? '' : r.delta > 0 ? 'var(--color-ok)' : 'var(--color-bad)';
   });
   const sumFig = (name, field) => dash.draw(name, (el) => {
@@ -2940,7 +2984,7 @@
   }));
 
   // Master a Stanice: týdenní trendy organických příspěvků po stanicích a platformách
-  const MM = {reach: 'Dosah', inter: 'Interakce', er: 'Míra interakce', posts: 'Příspěvky'};
+  const MM = {reach: 'Dosah / zhlédnutí', inter: 'Interakce', er: 'Míra interakce', posts: 'Příspěvky'};
   let mMetric = 'reach';
   const MM_DRAWS = ['mm-name', 'mm-matrix', 'mm-movers', 'st-plats', 'st-trend'];
   document.querySelectorAll('[data-mm]').forEach((b) => b.addEventListener('click', () => {
@@ -2959,37 +3003,65 @@
   }));
 
   const WEEKS = 12;
-  let wkCache = {src: null};
-  const weekly12 = () => {
+  // Buňka týdne drží dosah (FB, IG) a zhlédnutí (TikTok, YouTube) zvlášť: součet dosahů příspěvků není počet lidí a se zhlédnutími se nesčítá.
+  // Míra interakce se počítá jen z příspěvků se známými interakcemi, zvlášť pro každý jmenovatel.
+  const CELL0 = () => ({reach: 0, rN: 0, views: 0, vN: 0, inter: 0, erNR: 0, erDR: 0, erNV: 0, erDV: 0, posts: 0});
+  const addCell = (t, c) => { Object.keys(t).forEach((k) => { t[k] += c[k]; }); return t; };
+  // Filtr typu média se uplatní před sečtením; mt = null je celá síť bez filtru (souhrn „nezávislé na filtru“).
+  let wkCache = {src: null}, wkByMt = new Map();
+  const weekly12 = (mt = mediaSel()) => {
     const s = dash.data('derived');
     if (s.status !== 'ok') return null;
-    const to = lastDay();
-    if (wkCache.src === s.data && wkCache.to === to) return wkCache;
-    const toMs = Date.parse(to + 'T00:00:00Z'), map = new Map(), plats = new Set();
+    const to = lastDay(), toMs = Date.parse(to + 'T00:00:00Z');
+    if (!to || !Number.isFinite(toMs)) return null;
+    const key = (mt || '') + '|' + to;
+    if (wkByMt.src !== s.data) wkByMt = Object.assign(new Map(), {src: s.data});
+    if (wkByMt.has(key)) return (wkCache = wkByMt.get(key));
+    const map = new Map(), plats = new Set(), cnt = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
     s.data.forEach((r) => {
-      if (r.paid) return;
+      if (r.paid || (mt && r.mediaType !== mt)) return;
       const w = Math.floor((toMs - Date.parse(r.published + 'T00:00:00Z')) / 864e5 / 7);
-      if (w < 0 || w >= WEEKS) return;
+      if (!(w >= 0 && w < WEEKS)) return;
       const k = r.radio + '|' + r.platform;
       let a = map.get(k);
-      if (!a) { a = Array.from({length: WEEKS}, () => ({reach: 0, inter: 0, posts: 0})); map.set(k, a); }
-      const c = a[WEEKS - 1 - w];
-      c.reach += r.den || 0; c.inter += (r.likes || 0) + (r.comments || 0) + (r.shares || 0) + (r.saves || 0); c.posts += 1;
+      if (!a) { a = Array.from({length: WEEKS}, CELL0); map.set(k, a); }
+      const c = a[WEEKS - 1 - w], counts = [r.likes, r.comments, r.shares, r.saves].map(cnt), den = cnt(r.den);
+      const inter = counts.some((v) => v != null) ? counts.reduce((t, v) => t + (v || 0), 0) : null;
+      c.posts += 1;
+      if (inter != null) c.inter += inter;
+      if (den != null && r.denKind === 'reach') { c.reach += den; c.rN += 1; if (inter != null) { c.erNR += inter; c.erDR += den; } }
+      else if (den != null) { c.views += den; c.vN += 1; if (inter != null) { c.erNV += inter; c.erDV += den; } }
       plats.add(r.platform);
     });
-    wkCache = {src: s.data, to, map, plats: PLATFORMS.filter((p) => plats.has(p))};
+    wkCache = {src: s.data, to, mt: mt || null, map, plats: PLATFORMS.filter((p) => plats.has(p))};
+    wkByMt.set(key, wkCache);
     return wkCache;
   };
   const weekEnd = (i) => daysBefore(wkCache.to, 7 * (WEEKS - 1 - i));
-  const sumWeeks = (arrs) => Array.from({length: WEEKS}, (_, i) => arrs.reduce((t, a) => (a ? {reach: t.reach + a[i].reach, inter: t.inter + a[i].inter, posts: t.posts + a[i].posts} : t), {reach: 0, inter: 0, posts: 0}));
-  const wkOf = (radios, plats) => { const w = weekly12(); return w ? sumWeeks(radios.flatMap((r) => plats.map((p) => w.map.get(r + '|' + p)))) : null; };
-  const span = (a, from, to) => a.slice(from, to).reduce((t, c) => ({reach: t.reach + c.reach, inter: t.inter + c.inter, posts: t.posts + c.posts}), {reach: 0, inter: 0, posts: 0});
-  const mOf = (c, m = mMetric) => (!c ? null : m === 'er' ? (c.reach ? c.inter / c.reach : null) : c[m]);
-  const mDelta = (cur, prev, m = mMetric) => (cur == null || prev == null ? null : m === 'er' ? cur - prev : prev ? cur / prev - 1 : null);
-  const mFmt = (v, m = mMetric) => (v == null ? '—' : m === 'er' ? pf.format(v) : m === 'posts' ? nf.format(v) : cf.format(v));
-  const dFmt = (d, m = mMetric) => (d == null ? '—' : m === 'er' ? `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d * 100).toFixed(1).replace('.', ',')} p. b.` : sf.format(d));
+  const sumWeeks = (arrs) => Array.from({length: WEEKS}, (_, i) => arrs.reduce((t, a) => (a ? addCell(t, a[i]) : t), CELL0()));
+  const wkOf = (radios, plats, mt) => { const w = mt === undefined ? weekly12() : weekly12(mt); return w ? sumWeeks(radios.flatMap((r) => plats.map((p) => w.map.get(r + '|' + p)))) : null; };
+  const span = (a, from, to) => a.slice(from, to).reduce(addCell, CELL0());
+  const isRate = (m) => m === 'er' || m === 'erReach' || m === 'erViews';
+  // Dosah a zhlédnutí v jedné buňce (např. „Celkem“ přes Instagram a TikTok) se nesčítají: hodnota je N/A.
+  const mixedDen = (c) => !!c && c.rN > 0 && c.vN > 0;
+  const mOf = (c, m = mMetric) => {
+    if (!c) return null;
+    const rate = (n, d) => (d ? n / d : null);
+    switch (m) {
+      case 'reach': return mixedDen(c) ? null : c.rN ? c.reach : c.vN ? c.views : 0;
+      case 'er': return mixedDen(c) ? null : c.rN ? rate(c.erNR, c.erDR) : rate(c.erNV, c.erDV);
+      case 'reachSum': return c.rN ? c.reach : null;
+      case 'views': return c.vN ? c.views : null;
+      case 'erReach': return rate(c.erNR, c.erDR);
+      case 'erViews': return rate(c.erNV, c.erDV);
+      default: return c[m];
+    }
+  };
+  const mDelta = (cur, prev, m = mMetric) => (cur == null || prev == null ? null : isRate(m) ? cur - prev : prev ? cur / prev - 1 : null);
+  const mFmt = (v, m = mMetric) => (v == null ? '—' : isRate(m) ? pf.format(v) : m === 'posts' ? nf.format(v) : cf.format(v));
+  const dFmt = (d, m = mMetric) => (d == null ? '—' : isRate(m) ? `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d * 100).toFixed(1).replace('.', ',')} p. b.` : sf.format(d));
   const dTone = (d) => (d == null || Math.abs(d) < 1e-9 ? '' : d > 0 ? 'rn-up' : 'rn-down');
-  const dStrength = (d, m = mMetric) => Math.min(1, Math.abs(d) / (m === 'er' ? 0.01 : 0.5));
+  const dStrength = (d, m = mMetric) => Math.min(1, Math.abs(d) / (isRate(m) ? 0.01 : 0.5));
   const radiosAll = () => { const s = dash.data('accounts'); return [...new Set((s.status === 'ok' ? s.data : derivedAll()).map((r) => r.radio))]; };
   const mPlats = () => (weekly12()?.plats || []).filter(platOn);
   const spark = (vals, color, H = 34) => {
@@ -3008,7 +3080,7 @@
   function kpiScoped(m, net) {
     try {
       if (dash.data('derived').status !== 'ok') return null;
-      const radios = !net && station() ? [station()] : radiosAll(), plats = net ? (weekly12()?.plats || []) : mPlats(), pOn = net ? () => true : platOn;
+      const radios = !net && station() ? [station()] : radiosAll(), plats = net ? (weekly12(null)?.plats || []) : mPlats(), pOn = net ? () => true : platOn;
       let series;
       if (m === 'followers') {
         const wk = dash.data('weekly'), acc = dash.data('accounts');
@@ -3025,10 +3097,15 @@
         })}));
       } else {
         if (!plats.length) return null;
-        series = wkOf(radios, plats).map((c, i) => ({week: weekEnd(i), v: m === 'er' ? (c.reach ? c.inter / c.reach : null) : m === 'engagements' ? c.inter : c[m]}));
+        const mm = {reach: 'reachSum', views: 'views', er: 'erReach', erViews: 'erViews', engagements: 'inter', posts: 'posts'}[m];
+        const a = mm && wkOf(radios, plats, net ? null : undefined);
+        if (!a) return null;
+        series = a.map((c, i) => ({week: weekEnd(i), v: mOf(c, mm)}));
       }
-      const v = series[series.length - 1].v, p = series[series.length - 2].v;
-      return {value: v, delta: v == null || p == null ? null : m === 'er' ? v - p : p ? v / p - 1 : null, series};
+      if (!series.length) return null;
+      // S jediným týdnem historie je hodnota známá, změna proti předchozímu týdnu ne
+      const v = series[series.length - 1].v, p = series.length > 1 ? series[series.length - 2].v : null;
+      return {value: v, delta: v == null || p == null ? null : isRate(m) ? v - p : p ? v / p - 1 : null, series};
     } catch (e) { return null; }
   }
   dash.draw('k-scope', (el) => {
@@ -3092,7 +3169,7 @@
       const cur = mOf(c), prev = mOf(p), d = mDelta(cur, prev);
       if (d != null && Math.abs(d) > 1e-9) td.style.background = mix(d > 0 ? 'var(--rn-div-pos)' : 'var(--rn-div-neg)', 10 + dStrength(d) * 40);
       td.append(el$('b', null, mFmt(cur)), el$('span', null, dFmt(d)));
-      td.title = `${label}: ${MM[mMetric].toLowerCase()} ${mFmt(cur)} za 28 dní (předchozích 28 dní ${mFmt(prev)}), příspěvků ${c.posts}`;
+      td.title = (mMetric === 'reach' || mMetric === 'er') && mixedDen(c) ? `${label}: dosah a zhlédnutí jsou různé jednotky, proto se nesčítají` : `${label}: ${MM[mMetric].toLowerCase()} ${mFmt(cur)} za 28 dní (předchozích 28 dní ${mFmt(prev)}), příspěvků ${c.posts}`;
     };
     [...radios, null].forEach((r) => {
       const tr = tb.insertRow();
@@ -3160,9 +3237,11 @@
     const figs = el$('div', 'rn-stfigs');
     figs.append(
       fig('Sledující', cf.format(fol)),
-      fig('Dosah', mFmt(mOf(c, 'reach'), 'reach'), mDelta(mOf(c, 'reach'), mOf(p, 'reach'), 'reach'), 'reach'),
+      fig('Dosah příspěvků (součet)', mFmt(mOf(c, 'reachSum'), 'reachSum'), mDelta(mOf(c, 'reachSum'), mOf(p, 'reachSum'), 'reachSum')),
+      fig('Zhlédnutí', mFmt(mOf(c, 'views'), 'views'), mDelta(mOf(c, 'views'), mOf(p, 'views'), 'views')),
       fig('Interakce', mFmt(mOf(c, 'inter'), 'inter'), mDelta(mOf(c, 'inter'), mOf(p, 'inter'), 'inter')),
-      fig('Míra interakce', mFmt(mOf(c, 'er'), 'er'), undefined),
+      fig('Interakce na dosah', mFmt(mOf(c, 'erReach'), 'erReach'), undefined),
+      fig('Interakce na zhlédnutí', mFmt(mOf(c, 'erViews'), 'erViews'), undefined),
       fig('Příspěvky', nf.format(c.posts), mDelta(c.posts, p.posts, 'posts')),
     );
     wrap.append(title, figs);
