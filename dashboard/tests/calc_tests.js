@@ -131,13 +131,64 @@ test('insights: málo dat nedává žádné postřehy, jen větu', () => {
   ok(m.insights.headline.indexOf('2 příspěvků') > 0);
 });
 
-// 8. Celá stránka nad ukázkovými daty
+// 8. Účty, upozornění a výpis příspěvků
+test('cadence: ztichlý účet podle obvyklé mezery, nejméně 3 dny', () => {
+  const daily = ['2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'].map((d) => prep(post({published: d})));
+  const c = cadence(daily, '2026-11-01');
+  eq(c.gap, 1); eq(c.silentDays, 9); eq(c.silent, true);
+  eq(cadence(daily, '2026-10-24').silent, false, '1 den ticha není ztichnutí');
+  const weekly = ['2026-10-04', '2026-10-11', '2026-10-18', '2026-10-25'].map((d) => prep(post({published: d})));
+  eq(cadence(weekly, '2026-11-01').silent, false, 'týdenní rytmus, týden ticha je normální');
+  eq(cadence([], '2026-11-01').silentDays, null);
+});
+test('accountTable: řádek na účet a síť, řazení podle zvoleného sloupce', () => {
+  const rs = many(3, {account: 'A1', likes: 50}).concat(many(5, {account: 'A2', likes: 1}), many(2, {account: 'A1', platform: 'Facebook', reach: null, likes: 1})).map(prep);
+  const byInter = accountTable(rs, rs, [], baselines(rs), '2026-11-01', 'inter');
+  eq(byInter.length, 3); eq(byInter[0].account, 'A1'); eq(byInter[0].platform, 'Instagram');
+  eq(accountTable(rs, rs, [], baselines(rs), '2026-11-01', 'posts')[0].account, 'A2');
+  eq(byInter[0].dmed, null, 'bez předchozího období není změna');
+});
+test('alerts: rozjetý čerstvý příspěvek, pokles frekvence a výkonu', () => {
+  const old = many(12, {account: 'A', likes: 10, comments: 0}, (i) => ({published: addDays('2026-10-10', i)}));
+  const rows = old.concat([post({account: 'A', published: '2026-11-01', likes: 60, comments: 0, title: 'hit'})]).map(prep);
+  const accts = [{account: 'B', platform: 'Instagram', radio: 'A', posts: 2, postsPrev: 10, med: 10, medPrev: 10, silent: false},
+    {account: 'C', platform: 'Instagram', radio: 'A', posts: 6, postsPrev: 6, med: 5, medPrev: 10, silent: false},
+    {account: 'D', platform: 'Instagram', radio: 'A', posts: 0, postsPrev: 9, silent: true, silentDays: 12}];
+  const a = alerts(accts, rows, baselines(rows), '2026-11-02', true);
+  eq(a.rising.map((x) => x.r.title), ['hit']);
+  eq(a.fewer.map((x) => x.account), ['B'], 'ztichlý účet není zároveň „méně příspěvků“');
+  eq(a.weaker.map((x) => x.account), ['C']);
+  eq(a.silent.map((x) => x.account), ['D']);
+  eq(alerts(accts, rows, baselines(rows), '2026-11-02', false).fewer, []);
+});
+test('feedPosts: nejnovější podle času, hledání, čerstvé jen mimo nejlepší', () => {
+  const rs = many(10, {likes: 10, comments: 0, published: '2026-10-20'}, (i) => ({publishedAt: '2026-10-20T' + String(10 + i) + ':00', title: 'běžný ' + i}))
+    .concat([post({published: '2026-11-01', publishedAt: '2026-11-01T08:00', likes: 500, comments: 0, title: 'Soutěž o lístky'})]).map(prep);
+  const base = baselines(rs);
+  eq(feedPosts(rs, base, '2026-11-01', 'new', '')[0].r.title, 'Soutěž o lístky');
+  eq(feedPosts(rs, base, '2026-11-01', 'new', '')[1].r.time, '19:00');
+  ok(feedPosts(rs, base, '2026-11-01', 'new', '')[0].fresh);
+  ok(feedPosts(rs, base, '2026-11-01', 'best', '').every((x) => !x.fresh), 'čerstvý mezi nejlepšími');
+  eq(feedPosts(rs, base, '2026-11-01', 'inter', '')[0].r.title, 'Soutěž o lístky');
+  eq(feedPosts(rs, base, '2026-11-01', 'new', 'SOUTĚŽ').length, 1);
+});
+test('model: filtr účtu, neznámý účet se ignoruje, sledující za účet nejsou', () => {
+  const c = many(3, {account: 'A1'}).concat(many(2, {account: 'A2'}));
+  const acc = [{radio: 'A', platform: 'Instagram', followers: 100}];
+  const m = model(c, acc, P({account: 'A2'}));
+  eq(m.account, 'A2'); eq(m.kpi.posts.v, 2); eq(m.kpi.followers.v, null);
+  eq(m.accts.length, 2, 'tabulka účtů ukazuje i sousední účty');
+  eq(model(c, acc, P({account: 'Nikdo'})).kpi.posts.v, 5);
+});
+
+// 9. Celá stránka nad ukázkovými daty
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
-  ['7', '28', '56'].forEach((period) => ['best', 'worst'].forEach((rank) => {
+  ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
     const m = model(rowsOf('content'), rowsOf('accounts'), P({period, rank}));
     ok(m, 'model ' + period);
     JSON.stringify(m, (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(period + '.' + k + ' = ' + x); return x; });
   }));
   dash.setParams({station: 'Neexistuje', metric: 'views'}); render();
+  dash.setParams({station: '', view: 'accounts', asort: 'silent', q: 'a', feedN: '60'}); render();
 });

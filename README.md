@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.8 ze 3. 11. 2026
+- **Aktuální verze:** 0.9 ze 3. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -79,7 +79,8 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení), dnem v týdnu a hodinou publikace; `prepared()` výsledek drží v mezipaměti podle pole dat;
   - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
   - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
-  - `pairTable()`, `typeTable()`, `weeklySeries()`, `rankPosts()`, `heatGrid()` a `insights()` počítají jednotlivé části stránky; `model()` je sestaví pro zvolené filtry.
+  - `pairTable()`, `typeTable()`, `weeklySeries()`, `rankPosts()`, `heatGrid()` a `insights()` počítají jednotlivé části stránky; `model()` je sestaví pro zvolené filtry;
+  - `accountTable()` dává řádek na účet a síť, `cadence()` rytmus publikace účtu (poslední příspěvek, obvyklá mezera mezi publikačními dny, ztichnutí), `alerts()` upozornění a `feedPosts()` výpis příspěvků s řazením a hledáním.
 - Konec období je nejnovější den publikace v datech. Srovnání s předchozím obdobím se ukáže, jen když data celé předchozí období pokrývají.
 
 Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore).
@@ -87,8 +88,8 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 ### Vykreslování a ovládání
 
 - **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; graf vývoje a sparklines jsou ruční SVG, bez d3.
-- **Filtry** jsou ve sdílených parametrech `dash/params`: `period` (7, 28, 56), `station`, `net`, `metric` (graf vývoje), `rank` (nejlepší / nejslabší příspěvky).
-- **Kliknutí a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `period` (7, 28, 56), `station`, `net`, `account`, `metric` (graf vývoje), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
+- **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
 - **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
 ## Obsah dashboardu
@@ -98,14 +99,15 @@ Jedna stránka bez záložek, odshora od nejdůležitějšího. Rozvržení vych
 | Sekce | Co ukazuje |
 |---|---|
 | Hlavička | zdroj a datum dat, počet příspěvků ve výřezu |
-| Lišta filtrů | období 7 / 28 / 56 dní, stanice, síť; na počítači zůstává nahoře při posouvání |
+| Lišta filtrů | období 7 / 28 / 56 dní, stanice, síť a vybraný účet (zrušit křížkem); na počítači zůstává nahoře při posouvání |
 | Shrnutí | nadpis s obdobím, jedna věta s počtem příspěvků, interakcemi a běžným příspěvkem (se změnou) a až 5 automatických postřehů: kdo si nejvíc polepšil a kdo ztratil (medián na příspěvek, aspoň 5 příspěvků v obou obdobích), nejlepší příspěvek, nejlépe fungující typ obsahu, nejsilnější čas publikace, upozornění na chybějící jmenovatele |
 | Hlavní čísla | příspěvky, interakce, běžný příspěvek (medián interakcí), zhlédnutí, sledující; změna proti předchozímu období a 16týdenní průběh |
-| Stanice a sítě | tabulka stanice × síť: příspěvky, interakce s pruhem, medián na příspěvek, míra interakce (Instagram podle dosahu, YouTube a Facebook podle zhlédnutí), sledující, u každého změna; klik na řádek nastaví filtr |
+| Co si zaslouží pozornost | rozjíždí se (příspěvky z posledních 3 dní nad 3× obvyklého), ztichlé účty, účty s výrazně méně příspěvky (o 40 % a víc) a se slabším výkonem (medián na příspěvek o 30 % a víc dolů); klik vybere účet |
+| Stanice a účty | přepínač: tabulka stanice × síť (příspěvky, interakce, medián na příspěvek, míra interakce, sledující, změny; klik nastaví stanici a síť) nebo tabulka všech účtů (příspěvky, za den, interakce, medián, míra interakce, nejlepší příspěvek, poslední příspěvek se zvýrazněným ztichnutím; řazení kliknutím na sloupec, klik vybere účet) |
 | Vývoj po týdnech | čáry po sítích za 16 celých týdnů, přepínač interakce / příspěvky / medián / zhlédnutí, popisek u konce čáry, legenda, popisek s hodnotami při najetí myší |
 | Co funguje: typy obsahu | po sítích pruhy mediánu interakcí podle typu (fotka, carousel, video, short…), počet a podíl na objemu |
 | Kdy publikovat | mapa den × tříhodinový blok: typický výkon proti obvyklému výkonu účtu za 120 dní; buňka je medián denních mediánů, aby jedna mimořádná akce nepřebila ostatní dny; méně než 5 příspěvků nebo 3 dny = prázdná buňka |
-| Příspěvky | 10 nejlepších nebo nejslabších příspěvků podle výkonu proti obvyklému; s odkazem na příspěvek, účtem, typem, časem a čísly; příspěvky mladší než 2 dny se nehodnotí |
+| Všechny příspěvky | každý příspěvek období, po 30 s tlačítkem „Zobrazit další“; řazení nejnovější / nejlepší / nejslabší / nejvíc interakcí, hledání v textu a názvu účtu; odkaz na příspěvek, účet, typ, čas, interakce, zhlédnutí, dosah, prokliky, dokoukanost a výkon proti obvyklému (u příspěvků mladších než 2 dny „zatím“ a do nejlepších a nejslabších nejdou) |
 | Jak číst čísla | definice metrik a seznam toho, co v datech chybí |
 
 **Vzhled:**
@@ -118,6 +120,7 @@ Jedna stránka bez záložek, odshora od nejdůležitějšího. Rozvržení vych
 ## Aktuálnost dat a historie
 
 - Přehled ukazuje stav dat k nejnovějšímu dni publikace ve výřezu; datum je v hlavičce. Novější data přinese další import nebo denní běh.
+- Sledující jsou v archivu jen za stanici a síť; při výběru účtu je karta prázdná.
 - Přehled nemá výběr dne v minulosti; data se načtou při otevření stránky.
 - Sledující mají zatím jeden snímek (3. 11. 2026, jen Instagram), takže u nich není změna ani průběh. Historie vzniká v `data/historie/sledujici.csv`.
 
@@ -206,6 +209,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.9 | 3. 11. 2026 | | úroveň účtů: tabulka všech 37 účtů s rytmem publikace a filtr účtu; karta „Co si zaslouží pozornost“ (rozjeté příspěvky, ztichlé účty, pokles frekvence a výkonu); výpis všech příspěvků s řazením, hledáním a dalšími metrikami místo top 10 |
 | 0.8 | 3. 11. 2026 | `e924ff1` | nový přehled na jedné stránce místo 12 záložek: filtry období, stanice a sítě; shrnutí s automatickými postřehy; hlavní čísla se změnou a průběhem; tabulka stanice × síť; vývoj po týdnech; typy obsahu; mapa času publikace; nejlepší a nejslabší příspěvky proti obvyklému výkonu účtu; vysvětlivky a chybějící data. Výřez nese `url` a `publishedAt`, nese `account`, nenese `id`. Předchozí stránka v `dashboard/index-v07.html` |
 | 0.7 | 3. 11. 2026 | `159273b` | účty stanic z archivu (sledující z Instagramu, příspěvky a míra interakce za 30 dní); příznak `real` u zdrojů a hláška nad přehledem podle něj; do dashboardu nahrané skutečné příspěvky, účty, zdroje a běh, `weekly` z prvního snímku sledujících a aktuální stránka; karta Sledující ukáže hodnotu i s jediným týdnem historie (změna je pak N/A) |
 | 0.6 | 3. 11. 2026 | `f9e95ed` | výřez pro dashboard v `data/clean/<datum>/dashboard/`: příspěvky za posledních 120 dní, bez prázdných a nečtených polí, limit velikosti blokuje verdikt; agent publikace nahrává jen výřez; na archivu z 3. 11. 13 504 příspěvků / 3,6 MB |
