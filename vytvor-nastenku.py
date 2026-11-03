@@ -18,6 +18,7 @@ REPO = "SoMe-Dashboard"
 TITLE = "SoMe-Dashboard – vývoj"
 OPTIONS = [
     {"name": "Návrh", "color": "GRAY", "description": "Návrhy změn čekající na posouzení."},
+    {"name": "Schválené úkoly", "color": "PURPLE", "description": "Schváleno uživatelem. Claude Code zpracuje úkol a připraví PR; merge vyžaduje souhlas."},
     {"name": "Schváleno v PR", "color": "BLUE", "description": "Změna má schválený pull request."},
     {"name": "Čeká na souhlas s merge", "color": "YELLOW", "description": "Připraveno ke sloučení; čeká na souhlas uživatele."},
     {"name": "Hotovo", "color": "GREEN", "description": "Změna je dokončená."},
@@ -97,7 +98,7 @@ def configuration_errors(project, field_id, repo_id, names):
     status = next((field for field in project["fields"]["nodes"]
                    if field.get("id") == field_id), None)
     if status is None or [option["name"] for option in status["options"]] != names:
-        errors.append("nesouhlasí pět stavů nebo jejich pořadí")
+        errors.append(f"nesouhlasí {len(names)} stavů nebo jejich pořadí")
     if not has_status_board(project, field_id):
         errors.append("chybí Board zobrazení se sloupci podle pole Status")
     if not any(repo["id"] == repo_id for repo in project["repositories"]["nodes"]):
@@ -156,8 +157,10 @@ def main():
         raise RuntimeError("Projekt nemá výchozí pole Status. Skript nepřidává náhradní pole automaticky.")
     names = [o["name"] for o in OPTIONS]
     current_names = [o["name"] for o in status["options"]]
-    if current["items"]["totalCount"] and current_names != names:
-        raise RuntimeError("Projekt už má položky s jinými stavy. Jejich stavy nebudou přepsány.")
+    removed_names = set(current_names) - set(names)
+    if current["items"]["totalCount"] and removed_names:
+        raise RuntimeError("Projekt už má položky. Nebudou odstraněny jejich stavy: "
+                           + ", ".join(sorted(removed_names)))
     if current["public"]:
         api(PRIVATE, project=project_id, skip=False)
     if current_names != names:
