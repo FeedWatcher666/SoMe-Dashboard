@@ -25,7 +25,8 @@ SCHEMAS = {
             "id": ("str", True, None), "radio": ("str", True, None), "account": ("str", False, None), "platform": ("str", True, PLATFORMS),
             "mediaType": ("str", True, MEDIA_TYPES), "goal": ("str", False, GOALS), "format": ("str", False, None),
             "show": ("str", False, None), "moderator": ("str", False, None),
-            "published": ("date", True, None), "title": ("str", False, None),
+            "published": ("date", True, None), "publishedAt": ("datetime", False, None),  # místní čas publikace
+            "title": ("str", False, None), "url": ("str", False, None),
             "followersAtPub": N("int"), "reach": N("int"), "views": N("int"), "nonfollowerReach": N("int"),
             "likes": N("int"), "comments": N("int"), "shares": N("int"), "saves": N("int"),
             "profileVisits": N("int"), "follows": N("int"), "linkClicks": N("int"), "nonfollowerViews": N("int"),

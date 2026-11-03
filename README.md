@@ -4,8 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.7 ze 3. 11. 2026
-- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Ostatní sady jsou zatím ukázkové; hláška nad přehledem to podle sady `sources` sama říká. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
+- **Aktuální verze:** 0.8 ze 3. 11. 2026
+- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
 
@@ -31,10 +31,11 @@ SoMe Dashboard/
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
-│  ├─ index.html                  čitelný zdroj stránky (jeden soubor)
+│  ├─ index.html                  čitelný zdroj stránky (jeden soubor): jednostránkový přehled
 │  ├─ pack.py                     rozdělí a zhustí zdroj na 3 soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
-│  ├─ tests/                      regresní testy výpočtů nad ukázkovými daty (run_calc_tests.py)
+│  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
+│  ├─ index-v07.html              předchozí stránka se záložkami (0.7), jen pro srovnání
 │  ├─ index-v12-stara.html        stará verze
 │  └─ index-urovne-zamitnuto.html zamítnutá třípatrová navigace (nepoužívat)
 ├─ youtube-napojeni/              youtube_fetch.py, youtube_comments.py, config.json
@@ -65,94 +66,60 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 
 | Soubor v úložišti | Obsah | Velikost |
 |---|---|---|
-| `files/index.html` | HTML kostra, odkazy na styly a skript | ~48 kB |
-| `files/rn.css` | styly (tmavý grafitový vzhled) | ~45 kB |
-| `files/rn.js` | výpočty, vykreslování, ovládání | ~175 kB |
+| `files/index.html` | HTML kostra, pevné nadpisy a vysvětlivky | ~4 kB |
+| `files/rn.css` | styly (tmavý grafitový vzhled) | ~8 kB |
+| `files/rn.js` | výpočty, vykreslování, ovládání | ~29 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`.
 
-### Data ve třech patrech
+### Data
 
-1. **Zdrojové datové sady.** `content`, `accounts`, `sources` a `runs` jsou skutečná data (výřez z `pipeline/normalize.py`), `weekly` má zatím jeden snímek z 3. 11. (jen Instagram) z `data/historie/sledujici.csv`. Ostatní jsou ukázkové soubory z `dashboard/ukazkova-data/`:
-   - účty a obsah: `accounts` (stav napojení, sledující), `content` (příspěvky s metrikami), `weekly` (týdenní sledující);
-   - komunita: `sentiment`, `topics`, `response`, `audience`, `cities`;
-   - konkurence a zmínky: `competitors`, `mentions`, `hashtags`, `creators`;
-   - plán, obsah, provoz: `schedule`, `calendar`, `goals`, `boosts`, `stories`, `lives`, `video`, `retention`, `pillars`, `sources`, `production`, `timing`;
-   - provoz dashboardu: `runs` (záznam o stažení dat).
-2. **Odvozené výpočty** (`dash.calc`, přepočítají se samy při změně vstupů):
-   - výkon: `derived` (normalizace příspěvků), `peers` (srovnání se srovnatelnými příspěvky), `netweekly`, `kpi`, `coverage`;
-   - cíle a stav: `goalprog`, `summary`;
-   - `signals` (automatické upozornění, co řešit);
-   - konkurence a zmínky: `bench`, `benchinsights`, `sov`, `mentionrank`, `tagtrend`;
-   - placená podpora: `boostmetrics`.
-3. **Pomocné výpočty ve stránce:**
-   - `lastDay()` je konec všech časových oken a řídí se výběrem „Stav k“;
-   - `derivedAll()` vrací příspěvky do vybraného dne;
-   - `weekly12(mt)` počítá 12 sedmidenních oken; filtr typu média se uplatní před sečtením (mezipaměť podle dat, dne a typu média), `weekly12(null)` je celá síť bez filtru pro shrnutí;
-   - `wkOf()` sčítá vybrané stanice a sítě; dosah (Facebook, Instagram) a zhlédnutí (TikTok, YouTube) drží zvlášť a míru interakce počítá zvlášť pro každý jmenovatel, jen z příspěvků se známými interakcemi;
-   - `mOf()` vrátí N/A („—“), když by se měl sčítat dosah se zhlédnutími;
-   - `kpiScoped()` počítá hlavní čísla podle filtru.
+- **Čtené datové sady:** `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,7 MB), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
+- **Výpočty jsou čisté funkce ve stránce**, bez `dash.calc`:
+  - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení), dnem v týdnu a hodinou publikace; `prepared()` výsledek drží v mezipaměti podle pole dat;
+  - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
+  - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
+  - `pairTable()`, `typeTable()`, `weeklySeries()`, `rankPosts()`, `heatGrid()` a `insights()` počítají jednotlivé části stránky; `model()` je sestaví pro zvolené filtry.
+- Konec období je nejnovější den publikace v datech. Srovnání s předchozím obdobím se ukáže, jen když data celé předchozí období pokrývají.
 
-Výpočty i pomocné funkce vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore v `osascript`).
+Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore).
 
 ### Vykreslování a ovládání
 
-- **Vykreslování:** 90 kreslicích funkcí (`dash.draw`), grafy přes d3. Prvek s `data-draw` se překreslí při změně dat, filtru nebo šířky.
-- **Filtry** jsou uložené ve sdílených parametrech `dash/params`: `station`, `platforms`, `mediaType`, `goal`, `account`, `post`, `asof`.
-- **Kliknutí** zachytává jeden posluchač na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
-- **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`. Pevné texty jsou v HTML, skripty mimo kreslicí funkce smějí měnit jen `class`, `style`, `hidden` a `aria-*`.
+- **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; graf vývoje a sparklines jsou ruční SVG, bez d3.
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `period` (7, 28, 56), `station`, `net`, `metric` (graf vývoje), `rank` (nejlepší / nejslabší příspěvky).
+- **Kliknutí a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
+- **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
 ## Obsah dashboardu
 
-**Rozvržení:**
-- **Postranní panel:** název, navigace (12 záložek), seznam stanic se stavovou tečkou a počtem sledujících. Klikem na stanici se vybere.
-- **Hlavička:** nadpis týdne, shrnutí, lišta aktuálnosti dat a výběr „Stav k“.
-- **Hlavní čísla:** 7 karet, řídí se filtrem: dosah příspěvků (součet, Facebook a Instagram), zhlédnutí (TikTok, YouTube), interakce, interakce na dosah, interakce na zhlédnutí, sledující, příspěvky. Součet dosahů příspěvků není počet unikátních lidí.
-- **Lišta filtrů:** sítě, typ média, cíl.
+Jedna stránka bez záložek, odshora od nejdůležitějšího. Rozvržení vychází z doporučení pro přehledy sociálních sítí: nejdřív hlavní čísla se srovnáním a několik vět o tom, co se změnilo, pak srovnání účtů, vývoj, co funguje, a nakonec definice metrik.
 
-**Záložky:**
-
-| Záložka | Co obsahuje |
+| Sekce | Co ukazuje |
 |---|---|
-| Přehled | shrnutí týdne, graf po sítích se zrcadlovými příspěvky, matice změn stanice × síť, největší pohyby, signály, cíle |
-| Stanice | výběr stanice, karty jejích sítí, trend po sítích |
-| Co funguje | výsledky podle cíle, matice formátů, archiv a detail příspěvku, stories, živá vysílání |
-| Napojení | pokrytí metrik, zdroje dat, matice účtů, co opravit, detail účtu |
-| Výkon | kvadrant účtů, detail účtu, mix publika, trend sledujících |
-| Obsah | formáty, nejlepší čas, nejsilnější příspěvky, kalendář |
-| Strategie a plán | plán na 7 dní, obsahové pilíře, výkon videa |
-| Komunita a publikum | sentiment, témata, rychlost odpovědí, demografie |
-| Zmínky a trendy | podíl na hlasu, zmínky, autoři, hashtagy |
-| Placená podpora | výdaje a ceny, efektivita, organický a placený dosah, kandidáti na propagaci |
-| Konkurence | podíl na publiku, lídři sítí, benchmark, objem proti kvalitě |
-| Redakce | pořady a moderátoři, AI v redakci, výroba, rychlost |
-
-U každého grafu je tlačítko „Tabulka hodnot“.
+| Hlavička | zdroj a datum dat, počet příspěvků ve výřezu |
+| Lišta filtrů | období 7 / 28 / 56 dní, stanice, síť; na počítači zůstává nahoře při posouvání |
+| Shrnutí | nadpis s obdobím, jedna věta s počtem příspěvků, interakcemi a běžným příspěvkem (se změnou) a až 5 automatických postřehů: kdo si nejvíc polepšil a kdo ztratil (medián na příspěvek, aspoň 5 příspěvků v obou obdobích), nejlepší příspěvek, nejlépe fungující typ obsahu, nejsilnější čas publikace, upozornění na chybějící jmenovatele |
+| Hlavní čísla | příspěvky, interakce, běžný příspěvek (medián interakcí), zhlédnutí, sledující; změna proti předchozímu období a 16týdenní průběh |
+| Stanice a sítě | tabulka stanice × síť: příspěvky, interakce s pruhem, medián na příspěvek, míra interakce (Instagram podle dosahu, YouTube a Facebook podle zhlédnutí), sledující, u každého změna; klik na řádek nastaví filtr |
+| Vývoj po týdnech | čáry po sítích za 16 celých týdnů, přepínač interakce / příspěvky / medián / zhlédnutí, popisek u konce čáry, legenda, popisek s hodnotami při najetí myší |
+| Co funguje: typy obsahu | po sítích pruhy mediánu interakcí podle typu (fotka, carousel, video, short…), počet a podíl na objemu |
+| Kdy publikovat | mapa den × tříhodinový blok: typický výkon proti obvyklému výkonu účtu za 120 dní; buňka je medián denních mediánů, aby jedna mimořádná akce nepřebila ostatní dny; méně než 5 příspěvků nebo 3 dny = prázdná buňka |
+| Příspěvky | 10 nejlepších nebo nejslabších příspěvků podle výkonu proti obvyklému; s odkazem na příspěvek, účtem, typem, časem a čísly; příspěvky mladší než 2 dny se nehodnotí |
+| Jak číst čísla | definice metrik a seznam toho, co v datech chybí |
 
 **Vzhled:**
-- Tmavý grafitový styl podle skillu unslop. Stránka je vždy tmavá, bez ohledu na motiv systému.
-- Každá síť má jednu barvu, napevno ve stránce (`RN_COL`): Facebook `#3987e5`, Instagram `#d95926`, TikTok `#199e70`, YouTube `#c98500`, X `#d55181`, Threads `#9085e9`. Paleta prošla validátorem dataviz proti pozadí `#19191b`: světlost, sytost, rozlišení pro barvoslepé (nejhorší sousední pár ΔE 8,4) i kontrast 3:1. Barvy proto nepřebírá od typu dashboardu, který je mění podle motivu.
-- Stavové barvy jen pro stav, modro-červená škála pro změny, strojové písmo pro čísla a osy.
+- Tmavý grafitový styl podle skillu unslop. Stránka je vždy tmavá.
+- Každá síť má jednu barvu, napevno ve stránce (`NET_COL`): Facebook `#3987e5`, Instagram `#d95926`, TikTok `#199e70`, YouTube `#c98500`, X `#d55181`, Threads `#9085e9`. Paleta prošla validátorem dataviz proti tmavému pozadí.
+- Zelená a červená jen pro směr změny, modro-šedo-červená škála pro mapu času, strojové písmo pro čísla.
 
-**Mobil (pod 40 rem):**
-- navigace i stanice jsou vodorovné posuvné řádky;
-- hlavní čísla mají menší písmo;
-- hlavní graf po sítích má popisky čar v legendě pod grafem.
+**Mobil (pod 40 rem):** lišta filtrů se neposouvá s obsahem, tabulka stanic se posouvá do strany, dvousloupcové sekce jdou pod sebe.
 
 ## Aktuálnost dat a historie
 
-**Lišta v hlavičce:**
-- **Poslední stažení dat:** čas a výsledek posledního běhu (z datové sady `runs`).
-- **Načíst aktuální data:** znovu načte všechny datové sady uložené v dashboardu. Z API samo nestahuje, to dělá denní běh na Macu.
-- **Stav k:** šipky posouvají o týden, kalendář vybere libovolný den, „Nejnovější“ vrací na poslední stav.
-
-**Co se přepočítá k vybranému dni:**
-- nadpis, hlavní čísla a Shrnutí,
-- trendy a matice změn,
-- archiv,
-- všechna 7, 30 a 90denní okna.
-
-Komentáře, zmínky, konkurence, kampaně a signály zatím ukazují poslední stav a stránka na to upozorní. Jejich historie bude vznikat z denních snímků v `data/historie/`.
+- Přehled ukazuje stav dat k nejnovějšímu dni publikace ve výřezu; datum je v hlavičce. Novější data přinese další import nebo denní běh.
+- Přehled nemá výběr dne v minulosti; data se načtou při otevření stránky.
+- Sledující mají zatím jeden snímek (3. 11. 2026, jen Instagram), takže u nich není změna ani průběh. Historie vzniká v `data/historie/sledujici.csv`.
 
 ## Agenti a denní běh
 
@@ -182,14 +149,14 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Vlastní účty jdou do `accounts`, konkurence do `competitors`. U míry interakce je uvedený jmenovatel (`erBasis`: dosah, zhlédnutí nebo sledující), protože u konkurence dosah neznáme.
 - `weekly` je jeden řádek na stanici a týden (označený pondělím): součet sledujících za sítě k poslednímu dni týdne; síť bez snímku v týdnu se počítá posledním známým stavem.
 - Zapisují se jen neprázdné sady, takže prázdný zdroj nepřepíše ukázková ani dřívější data.
-- Do `data/clean/<datum>/dashboard/` jde výřez k nahrání: příspěvky publikované za posledních `dashboardDni` dní (`pipeline/config.json`, výchozí 120), bez prázdných polí a bez polí, která stránka nečte (`fetchedAt`, `ageDays`, `source`, `account`), název zkrácený na 80 znaků. Plné sady zůstávají o úroveň výš. Sada větší než `dashboardMaxKB` (výchozí 5000) zablokuje verdikt. Agent `publikace-dashboardu` nahrává jen tento výřez.
+- Do `data/clean/<datum>/dashboard/` jde výřez k nahrání: příspěvky publikované za posledních `dashboardDni` dní (`pipeline/config.json`, výchozí 120), bez prázdných polí a bez polí, která stránka nečte (`id`, `fetchedAt`, `ageDays`, `source`), název zkrácený na 70 znaků. Zůstává účet (`account`), odkaz na příspěvek (`url`) a čas publikace (`publishedAt`, kvůli mapě času). Plné sady zůstávají o úroveň výš. Sada větší než `dashboardMaxKB` (výchozí 5000) zablokuje verdikt. Agent `publikace-dashboardu` nahrává jen tento výřez.
 - Verdikt „připraveno“ vyžaduje sady bez problémů se schématem, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí.
 - Mapování Ayrshare je v `pipeline/ayrshare_mapa.json` a zatím **není ověřené**: dokumentace Ayrshare názvy polí v odpovědích neuvádí. Po prvním skutečném stažení se cesty porovnají s odpovědí, odpověď se přidá jako testovací vzorek a teprve pak se nastaví `"verified": true`.
 - Testy: `python3 tests/test_pipeline.py` (mimo jiné ověřují, že ukázková data odpovídají schématu).
 
 **Import archivu** (`pipeline/import_archiv.py`):
 - `python3 pipeline/import_archiv.py <archiv.xlsx>` převede export s listy Facebook, Instagram a YouTube do `data/raw/<datum>/archiv.json`; datum je nejnovější den měření v archivu. Pak `python3 pipeline/normalize.py <datum>`.
-- U každého příspěvku zůstává stanice (`radio`), účet (`account`), datum měření (`fetchedAt`) a stáří ve dnech při měření (`ageDays`).
+- U každého příspěvku zůstává stanice (`radio`), účet (`account`), odkaz (`url`), čas publikace (`publishedAt`), datum měření (`fetchedAt`) a stáří ve dnech při měření (`ageDays`).
 - Účty (`accounts`): jeden řádek na stanici a síť s příspěvky v archivu. Sledující jen u Instagramu (součet posledního stavu účtů stanice), Facebook a YouTube je v archivu nemají. Příspěvky a míru interakce za 30 dní dopočítá `normalize.py` z příspěvků; u Facebooku míra chybí (není dosah).
 - Řádky `sources` z `normalize.py` mají `real: true`; podle toho stránka přepne hlášku „Ukázková data“ na výčet skutečných zdrojů.
 - Facebook: dosah v archivu není, takže chybí i míra interakce. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
@@ -205,20 +172,22 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json` a `rn.js.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
 3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
 4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
-5. Otevři dashboard a zkontroluj dokument `data/users/me/runs`, kde jsou chyby, které stránka hlásí.
+5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
+6. Otevři dashboard a projdi ho na šířce počítače i mobilu.
 
 **Na co si dát pozor:**
 - Proměnnou, kterou čte `dash.onData`, je potřeba deklarovat před jeho voláním, protože se spouští hned.
 - Stav otevření nativního `<details>` se vrací zpět. Místo něj přepínej `hidden`.
+- Kód mimo funkce nesmí sahat na DOM (kromě `document.addEventListener`), jinak spadnou testy s náhradou runtime.
 
 ## Pravidla metrik
 
 Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - jen organické příspěvky, hlavní dimenzí je typ média;
-- srovnání vždy proti mediánu srovnatelných příspěvků, při N < 3 bez verdiktu;
+- přehled srovnává příspěvek s mediánem stejného účtu na stejné síti za 120 dní („obvyklý výkon“, aspoň 10 příspěvků); stanice mezi sebou srovnává mediánem na příspěvek, ne součty;
 - chybějící hodnota je N/A, nikdy 0;
 - dosah a zhlédnutí se nesčítají a míra interakce podle dosahu a podle zhlédnutí se nekombinuje; součet dosahů příspěvků se tak i jmenuje, nejde o počet lidí;
-- srovnatelné příspěvky (`peers`) mají stejnou stanici, platformu, typ média, formát, cíl, délkový koš a režim. Omezení: hodnoty jsou z posledního stažení, ne ve stejném stáří od publikace (snímky 24 h, 7 a 30 dní zatím nejsou);
+- (předchozí stránka 0.7) srovnatelné příspěvky (`peers`) mají stejnou stanici, platformu, typ média, formát, cíl, délkový koš a režim. Omezení: hodnoty jsou z posledního stažení, ne ve stejném stáří od publikace (snímky 24 h, 7 a 30 dní zatím nejsou);
 - míry se srovnávají v procentních bodech;
 - žádné univerzální skóre.
 
@@ -230,13 +199,14 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - Stanice, profily Ayrshare a štítky cílů v `pipeline/config.json`.
 - Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`).
 - Dosah příspěvků na Facebooku: archiv ho neobsahuje, bez něj u Facebooku chybí míra interakce.
-- Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže srovnání se srovnatelnými příspěvky (`peers`) a verdikty zůstávají prázdné.
+- Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
 - Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
 
 ## Historie verzí
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.8 | 3. 11. 2026 | `e924ff1` | nový přehled na jedné stránce místo 12 záložek: filtry období, stanice a sítě; shrnutí s automatickými postřehy; hlavní čísla se změnou a průběhem; tabulka stanice × síť; vývoj po týdnech; typy obsahu; mapa času publikace; nejlepší a nejslabší příspěvky proti obvyklému výkonu účtu; vysvětlivky a chybějící data. Výřez nese `url` a `publishedAt`, nese `account`, nenese `id`. Předchozí stránka v `dashboard/index-v07.html` |
 | 0.7 | 3. 11. 2026 | `159273b` | účty stanic z archivu (sledující z Instagramu, příspěvky a míra interakce za 30 dní); příznak `real` u zdrojů a hláška nad přehledem podle něj; do dashboardu nahrané skutečné příspěvky, účty, zdroje a běh, `weekly` z prvního snímku sledujících a aktuální stránka; karta Sledující ukáže hodnotu i s jediným týdnem historie (změna je pak N/A) |
 | 0.6 | 3. 11. 2026 | `f9e95ed` | výřez pro dashboard v `data/clean/<datum>/dashboard/`: příspěvky za posledních 120 dní, bez prázdných a nečtených polí, limit velikosti blokuje verdikt; agent publikace nahrává jen výřez; na archivu z 3. 11. 13 504 příspěvků / 3,6 MB |
 | 0.5 | 3. 11. 2026 | `434a0bb` | import archivu příspěvků z .xlsx (`pipeline/import_archiv.py`, čtení bez openpyxl); převod Facebook, Instagram, YouTube do sady content s hlášením nesouladů; pole `account` a `ageDays`, typ média `text`; příspěvek bez dosahu i zhlédnutí je povolený a hlášený; slučování stejných příspěvků z více zdrojů; testy importu |
