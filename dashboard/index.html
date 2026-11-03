@@ -455,6 +455,8 @@
   .rn-brand svg { width: 22px; height: 22px; }
   .rn svg.rn-ico, .rn-brand svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .rn-sidelab { margin: 0 0 8px; padding: 0 10px; font: 12px/16px var(--rn-mono); color: var(--color-fg-muted); }
+  .rn-stlegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg); font-family: var(--rn-mono); }
+  .rn-stlegend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .rn-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .rn-upd b { color: var(--color-fg); font-weight: 500; font-family: var(--rn-mono); }
   .rn-asof { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -473,6 +475,7 @@
   .rn .rn-tabs button:hover, .rn-sidest button:hover { background: var(--color-panel); color: var(--color-fg); }
   .rn .rn-tabs button[aria-selected="true"], .rn-sidest button[aria-pressed="true"] { background: var(--rn-raised); color: var(--color-fg); font-weight: 500; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.05); }
   .rn-sidest { display: grid; gap: 2px; }
+  @media (max-width: 64rem) { .rn-sidest { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; } .rn-sidest button { flex: none; } }
   .rn-sidest button span:nth-of-type(1) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
   .rn-mono, .rn-sidest button span:nth-of-type(2) { font-family: var(--rn-mono); font-size: 12px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .rn-title { font-family: inherit; font-size: 36px; line-height: 1.15; font-weight: 400; letter-spacing: -.02em; }
@@ -484,6 +487,7 @@
   .rn-kpi { padding: 20px 24px; border-radius: 14px; gap: 6px; }
   .rn-kpi-label, .rn-h { color: var(--rn-fg2); font-size: 15px; font-weight: 400; }
   .rn-kpi-value { font-size: 30px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  @media (max-width: 40rem) { .rn-kpi { padding: 16px; } .rn-kpi-value { font-size: 24px; } }
   .rn-kpi-delta { font-size: 12px; }
   .rn-kpi-delta, .rn-delta, .rn-tip, .rn svg text, .rn-sevcount, .rn-meta-line { font-family: var(--rn-mono); }
   .rn .rn-kpi-delta b { font-weight: 400; }
@@ -1562,7 +1566,9 @@
   const DAYS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
   const DAYS_LONG = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
   const PLATFORMS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X', 'Threads'];
-  const pColor = (p) => dash.colors[Math.max(0, PLATFORMS.indexOf(p)) % dash.colors.length];
+  // Stránka je vždy tmavá: barvy sítí ověřené validátorem proti #19191b (CVD i kontrast), nezávisle na motivu systému
+  const RN_COL = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#9085e9'];
+  const pColor = (p) => RN_COL[Math.max(0, PLATFORMS.indexOf(p)) % RN_COL.length];
   const STATUS = {
     connected: {label: 'Napojeno', color: 'var(--color-ok)'},
     expired: {label: 'Token vypršel', color: 'var(--color-warn)'},
@@ -1913,14 +1919,14 @@
         }
         if (metric === 'followers') {
           const k = fMax === fMin ? 1 : (Math.log10(r.followers) - fMin) / (fMax - fMin);
-          td.style.background = mix(dash.colors[0], 10 + k * 55);
+          td.style.background = mix(RN_COL[0], 10 + k * 55);
           td.textContent = cf.format(r.followers);
         } else if (metric === 'growth') {
           const k = Math.min(1, Math.abs(r.growth30) / gAbs);
           td.style.background = mix(r.growth30 >= 0 ? 'var(--rn-div-pos)' : 'var(--rn-div-neg)', 8 + k * 40);
           td.textContent = sf.format(r.growth30);
         } else {
-          td.style.background = mix(dash.colors[0], 10 + (r.er / eMax) * 55);
+          td.style.background = mix(RN_COL[0], 10 + (r.er / eMax) * 55);
           td.textContent = pf.format(r.er);
         }
       });
@@ -1978,12 +1984,12 @@
       g.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
       g.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
     });
-    gx.selectAll('.tick text').attr('dy', '1.1em');
+    gx.selectAll('.tick text').attr('dy', '1.1em').attr('text-anchor', (d) => (Math.abs(x(d) - m.left) < 1 ? 'start' : 'middle'));
     gy.selectAll('.tick text').attr('dx', '-4');
     const mx = d3.median(rows, (d) => d.growth30), my = d3.median(rows, (d) => d.er);
     svg.append('line').attr('x1', x(mx)).attr('x2', x(mx)).attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
     svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(my)).attr('y2', y(my)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-    const lab = (text, tx, ty, anchor) => svg.append('text').attr('x', tx).attr('y', ty).attr('text-anchor', anchor).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).text(text);
+    const lab = (text, tx, ty, anchor) => svg.append('text').attr('class', 'rn-qlab').attr('paint-order', 'stroke').attr('stroke', 'var(--color-panel)').attr('stroke-width', 4).attr('x', tx).attr('y', ty).attr('text-anchor', anchor).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).text(text);
     lab('Hvězdy', W - m.right - 6, m.top + 16, 'end');
     lab('Věrná komunita', m.left + 6, m.top + 16, 'start');
     lab('Roste, málo interakcí', W - m.right - 6, H - m.bottom - 8, 'end');
@@ -1994,12 +2000,12 @@
     const on = (d) => stationOn(d.radio) && platOn(d.platform);
     const order = (d) => (isPicked(d.radio, d.platform) ? 2 : on(d) ? 1 : 0);
     const shown = [...rows].sort((a, b) => order(a) - order(b) || b.followers - a.followers);
-    svg.append('g').selectAll('circle').data(shown).join('circle')
+    svg.insert('g', '.rn-qlab').selectAll('circle').data(shown).join('circle')
       .attr('cx', (d) => x(d.growth30)).attr('cy', (d) => y(d.er)).attr('r', (d) => Math.max(3, r(d.followers)))
-      .attr('fill', (d) => pColor(d.platform)).attr('fill-opacity', (d) => (on(d) ? 0.55 : 0.08))
-      .attr('stroke', (d) => (isPicked(d.radio, d.platform) ? 'var(--color-fg)' : pColor(d.platform)))
+      .attr('fill', (d) => pColor(d.platform)).attr('fill-opacity', (d) => (on(d) ? 0.85 : 0.08))
+      .attr('stroke', (d) => (isPicked(d.radio, d.platform) ? 'var(--color-fg)' : 'var(--color-panel)'))
       .attr('stroke-opacity', (d) => (on(d) ? 1 : 0.25))
-      .attr('stroke-width', (d) => (isPicked(d.radio, d.platform) ? 3 : 1.5))
+      .attr('stroke-width', (d) => (isPicked(d.radio, d.platform) ? 3 : 2))
       .style('cursor', 'pointer')
       .on('pointerenter', function (e, d) {
         d3.select(this).attr('fill-opacity', 0.9);
@@ -2080,10 +2086,10 @@
       const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').style('height', `${H}px`);
       const gid = `rn-grad-${gi}`;
       const grad = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
-      [[0, .26], [.25, .16], [.5, .08], [.75, .03], [1, 0]].forEach(([o, a]) => grad.append('stop').attr('offset', o).attr('style', `stop-color:${dash.colors[0]};stop-opacity:${a}`));
+      [[0, .26], [.25, .16], [.5, .08], [.75, .03], [1, 0]].forEach(([o, a]) => grad.append('stop').attr('offset', o).attr('style', `stop-color:${RN_COL[0]};stop-opacity:${a}`));
       svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(100)).attr('y2', y(100)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3').attr('vector-effect', 'non-scaling-stroke');
       svg.append('path').datum(g.v).attr('fill', `url(#${gid})`).attr('d', d3.area().x((d) => x(d.week)).y0(H).y1((d) => y(d.idx)));
-      svg.append('path').datum(g.v).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((d) => x(d.week)).y((d) => y(d.idx)));
+      svg.append('path').datum(g.v).attr('fill', 'none').attr('stroke', RN_COL[0]).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((d) => x(d.week)).y((d) => y(d.idx)));
       const t = tip(box);
       const node = svg.node();
       node.addEventListener('pointermove', (e) => {
@@ -2110,7 +2116,7 @@
       const sm = document.createElement('small'); sm.textContent = `Ø dosah ${cf.format(r.avgReach)} · ${nf.format(r.posts)} příspěvků`;
       n.append(document.createTextNode(r.format), sm);
       const tr = document.createElement('div'); tr.className = 'rn-ftrack';
-      const b = document.createElement('i'); b.style.width = `${r.er / max * 100}%`; b.style.background = i === 0 ? dash.colors[0] : 'var(--cds-chart-muted)';
+      const b = document.createElement('i'); b.style.width = `${r.er / max * 100}%`; b.style.background = i === 0 ? RN_COL[0] : 'var(--cds-chart-muted)';
       tr.append(b);
       const v = document.createElement('span'); v.className = 'rn-fval'; v.textContent = pf.format(r.er);
       row.append(n, tr, v);
@@ -2119,7 +2125,7 @@
   });
 
   // Best time heatmap
-  const ramp = (k) => mix(dash.colors[0], 6 + k * 74);
+  const ramp = (k) => mix(RN_COL[0], 6 + k * 74);
   dash.draw('best-slot', (el) => {
     const s = dash.data('besttime');
     if (s.status !== 'ok' || !s.data.length) { el.textContent = '—'; return; }
@@ -2202,7 +2208,7 @@
       cell(df(r.date), 'rn-small');
       const reach = document.createElement('td'); reach.className = 'rn-num';
       const bar = document.createElement('div'); bar.className = 'rn-bar';
-      const i = document.createElement('i'); i.style.width = `${r.reach / max * 100}%`; i.style.background = dash.colors[0];
+      const i = document.createElement('i'); i.style.width = `${r.reach / max * 100}%`; i.style.background = RN_COL[0];
       const v = document.createElement('span'); v.textContent = nf.format(r.reach);
       bar.append(i, v); reach.append(bar); tr.append(reach);
       cell(pf.format(r.er), 'rn-num');
@@ -2238,7 +2244,7 @@
         const v = by.get(radio + '|' + d) ?? 0;
         const td = tr.insertCell();
         if (v === 0) { td.className = 'rn-zero'; td.textContent = '0'; return; }
-        td.style.background = mix(dash.colors[0], 10 + v / max * 60);
+        td.style.background = mix(RN_COL[0], 10 + v / max * 60);
         td.textContent = String(v);
       });
     });
@@ -2388,7 +2394,7 @@
       const row = document.createElement('div'); row.className = 'rn-pillar';
       const n = document.createElement('span'); n.className = 'rn-pillar-name'; n.textContent = g.pillar;
       const bars = document.createElement('div'); bars.className = 'rn-pillar-bars';
-      [[g.ps, 'var(--cds-chart-muted)', 'příspěvky'], [g.es, dash.colors[0], 'interakce']].forEach(([v, c, lbl]) => {
+      [[g.ps, 'var(--cds-chart-muted)', 'příspěvky'], [g.es, RN_COL[0], 'interakce']].forEach(([v, c, lbl]) => {
         const line = document.createElement('div');
         const track = document.createElement('span');
         const i = document.createElement('i'); i.style.width = `${v / max * 100}%`; i.style.background = c;
@@ -2438,14 +2444,14 @@
     const m = {top: 10, right, bottom: 28, left: 40};
     const x = d3.scaleLinear([0, 100], [m.left, W - m.right]);
     const y = d3.scaleLinear([0, 1], [H - m.bottom, m.top]);
-    const gx = svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(4).tickFormat((v) => `${v} %`).tickSize(0));
+    const gx = svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).tickValues(W < 480 ? [0, 50, 100] : [0, 25, 50, 75, 100]).tickFormat((v) => `${v} %`).tickSize(0));
     const gy = svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => `${Math.round(v * 100)} %`).tickSize(-(W - m.left - m.right)));
     [gx, gy].forEach((g) => {
       g.attr('font-size', null).attr('font-family', null).select('.domain').remove();
       g.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
       g.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
     });
-    gx.selectAll('.tick text').attr('dy', '1.2em');
+    gx.selectAll('.tick text').attr('dy', '1.2em').attr('text-anchor', (d) => (Math.abs(x(d) - m.left) < 1 ? 'start' : 'middle'));
     gy.selectAll('.tick text').attr('dx', '-4');
     const line = d3.line().x((d) => x(d.x)).y((d) => y(d.y));
     series.forEach((sr) => {
@@ -2622,8 +2628,8 @@
       const yy = top + i * rowH;
       const f = m.get(`${a}|ženy`) || 0, mm = m.get(`${a}|muži`) || 0;
       const fw = f / max * half, mw = mm / max * half;
-      svg.append('rect').attr('x', mid - lab / 2 - fw).attr('y', yy + 3).attr('width', fw).attr('height', rowH - 8).attr('rx', 3).attr('fill', dash.colors[1]);
-      svg.append('rect').attr('x', mid + lab / 2).attr('y', yy + 3).attr('width', mw).attr('height', rowH - 8).attr('rx', 3).attr('fill', dash.colors[0]);
+      svg.append('rect').attr('x', mid - lab / 2 - fw).attr('y', yy + 3).attr('width', fw).attr('height', rowH - 8).attr('rx', 3).attr('fill', RN_COL[1]);
+      svg.append('rect').attr('x', mid + lab / 2).attr('y', yy + 3).attr('width', mw).attr('height', rowH - 8).attr('rx', 3).attr('fill', RN_COL[0]);
       svg.append('text').attr('x', mid).attr('y', yy + rowH / 2 + 3).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text(a);
       svg.append('text').attr('x', mid - lab / 2 - fw - 4).attr('y', yy + rowH / 2 + 3).attr('text-anchor', 'end').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(p0.format(f));
       svg.append('text').attr('x', mid + lab / 2 + mw + 4).attr('y', yy + rowH / 2 + 3).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(p0.format(mm));
@@ -2640,7 +2646,7 @@
       const row = document.createElement('div'); row.className = 'rn-city';
       const n = document.createElement('span'); n.textContent = city;
       const p = document.createElement('span'); p.textContent = pf.format(v);
-      const b = document.createElement('i'); b.style.width = `${v / max * 100}%`; b.style.background = dash.colors[0];
+      const b = document.createElement('i'); b.style.width = `${v / max * 100}%`; b.style.background = RN_COL[0];
       row.append(n, p, b);
       return row;
     }));
@@ -2759,12 +2765,12 @@
       const n = document.createElement('span'); n.className = 'rn-paid-name'; n.textContent = r.radio;
       const bar = document.createElement('div'); bar.className = 'rn-paid-bar';
       const o = document.createElement('i'); o.style.width = `${r.organic / max * 100}%`; o.style.background = 'var(--cds-chart-muted)';
-      const p = document.createElement('i'); p.style.width = `${r.paid / max * 100}%`; p.style.background = dash.colors[0];
+      const p = document.createElement('i'); p.style.width = `${r.paid / max * 100}%`; p.style.background = RN_COL[0];
       bar.append(o, p);
       const sp = document.createElement('span'); sp.className = 'rn-paid-spend'; sp.textContent = r.spend ? czk.format(r.spend) : '—';
       row.addEventListener('pointermove', (e) => {
         const b = host.getBoundingClientRect();
-        showTip(t, host, r.radio, [['var(--cds-chart-muted)', `Organicky: ${nf.format(r.organic)}`], [dash.colors[0], `Placeně: ${nf.format(r.paid)}`], [null, `Výdaje: ${czk.format(r.spend)}`], [null, r.paid ? `Za 1 000 oslovených: ${czk.format(r.spend / r.paid * 1000)}` : 'Bez propagace']], e.clientX - b.left, e.clientY - b.top);
+        showTip(t, host, r.radio, [['var(--cds-chart-muted)', `Organicky: ${nf.format(r.organic)}`], [RN_COL[0], `Placeně: ${nf.format(r.paid)}`], [null, `Výdaje: ${czk.format(r.spend)}`], [null, r.paid ? `Za 1 000 oslovených: ${czk.format(r.spend / r.paid * 1000)}` : 'Bez propagace']], e.clientX - b.left, e.clientY - b.top);
       });
       row.addEventListener('pointerleave', () => { t.hidden = true; });
       row.append(n, bar, sp);
@@ -2823,7 +2829,7 @@
     });
     gx.selectAll('.tick text').attr('dy', '1.2em');
     gy.selectAll('.tick text').attr('dx', '-4');
-    const c = dash.colors[0];
+    const c = RN_COL[0];
     svg.append('path').datum(rows).attr('fill', mix(c, 14)).attr('d', d3.area().x((d) => x(d.date)).y0(y(0)).y1((d) => y(d.share)));
     svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', c).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('d', d3.line().x((d) => x(d.date)).y((d) => y(d.share)));
     const lastR = rows[rows.length - 1];
@@ -2854,7 +2860,7 @@
       if (d.own) n.style.fontWeight = '600';
       const barWrap = document.createElement('div');
       const bar = document.createElement('div'); bar.className = 'rn-mbar'; bar.style.width = `${d.mentions / max * 100}%`;
-      bar.style.background = d.negShare > 0.25 ? 'var(--color-bad)' : d.own ? dash.colors[0] : 'var(--cds-chart-muted)';
+      bar.style.background = d.negShare > 0.25 ? 'var(--color-bad)' : d.own ? RN_COL[0] : 'var(--cds-chart-muted)';
       bar.title = `Negativní zmínky: ${pf.format(d.negShare)}`;
       barWrap.append(bar);
       const v = document.createElement('span'); v.className = 'rn-mnum'; v.textContent = nf.format(d.mentions);
@@ -3258,7 +3264,8 @@
     if (!series.length) { el.append(el$('p', 'rn-note', 'Pro tento výběr nejsou data o příspěvcích.')); return; }
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').style('font-size', 'var(--cds-font-size-caption)').text('Instagram 00,0 tis.');
-    const right = Math.ceil(probe.node().getComputedTextLength()) + 22;
+    // Na úzkém displeji jdou popisky konců čar do legendy pod graf
+    const narrow = W < 480, right = narrow ? 12 : Math.ceil(probe.node().getComputedTextLength()) + 22;
     probe.remove();
     const m = {top: 10, right, bottom: mirror ? H - top : 26, left: 64};
     const x = d3.scaleLinear([0, WEEKS - 1], [m.left, W - m.right]);
@@ -3273,17 +3280,21 @@
       g2.attr('font-size', null).attr('font-family', null).select('.domain').remove();
       g2.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
       g2.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').attr('dx', '-4');
-      svg.append('text').attr('x', W - m.right + 8).attr('y', top + 40).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('příspěvky');
+      svg.append('text').attr('x', narrow ? W - m.right : W - m.right + 8).attr('y', top + 40).attr('text-anchor', narrow ? 'end' : 'start').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('příspěvky');
       const l2 = d3.line().curve(d3.curveMonotoneX).x((d, i) => x(i)).y((d) => y2(d));
       posts.forEach((sr, k) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-opacity', 0.75 - k * 0.1).attr('stroke-width', 1.5).attr('d', l2));
     }
-    [0, 3, 6, 9, 11].forEach((i) => svg.append('text').attr('x', x(i)).attr('y', mirror ? top + 16 : H - 8).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(df(weekEnd(i))));
+    (narrow ? [0, 6, 11] : [0, 3, 6, 9, 11]).forEach((i) => svg.append('text').attr('x', x(i)).attr('y', mirror ? top + 16 : H - 8).attr('text-anchor', narrow && i === 11 ? 'end' : narrow && i === 0 ? 'start' : 'middle').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(df(weekEnd(i))));
     const line = d3.line().curve(d3.curveMonotoneX).defined((d) => d != null).x((d, i) => x(i)).y((d) => y(d));
     series.forEach((sr) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', pColor(sr.p)).attr('stroke-opacity', 0.18).attr('stroke-width', 7).attr('stroke-linecap', 'round').attr('d', line));
     series.forEach((sr) => svg.append('path').datum(sr.v).attr('fill', 'none').attr('stroke', pColor(sr.p)).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line));
     const ends = series.map((sr) => { const i = sr.v.length - 1; return {p: sr.p, val: sr.v[i], yy: y(sr.v[i] ?? 0)}; }).sort((a, b) => a.yy - b.yy);
     ends.forEach((e, i) => { if (i > 0 && e.yy - ends[i - 1].yy < 13) e.yy = ends[i - 1].yy + 13; });
-    ends.forEach((e) => { svg.append('circle').attr('cx', W - m.right + 8).attr('cy', e.yy).attr('r', 4).attr('fill', pColor(e.p)); svg.append('text').attr('x', W - m.right + 16).attr('y', e.yy + 4).attr('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text(`${e.p} ${mFmt(e.val)}`); });
+    if (narrow) {
+      const lg = el$('div', 'rn-stlegend');
+      series.forEach((sr) => { const it = el$('span'); const d = el$('i'); d.style.background = pColor(sr.p); it.append(d, `${sr.p} ${mFmt(sr.v[sr.v.length - 1])}`); lg.append(it); });
+      el.append(lg);
+    } else ends.forEach((e) => { svg.append('circle').attr('cx', W - m.right + 8).attr('cy', e.yy).attr('r', 4).attr('fill', pColor(e.p)); svg.append('text').attr('x', W - m.right + 16).attr('y', e.yy + 4).attr('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text(`${e.p} ${mFmt(e.val)}`); });
     const rule = svg.append('line').attr('y1', m.top).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
     const t = tip(el);
     svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - 4).attr('fill', 'transparent')
@@ -3642,17 +3653,18 @@
     const pr = dash.data('production');
     const pw = pr.status === 'ok' ? pr.data.filter((w) => String(w.week).slice(0, 10) > daysBefore(to, 28)) : [];
     const radios = [...new Set(derivedAll().map((r) => r.radio))].filter(stationOn);
-    const t = el$('table', 'rn-btable'); t.style.minWidth = '26rem';
+    const t = el$('table', 'rn-btable'); t.style.minWidth = '20rem';
     const hr = t.createTHead().insertRow();
-    ['Stanice', 'Čas reakce', 'P25–P75', 'Plnění plánu'].forEach((h) => { const th = el$('th', null, h); th.style.cursor = 'default'; hr.append(th); });
+    ['Stanice', 'Čas reakce', 'Rozmezí', 'Plnění plánu'].forEach((h) => { const th = el$('th', null, h); th.style.cursor = 'default'; hr.append(th); });
     const tb = t.createTBody();
     radios.forEach((radio) => {
       const v = rows.filter((r) => r.radio === radio).map((r) => r.reactionMin).sort((a, b) => a - b);
       const w = pw.filter((x) => x.radio === radio);
       const tr = tb.insertRow();
       tr.insertCell().textContent = radio;
-      tr.insertCell().textContent = v.length >= 3 ? `${Math.round(qtl(v, .5))} min` : 'N/A';
-      tr.insertCell().textContent = v.length >= 3 ? `${Math.round(qtl(v, .25))}–${Math.round(qtl(v, .75))} min · N ${v.length}` : `N ${v.length}`;
+      const md = tr.insertCell();
+      md.append(v.length >= 3 ? `${Math.round(qtl(v, .5))} min` : 'N/A', el$('small', 'rn-muted', ` N ${v.length}`));
+      tr.insertCell().textContent = v.length >= 3 ? `${Math.round(qtl(v, .25))}–${Math.round(qtl(v, .75))} min` : '—';
       const pl = d3.sum(w, (x) => Number(x.planned));
       tr.insertCell().textContent = pl ? pf.format(d3.sum(w, (x) => Number(x.publishedOnPlan)) / pl) : 'N/A';
     });
@@ -3680,7 +3692,7 @@
         if (!ap) { td.textContent = '·'; td.style.color = 'var(--color-fg-muted)'; return; }
         const v = Number(r[k]);
         td.textContent = v === 0 ? 'chybí' : `${Math.round(v * 100)} %`;
-        td.style.background = v === 0 ? 'transparent' : mix(dash.colors[0], 8 + v * 40);
+        td.style.background = v === 0 ? 'transparent' : mix(RN_COL[0], 8 + v * 40);
         if (v === 0) { td.style.color = 'var(--color-bad)'; td.style.border = '1px dashed var(--color-bad)'; }
       });
     });
@@ -3813,7 +3825,7 @@
         const best = b[c.key] === maxOf[c.key];
         if (c.bar) {
           const wrap = document.createElement('div'); wrap.className = 'rn-cellbar';
-          const i = document.createElement('i'); i.style.width = `${Math.max(0, b[c.key] / maxOf[c.key]) * 100}%`; i.style.background = b.own ? dash.colors[0] : 'var(--cds-chart-muted)';
+          const i = document.createElement('i'); i.style.width = `${Math.max(0, b[c.key] / maxOf[c.key]) * 100}%`; i.style.background = b.own ? RN_COL[0] : 'var(--cds-chart-muted)';
           const v = document.createElement('span'); v.textContent = text; if (best) v.className = 'rn-best';
           wrap.append(i, v); td.append(wrap);
         } else {
@@ -3850,12 +3862,12 @@
       g.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
       g.selectAll('.tick text').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
     });
-    gx.selectAll('.tick text').attr('dy', '1.1em');
+    gx.selectAll('.tick text').attr('dy', '1.1em').attr('text-anchor', (d) => (Math.abs(x(d) - m.left) < 1 ? 'start' : 'middle'));
     gy.selectAll('.tick text').attr('dx', '-4');
     svg.append('text').attr('x', W - m.right).attr('y', H - 4).attr('text-anchor', 'end').attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('Příspěvky za týden →');
     svg.append('text').attr('x', 0).attr('y', 12).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('↑ Míra interakce');
     const lg = svg.append('g').attr('transform', `translate(${W - m.right},12)`);
-    lg.append('circle').attr('cx', -150).attr('cy', -4).attr('r', 5).attr('fill', dash.colors[0]);
+    lg.append('circle').attr('cx', -150).attr('cy', -4).attr('r', 5).attr('fill', RN_COL[0]);
     lg.append('text').attr('x', -141).attr('y', 0).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('vaše');
     lg.append('circle').attr('cx', -90).attr('cy', -4).attr('r', 5).attr('fill', 'var(--cds-chart-muted)');
     lg.append('text').attr('x', -81).attr('y', 0).attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text('konkurence');
@@ -3863,9 +3875,9 @@
     const sorted = [...all].sort((a, b) => b.followers - a.followers);
     svg.append('g').selectAll('circle').data(sorted).join('circle')
       .attr('cx', (b) => x(b.postsWeek)).attr('cy', (b) => y(b.er)).attr('r', (b) => Math.max(4, r(b.followers)))
-      .attr('fill', (b) => (b.own ? dash.colors[0] : 'var(--cds-chart-muted)'))
+      .attr('fill', (b) => (b.own ? RN_COL[0] : 'var(--cds-chart-muted)'))
       .attr('fill-opacity', (b) => (brandOn(b) ? 0.5 : 0.08))
-      .attr('stroke', (b) => (b.own && station() === b.brand ? 'var(--color-fg)' : b.own ? dash.colors[0] : 'var(--cds-chart-muted)'))
+      .attr('stroke', (b) => (b.own && station() === b.brand ? 'var(--color-fg)' : b.own ? RN_COL[0] : 'var(--cds-chart-muted)'))
       .attr('stroke-width', (b) => (b.own && station() === b.brand ? 3 : 1.5))
       .attr('stroke-opacity', (b) => (brandOn(b) ? 1 : 0.25))
       .style('cursor', (b) => (b.own ? 'pointer' : 'default'))

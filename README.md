@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.3 ze 3. 11. 2026
+- **Aktuální verze:** 0.3.1 ze 3. 11. 2026
 - **Stav:** běží na ukázkových datech. Rádia i čísla jsou vymyšlená. Skutečná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -117,7 +117,15 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
 
 U každého grafu je tlačítko „Tabulka hodnot“.
 
-**Vzhled:** tmavý grafitový styl podle skillu unslop, jedna barva pro každou síť, stavové barvy jen pro stav, modro-červená škála pro změny, strojové písmo pro čísla a osy.
+**Vzhled:**
+- Tmavý grafitový styl podle skillu unslop. Stránka je vždy tmavá, bez ohledu na motiv systému.
+- Každá síť má jednu barvu, napevno ve stránce (`RN_COL`): Facebook `#3987e5`, Instagram `#d95926`, TikTok `#199e70`, YouTube `#c98500`, X `#d55181`, Threads `#9085e9`. Paleta prošla validátorem dataviz proti pozadí `#19191b`: světlost, sytost, rozlišení pro barvoslepé (nejhorší sousední pár ΔE 8,4) i kontrast 3:1. Barvy proto nepřebírá od typu dashboardu, který je mění podle motivu.
+- Stavové barvy jen pro stav, modro-červená škála pro změny, strojové písmo pro čísla a osy.
+
+**Mobil (pod 40 rem):**
+- navigace i stanice jsou vodorovné posuvné řádky;
+- hlavní čísla mají menší písmo;
+- hlavní graf po sítích má popisky čar v legendě pod grafem.
 
 ## Aktuálnost dat a historie
 
@@ -183,6 +191,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.3.1 | 3. 11. 2026 | zatím necommitnuto | kontrola kvality: vlastní ověřená paleta sítí pro tmavé pozadí; kvadrant výkonu s okraji bublin a popisky nad nimi; první popisek osy x už nekoliduje s osou y (kvadrant, udržení diváků, objem proti kvalitě); méně popisků na ose v grafu udržení; tabulka Rychlost a plán ukazuje i sloupec Plnění plánu; mobil: stanice ve vodorovném řádku, menší hlavní čísla, legenda pod hlavním grafem |
 | 0.3 | 3. 11. 2026 | `9488c7a` | stránka rozdělená na 3 soubory; lišta „Poslední stažení dat“ a tlačítko „Načíst aktuální data“; výběr „Stav k“ pro listování historií; denní běh v 6:00 (skill `denni-beh`, naplánovaná úloha); datová sada `runs`; tento README |
 | 0.2 | 3. 11. 2026 | `bfad55a` | tmavý vzhled podle unslopu, postranní panel se záložkami a stanicemi, hlavní graf po sítích |
 | 0.1 | 3. 11. 2026 | `2791726` | první verze: dashboard, agenti, napojení na YouTube a Meta |
