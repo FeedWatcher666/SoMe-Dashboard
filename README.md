@@ -284,7 +284,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.14 | 3. 11. 2026 | `xxxxxxx` | přehlednější navigace: pět pohledů s ikonami v bočním panelu, odkazy na sekce jako tišší „Na této stránce“, nadpis = název pohledu s rozsahem a obdobím pod ním, stanice, období a síť v jednom pruhu výběru dat, který na počítači zůstává nahoře; zdroj a čas načtení dat v bočním panelu |
+| 0.14 | 3. 11. 2026 | `54c50f8` | přehlednější navigace: pět pohledů s ikonami v bočním panelu, odkazy na sekce jako tišší „Na této stránce“, nadpis = název pohledu s rozsahem a obdobím pod ním, stanice, období a síť v jednom pruhu výběru dat, který na počítači zůstává nahoře; zdroj a čas načtení dat v bočním panelu |
 | 0.13 | 3. 11. 2026 | `5399a0e` | pohledy Obsah a Reporty podle šablony Social Media Dashboard Kit: seznam příspěvků se záložkami typu, hledáním, řazením a detailem příspěvku proti obvyklému; šest reportů sestavených z dat s doporučeními, stažení reportu (HTML k tisku do PDF) a export CSV. Na mobilu už stránka nepřetéká do šířky |
 | 0.12 | 3. 11. 2026 | `3354e81` | pohledy Analytika a Listening podle šablony Social Media Dashboard Kit v našem vzhledu: skladba interakcí, srovnání sítí, typy obsahu, dny a nejlepší časy, radar stanic, hashtagy, videa; konverzace z počtů komentářů, sentiment jako „čeká na data“. Výřez nese hashtagy (`tags`) |
 | 0.11 | 3. 11. 2026 | `059996f` | celá skupina a jednotlivé stanice: záložky nahoře místo výběru stanice; u celé skupiny sekce Stanice ve skupině s kartou za každou stanici a vývoj po stanicích, u stanice Postavení ve skupině; kalendářní měsíce jako kontrolované období se srovnáním s předchozím měsícem; postřehy o vedoucí stanici a největší změně |
