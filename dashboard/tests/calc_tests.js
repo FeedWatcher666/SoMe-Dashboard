@@ -202,7 +202,48 @@ test('model: dlaždice nad obvyklým a aktivní účty', () => {
   eq(m.top.length, 0);
 });
 
-// 9. Celá stránka nad ukázkovými daty
+// 9. Kontrolované období, celá skupina a jednotlivé stanice
+test('periodRange: celý měsíc proti předchozímu, rozběhnutý proti stejným dnům, neznámé období = 7 dní', () => {
+  const o = periodRange('m2026-10', '2026-11-03');
+  eq(o.kind, 'month'); eq(o.days, 31); eq(o.from, '2026-09-30'); eq(o.to, '2026-10-31'); eq(o.prevFrom, '2026-08-31'); eq(o.prevTo, '2026-09-30');
+  eq(o.label, 'říjen 2026'); eq(o.partial, false);
+  const n = periodRange('m2026-11', '2026-11-03');
+  eq(n.days, 3); eq(n.to, '2026-11-03'); eq(n.prevFrom, '2026-09-30'); eq(n.prevTo, '2026-10-03'); eq(n.label, 'listopad 2026 (zatím 3 dny)');
+  eq(periodRange('m2026-03', '2026-03-31').prevTo, '2026-02-28', 'kratší předchozí měsíc');
+  eq(periodRange('m2027-01', '2026-11-03').kind, 'days', 'budoucí měsíc nejde');
+  eq(periodRange('x', '2026-11-03').days, 7); eq(periodRange(28, '2026-11-03').from, '2026-10-06');
+});
+test('periodOptions: dny a jen měsíce, které data pokrývají od začátku', () => {
+  const keys = periodOptions('2026-08-15', '2026-11-03').map((o) => o.key);
+  eq(keys.join(','), '7,28,56,m2026-11,m2026-10,m2026-09');
+});
+test('model: měsíční období a srovnání s předchozím měsícem', () => {
+  const c = many(3, {published: '2026-10-05'}).concat(many(2, {published: '2026-09-20'}), many(1, {published: '2026-11-02'}), many(1, {published: '2026-08-01'}));
+  const m = model(c, [], P({period: 'm2026-10'}));
+  eq(m.from, '2026-10-01'); eq(m.to, '2026-10-31'); eq(m.kpi.posts.v, 3); eq(m.kpi.posts.d, 0.5); ok(m.hasPrev);
+  ok(m.insights.headline.indexOf('Za říjen 2026') === 0, m.insights.headline);
+});
+test('stationTable: pořadí a podíly stanic, výběr stanice srovnání nemění, filtr sítě ano', () => {
+  const c = many(4, {radio: 'A', account: 'A', likes: 10, comments: 0}).concat(many(2, {radio: 'B', account: 'B', likes: 30, comments: 0}),
+    many(3, {radio: 'B', account: 'B YT', platform: 'YouTube', likes: 5, comments: 0, reach: null, views: 50}));
+  const m = model(c, [], P());
+  eq(m.group.map((t) => t.radio).join(','), 'B,A'); eq(m.group[0].rank, 1); eq(m.group[0].inter, 75); eq(m.group[1].share, 40 / 115);
+  eq(m.group[0].active, 2); eq(m.group[0].of, 2); eq(m.group[0].weeks.length, WEEKS);
+  eq(model(c, [], P({station: 'A'})).group.length, 2);
+  const ig = model(c, [], P({net: 'Instagram'}));
+  eq(ig.group.find((t) => t.radio === 'B').inter, 60);
+});
+test('model: celá skupina má vývoj po stanicích, stanice po sítích', () => {
+  const c = many(2, {radio: 'A', account: 'A'}).concat(many(2, {radio: 'B', account: 'B', platform: 'TikTok'}));
+  const g = model(c, [], P());
+  eq(g.split, 'stations'); eq(g.trend.map((t) => t.key).join(','), 'A,B');
+  eq(model(c, [], P({split: 'nets'})).trend.map((t) => t.key).join(','), 'Instagram,TikTok');
+  const a = model(c, [], P({station: 'A'}));
+  eq(a.split, 'nets'); eq(a.trend.map((t) => t.key).join(','), 'Instagram,TikTok');
+  ok(g.insights.items[0].html.indexOf('Nejvíc interakcí ve skupině') === 0);
+});
+
+// 10. Celá stránka nad ukázkovými daty
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
@@ -212,4 +253,8 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   }));
   dash.setParams({station: 'Neexistuje', metric: 'views'}); render();
   dash.setParams({station: '', view: 'accounts', asort: 'silent', q: 'a', feedN: '60'}); render();
+  const st = model(rowsOf('content'), rowsOf('accounts'), P()).stations;
+  dash.setParams({station: st[0], view: 'pairs', period: 'm' + model(rowsOf('content'), [], P()).dataDay.slice(0, 7)}); render();
+  dash.setParams({station: '', split: 'nets'}); render();
+  model(rowsOf('content'), rowsOf('accounts'), P()).periods.forEach((o) => JSON.stringify(model(rowsOf('content'), rowsOf('accounts'), P({period: o.key})), (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(o.key + '.' + k + ' = ' + x); return x; }));
 });
