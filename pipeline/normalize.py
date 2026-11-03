@@ -47,6 +47,7 @@ SETS = ("content", "accounts", "competitors", "weekly", "sources")
 DASHBOARD_DAYS, DASHBOARD_MAX_KB = 120, 5000  # výchozí hodnoty, přepíše config.json
 DASHBOARD_DROP = ("id", "fetchedAt", "ageDays", "source")  # stránka je nečte; zůstávají v plné sadě
 DASHBOARD_TITLE = 70
+HASHTAG = re.compile(r"#(\w+)")
 
 
 def is_placeholder(v):
@@ -291,16 +292,27 @@ def without_denominator(content):
     return dict(sorted(out.items()))
 
 
+def hashtags(text):
+    """Hashtagy z celého textu příspěvku, malými písmeny, bez opakování; ve výřezu se text zkracuje, proto se berou předem."""
+    out = []
+    for t in HASHTAG.findall(text or ""):
+        t = t.lower()
+        if t not in out and not t.isdigit():
+            out.append(t)
+    return out or None
+
+
 def dashboard_cut(sets, run_date, days, max_kb):
     """Výřez sad pro dashboard: příspěvky publikované za posledních `days` dní (počítáno od data běhu),
     u všech řádků bez polí s null (stránka chybějící pole čte jako N/A); u příspěvků navíc bez polí,
-    která stránka nečte, a s názvem zkráceným na DASHBOARD_TITLE znaků. Vrací {sada: text JSON} a přehled."""
+    která stránka nečte, s názvem zkráceným na DASHBOARD_TITLE znaků a s hashtagy z celého textu (`tags`). Vrací {sada: text JSON} a přehled."""
     since = (date.fromisoformat(run_date) - timedelta(days=days)).isoformat()
     files, summary, too_big = {}, {}, []
     for name in SETS:
         rows = sets[name]
         if name == "content":
-            rows = [{**{k: v for k, v in r.items() if k not in DASHBOARD_DROP}, "title": (r.get("title") or "")[:DASHBOARD_TITLE] or None}
+            rows = [{**{k: v for k, v in r.items() if k not in DASHBOARD_DROP}, "title": (r.get("title") or "")[:DASHBOARD_TITLE] or None,
+                     "tags": hashtags(r.get("title"))}
                     for r in rows if (r.get("published") or "") >= since]
         if not rows:
             continue

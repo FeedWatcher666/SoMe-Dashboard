@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.11 ze 3. 11. 2026
+- **Aktuální verze:** 0.12 ze 3. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -31,7 +31,7 @@ SoMe Dashboard/
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
-│  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled celé skupiny a jednotlivých stanic
+│  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika a listening pro celou skupinu i jednotlivé stanice
 │  ├─ pack.py                     rozdělí a zhustí zdroj na 3 soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
 │  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
@@ -66,42 +66,47 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 
 | Soubor v úložišti | Obsah | Velikost |
 |---|---|---|
-| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky | ~8 kB |
-| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~19 kB |
-| `files/rn.js` | výpočty, vykreslování, ovládání | ~58 kB |
+| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech tří pohledů | ~16 kB |
+| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~24 kB |
+| `files/rn.js` | výpočty, vykreslování, ovládání | ~94 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`.
 
 ### Data
 
-- **Čtené datové sady:** `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,7 MB), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
+- **Čtené datové sady:** `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
 - **Výpočty jsou čisté funkce ve stránce**, bez `dash.calc`:
-  - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení), dnem v týdnu a hodinou publikace; `prepared()` výsledek drží v mezipaměti podle pole dat;
+  - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení) i s jednotlivými složkami, dnem v týdnu, hodinou publikace, dobou sledování a hashtagy (`tags`, jinak z titulku); `prepared()` výsledek drží v mezipaměti podle pole dat;
   - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
   - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
   - `pairTable()`, `typeTable()`, `weeklySeries()`, `rankPosts()`, `heatGrid()` a `insights()` počítají jednotlivé části stránky; `model()` je sestaví pro zvolené filtry;
   - `netPerf()` dává po sítích podíl příspěvků nad obvyklým (`hitRate()` z hodnocených příspěvků starších než 2 dny), `shareBy()` podíly stanic či účtů na interakcích a typů obsahu na počtu příspěvků (víc než 5 skupin jde do „Ostatní“);
   - `accountTable()` dává řádek na účet a síť, `cadence()` rytmus publikace účtu (poslední příspěvek, obvyklá mezera mezi publikačními dny, ztichnutí), `alerts()` upozornění a `feedPosts()` výpis příspěvků s řazením a hledáním;
   - `stationTable()` srovná stanice skupiny za období (pořadí a podíl na interakcích, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek, 16 týdnů interakcí); platí v něm filtr sítě, ne výběr stanice;
-  - `periodRange()` převede zvolené období na rozsah a srovnávací rozsah, `periodOptions()` sestaví nabídku období.
+  - `periodRange()` převede zvolené období na rozsah a srovnávací rozsah, `periodOptions()` sestaví nabídku období;
+  - pro Analytiku: `partWeeks()` složky interakcí po týdnech, `netTable()` srovnání sítí, `typeNet()` typy obsahu po sítích, `dowTable()` dny v týdnu, `hourGrid()` a `bestSlots()` mapa den × hodina a nejlepší časy (aspoň 10 příspěvků z 5 dnů, nejvýš jeden čas na den), `tagTable()` hashtagy použité aspoň dvakrát s trendem proti minulému období, `videoStats()` videa;
+  - pro Listening: `talk()` komentáře za období, na příspěvek, podíl příspěvků s komentářem, sdílení, týdenní vývoj, rozdělení po stanicích nebo účtech a nejdiskutovanější příspěvky.
 - **Období:** posledních 7, 28 nebo 56 dní do nejnovějšího dne publikace v datech, nebo kalendářní měsíc. Nabízí se měsíce, které data pokrývají od prvního dne, a rozběhnutý měsíc. Dny se srovnávají se stejně dlouhým obdobím těsně předtím, celý měsíc s předchozím měsícem, rozběhnutý měsíc se stejnými dny minulého měsíce. Srovnání se ukáže, jen když data celé předchozí období pokrývají.
 
 Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore).
 
 ### Vykreslování a ovládání
 
-- **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; graf vývoje a sparklines jsou ruční SVG, bez d3.
-- **Ovládání:** stanice se vybírá záložkami nad hlavičkou (Celá skupina a každá stanice), období a síť rozbalovacími výběry v hlavičce (událost `change`, atribut `data-sel`), ostatní přepínače jsou tlačítka s `data-set`. Boční panel jsou odkazy na sekce téže stránky a zvýrazní se sekce, která je právě vidět (`IntersectionObserver`).
-- **Filtry** jsou ve sdílených parametrech `dash/params`: `period` (7, 28, 56 nebo měsíc jako `m2026-10`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
+- **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; všechny grafy (plochy, čáry, sloupce, radar, prstence, mapa) jsou ruční SVG, bez d3, s popiskem a osovým křížem při najetí myší.
+- **Ovládání:** stanice se vybírá záložkami nad hlavičkou (Celá skupina a každá stanice), pohled přepínačem Přehled / Analytika / Listening vedle nich (sekce mají `data-page` a nevybrané dostanou `hidden`; vykresluje se jen vybraný pohled), období a síť rozbalovacími výběry v hlavičce (událost `change`, atribut `data-sel`), ostatní přepínače jsou tlačítka s `data-set`. Boční panel jsou odkazy na sekce téže stránky a zvýrazní se sekce, která je právě vidět (`IntersectionObserver`).
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`), `anet` (metrika srovnání sítí v Analytice), `period` (7, 28, 56 nebo měsíc jako `m2026-10`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
 - **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
 - **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
 ## Obsah dashboardu
 
-Jedna stránka ve dvou pohledech, mezi kterými se přepíná záložkami nahoře:
+Jedna stránka. Záložkami nahoře se vybírá rozsah a přepínačem vedle nich pohled:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
-- **Stanice** (záložka pro každou): stejný přehled jen za danou stanici a její pořadí mezi ostatními.
+- **Stanice** (záložka pro každou): totéž jen za danou stanici a její pořadí mezi ostatními.
+- **Přehled / Analytika / Listening:** tři pohledy na stejná data; období a síť platí ve všech. Boční panel ukazuje odkazy na sekce vybraného pohledu.
+
+### Přehled
 
 Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek od uživatele, 3. 11. 2026): boční panel s navigací po sekcích, hustá mřížka karet, dlaždice s prstenci, barevné karty upozornění a souhrnný pruh. Prvky šablony, ke kterým nejsou data (ROAS, konverze, sentiment, demografie, cíle kampaně), nahrazují ukazatele z našich dat.
 
@@ -125,6 +130,36 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Všechny příspěvky | každý příspěvek období po 30, řazení, hledání, metriky a výkon („zatím“ u příspěvků mladších než 2 dny) |
 | Souhrnný pruh | čísla období, nejsilnější síť podle mediánu výkonu a stav: lepší / horší než minule / smíšené (podle interakcí, mediánu a podílu nad obvyklým) |
 | Jak číst čísla | definice metrik a co v datech chybí |
+
+### Analytika
+
+Grafy a funkce podle analytické části šablony Social Media Dashboard Kit (https://social-media-dashboard-kit-code.vercel.app/), v našem vzhledu a barvách.
+
+| Část | Co ukazuje |
+|---|---|
+| Hlavní čísla (7 dlaždic) | interakce, míra interakce (podle dosahu, u zhlédnutí zvlášť), reakce, komentáře, sdílení a uložení na příspěvek, zhlédnutí; změna proti minulému období |
+| Skladba interakcí po týdnech | vrstvené plochy za 16 týdnů: reakce, komentáře, sdílení, uložení, s podíly v popisu |
+| Sítě | srovnání sítí s přepínačem metriky (interakce, zhlédnutí, dosah, příspěvky) a změnou |
+| Typy obsahu po sítích | seskupené sloupce mediánu interakcí podle typu |
+| Dny v týdnu | sloupce mediánu interakcí a počet příspěvků po dnech |
+| Nejlepší časy publikace | mapa den × hodina s výkonem proti obvyklému za 120 dní (medián denních mediánů) a seznam nejlepších časů |
+| Srovnání a metriky stanic | radar šesti ukazatelů (interakce, příspěvky, běžný příspěvek, nad obvyklým, míra interakce IG, zhlédnutí) jako poměr k nejlepší stanici a tabulka hodnot |
+| Hashtagy | oblak a tabulka hashtagů s počtem použití, mediánem interakcí a trendem (nový, roste, klesá) |
+| Videa a reels | počet, zhlédnutí, doba sledování a dokoukání, kde jsou data; nejlepší videa |
+| Souhrn podle sítí | tabulka hlavních čísel po sítích |
+
+### Listening
+
+Z listeningu šablony jen konverzace: archiv nemá texty komentářů ani zmínky, proto se počítá z počtů komentářů a sdílení. Sentiment je připravený, ale ukazuje „Čeká na data“; ukázkové sady `mentions` a `sentiment` se nepoužívají.
+
+| Část | Co ukazuje |
+|---|---|
+| Hlavní čísla | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment (čeká na data) |
+| Sentiment | budík a prstenec bez hodnot, s vysvětlením, co chybí |
+| Komentáře po týdnech | čáry za 16 týdnů po stanicích (celá skupina) nebo po sítích (stanice) |
+| Kde se diskutuje | prstenec podílů sítí na komentářích |
+| Komentáře na příspěvek | po stanicích (celá skupina) nebo po účtech (stanice): komentáře, na příspěvek a změna |
+| Nejdiskutovanější | příspěvky s nejvíc komentáři, s odkazem |
 
 **Vzhled:**
 - Tmavě modré pozadí (`--bg #0b1220`, karty `#121a2b`), oranžový akcent `#ff7a1a` jen pro ovládání a navigaci, azurová `#22b8cf` pro druhý prstenec a pruhy. Stránka je vždy tmavá.
@@ -226,6 +261,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.12 | 3. 11. 2026 | `3354e81` | pohledy Analytika a Listening podle šablony Social Media Dashboard Kit v našem vzhledu: skladba interakcí, srovnání sítí, typy obsahu, dny a nejlepší časy, radar stanic, hashtagy, videa; konverzace z počtů komentářů, sentiment jako „čeká na data“. Výřez nese hashtagy (`tags`) |
 | 0.11 | 3. 11. 2026 | `059996f` | celá skupina a jednotlivé stanice: záložky nahoře místo výběru stanice; u celé skupiny sekce Stanice ve skupině s kartou za každou stanici a vývoj po stanicích, u stanice Postavení ve skupině; kalendářní měsíce jako kontrolované období se srovnáním s předchozím měsícem; postřehy o vedoucí stanici a největší změně |
 | 0.10 | 3. 11. 2026 | `09676b0` | vzhled a rozvržení podle šablony kampaňového dashboardu: boční panel s navigací po sekcích a stavem dat, výběry v hlavičce, 7 dlaždic (nově prstence „nad obvyklým“ a „aktivní účty“), graf s plochami a popisky špiček, sloupce sítí proti 50 %, podíl stanic a mix obsahu, top 5 příspěvků, barevné karty upozornění, souhrnný pruh se stavem |
 | 0.9 | 3. 11. 2026 | `4b0fdc0` | úroveň účtů: tabulka všech 37 účtů s rytmem publikace a filtr účtu; karta „Co si zaslouží pozornost“ (rozjeté příspěvky, ztichlé účty, pokles frekvence a výkonu); výpis všech příspěvků s řazením, hledáním a dalšími metrikami místo top 10 |

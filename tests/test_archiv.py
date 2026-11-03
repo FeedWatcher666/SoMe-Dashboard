@@ -204,6 +204,8 @@ class TestNormalizeWithArchive(unittest.TestCase):
         self.assertIn("id", full[0])
         self.assertTrue(all(r.get("account") for r in cut))
         self.assertEqual(rep["dashboard"]["odData"], "2026-07-06")
+        self.assertEqual(normalize.hashtags("Léto #Rock a #rock, #2026 #Fajn_Rádio"), ["rock", "fajn_rádio"])
+        self.assertIsNone(normalize.hashtags("bez štítků"))
         self.assertEqual(rep["dashboard"]["sady"]["content"]["radku"], 3)
         self.assertEqual(left, ["content.json", "sources.json"])  # starý výřez accounts smazán
         self.assertEqual(rep["verdikt"], "připraveno")
