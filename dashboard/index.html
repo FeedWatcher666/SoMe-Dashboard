@@ -455,6 +455,16 @@
   .rn-brand svg { width: 22px; height: 22px; }
   .rn svg.rn-ico, .rn-brand svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .rn-sidelab { margin: 0 0 8px; padding: 0 10px; font: 12px/16px var(--rn-mono); color: var(--color-fg-muted); }
+  .rn-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .rn-upd b { color: var(--color-fg); font-weight: 500; font-family: var(--rn-mono); }
+  .rn-asof { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .rn-btn { font: inherit; color: var(--color-fg); background: var(--rn-raised); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+  .rn-btn:hover { border-color: var(--color-fg-muted); }
+  .rn-btn:focus-visible, .rn-date:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .rn-btn[aria-busy="true"] { opacity: .55; cursor: progress; }
+  .rn-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+  .rn-date { font: inherit; font-family: var(--rn-mono); color: var(--color-fg); background: var(--rn-deep); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 3px 8px; color-scheme: dark; }
+  .rn-histnote { border-left: 2px solid var(--color-warn); padding-left: 10px; }
   .rn-main { display: grid; gap: 24px; align-content: start; padding: 32px; min-width: 0; max-width: 1440px; }
   @media (max-width: 40rem) { .rn-main { padding: 20px 16px; } }
   .rn .rn-tabs { display: grid; gap: 2px; border: 0; overflow: visible; }
@@ -518,6 +528,18 @@
     <h1 class="rn-title" data-draw="wk-title" data-source="derived">Rádia na sítích</h1>
     <p class="rn-lede">Posledních 7 dní, <b data-draw="k-scope" data-short="1" data-source="derived">celá síť stanic</b>: dosah <b data-draw="kv" data-metric="reach" data-scope="filter" data-source="derived">—</b> (<b data-draw="kd" data-metric="reach" data-scope="filter" data-source="derived">—</b> proti týdnu předtím) a míru interakce <b data-draw="kv" data-metric="er" data-scope="filter" data-source="derived">—</b>. Napojeno je <b data-draw="k-connected" data-source="summary" data-field="connected">—</b> z <b data-draw="k-total" data-source="summary" data-field="total">—</b> účtů, <b data-draw="k-attention" data-source="summary" data-field="attention">—</b> potřebuje zásah.</p>
     <span class="rn-sample">Ukázková data: rádia i čísla jsou vymyšlená, aby bylo vidět, jak bude přehled vypadat po napojení.</span>
+    <div class="rn-bar" role="group" aria-label="Aktuálnost dat a období">
+      <span class="rn-upd">Poslední stažení dat: <b data-draw="upd" data-source="runs">—</b></span>
+      <button type="button" class="rn-btn" data-reload>Načíst aktuální data</button>
+      <span class="rn-asof">
+        <span class="rn-asof-lab">Stav k</span>
+        <button type="button" class="rn-btn" data-asof-step="-7" aria-label="O týden zpět">←</button>
+        <input type="date" class="rn-date" data-draw="asof" data-source="derived" aria-label="Stav k datu">
+        <button type="button" class="rn-btn" data-asof-step="7" aria-label="O týden dopředu">→</button>
+        <button type="button" class="rn-btn" data-asof-step="0" data-asof-latest>Nejnovější</button>
+      </span>
+    </div>
+    <p class="rn-hint rn-histnote" data-hist-note hidden>Prohlížíte stav k <b data-draw="asof-day" data-source="derived">—</b>: příspěvky, dosah, interakce, sledující a všechna týdenní okna končí tímto dnem. Komentáře, zmínky, konkurence, kampaně a signály zatím ukazují poslední stav. Jejich historie se začne ukládat s denním během.</p>
   </header>
 
   <div class="rn-kpis-wrap">
@@ -583,7 +605,7 @@
   <section class="rn-panel" id="prehled" data-panel="prehled" role="tabpanel" aria-labelledby="tab-prehled">
     <div class="rn-summary" id="shrnuti">
       <h2 class="rn-h">Shrnutí týdne</h2>
-      <p class="rn-summary-text">Síť stanic oslovila <b data-draw="kv" data-metric="reach" data-source="kpi" data-where="metric=reach" data-field="value">—</b> lidí (<b data-draw="kd" data-metric="reach" data-source="kpi" data-where="metric=reach" data-field="delta">—</b> proti týdnu předtím) s poměrem interakcí k dosahu <b data-draw="kv" data-metric="er" data-source="kpi" data-where="metric=er" data-field="value">—</b>. Za posledních 7 dní bylo <b data-draw="sum-peers" data-pick="above" data-source="peers">—</b> příspěvků nad běžným rozmezím svých srovnatelných a <b data-draw="sum-peers" data-pick="below" data-source="peers">—</b> pod ním; nejvýrazněji <b data-draw="sum-peers" data-pick="best" data-source="peers">—</b>. Cíle na 4. čtvrtletí plní podle plánu <b data-draw="sum-goals" data-source="goalprog">—</b> stanic. K okamžitému řešení je <b data-draw="sum-urgent" data-source="signals">—</b> signálů, nejdůležitější: <b data-draw="sum-top" data-source="signals">—</b>.</p>
+      <p class="rn-summary-text">Síť stanic oslovila <b data-draw="kv" data-metric="reach" data-scope="net" data-source="derived">—</b> lidí (<b data-draw="kd" data-metric="reach" data-scope="net" data-source="derived">—</b> proti týdnu předtím) s poměrem interakcí k dosahu <b data-draw="kv" data-metric="er" data-scope="net" data-source="derived">—</b>. Za posledních 7 dní bylo <b data-draw="sum-peers" data-pick="above" data-source="peers">—</b> příspěvků nad běžným rozmezím svých srovnatelných a <b data-draw="sum-peers" data-pick="below" data-source="peers">—</b> pod ním; nejvýrazněji <b data-draw="sum-peers" data-pick="best" data-source="peers">—</b>. Cíle na 4. čtvrtletí plní podle plánu <b data-draw="sum-goals" data-source="goalprog">—</b> stanic. K okamžitému řešení je <b data-draw="sum-urgent" data-source="signals">—</b> signálů, nejdůležitější: <b data-draw="sum-top" data-source="signals">—</b>.</p>
       <p class="rn-note">Poskládáno automaticky z dat celé sítě, nezávisle na filtru. Podrobnosti najdete níže a v dalších záložkách.</p>
     </div>
 
@@ -1596,7 +1618,16 @@
   const GOAL = {discovery: 'Objevování', attention: 'Pozornost', traffic: 'Návštěvnost', registration: 'Registrace', community: 'Komunita', loyalty: 'Věrnost'};
   const mediaSel = () => params().mediaType || null;
   const goalSel = () => params().goal || 'discovery';
-  const derivedAll = () => { const s = dash.data('derived'); return s.status === 'ok' ? s.data : []; };
+  let daCache = {src: null, a: null, rows: []};
+  let reloading = false;
+  const derivedAll = () => {
+    const s = dash.data('derived');
+    if (s.status !== 'ok') return [];
+    const a = asOf();
+    if (!a) return s.data;
+    if (daCache.src !== s.data || daCache.a !== a) daCache = {src: s.data, a, rows: s.data.filter((r) => r.published <= a)};
+    return daCache.rows;
+  };
   const derivedShown = () => derivedAll().filter((r) => stationOn(r.radio) && platOn(r.platform) && (!mediaSel() || r.mediaType === mediaSel()));
   let peerCache = {src: null, map: new Map()};
   const peerOf = (id) => {
@@ -1605,7 +1636,14 @@
     if (peerCache.src !== s.data) peerCache = {src: s.data, map: new Map(s.data.map((p) => [p.id, p]))};
     return peerCache.map.get(id) || null;
   };
-  const lastDay = () => derivedAll().reduce((m, r) => (r.published > m ? r.published : m), '');
+  const dayRange = () => {
+    const s = dash.data('derived');
+    if (s.status !== 'ok' || !s.data.length) return ['', ''];
+    return s.data.reduce((m, r) => [r.published < m[0] ? r.published : m[0], r.published > m[1] ? r.published : m[1]], ['9999', '']);
+  };
+  // Stav k datu: null = nejnovější den v datech
+  const asOf = () => { const a = params().asof, [lo, hi] = dayRange(); return a && hi && a < hi ? (a < lo ? lo : a) : null; };
+  const lastDay = () => asOf() || dayRange()[1];
   const daysBefore = (iso, n) => new Date(new Date(iso + 'T00:00:00Z').getTime() - n * 864e5).toISOString().slice(0, 10);
   const inWindow = (r, from, to) => r.published > from && r.published <= to;
   const qtl = (sorted, p) => { const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); };
@@ -1695,6 +1733,13 @@
 
   dash.onData(() => {
     const pr = params();
+    const hist = !!asOf();
+    document.querySelectorAll('[data-hist-note]').forEach((e) => { e.hidden = !hist; });
+    document.querySelectorAll('[data-asof-latest]').forEach((b) => b.setAttribute('aria-pressed', String(!hist)));
+    if (reloading && !['runs', 'content', 'accounts'].some((id) => dash.data(id).refreshing)) {
+      reloading = false;
+      document.querySelectorAll('[data-reload]').forEach((b) => b.setAttribute('aria-busy', 'false'));
+    }
     const filtered = !!pr.station || !!pr.mediaType || platSelList().length > 0;
     document.querySelectorAll('[data-goal]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goal === goalSel())));
     const platSel = platSelList().length > 0;
@@ -1797,11 +1842,11 @@
   const KFMT = {reach: cf.format, engagements: cf.format, er: pf.format, followers: cf.format, posts: nf.format};
   const kpiRow = (m) => { const s = dash.data('kpi'); return s.status === 'ok' ? s.data.find((r) => r.metric === m) : null; };
   dash.draw('kv', (el) => {
-    const m = el.dataset.metric, r = el.dataset.scope ? kpiScoped(m) : kpiRow(m);
+    const m = el.dataset.metric, r = el.dataset.scope ? kpiScoped(m, el.dataset.scope === 'net') : kpiRow(m);
     el.textContent = r && r.value != null ? KFMT[m](r.value) : '—';
   });
   dash.draw('kd', (el) => {
-    const r = el.dataset.scope ? kpiScoped(el.dataset.metric) : kpiRow(el.dataset.metric);
+    const r = el.dataset.scope ? kpiScoped(el.dataset.metric, el.dataset.scope === 'net') : kpiRow(el.dataset.metric);
     if (!r || r.delta == null) { el.textContent = '—'; el.style.color = ''; return; }
     el.textContent = el.dataset.scope && el.dataset.metric === 'er' ? dFmt(r.delta, 'er') : sf.format(r.delta);
     el.style.color = Math.abs(r.delta) < 0.0005 ? '' : r.delta > 0 ? 'var(--color-ok)' : 'var(--color-bad)';
@@ -2912,8 +2957,9 @@
   const weekly12 = () => {
     const s = dash.data('derived');
     if (s.status !== 'ok') return null;
-    if (wkCache.src === s.data) return wkCache;
-    const to = lastDay(), toMs = Date.parse(to + 'T00:00:00Z'), map = new Map(), plats = new Set();
+    const to = lastDay();
+    if (wkCache.src === s.data && wkCache.to === to) return wkCache;
+    const toMs = Date.parse(to + 'T00:00:00Z'), map = new Map(), plats = new Set();
     s.data.forEach((r) => {
       if (r.paid) return;
       const w = Math.floor((toMs - Date.parse(r.published + 'T00:00:00Z')) / 864e5 / 7);
@@ -2953,19 +2999,19 @@
   const deltaEl = (d, suffix) => { const e = el$('span', 'rn-delta ' + dTone(d), dFmt(d)); if (suffix) e.append(el$('small', null, ` ${suffix}`)); return e; };
 
   // Hlavička: stejné výpočty jako Master, ale podle filtru stanice a sítí
-  function kpiScoped(m) {
+  function kpiScoped(m, net) {
     try {
       if (dash.data('derived').status !== 'ok') return null;
-      const radios = station() ? [station()] : radiosAll(), plats = mPlats();
+      const radios = !net && station() ? [station()] : radiosAll(), plats = net ? (weekly12()?.plats || []) : mPlats(), pOn = net ? () => true : platOn;
       let series;
       if (m === 'followers') {
         const wk = dash.data('weekly'), acc = dash.data('accounts');
         if (wk.status !== 'ok' || acc.status !== 'ok') return null;
         const now = new Map();
-        accountsRows(acc).forEach((a) => { if (a.status !== 'none' && radios.includes(a.radio) && platOn(a.platform)) now.set(a.radio, (now.get(a.radio) || 0) + (a.followers || 0)); });
+        accountsRows(acc).forEach((a) => { if (a.status !== 'none' && radios.includes(a.radio) && pOn(a.platform)) now.set(a.radio, (now.get(a.radio) || 0) + (a.followers || 0)); });
         if (!now.size) return null;
         const byR = d3.group(wk.data, (w) => w.radio);
-        const weeks = [...new Set(wk.data.map((w) => String(w.week).slice(0, 10)))].sort().slice(-WEEKS);
+        const weeks = [...new Set(wk.data.map((w) => String(w.week).slice(0, 10)))].filter((d) => d <= lastDay()).sort().slice(-WEEKS);
         series = weeks.map((day) => ({week: day, v: d3.sum([...now.keys()], (r) => {
           const rows = (byR.get(r) || []).slice().sort((a, b) => String(a.week).localeCompare(String(b.week)));
           const last = rows[rows.length - 1], cur = rows.find((x) => String(x.week).slice(0, 10) === day);
@@ -2983,6 +3029,42 @@
     const l = platSelList(), st = station();
     const plats = l.length ? l.join(' + ') : 'všechny sítě';
     el.textContent = el.dataset.short ? `${st || 'celá síť stanic'}${l.length ? ` (${plats})` : ''}` : `${st || 'Celá síť stanic'}, ${plats}`;
+  });
+
+  dash.draw('asof', (el) => {
+    const [lo, hi] = dayRange();
+    el.min = lo; el.max = hi;
+    if (el !== document.activeElement) el.value = lastDay();
+  });
+  dash.draw('asof-day', (el) => { const t = asOf(); el.textContent = t ? `${df(t)} ${t.slice(0, 4)}` : '—'; });
+  dash.draw('upd', (el) => {
+    const s = dash.data('runs');
+    const last = s.status === 'ok' ? [...s.data].sort((a, b) => String(a.at).localeCompare(String(b.at))).pop() : null;
+    if (!last) { el.textContent = '—'; return; }
+    const d = new Date(last.at);
+    const t = `${d.getDate()}. ${d.getMonth() + 1}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    el.textContent = last.note ? `${t} · ${last.note}` : t;
+    el.style.color = last.status === 'ok' ? '' : 'var(--color-warn)';
+  });
+  const SOURCES = ['runs', 'accounts', 'content', 'weekly', 'audience', 'boosts', 'calendar', 'cities', 'competitors', 'creators', 'goals', 'hashtags', 'lives', 'mentions', 'pillars', 'production', 'response', 'retention', 'schedule', 'sentiment', 'sources', 'stories', 'timing', 'topics', 'video', 'posts', 'formats', 'network'];
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-reload]')) {
+      reloading = true;
+      document.querySelectorAll('[data-reload]').forEach((b) => b.setAttribute('aria-busy', 'true'));
+      SOURCES.forEach((id) => dash.refresh(id));
+      return;
+    }
+    const st = e.target.closest('[data-asof-step]');
+    if (!st) return;
+    const n = Number(st.dataset.asofStep), hi = dayRange()[1];
+    const next = n ? daysBefore(lastDay(), -n) : null;
+    dash.setParams({asof: next && next < hi ? next : null});
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el.matches || !el.matches('[data-draw="asof"]')) return;
+    if (el.value && el.validity.valid) dash.setParams({asof: el.value});
   });
 
   dash.draw('mm-name', (el) => { el.textContent = MM[mMetric].toLowerCase(); });

@@ -10,7 +10,7 @@ Jsi správce dat dashboardu https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8. D
 ## Postup
 
 1. Ověř, že `data/clean/<datum>/kontrola.json` má verdikt „připraveno“. Jinak skonči a vrať důvod.
-2. U každé sady (`content`, `accounts`, `stories`, `lives`, `weekly`, `sources`, `competitors`, `boosts`):
+2. U každé sady (`runs`, `content`, `accounts`, `stories`, `lives`, `weekly`, `sources`, `competitors`, `boosts`):
    1. Nahraj soubor jako asset: Artifact publish s `asset: true`.
    2. Přečti dokument `datasets/<id>` a zapiš do něj nový `source.url` a `updated` (`at` = teď, `by` = „Agent publikace“). Použij `if_version` přečtené verze.
 3. Ukázkové sady, které už nové výpočty nepoužívají (`posts`, `formats`, `video`, `network`), nemaž. Jen je vypiš jako kandidáty na úklid.
