@@ -13,12 +13,15 @@ Vstupy (co chybí, se přeskočí):
   data/raw/<datum>/youtube.json         výstup youtube_fetch.py (ověřený tvar)
   data/raw/<datum>/instagram.json       výstup ig_discovery.py (ověřený tvar)
   data/raw/<datum>/ayrshare_*.json      odpovědi Ayrshare; převádí se podle pipeline/ayrshare_mapa.json
+  data/raw/<datum>/archiv.json          výstup import_archiv.py (archiv příspěvků z .xlsx)
   data/historie/sledujici.csv           datum,radio,platform,followers (pro weekly)
   pipeline/config.json                  stanice, profily Ayrshare, štítky cílů a formátů
 
 Výstupy:
   data/clean/<datum>/<sada>.json        jen neprázdné sady: content, accounts, competitors, weekly, sources
   data/clean/<datum>/kontrola.json      verdikt, problémy, pokrytí metrik, čerstvost zdrojů
+  data/clean/<datum>/dashboard/         výřez k nahrání do dashboardu: příspěvky za posledních
+                                        dashboardDni dní (config.json), bez prázdných polí, zhuštěný JSON
 
 Verdikt „připraveno“ vyžaduje: žádný problém se schématem, aspoň jeden čerstvý zdroj a u dat
 z Ayrshare ověřené mapování polí ("verified": true v ayrshare_mapa.json).
@@ -41,6 +44,9 @@ PLAT_NAME["twitter"] = "X"
 REACH_PLATFORMS = ("Facebook", "Instagram")  # síť vrací dosah; jinde je jmenovatel zhlédnutí
 COVERAGE_METRICS = ("reach", "views", "likes", "comments", "shares", "saves", "goal", "format")
 SETS = ("content", "accounts", "competitors", "weekly", "sources")
+DASHBOARD_DAYS, DASHBOARD_MAX_KB = 120, 5000  # výchozí hodnoty, přepíše config.json
+DASHBOARD_DROP = ("fetchedAt", "ageDays", "source", "account")  # stránka je nečte; zůstávají v plné sadě
+DASHBOARD_TITLE = 80
 
 
 def is_placeholder(v):
@@ -213,10 +219,10 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
 
 
 def account_rates(accounts, content, run_at):
-    """U účtů z Ayrshare doplní příspěvky a míru interakce za 30 dní z příspěvků (jen se známými interakcemi)."""
+    """U účtů z Ayrshare a archivu doplní příspěvky a míru interakce za 30 dní z příspěvků (jen se známými interakcemi)."""
     since = (run_at - timedelta(days=30)).date().isoformat()
     for a in accounts:
-        if a.get("source") != "ayrshare":
+        if a.get("source") not in ("ayrshare", "archiv"):
             continue
         rows = [c for c in content if c["radio"] == a["radio"] and c["platform"] == a["platform"] and (c["published"] or "") >= since]
         a["posts30"] = len(rows)
@@ -265,6 +271,48 @@ def build_weekly(csv_path, stations, weeks=52):
 
 # ---------- kontrola ----------
 
+def merge_content(*groups):
+    """Příspěvky ze všech zdrojů; stejné id se počítá jednou, platí novější měření."""
+    best = {}
+    for rows in groups:
+        for r in rows:
+            prev = best.get(r["id"])
+            if prev is None or str(r.get("fetchedAt") or "") > str(prev.get("fetchedAt") or ""):
+                best[r["id"]] = r
+    return sorted(best.values(), key=lambda r: (r.get("published") or "", r["id"]))
+
+
+def without_denominator(content):
+    """Kolik příspěvků na síti nemá dosah ani zhlédnutí: počítají se do počtu a interakcí, ne do měr."""
+    out = {}
+    for c in content:
+        if c.get("reach") is None and c.get("views") is None:
+            out[c["platform"]] = out.get(c["platform"], 0) + 1
+    return dict(sorted(out.items()))
+
+
+def dashboard_cut(sets, run_date, days, max_kb):
+    """Výřez sad pro dashboard: příspěvky publikované za posledních `days` dní (počítáno od data běhu),
+    u všech řádků bez polí s null (stránka chybějící pole čte jako N/A); u příspěvků navíc bez polí,
+    která stránka nečte, a s názvem zkráceným na DASHBOARD_TITLE znaků. Vrací {sada: text JSON} a přehled."""
+    since = (date.fromisoformat(run_date) - timedelta(days=days)).isoformat()
+    files, summary, too_big = {}, {}, []
+    for name in SETS:
+        rows = sets[name]
+        if name == "content":
+            rows = [{**{k: v for k, v in r.items() if k not in DASHBOARD_DROP}, "title": (r.get("title") or "")[:DASHBOARD_TITLE] or None}
+                    for r in rows if (r.get("published") or "") >= since]
+        if not rows:
+            continue
+        text = json.dumps([{k: v for k, v in r.items() if v is not None} for r in rows], ensure_ascii=False, separators=(",", ":"))
+        kb = round(len(text.encode("utf-8")) / 1024)
+        files[name] = text
+        summary[name] = {"radku": len(rows), "kB": kb}
+        if kb > max_kb:
+            too_big.append(f"{name} {kb} kB")
+    return files, {"odData": since, "dni": days, "maxKB": max_kb, "sady": summary}, too_big
+
+
 def coverage(content):
     cov = {}
     for c in content:
@@ -306,7 +354,7 @@ def source_rows(groups, run_at, fresh_days):
             status, note = "partial", "část účtů je stará nebo neúplná"
         else:
             status, note = "connected", None
-        out.append({"id": sid, "label": label, "phase": phase, "status": status,
+        out.append({"id": sid, "label": label, "phase": phase, "status": status, "real": True,
                     "lastComplete": newest.date().isoformat() if newest else None, "covers": covers, **({"note": note} if note else {})})
     return out
 
@@ -324,21 +372,26 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     yt_acc, yt_comp = from_connector(yt_rows, "YouTube", "views", "youtube")
     ig_acc, ig_comp = from_connector(ig_rows, "Instagram", "followers", "instagram")
     ay_content, ay_acc = from_ayrshare(raw_dir, mapa, config, run_at, problems)
-    ay_acc = account_rates(ay_acc, ay_content, run_at)
+    archiv = read_json(os.path.join(raw_dir, "archiv.json"))
+    ar_content = (archiv or {}).get("content") or []
+    problems += [{"zdroj": "archiv", **p} for p in (archiv or {}).get("problemy") or []]
+    content = merge_content(ar_content, ay_content)
+    ay_acc = account_rates(ay_acc, content, run_at)
+    ar_acc = account_rates([dict(a) for a in (archiv or {}).get("accounts") or []], content, run_at)
     used_ayrshare = bool(ay_content or ay_acc)
     if used_ayrshare and not mapa.get("verified"):
         blockers.append("mapování polí Ayrshare není ověřené na skutečné odpovědi (pipeline/ayrshare_mapa.json)")
 
-    # Vlastní účty: přednost mají ověřené konektory, Ayrshare doplní ostatní sítě
+    # Vlastní účty: přednost mají ověřené konektory, pak Ayrshare, archiv doplní zbytek
     accounts, seen = [], set()
-    for a in yt_acc + ig_acc + ay_acc:
+    for a in yt_acc + ig_acc + ay_acc + ar_acc:
         if (a["radio"], a["platform"]) not in seen:
             seen.add((a["radio"], a["platform"]))
             accounts.append(a)
     stations = {s for s in config.get("stanice") or [] if not is_placeholder(s)} | {a["radio"] for a in accounts}
 
     sets = {
-        "content": ay_content,
+        "content": content,
         "accounts": accounts,
         "competitors": yt_comp + ig_comp,
         "weekly": build_weekly(os.path.join(root, "data", "historie", "sledujici.csv"), stations),
@@ -348,6 +401,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
         ("ayrshare", "Vlastní účty (Ayrshare)", 1, "příspěvky, dosah, zhlédnutí, interakce, sledující", ay_rows),
         ("youtube", "YouTube Data API", 1, "odběratelé, videa, zhlédnutí, interakce (vlastní i konkurence)", yt_rows),
         ("instagram", "Instagram Business Discovery", 2, "sledující a příspěvky konkurence", ig_rows),
+        ("archiv", "Archiv příspěvků (xlsx)", 1, "příspěvky Facebook, Instagram, YouTube", None if archiv is None else ar_content),
     ], run_at, fresh_days)
 
     schema_problems = [p for name in SETS for p in schema.validate(name, sets[name])]
@@ -356,18 +410,33 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     if not any(s["status"] in ("connected", "partial") for s in sets["sources"]):
         blockers.append("žádný čerstvý zdroj")
 
+    cut, cut_summary, too_big = dashboard_cut(sets, run_date, config.get("dashboardDni", DASHBOARD_DAYS), config.get("dashboardMaxKB", DASHBOARD_MAX_KB))
+    if too_big:
+        blockers.append("výřez pro dashboard je větší než limit: " + ", ".join(too_big))
+
     out_dir = os.path.join(root, "data", "clean", run_date)
     os.makedirs(out_dir, exist_ok=True)
+    if cut:
+        os.makedirs(os.path.join(out_dir, "dashboard"), exist_ok=True)
     written = {}
     for name in SETS:
         if sets[name]:
             write_json_atomic(os.path.join(out_dir, f"{name}.json"), sets[name])
             written[name] = len(sets[name])
+    for name in SETS:
+        path = os.path.join(out_dir, "dashboard", f"{name}.json")
+        if name in cut:
+            tmp = f"{path}.tmp-{os.getpid()}"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(cut[name])
+            os.replace(tmp, path)
+        elif os.path.exists(path):
+            os.remove(path)  # starý výřez by se jinak nahrál s novými daty
     report = {
         "datum": run_date, "at": run_at.isoformat(timespec="seconds"),
         "verdikt": "připraveno" if not blockers else "blokováno: " + "; ".join(blockers),
-        "sady": written, "zdroje": sets["sources"], "coverage": coverage(ay_content),
-        "podezreleNuly": suspicious_zeros(ay_content), "problemy": problems + schema_problems,
+        "sady": written, "dashboard": cut_summary, "zdroje": sets["sources"], "coverage": coverage(content),
+        "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "problemy": problems + schema_problems,
         "ayrshareMapaOverena": bool(mapa.get("verified")),
     }
     write_json_atomic(os.path.join(out_dir, "kontrola.json"), report)
@@ -383,6 +452,8 @@ def main():
     print(f"Datum {run_date}: {rep['verdikt']}")
     for name, n in rep["sady"].items():
         print(f"  {name:<12} {n:>6} řádků")
+    d = rep["dashboard"]
+    print(f"  výřez pro dashboard (od {d['odData']}): " + ", ".join(f"{k} {v['radku']} řádků / {v['kB']} kB" for k, v in d["sady"].items()))
     for s in rep["zdroje"]:
         print(f"  zdroj {s['id']:<10} {s['status']:<10} {s['lastComplete'] or '–'}")
     if rep["problemy"]:

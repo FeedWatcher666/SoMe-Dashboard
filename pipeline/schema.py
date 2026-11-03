@@ -11,7 +11,7 @@ import re
 from datetime import date, datetime
 
 PLATFORMS = ("Facebook", "Instagram", "TikTok", "YouTube", "X", "Threads")
-MEDIA_TYPES = ("photo", "carousel", "reel", "short", "long", "link")
+MEDIA_TYPES = ("photo", "carousel", "reel", "short", "long", "link", "text")
 GOALS = ("discovery", "attention", "traffic", "registration", "community", "loyalty")
 ACCOUNT_STATUS = ("connected", "expired", "missing", "none")
 ER_BASIS = ("reach", "views", "followers")
@@ -22,7 +22,7 @@ SCHEMAS = {
     "content": {
         "key": ("id",),
         "fields": {
-            "id": ("str", True, None), "radio": ("str", True, None), "platform": ("str", True, PLATFORMS),
+            "id": ("str", True, None), "radio": ("str", True, None), "account": ("str", False, None), "platform": ("str", True, PLATFORMS),
             "mediaType": ("str", True, MEDIA_TYPES), "goal": ("str", False, GOALS), "format": ("str", False, None),
             "show": ("str", False, None), "moderator": ("str", False, None),
             "published": ("date", True, None), "title": ("str", False, None),
@@ -32,10 +32,10 @@ SCHEMAS = {
             "durationS": N(), "avgWatchS": N(), "stayedToWatch": N(), "returningShare": N(), "completion": N(),
             "ret3": N(), "ret30": N(), "reactionMin": N(), "prodMinutes": N(), "corrections": N("int"),
             "ai": ("bool", False, None), "paid": ("bool", False, None), "spend": N(),
-            "ageHours": N(), "fetchedAt": ("datetime", False, None), "source": ("str", False, None),
+            "ageHours": N(), "ageDays": N("int"), "fetchedAt": ("datetime", False, None), "source": ("str", False, None),
         },
-        # Aspoň jeden jmenovatel musí být známý (dosah nebo zhlédnutí)
-        "anyOf": [("reach", "views")],
+        # Dosah i zhlédnutí smí chybět (Facebook v archivu nemá dosah); stránka takový příspěvek počítá
+        # do počtu a interakcí, ne do měr. Kolik takových je, hlásí kontrola.json → bezJmenovatele.
     },
     "accounts": {
         "key": ("radio", "platform"),
@@ -66,6 +66,7 @@ SCHEMAS = {
             "id": ("str", True, None), "label": ("str", True, None), "phase": ("int", True, None),
             "status": ("str", True, ("connected", "partial", "planned", "error", "stale")),
             "lastComplete": ("date", False, None), "covers": ("str", False, None), "note": ("str", False, None),
+            "real": ("bool", False, None),  # řádek z normalize.py; ukázková data pole nemají
         },
     },
     "runs": {

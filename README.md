@@ -4,8 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.4 ze 3. 11. 2026
-- **Stav:** běží na ukázkových datech. Rádia i čísla jsou vymyšlená. Skutečná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
+- **Aktuální verze:** 0.7 ze 3. 11. 2026
+- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Ostatní sady jsou zatím ukázkové; hláška nad přehledem to podle sady `sources` sama říká. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
 
@@ -41,10 +41,12 @@ SoMe Dashboard/
 ├─ meta-napojeni/                 meta_api.py, ig_discovery.py, ad_library.py, config.json
 ├─ pipeline/                      pevný převod surových dat na sady dashboardu
 │  ├─ normalize.py                data/raw/<datum>/ → data/clean/<datum>/ + kontrola.json
+│  ├─ import_archiv.py            archiv příspěvků .xlsx → data/raw/<datum>/archiv.json
+│  ├─ xlsx.py                     čtení .xlsx jen se standardní knihovnou
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
 │  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
-├─ tests/                         regresní testy konektorů a převodu (test_connectors.py, test_pipeline.py)
+├─ tests/                         regresní testy konektorů, převodu a importu (test_connectors.py, test_pipeline.py, test_archiv.py)
 └─ .claude/
    ├─ agents/                     10 subagentů
    └─ skills/
@@ -71,8 +73,8 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
 
 ### Data ve třech patrech
 
-1. **Zdrojové datové sady.** Teď jsou to ukázkové soubory z `dashboard/ukazkova-data/`:
-   - účty a obsah: `accounts` (stav napojení, sledující), `content` (1 543 příspěvků s metrikami), `weekly` (týdenní sledující);
+1. **Zdrojové datové sady.** `content`, `accounts`, `sources` a `runs` jsou skutečná data (výřez z `pipeline/normalize.py`), `weekly` má zatím jeden snímek z 3. 11. (jen Instagram) z `data/historie/sledujici.csv`. Ostatní jsou ukázkové soubory z `dashboard/ukazkova-data/`:
+   - účty a obsah: `accounts` (stav napojení, sledující), `content` (příspěvky s metrikami), `weekly` (týdenní sledující);
    - komunita: `sentiment`, `topics`, `response`, `audience`, `cities`;
    - konkurence a zmínky: `competitors`, `mentions`, `hashtags`, `creators`;
    - plán, obsah, provoz: `schedule`, `calendar`, `goals`, `boosts`, `stories`, `lives`, `video`, `retention`, `pillars`, `sources`, `production`, `timing`;
@@ -174,13 +176,27 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Testy konektorů bez internetu: `python3 tests/test_connectors.py` a `--selftest` u každého skriptu.
 
 **Převod dat** (`pipeline/normalize.py`):
-- Ze stejného vstupu dá vždy stejný výstup. Vstupy jsou výstupy `youtube_fetch.py` a `ig_discovery.py` (ověřený tvar), odpovědi Ayrshare a `data/historie/sledujici.csv`.
+- Ze stejného vstupu dá vždy stejný výstup. Vstupy jsou výstupy `youtube_fetch.py` a `ig_discovery.py` (ověřený tvar), odpovědi Ayrshare, importovaný archiv (`archiv.json`) a `data/historie/sledujici.csv`.
+- Stejný příspěvek z více zdrojů (stejné `id`) se počítá jednou, platí novější měření.
+- Příspěvek smí být bez dosahu i zhlédnutí (Facebook z archivu). Stránka ho počítá do počtu příspěvků a interakcí, ne do měr; kolik jich je, hlásí `kontrola.json` → `bezJmenovatele`.
 - Vlastní účty jdou do `accounts`, konkurence do `competitors`. U míry interakce je uvedený jmenovatel (`erBasis`: dosah, zhlédnutí nebo sledující), protože u konkurence dosah neznáme.
 - `weekly` je jeden řádek na stanici a týden (označený pondělím): součet sledujících za sítě k poslednímu dni týdne; síť bez snímku v týdnu se počítá posledním známým stavem.
 - Zapisují se jen neprázdné sady, takže prázdný zdroj nepřepíše ukázková ani dřívější data.
+- Do `data/clean/<datum>/dashboard/` jde výřez k nahrání: příspěvky publikované za posledních `dashboardDni` dní (`pipeline/config.json`, výchozí 120), bez prázdných polí a bez polí, která stránka nečte (`fetchedAt`, `ageDays`, `source`, `account`), název zkrácený na 80 znaků. Plné sady zůstávají o úroveň výš. Sada větší než `dashboardMaxKB` (výchozí 5000) zablokuje verdikt. Agent `publikace-dashboardu` nahrává jen tento výřez.
 - Verdikt „připraveno“ vyžaduje sady bez problémů se schématem, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí.
 - Mapování Ayrshare je v `pipeline/ayrshare_mapa.json` a zatím **není ověřené**: dokumentace Ayrshare názvy polí v odpovědích neuvádí. Po prvním skutečném stažení se cesty porovnají s odpovědí, odpověď se přidá jako testovací vzorek a teprve pak se nastaví `"verified": true`.
 - Testy: `python3 tests/test_pipeline.py` (mimo jiné ověřují, že ukázková data odpovídají schématu).
+
+**Import archivu** (`pipeline/import_archiv.py`):
+- `python3 pipeline/import_archiv.py <archiv.xlsx>` převede export s listy Facebook, Instagram a YouTube do `data/raw/<datum>/archiv.json`; datum je nejnovější den měření v archivu. Pak `python3 pipeline/normalize.py <datum>`.
+- U každého příspěvku zůstává stanice (`radio`), účet (`account`), datum měření (`fetchedAt`) a stáří ve dnech při měření (`ageDays`).
+- Účty (`accounts`): jeden řádek na stanici a síť s příspěvky v archivu. Sledující jen u Instagramu (součet posledního stavu účtů stanice), Facebook a YouTube je v archivu nemají. Příspěvky a míru interakce za 30 dní dopočítá `normalize.py` z příspěvků; u Facebooku míra chybí (není dosah).
+- Řádky `sources` z `normalize.py` mají `real: true`; podle toho stránka přepne hlášku „Ukázková data“ na výčet skutečných zdrojů.
+- Facebook: dosah v archivu není, takže chybí i míra interakce. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
+- Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
+- YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
+- Co v archivu nesedí, jde do `problemy` v `kontrola.json`. Chybí-li listu očekávaný sloupec, list se vynechá (změněný formát exportu).
+- Archiv ani výstup se necommitují (`data/` je v `.gitignore`); testy používají vymyšlený vzorek: `python3 tests/test_archiv.py`.
 - Agenti zvenku jen čtou: nic nepublikují, neodpovídají a nespouštějí reklamy.
 
 ## Jak upravit a nahrát stránku
@@ -213,12 +229,17 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - `META_ACCESS_TOKEN`, `IG_USER_ID` a účty v `meta-napojeni/config.json`.
 - Stanice, profily Ayrshare a štítky cílů v `pipeline/config.json`.
 - Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`).
+- Dosah příspěvků na Facebooku: archiv ho neobsahuje, bez něj u Facebooku chybí míra interakce.
+- Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže srovnání se srovnatelnými příspěvky (`peers`) a verdikty zůstávají prázdné.
 - Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
 
 ## Historie verzí
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.7 | 3. 11. 2026 | `159273b` | účty stanic z archivu (sledující z Instagramu, příspěvky a míra interakce za 30 dní); příznak `real` u zdrojů a hláška nad přehledem podle něj; do dashboardu nahrané skutečné příspěvky, účty, zdroje a běh, `weekly` z prvního snímku sledujících a aktuální stránka; karta Sledující ukáže hodnotu i s jediným týdnem historie (změna je pak N/A) |
+| 0.6 | 3. 11. 2026 | `f9e95ed` | výřez pro dashboard v `data/clean/<datum>/dashboard/`: příspěvky za posledních 120 dní, bez prázdných a nečtených polí, limit velikosti blokuje verdikt; agent publikace nahrává jen výřez; na archivu z 3. 11. 13 504 příspěvků / 3,6 MB |
+| 0.5 | 3. 11. 2026 | `434a0bb` | import archivu příspěvků z .xlsx (`pipeline/import_archiv.py`, čtení bez openpyxl); převod Facebook, Instagram, YouTube do sady content s hlášením nesouladů; pole `account` a `ageDays`, typ média `text`; příspěvek bez dosahu i zhlédnutí je povolený a hlášený; slučování stejných příspěvků z více zdrojů; testy importu |
 | 0.4 | 3. 11. 2026 | `d3f5d33` | pevný převod dat `pipeline/normalize.py` místo ručního převodu agentem; schéma datových sad `pipeline/schema.py`; mapování Ayrshare v konfiguraci s pojistkou, dokud není ověřené; `weekly` ze `sledujici.csv` skriptem; `erBasis` u míry interakce; agent `kontrola-dat` a skill `denni-beh` převod spouští; testy převodu |
 | 0.3.2 | 3. 11. 2026 | `6cb53be` | opravy podle kontroly Codexu: dosah a zhlédnutí oddělené (nové karty Zhlédnutí a Interakce na zhlédnutí, „—“ u smíšených součtů); N/A místo 0 a nekonečna ve výpočtech; filtr typu média v týdenních oknech; formát v kohortě srovnatelných příspěvků; prázdná data nic neshodí; konektory: stránkování, opakování při výpadku, atomické zápisy, stav ok/partial/error a stale řádky, okno pro růst za 30 dní, kontrola pageId; jednotné pravidlo souhlasu pro nahrávání; regresní testy |
 | 0.3.1 | 3. 11. 2026 | `b107372` | kontrola kvality: vlastní ověřená paleta sítí pro tmavé pozadí; kvadrant výkonu s okraji bublin a popisky nad nimi; první popisek osy x už nekoliduje s osou y (kvadrant, udržení diváků, objem proti kvalitě); méně popisků na ose v grafu udržení; tabulka Rychlost a plán ukazuje i sloupec Plnění plánu; mobil: stanice ve vodorovném řádku, menší hlavní čísla, legenda pod hlavním grafem |
