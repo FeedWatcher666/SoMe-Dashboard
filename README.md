@@ -191,7 +191,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.3.1 | 3. 11. 2026 | zatím necommitnuto | kontrola kvality: vlastní ověřená paleta sítí pro tmavé pozadí; kvadrant výkonu s okraji bublin a popisky nad nimi; první popisek osy x už nekoliduje s osou y (kvadrant, udržení diváků, objem proti kvalitě); méně popisků na ose v grafu udržení; tabulka Rychlost a plán ukazuje i sloupec Plnění plánu; mobil: stanice ve vodorovném řádku, menší hlavní čísla, legenda pod hlavním grafem |
+| 0.3.1 | 3. 11. 2026 | `b107372` | kontrola kvality: vlastní ověřená paleta sítí pro tmavé pozadí; kvadrant výkonu s okraji bublin a popisky nad nimi; první popisek osy x už nekoliduje s osou y (kvadrant, udržení diváků, objem proti kvalitě); méně popisků na ose v grafu udržení; tabulka Rychlost a plán ukazuje i sloupec Plnění plánu; mobil: stanice ve vodorovném řádku, menší hlavní čísla, legenda pod hlavním grafem |
 | 0.3 | 3. 11. 2026 | `9488c7a` | stránka rozdělená na 3 soubory; lišta „Poslední stažení dat“ a tlačítko „Načíst aktuální data“; výběr „Stav k“ pro listování historií; denní běh v 6:00 (skill `denni-beh`, naplánovaná úloha); datová sada `runs`; tento README |
 | 0.2 | 3. 11. 2026 | `bfad55a` | tmavý vzhled podle unslopu, postranní panel se záložkami a stanicemi, hlavní graf po sítích |
 | 0.1 | 3. 11. 2026 | `2791726` | první verze: dashboard, agenti, napojení na YouTube a Meta |
