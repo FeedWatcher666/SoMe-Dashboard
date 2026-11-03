@@ -18,11 +18,19 @@
   .rn-logo svg { width: 28px; height: 28px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .rn-logo b { display: block; font-size: 13px; letter-spacing: .04em; }
   .rn-logo small { display: block; font-size: 11px; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
-  .rn-nav { display: grid; gap: 2px; }
-  .rn-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; text-decoration: none; color: var(--fg2); font-size: 14px; }
+  .rn-side-lab { display: block; padding: 0 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rn-views { display: grid; gap: 2px; }
+  .rn-views button { font: inherit; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: var(--fg2); font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .rn-views button:hover { background: var(--panel); color: var(--fg); }
+  .rn-views button[aria-current="page"] { background: var(--accent); color: #1a0d02; font-weight: 600; }
+  .rn-views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rn-views svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-onpage { border-top: 1px solid var(--line); padding-top: 14px; }
+  .rn-nav { display: grid; gap: 1px; }
+  .rn-nav a { display: flex; align-items: center; gap: 9px; padding: 6px 12px; border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 13px; }
   .rn-nav a:hover { background: var(--panel); color: var(--fg); }
-  .rn-nav a.is-on { background: var(--accent); color: #1a0d02; font-weight: 600; }
-  .rn-nav svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-nav a.is-on { background: var(--panel); color: var(--fg); box-shadow: inset 2px 0 0 var(--accent); }
+  .rn-nav svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .rn-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .rn-badge:empty { display: none; }
   .rn-databox { margin-top: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px; display: grid; gap: 8px; font-size: 12px; color: var(--fg2); }
@@ -32,20 +40,21 @@
   .rn-databox .rn-prog i { display: block; height: 100%; background: var(--cyan); border-radius: 4px; }
 
   .rn-main { min-width: 0; padding: 18px 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
-  .rn-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
-  .rn-head h1 { font-size: 20px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
-  .rn-meta { color: var(--fg2); font-size: 13px; margin-top: 2px; }
-  .rn-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .rn-select { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 0 4px 0 12px; height: 38px; font-size: 12px; color: var(--muted); }
-  .rn-select select { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 0; height: 36px; padding: 0 6px; cursor: pointer; max-width: 200px; }
+  .rn-head h1 { font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+  .rn-meta { color: var(--fg2); font-size: 14px; margin-top: 2px; }
+  .rn-filters { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .rn-flab { font-size: 12px; color: var(--muted); padding: 0 2px 0 4px; }
+  .rn-fst { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+  .rn-select { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--deep); border-radius: 9px; padding: 0 4px 0 12px; height: 34px; font-size: 12px; color: var(--muted); }
+  .rn-select select { font: inherit; font-size: 13px; color: var(--fg); background: var(--deep); border: 0; height: 32px; padding: 0 6px; cursor: pointer; max-width: 200px; }
   .rn-select select:focus-visible { outline: 2px solid var(--accent); }
-  .rn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; height: 38px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--accent); color: #1a0d02; font-weight: 600; }
+  .rn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; height: 34px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--accent); color: #1a0d02; font-weight: 600; }
   .rn-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0 6px; }
 
-  .rn-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-  .rn-tabs button { font: inherit; font-size: 14px; color: var(--fg2); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
-  .rn-tabs button:hover { color: var(--fg); }
-  .rn-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a0d02; font-weight: 600; }
+  .rn-tabs { display: flex; gap: 4px; overflow-x: auto; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--deep); }
+  .rn-tabs button { font: inherit; font-size: 13px; color: var(--fg2); background: none; border: 0; border-radius: 7px; padding: 5px 11px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+  .rn-tabs button:hover { color: var(--fg); background: var(--panel); }
+  .rn-tabs button[aria-pressed="true"] { background: var(--raised); color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
   .rn-tabs button:focus-visible, .rn-st:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .rn-tabs .rn-tab-group { font-weight: 600; }
   .rn-segs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
@@ -66,9 +75,6 @@
   .rn-sharebar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
   .rn-sharebar i { display: block; height: 100%; }
   .rn [hidden] { display: none !important; }
-  .rn-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .rn-topbar .rn-tabs { flex: 1 1 auto; min-width: 0; }
-  .rn-pages button { font-size: 13px; padding: 6px 14px; }
   .rn-times { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
   .rn-heat24 { display: grid; grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; font-family: var(--mono); font-size: 10px; }
   .rn-heat24 > span { color: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 18px; }
@@ -137,7 +143,7 @@
   .rn-row2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 1200px) { .rn-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rn-row3 > :first-child { grid-column: 1 / -1; } }
   @media (max-width: 800px) { .rn-row3, .rn-row2 { grid-template-columns: minmax(0, 1fr); } }
-  .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 12px; }
+  .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 72px; }
   .rn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
   .rn-card h2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
   .rn-card h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
@@ -340,9 +346,11 @@
   @media (max-width: 900px) {
     .rn-app { grid-template-columns: minmax(0, 1fr); }
     .rn-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
-    .rn-nav { display: flex; overflow-x: auto; gap: 4px; flex: 1 1 100%; }
-    .rn-nav a { white-space: nowrap; padding: 7px 10px; }
-    .rn-databox { display: none; }
+    .rn-views { display: flex; overflow-x: auto; gap: 4px; flex: 1 1 100%; }
+    .rn-views button { width: auto; padding: 7px 10px; }
+    .rn-side > .rn-side-lab, .rn-onpage, .rn-databox { display: none; }
+    .rn-filters { position: static; box-shadow: none; }
+    .rn-fst { flex-basis: 100%; }
     .rn-main { padding: 14px 16px 40px; }
     .rn-about dl { grid-template-columns: 1fr; }
     .rn-pill { margin-left: 0; }
@@ -353,8 +361,10 @@
 <div class="rn-app">
   <aside class="rn-side">
     <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><div><b>RÁDIA NA SÍTÍCH</b><small id="rn-side-sub">Social 360</small></div></div>
+    <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
+    <div class="rn-onpage"><span class="rn-side-lab">Na této stránce</span>
     <nav class="rn-nav" aria-label="Sekce stránky">
-      <a href="#rn-s-top" data-nav="rn-s-top" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Přehled</a>
+      <a href="#rn-s-top" data-nav="rn-s-top" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</a>
       <a href="#rn-s-group" data-nav="rn-s-group" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="rn-nav-group">Stanice ve skupině</span></a>
       <a href="#rn-s-trend" data-nav="rn-s-trend" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Vývoj</a>
       <a href="#rn-s-nets" data-nav="rn-s-nets" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</a>
@@ -382,20 +392,18 @@
       <a href="#rn-s-r-doc" data-nav="rn-s-r-doc" data-page="reporty"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg>Report</a>
       <a href="#rn-s-r-exp" data-nav="rn-s-r-exp" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export dat</a>
       <a href="#rn-s-about" data-nav="rn-s-about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</a>
-    </nav>
+    </nav></div>
     <div class="rn-databox" id="rn-databox"></div>
   </aside>
 
   <main class="rn-main">
-    <div class="rn-topbar"><nav class="rn-tabs" id="rn-tabs" aria-label="Skupina a stanice"></nav><span class="rn-seg rn-pages" id="rn-pages" role="group" aria-label="Pohled"></span></div>
-    <header class="rn-head" id="rn-s-top">
-      <div><h1 id="rn-title">Přehled sociálních sítí</h1><p class="rn-meta" id="rn-meta">Načítám data…</p></div>
-      <div class="rn-controls" role="toolbar" aria-label="Filtry">
-        <label class="rn-select"><span>Období</span><select data-sel="period" id="rn-f-period"></select></label>
-        <label class="rn-select"><span>Síť</span><select data-sel="net" id="rn-f-net"></select></label>
-        <div id="rn-f-account"></div>
-      </div>
-    </header>
+    <header class="rn-head" id="rn-s-top"><h1 id="rn-title">Přehled</h1><p class="rn-meta" id="rn-meta">Načítám data…</p></header>
+    <div class="rn-filters" role="toolbar" aria-label="Výběr dat">
+      <div class="rn-fst"><span class="rn-flab">Stanice</span><nav class="rn-tabs" id="rn-tabs" aria-label="Skupina a stanice"></nav></div>
+      <label class="rn-select"><span>Období</span><select data-sel="period" id="rn-f-period"></select></label>
+      <label class="rn-select"><span>Síť</span><select data-sel="net" id="rn-f-net"></select></label>
+      <div id="rn-f-account"></div>
+    </div>
 
     <section class="rn-kpis" id="rn-kpis" data-page="prehled" aria-label="Hlavní čísla"></section>
 
@@ -613,6 +621,13 @@
   const STATION_COL = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
+  const PAGE_ICON = {
+    prehled: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
+    analytika: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
+    listening: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    obsah: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    reporty: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  };
   const PARTS = [['likes', 'Reakce a lajky', '#22b8cf'], ['comments', 'Komentáře', '#ff7a1a'], ['shares', 'Sdílení', '#9085e9'], ['saves', 'Uložení', '#e87ba4']];
   const DOW_LONG = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
   const VIDEO = ['reel', 'short', 'long'];
@@ -1362,13 +1377,13 @@
       <td>${fmtN(t.inter)}</td><td>${pct(t.share)}</td><td>${d(t.dInter, fmtRel) || na}</td><td>${nf.format(t.posts)}</td><td>${fmtN(t.med)}</td><td>${pct(t.hit)}</td><td>${t.active} z ${t.of}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
-  function renderSide(m, realSrc) {
+  function renderSide(m, realSrc, loaded) {
     $('rn-side-sub').textContent = `${m.stations.length} stanice · ${m.accts.length} účtů`;
     const cov = m.counts.all ? m.counts.withDen / m.counts.all : 0;
     $('rn-databox').innerHTML = `<b>Stav dat</b><span>Data k ${dLong(m.dataDay)}</span><span>${esc(realSrc || 'ukázková data')}</span>
       <span>Příspěvků ve výřezu</span><big>${nf.format(m.counts.all)}</big>
       <span>S dosahem nebo zhlédnutím</span><div class="rn-prog"><i style="width:${Math.round(cov * 100)}%"></i></div><span class="rn-up">${Math.round(cov * 100)} % příspěvků</span>
-      <span>Od ${dLong(m.firstDay)}</span>`;
+      <span>Od ${dLong(m.firstDay)}</span>${loaded ? `<span>Načteno ${loaded}</span>` : ''}`;
     const A = m.alerts;
     $('rn-badge').textContent = String(A.rising.length + A.silent.length + A.fewer.length + A.weaker.length || '');
   }
@@ -2002,7 +2017,7 @@
     $('rn-gaps').innerHTML = g.map((x) => `<li>${esc(x)}</li>`).join('');
   }
 
-  let lastM = null, lastRep = null, shownPost = '', shownRep = '';
+  let lastM = null, lastRep = null, shownPost = '', shownRep = '', shownPage = '';
   function render() {
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
@@ -2011,7 +2026,7 @@
     if (!m) { $('rn-headline').textContent = 'V datech nejsou žádné příspěvky.'; return; }
     const real = src.status === 'ok' ? src.data.filter((r) => r.real).map((r) => r.label) : [];
     const lastRun = runs.status === 'ok' && runs.data.length ? runs.data.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] : null;
-    $('rn-meta').textContent = `${m.stations.length} stanice · ${m.accts.length} účtů · data k ${dLong(m.dataDay)} · ${real.length ? real.join(', ') : 'ukázková data'}${lastRun ? ` · načteno ${dShort(String(lastRun.at).slice(0, 10))}` : ''}`;
+    const loaded = lastRun ? dShort(String(lastRun.at).slice(0, 10)) : '';
     const opts = (items, cur) => items.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('');
     $('rn-f-period').innerHTML = opts(m.periods.map((o) => [o.key, o.label]), m.period.key);
     $('rn-f-net').innerHTML = opts([['', `Všechny sítě (${m.nets.length})`]].concat(m.nets.map((n) => [n, n])), m.net);
@@ -2025,16 +2040,19 @@
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
     const when = m.period.kind === 'month' ? `${cap(m.period.label)} · ${dShort(m.from)} – ${dLong(m.to)}` : `${m.days === 7 ? 'týden' : `${m.days} dní`} ${dShort(m.from)} – ${dLong(m.to)}`;
-    const pageName = m.page === 'prehled' ? '' : ' · ' + PAGES.find(([k]) => k === m.page)[1];
-    $('rn-title').textContent = `${m.station || 'Celá skupina'}${pageName} — ${when}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}`;
-    $('rn-pages').innerHTML = segHtml('page', PAGES, m.page);
+    // Nadpis = pohled, pod ním co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
+    $('rn-title').textContent = PAGES.find(([k]) => k === m.page)[1];
+    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''} · ${when}`;
+    $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
+    if (shownPage && shownPage !== m.page && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
+    shownPage = m.page;
     document.querySelectorAll('[data-page]').forEach((el) => { el.hidden = el.dataset.page !== m.page; });
     $('rn-headline').innerHTML = m.insights.headline;
     $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
     $('rn-table-sub').textContent = `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)})${m.hasPrev ? `, změna ${m.period.vs}` : ''}. ${view === 'accounts' ? 'Řadit jde kliknutím na název sloupce. Kliknutím na řádek vyberete účet.' : 'Kliknutím na řádek vyberete stanici a síť, druhým kliknutím výběr zrušíte.'}`;
     $('rn-types-sub').textContent = `Medián interakcí na příspěvek podle typu ${m.period.span} · počet příspěvků · podíl na objemu sítě.`;
     renderTabs(m);
-    renderSide(m, real.join(', '));
+    renderSide(m, real.join(', '), loaded);
     renderGaps(m, c.data);
     // Kreslí se jen viditelný pohled; skryté karty nemají šířku a zbytečně by zdržovaly
     if (m.page === 'analytika') { renderAnalytics(m, p); return; }
