@@ -243,7 +243,57 @@ test('model: celá skupina má vývoj po stanicích, stanice po sítích', () =>
   ok(g.insights.items[0].html.indexOf('Nejvíc interakcí ve skupině') === 0);
 });
 
-// 10. Celá stránka nad ukázkovými daty
+// 10. Analytika a listening
+test('prep: složky interakcí a hashtagy (z výřezu, jinak z textu)', () => {
+  const r = prep(post({title: 'Léto #Rock a #rock, #2026 #Fajn_Rádio', saves: null}));
+  eq(r.tags.join(','), 'rock,fajn_rádio'); eq(r.likes, 5); eq(r.saves, null);
+  eq(prep(post({title: '#jiny', tags: ['Vyzva']})).tags.join(','), 'vyzva');
+});
+test('partWeeks: součty složek po týdnech, bez hodnot null', () => {
+  const rs = [post({likes: 4, comments: 2, shares: 1, saves: null}), post({likes: 6, comments: null, shares: 0, saves: null})].map(prep);
+  const w = partWeeks(rs, '2026-11-01'), last = w[WEEKS - 1];
+  eq(last.likes, 10); eq(last.comments, 2); eq(last.shares, 1); eq(last.saves, null); eq(w[0].likes, null);
+});
+test('hourGrid a bestSlots: hodina potřebuje 10 příspěvků v 5 dnech, nejvýš jeden čas za den', () => {
+  const days = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02'];
+  const base = many(12, {likes: 10, comments: 0, published: '2026-10-01', publishedAt: '2026-10-01T09:00'});
+  const strong = days.flatMap((d) => many(2, {likes: 30, comments: 0, published: d, publishedAt: d + 'T19:30'}));
+  const strong2 = days.flatMap((d) => many(2, {likes: 20, comments: 0, published: d, publishedAt: d + 'T20:10'}));
+  const rs = base.concat(strong, strong2).map(prep), b = baselines(rs);
+  const g = hourGrid(rs, b);
+  eq(g.length, 7); eq(g[0].length, 24); eq(g[0][19].n, 10); ok(g[0][19].med > 1);
+  const sl = bestSlots(g, 3);
+  eq(sl.length, 1, 'pondělí jen jednou'); eq(sl[0].hour, 19); eq(sl[0].dow, 0);
+});
+test('tagTable: aspoň dvakrát použité, trend proti minulému období', () => {
+  const cur = many(3, {title: '#rock #nove'}).concat(many(1, {title: '#jednou'})).map(prep);
+  const prev = many(1, {title: '#rock'}).map(prep);
+  const t = tagTable(cur, prev, baselines(cur), true);
+  eq(t.map((x) => x.tag).join(','), 'rock,nove'); eq(t[0].trend, 'up'); eq(t[1].trend, 'new'); eq(t[0].nPrev, 1);
+  eq(tagTable(cur, [], baselines(cur), false)[0].trend, null);
+});
+test('videoStats: jen videa, mediány ze známých hodnot', () => {
+  const cur = [post({mediaType: 'reel', views: 100, completion: 0.5}), post({mediaType: 'short', platform: 'YouTube', views: 300, avgWatchS: 20}), post({mediaType: 'photo', views: 999})].map(prep);
+  const v = videoStats(cur, [], false);
+  eq(v.n, 2); eq(v.medViews, 200); eq(v.completion, 0.5); eq(v.nComp, 1); eq(v.watch, 20); eq(v.top[0].views, 300); eq(v.dN, null);
+});
+test('talk: komentáře celkem, na příspěvek, podle sítí a nejdiskutovanější', () => {
+  const cur = [post({radio: 'A', comments: 10, likes: 30}), post({radio: 'A', comments: 0}), post({radio: 'B', platform: 'YouTube', comments: 30, likes: 10}), post({radio: 'B', comments: null})].map(prep);
+  const prev = [post({radio: 'A', comments: 5})].map(prep);
+  const t = talk(cur, prev, cur, '2026-11-01', {keys: ['A', 'B'], field: 'radio'}, {keys: ['A', 'B'], field: 'radio'}, true);
+  eq(t.total, 40); eq(t.posts, 3); eq(Math.round(t.avg * 100) / 100, 13.33); eq(t.dTotal, 7); eq(t.withC, 2 / 3);
+  eq(t.per.map((x) => x.key).join(','), 'B,A'); eq(t.nets[0].platform, 'YouTube'); eq(t.nets[0].share, 0.75);
+  eq(t.top[0].r.comments, 30); eq(t.top[0].ratio, 30 / 40); eq(t.weeks[0].points.length, WEEKS);
+});
+test('model: analytika a listening nad filtrem, neznámý pohled = přehled', () => {
+  const c = many(6, {radio: 'A', account: 'A', comments: 2, title: '#a #b'}).concat(many(4, {radio: 'B', account: 'B', platform: 'TikTok', mediaType: 'short', views: 50, comments: 5}));
+  const m = model(c, [], P({page: 'analytika'}));
+  eq(m.page, 'analytika'); eq(m.an.nets.length, 2); eq(m.an.tagged, 6); eq(m.an.video.n, 4); eq(m.talk.per.length, 2);
+  eq(model(c, [], P({station: 'A'})).talk.per[0].key, 'A', 'u stanice komentáře podle účtů');
+  eq(model(c, [], P({page: 'nic'})).page, 'prehled');
+});
+
+// 11. Celá stránka nad ukázkovými daty
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
@@ -256,5 +306,9 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   const st = model(rowsOf('content'), rowsOf('accounts'), P()).stations;
   dash.setParams({station: st[0], view: 'pairs', period: 'm' + model(rowsOf('content'), [], P()).dataDay.slice(0, 7)}); render();
   dash.setParams({station: '', split: 'nets'}); render();
+  dash.setParams({page: 'analytika', anet: 'reach'}); render();
+  dash.setParams({page: 'listening', station: st[1]}); render();
+  dash.setParams({page: 'analytika', net: 'Instagram'}); render();
+  dash.setParams({page: 'prehled', station: '', net: '', period: '7'}); render();
   model(rowsOf('content'), rowsOf('accounts'), P()).periods.forEach((o) => JSON.stringify(model(rowsOf('content'), rowsOf('accounts'), P({period: o.key})), (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(o.key + '.' + k + ' = ' + x); return x; }));
 });
