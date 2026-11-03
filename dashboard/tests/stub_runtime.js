@@ -52,7 +52,12 @@ var document = {
 var requestAnimationFrame = function () {};
 var location = {hash: ''};
 if (typeof setTimeout === 'undefined') { var setTimeout = function () {}; }
-var d3 = new Proxy({}, {get: function () { return function () { return d3; }; }});
+// d3: kreslení se nahrazuje prázdnými řetězci; výpočetní funkce, které stránka volá mimo kreslení, jsou skutečné
+var D3_CALC = {
+  sum: function (xs, f) { var t = 0; Array.from(xs).forEach(function (x, i) { var v = f ? f(x, i) : x; v = Number(v); if (Number.isFinite(v)) t += v; }); return t; },
+  group: function (xs, f) { var m = new Map(); Array.from(xs).forEach(function (x) { var k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; },
+};
+var d3 = new Proxy({}, {get: function (t, name) { return D3_CALC[name] || function () { return d3; }; }});
 
 var __results = [];
 function test(name, fn) {

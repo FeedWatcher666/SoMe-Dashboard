@@ -219,10 +219,10 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
 
 
 def account_rates(accounts, content, run_at):
-    """U účtů z Ayrshare doplní příspěvky a míru interakce za 30 dní z příspěvků (jen se známými interakcemi)."""
+    """U účtů z Ayrshare a archivu doplní příspěvky a míru interakce za 30 dní z příspěvků (jen se známými interakcemi)."""
     since = (run_at - timedelta(days=30)).date().isoformat()
     for a in accounts:
-        if a.get("source") != "ayrshare":
+        if a.get("source") not in ("ayrshare", "archiv"):
             continue
         rows = [c for c in content if c["radio"] == a["radio"] and c["platform"] == a["platform"] and (c["published"] or "") >= since]
         a["posts30"] = len(rows)
@@ -354,7 +354,7 @@ def source_rows(groups, run_at, fresh_days):
             status, note = "partial", "část účtů je stará nebo neúplná"
         else:
             status, note = "connected", None
-        out.append({"id": sid, "label": label, "phase": phase, "status": status,
+        out.append({"id": sid, "label": label, "phase": phase, "status": status, "real": True,
                     "lastComplete": newest.date().isoformat() if newest else None, "covers": covers, **({"note": note} if note else {})})
     return out
 
@@ -372,18 +372,19 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     yt_acc, yt_comp = from_connector(yt_rows, "YouTube", "views", "youtube")
     ig_acc, ig_comp = from_connector(ig_rows, "Instagram", "followers", "instagram")
     ay_content, ay_acc = from_ayrshare(raw_dir, mapa, config, run_at, problems)
-    ay_acc = account_rates(ay_acc, ay_content, run_at)
     archiv = read_json(os.path.join(raw_dir, "archiv.json"))
     ar_content = (archiv or {}).get("content") or []
     problems += [{"zdroj": "archiv", **p} for p in (archiv or {}).get("problemy") or []]
     content = merge_content(ar_content, ay_content)
+    ay_acc = account_rates(ay_acc, content, run_at)
+    ar_acc = account_rates([dict(a) for a in (archiv or {}).get("accounts") or []], content, run_at)
     used_ayrshare = bool(ay_content or ay_acc)
     if used_ayrshare and not mapa.get("verified"):
         blockers.append("mapování polí Ayrshare není ověřené na skutečné odpovědi (pipeline/ayrshare_mapa.json)")
 
-    # Vlastní účty: přednost mají ověřené konektory, Ayrshare doplní ostatní sítě
+    # Vlastní účty: přednost mají ověřené konektory, pak Ayrshare, archiv doplní zbytek
     accounts, seen = [], set()
-    for a in yt_acc + ig_acc + ay_acc:
+    for a in yt_acc + ig_acc + ay_acc + ar_acc:
         if (a["radio"], a["platform"]) not in seen:
             seen.add((a["radio"], a["platform"]))
             accounts.append(a)

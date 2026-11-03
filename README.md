@@ -4,8 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.6 ze 3. 11. 2026
-- **Stav:** běží na ukázkových datech. Rádia i čísla jsou vymyšlená. Skutečná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
+- **Aktuální verze:** 0.7 ze 3. 11. 2026
+- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Ostatní sady jsou zatím ukázkové; hláška nad přehledem to podle sady `sources` sama říká. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
 
@@ -73,8 +73,8 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
 
 ### Data ve třech patrech
 
-1. **Zdrojové datové sady.** Teď jsou to ukázkové soubory z `dashboard/ukazkova-data/`:
-   - účty a obsah: `accounts` (stav napojení, sledující), `content` (1 543 příspěvků s metrikami), `weekly` (týdenní sledující);
+1. **Zdrojové datové sady.** `content`, `accounts`, `sources` a `runs` jsou skutečná data (výřez z `pipeline/normalize.py`), `weekly` má zatím jeden snímek z 3. 11. (jen Instagram) z `data/historie/sledujici.csv`. Ostatní jsou ukázkové soubory z `dashboard/ukazkova-data/`:
+   - účty a obsah: `accounts` (stav napojení, sledující), `content` (příspěvky s metrikami), `weekly` (týdenní sledující);
    - komunita: `sentiment`, `topics`, `response`, `audience`, `cities`;
    - konkurence a zmínky: `competitors`, `mentions`, `hashtags`, `creators`;
    - plán, obsah, provoz: `schedule`, `calendar`, `goals`, `boosts`, `stories`, `lives`, `video`, `retention`, `pillars`, `sources`, `production`, `timing`;
@@ -190,6 +190,8 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 **Import archivu** (`pipeline/import_archiv.py`):
 - `python3 pipeline/import_archiv.py <archiv.xlsx>` převede export s listy Facebook, Instagram a YouTube do `data/raw/<datum>/archiv.json`; datum je nejnovější den měření v archivu. Pak `python3 pipeline/normalize.py <datum>`.
 - U každého příspěvku zůstává stanice (`radio`), účet (`account`), datum měření (`fetchedAt`) a stáří ve dnech při měření (`ageDays`).
+- Účty (`accounts`): jeden řádek na stanici a síť s příspěvky v archivu. Sledující jen u Instagramu (součet posledního stavu účtů stanice), Facebook a YouTube je v archivu nemají. Příspěvky a míru interakce za 30 dní dopočítá `normalize.py` z příspěvků; u Facebooku míra chybí (není dosah).
+- Řádky `sources` z `normalize.py` mají `real: true`; podle toho stránka přepne hlášku „Ukázková data“ na výčet skutečných zdrojů.
 - Facebook: dosah v archivu není, takže chybí i míra interakce. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
@@ -235,6 +237,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.7 | 3. 11. 2026 | `159273b` | účty stanic z archivu (sledující z Instagramu, příspěvky a míra interakce za 30 dní); příznak `real` u zdrojů a hláška nad přehledem podle něj; do dashboardu nahrané skutečné příspěvky, účty, zdroje a běh, `weekly` z prvního snímku sledujících a aktuální stránka; karta Sledující ukáže hodnotu i s jediným týdnem historie (změna je pak N/A) |
 | 0.6 | 3. 11. 2026 | `f9e95ed` | výřez pro dashboard v `data/clean/<datum>/dashboard/`: příspěvky za posledních 120 dní, bez prázdných a nečtených polí, limit velikosti blokuje verdikt; agent publikace nahrává jen výřez; na archivu z 3. 11. 13 504 příspěvků / 3,6 MB |
 | 0.5 | 3. 11. 2026 | `434a0bb` | import archivu příspěvků z .xlsx (`pipeline/import_archiv.py`, čtení bez openpyxl); převod Facebook, Instagram, YouTube do sady content s hlášením nesouladů; pole `account` a `ageDays`, typ média `text`; příspěvek bez dosahu i zhlédnutí je povolený a hlášený; slučování stejných příspěvků z více zdrojů; testy importu |
 | 0.4 | 3. 11. 2026 | `d3f5d33` | pevný převod dat `pipeline/normalize.py` místo ručního převodu agentem; schéma datových sad `pipeline/schema.py`; mapování Ayrshare v konfiguraci s pojistkou, dokud není ověřené; `weekly` ze `sledujici.csv` skriptem; `erBasis` u míry interakce; agent `kontrola-dat` a skill `denni-beh` převod spouští; testy převodu |
