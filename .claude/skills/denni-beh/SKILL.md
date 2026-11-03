@@ -26,8 +26,8 @@ Krok, kterému chybí klíč (`YOUTUBE_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_I
 Historie se ukládá jen z našich vlastních běhů, protože API většinou zpětnou historii sledujících nevrací (u konkurence vůbec).
 
 - Do `data/historie/sledujici.csv` připiš za každý účet řádek `datum,radio,platform,followers` (i u konkurence, `radio` = název konkurenta). Řádek za stejné datum a účet přepiš, nezdvojuj.
-- Zkopíruj `data/clean/<datum>/` do `data/historie/<datum>/`. Z těchto snímků se později postaví historie i pro komentáře, zmínky, konkurenci a kampaně.
-- Z `sledujici.csv` sestav `data/clean/<datum>/weekly.json` ve tvaru ukázky `dashboard/ukazkova-data/weekly.json`: jeden snímek za týden a stanici (poslední den každého týdne), posledních 52 týdnů.
+- Znovu spusť `python3 pipeline/normalize.py <datum>`, ať `weekly.json` obsahuje i dnešní snímek (převod je pevný, opakované spuštění dá stejný výsledek). Ručně `weekly` nesestavuj.
+- Pak zkopíruj `data/clean/<datum>/` do `data/historie/<datum>/`. Z těchto snímků se později postaví historie i pro komentáře, zmínky, konkurenci a kampaně.
 
 ## Krok 4: nahrání
 

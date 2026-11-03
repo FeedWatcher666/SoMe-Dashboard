@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.3.2 ze 3. 11. 2026
+- **Aktuální verze:** 0.4 ze 3. 11. 2026
 - **Stav:** běží na ukázkových datech. Rádia i čísla jsou vymyšlená. Skutečná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -39,7 +39,12 @@ SoMe Dashboard/
 │  └─ index-urovne-zamitnuto.html zamítnutá třípatrová navigace (nepoužívat)
 ├─ youtube-napojeni/              youtube_fetch.py, youtube_comments.py, config.json
 ├─ meta-napojeni/                 meta_api.py, ig_discovery.py, ad_library.py, config.json
-├─ tests/                         regresní testy konektorů (test_connectors.py)
+├─ pipeline/                      pevný převod surových dat na sady dashboardu
+│  ├─ normalize.py                data/raw/<datum>/ → data/clean/<datum>/ + kontrola.json
+│  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
+│  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
+│  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
+├─ tests/                         regresní testy konektorů a převodu (test_connectors.py, test_pipeline.py)
 └─ .claude/
    ├─ agents/                     10 subagentů
    └─ skills/
@@ -154,7 +159,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 **Denní běh** (skill [`denni-beh`](.claude/skills/denni-beh/SKILL.md)) je naplánovaná úloha „Rádia na sítích: denní běh“, každý den v 6:00. Běží jen při otevřené aplikaci Claude; když je zavřená, proběhne po jejím spuštění.
 
 1. `sber-dat` souběžně s `hlidac-konkurence`: stažení dat.
-2. `kontrola-dat`: čisté sady a verdikt „připraveno“.
+2. `kontrola-dat`: spustí `pipeline/normalize.py`, který pevně převede surová data na čisté sady, ověří je proti schématu a zapíše verdikt do `kontrola.json`. Agent výsledek jen hodnotí, verdikt může zpřísnit, ne povolit.
 3. Denní snímek do `data/historie/` (sledující, kopie čistých dat) a sestavení `weekly`.
 4. `publikace-dashboardu`: nahrání do dashboardu, jen při verdiktu „připraveno“.
 5. Vždy se zapíše záznam o běhu (`runs`).
@@ -167,6 +172,15 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Růst za 30 dní (`growth30`) se počítá jen ze snímku starého 30 ± 3 dny, jinak je N/A. U řádku je datum snímku (`growth30Baseline`) a skutečný počet dní (`growth30Days`).
 - V `ad_library` se zástupné hodnoty „DOPLNIT“ berou jako nevyplněné a pageId i searchTerms se ověří před voláním API.
 - Testy konektorů bez internetu: `python3 tests/test_connectors.py` a `--selftest` u každého skriptu.
+
+**Převod dat** (`pipeline/normalize.py`):
+- Ze stejného vstupu dá vždy stejný výstup. Vstupy jsou výstupy `youtube_fetch.py` a `ig_discovery.py` (ověřený tvar), odpovědi Ayrshare a `data/historie/sledujici.csv`.
+- Vlastní účty jdou do `accounts`, konkurence do `competitors`. U míry interakce je uvedený jmenovatel (`erBasis`: dosah, zhlédnutí nebo sledující), protože u konkurence dosah neznáme.
+- `weekly` je jeden řádek na stanici a týden (označený pondělím): součet sledujících za sítě k poslednímu dni týdne; síť bez snímku v týdnu se počítá posledním známým stavem.
+- Zapisují se jen neprázdné sady, takže prázdný zdroj nepřepíše ukázková ani dřívější data.
+- Verdikt „připraveno“ vyžaduje sady bez problémů se schématem, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí.
+- Mapování Ayrshare je v `pipeline/ayrshare_mapa.json` a zatím **není ověřené**: dokumentace Ayrshare názvy polí v odpovědích neuvádí. Po prvním skutečném stažení se cesty porovnají s odpovědí, odpověď se přidá jako testovací vzorek a teprve pak se nastaví `"verified": true`.
+- Testy: `python3 tests/test_pipeline.py` (mimo jiné ověřují, že ukázková data odpovídají schématu).
 - Agenti zvenku jen čtou: nic nepublikují, neodpovídají a nespouštějí reklamy.
 
 ## Jak upravit a nahrát stránku
@@ -197,12 +211,15 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - Klíč Ayrshare (vlastní účty stanic).
 - `YOUTUBE_API_KEY` a seznam kanálů v `youtube-napojeni/config.json`.
 - `META_ACCESS_TOKEN`, `IG_USER_ID` a účty v `meta-napojeni/config.json`.
+- Stanice, profily Ayrshare a štítky cílů v `pipeline/config.json`.
+- Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`).
 - Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
 
 ## Historie verzí
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.4 | 3. 11. 2026 | necommitnuto | pevný převod dat `pipeline/normalize.py` místo ručního převodu agentem; schéma datových sad `pipeline/schema.py`; mapování Ayrshare v konfiguraci s pojistkou, dokud není ověřené; `weekly` ze `sledujici.csv` skriptem; `erBasis` u míry interakce; agent `kontrola-dat` a skill `denni-beh` převod spouští; testy převodu |
 | 0.3.2 | 3. 11. 2026 | `6cb53be` | opravy podle kontroly Codexu: dosah a zhlédnutí oddělené (nové karty Zhlédnutí a Interakce na zhlédnutí, „—“ u smíšených součtů); N/A místo 0 a nekonečna ve výpočtech; filtr typu média v týdenních oknech; formát v kohortě srovnatelných příspěvků; prázdná data nic neshodí; konektory: stránkování, opakování při výpadku, atomické zápisy, stav ok/partial/error a stale řádky, okno pro růst za 30 dní, kontrola pageId; jednotné pravidlo souhlasu pro nahrávání; regresní testy |
 | 0.3.1 | 3. 11. 2026 | `b107372` | kontrola kvality: vlastní ověřená paleta sítí pro tmavé pozadí; kvadrant výkonu s okraji bublin a popisky nad nimi; první popisek osy x už nekoliduje s osou y (kvadrant, udržení diváků, objem proti kvalitě); méně popisků na ose v grafu udržení; tabulka Rychlost a plán ukazuje i sloupec Plnění plánu; mobil: stanice ve vodorovném řádku, menší hlavní čísla, legenda pod hlavním grafem |
 | 0.3 | 3. 11. 2026 | `9488c7a` | stránka rozdělená na 3 soubory; lišta „Poslední stažení dat“ a tlačítko „Načíst aktuální data“; výběr „Stav k“ pro listování historií; denní běh v 6:00 (skill `denni-beh`, naplánovaná úloha); datová sada `runs`; tento README |

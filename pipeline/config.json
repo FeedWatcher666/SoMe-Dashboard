@@ -1,0 +1,10 @@
+{
+  "_napoveda": "Názvy stanic musí být stejné jako 'brand' vlastních účtů v youtube-napojeni/config.json a meta-napojeni/config.json. ayrshareProfily: název souboru profilu v data/raw (ayrshare_posts_<profil>.json) → stanice. stitky: text v popisku příspěvku → cíl nebo formát. Hodnoty DOPLNIT se ignorují.",
+  "stanice": ["DOPLNIT"],
+  "ayrshareProfily": {"DOPLNIT": "DOPLNIT"},
+  "cerstvostDni": 2,
+  "stitky": {
+    "goal": {"#objevovani": "discovery", "#pozornost": "attention", "#navstevnost": "traffic", "#registrace": "registration", "#komunita": "community", "#vernost": "loyalty"},
+    "format": {}
+  }
+}
