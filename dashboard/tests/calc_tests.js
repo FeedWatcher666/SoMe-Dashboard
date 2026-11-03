@@ -181,6 +181,27 @@ test('model: filtr účtu, neznámý účet se ignoruje, sledující za účet n
   eq(model(c, acc, P({account: 'Nikdo'})).kpi.posts.v, 5);
 });
 
+test('netPerf: podíl příspěvků nad obvyklým, čerstvé se nehodnotí', () => {
+  const rs = many(10, {likes: 10, comments: 0, published: '2026-10-20'}, (i) => ({likes: i < 6 ? 10 : 2}))
+    .concat([post({published: '2026-11-01', likes: 100, comments: 0})]).map(prep);
+  const n = netPerf(rs, baselines(rs), '2026-11-01', ['Instagram', 'YouTube']);
+  eq(n.length, 1); eq(n[0].posts, 11); eq(n[0].n, 10); eq(n[0].hit, 0.6);
+});
+test('shareBy: podíly, víc než 5 skupin jde do Ostatní', () => {
+  const rs = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((k, i) => prep(post({radio: k, likes: 10 * (7 - i), comments: 0})));
+  const sh = shareBy(rs, (r) => r.radio, 'inter');
+  eq(sh.length, 6); eq(sh[0].key, 'a'); ok(sh[5].other); eq(sh[5].key, 'Ostatní (2)');
+  eq(Math.round(sum(sh.map((x) => x.share)) * 1000) / 1000, 1);
+  eq(shareBy([], (r) => r.radio, 'inter'), []);
+});
+test('model: dlaždice nad obvyklým a aktivní účty', () => {
+  const c = many(12, {account: 'A1', published: '2026-10-20', likes: 10}).concat(many(3, {account: 'A1', published: '2026-11-01'}), many(2, {account: 'A2', published: '2026-10-01'}));
+  const m = model(c, [], P());
+  eq(m.kpi.active.v, 1); eq(m.kpi.active.of, 2);
+  eq(m.kpi.hit.v, null, 'v posledních 7 dnech jen čerstvé příspěvky');
+  eq(m.top.length, 0);
+});
+
 // 9. Celá stránka nad ukázkovými daty
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
