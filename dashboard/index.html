@@ -155,6 +155,16 @@
   .rn-sent svg { width: 100%; max-height: 190px; display: block; }
   .rn-sent text { font-family: var(--mono); fill: var(--muted); font-size: 12px; }
   .rn-sent .rn-big { font-size: 26px; fill: var(--fg2); font-weight: 700; }
+  .rn-mood { display: grid; gap: 18px; margin-top: 16px; }
+  .rn-mood h3 { margin: 0 0 2px; font-size: 13px; color: var(--fg); }
+  .rn-moodbar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--deep); }
+  .rn-moodbar i { display: block; height: 100%; min-width: 2px; }
+  #rn-l-mood .rn-trow { grid-template-columns: 130px minmax(0, 1fr) 150px; }
+  .rn-reacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
+  .rn-reacts div { background: var(--deep); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--muted); }
+  .rn-reacts b { display: block; font-family: var(--mono); font-size: 16px; color: var(--fg); }
+  .rn-tagc.rn-tone-pos { color: var(--ok); background: rgba(76,195,138,.12); } .rn-tagc.rn-tone-neg { color: var(--bad); background: rgba(229,72,77,.12); }
+  @media (max-width: 600px) { #rn-l-mood .rn-trow { grid-template-columns: minmax(0, 1fr) auto; } #rn-l-mood .rn-moodbar { grid-column: 1 / -1; grid-row: 2; } }
   .rn-waiting { grid-column: 1 / -1; border: 1px dashed var(--axis); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--fg2); }
   .rn-donutwrap { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
   .rn-donutwrap svg { width: 170px; height: 170px; display: block; }
@@ -601,8 +611,9 @@
     </section>
 <section data-page="listening" data-sub="kpi" class="rn-kpis" id="rn-l-kpis" aria-label="Hlavní čísla konverzace"></section>
 <section data-page="listening" data-sub="sent" class="rn-card" id="rn-s-l-sent">
-        <div><h2>Sentiment</h2><p class="rn-sub">Celkové naladění a rozložení komentářů a zmínek.</p></div>
+        <div><h2>Sentiment</h2><p class="rn-sub" id="rn-l-sent-sub"></p></div>
         <div class="rn-sent" id="rn-l-sent"></div>
+        <div class="rn-mood" id="rn-l-mood"></div>
       </section>
 <section data-page="listening" data-sub="trend" class="rn-card" id="rn-s-l-trend">
         <div><h2>Komentáře po týdnech</h2><p class="rn-sub" id="rn-l-trend-sub"></p></div>
@@ -654,6 +665,7 @@
         <dt>Změna</dt><dd>Proti stejně dlouhému období těsně předtím. U měr v procentních bodech.</dd>
         <dt>Ztichlý účet</dt><dd>Od posledního příspěvku uběhlo aspoň 3× víc dní, než je u účtu obvyklá mezera mezi publikačními dny (a nejméně 3 dny).</dd>
         <dt>Skladba interakcí</dt><dd>Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.</dd>
+        <dt>Sentiment</dt><dd>(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.</dd>
         <dt>Komentáře na příspěvek</dt><dd>Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.</dd>
         <dt>Stav příspěvku</dt><dd>Nad obvyklým / pod obvyklým podle výkonu proti obvyklému příspěvku účtu. „Zatím sbírá“ = mladší než 2 dny, „bez měřítka“ = účet má na síti méně než 10 příspěvků za 120 dní.</dd>
         <dt>Report</dt><dd>Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.</dd>
@@ -767,6 +779,8 @@
       views: num(r.views), reach: num(r.reach), title: r.title || '(bez textu)', url: r.url || null,
       at: at || date, clicks: num(r.linkClicks), completion: num(r.completion),
       likes: num(r.likes), comments: num(r.comments), shares: num(r.shares), saves: num(r.saves), watchS: num(r.avgWatchS),
+      cPos: num(r.cPos), cNeu: num(r.cNeu), cNeg: num(r.cNeg), quotes: Array.isArray(r.quotes) ? r.quotes : [],
+      rLove: num(r.rLove), rCare: num(r.rCare), rHaha: num(r.rHaha), rWow: num(r.rWow), rSad: num(r.rSad), rAngry: num(r.rAngry),
       tags: Array.isArray(r.tags) ? r.tags.map((x) => String(x).toLowerCase()) : tagsOf(r.title),
       // Výřez nenese id; odkaz je jedinečný, bez něj účet, síť, čas a začátek textu
       key: r.url || [r.account || r.radio, r.platform, at || date, String(r.title || '').slice(0, 24)].join('|'),
@@ -1099,6 +1113,38 @@
       top: c.filter((r) => r.comments > 0).sort((a, b) => b.comments - a.comments).slice(0, 10).map((r) => ({r, ratio: r.inter ? r.comments / r.inter : null}))};
   }
 
+  // ---------- listening: nálada z hodnocených komentářů a druhů reakcí ----------
+  // Skóre = (pozitivní − negativní) ÷ všechny; pod MOOD_MIN položek se neukazuje, zůstávají jen počty.
+  const MOOD_MIN = 20;
+  const REACTS = [['rLove', 'Srdíčko', 1], ['rCare', 'Objetí', 1], ['rHaha', 'Smích', 0], ['rWow', 'Údiv', 0], ['rSad', 'Smutek', -1], ['rAngry', 'Hněv', -1]];
+  const sumOf = (rs, k) => sum(rs.map((r) => r[k] || 0));
+  const moodN = (r) => (r.cPos || 0) + (r.cNeu || 0) + (r.cNeg || 0);
+  function moodOf(rs) {
+    const pos = sumOf(rs, 'cPos'), neu = sumOf(rs, 'cNeu'), neg = sumOf(rs, 'cNeg'), n = pos + neu + neg;
+    return {pos, neu, neg, n, score: n >= MOOD_MIN ? (pos - neg) / n : null};
+  }
+  // Lajky ani smích a údiv se do skóre reakcí nepočítají: nálada z nich nejde poznat.
+  function reactOf(rs) {
+    const parts = REACTS.map(([k, label, tone]) => ({k, label, tone, v: sumOf(rs, k)}));
+    const by = (t) => sum(parts.filter((x) => x.tone === t).map((x) => x.v)), good = by(1), bad = by(-1), emo = good + bad;
+    return {parts, total: sum(parts.map((x) => x.v)), emo, score: emo >= MOOD_MIN ? (good - bad) / emo : null};
+  }
+  function mood(cur, prev, rows, dataDay, per, hasPrev) {
+    const a = moodOf(cur), p = moodOf(prev), rated = cur.filter((r) => moodN(r) > 0);
+    const known = cur.filter((r) => r.comments != null), total = sum(known.map((r) => r.comments));
+    const weeks = Array.from({length: WEEKS}, (_, i) => {
+      const to = addDays(dataDay, -7 * (WEEKS - 1 - i)), from = addDays(to, -7), w = moodOf(rows.filter((r) => inRange(r, from, to)));
+      return {from: addDays(from, 1), to, pos: w.score == null ? null : Math.round(100 * w.pos / w.n), neg: w.score == null ? null : Math.round(100 * w.neg / w.n)};
+    });
+    const list = (keys, field) => keys.map((k) => Object.assign({key: k}, moodOf(rated.filter((r) => r[field] === k)))).filter((x) => x.n).sort((x, y) => y.n - x.n);
+    const quotes = rated.flatMap((r) => r.quotes.map((q) => ({s: q.s, t: q.t, r}))).sort((x, y) => String(y.r.at).localeCompare(String(x.r.at)));
+    const pick = (s, n) => quotes.filter((q) => q.s === s).slice(0, n);
+    return Object.assign(a, {dScore: hasPrev && a.score != null && p.score != null ? a.score - p.score : null, coverage: total ? Math.min(1, a.n / total) : null,
+      weeks, per: list(per.keys, per.field), nets: list([...new Set(rated.map((r) => r.platform))], 'platform'), react: reactOf(cur),
+      quotes: [...pick(-1, 4), ...pick(1, 4)],
+      worst: rated.filter((r) => moodN(r) >= 5 && r.cNeg > 0).sort((x, y) => y.cNeg / moodN(y) - x.cNeg / moodN(x) || y.cNeg - x.cNeg).slice(0, 5).map((r) => ({r, n: moodN(r)}))});
+  }
+
   // ---------- obsah ----------
   // Seznam příspěvků období: záložky podle typu (jen neprázdné), hledání v textu, účtu i hashtagu, řazení
   function contentList(cur, base, dataDay, ctype, sort, q) {
@@ -1307,6 +1353,7 @@
     const accKeys = [...new Set(scoped.map((r) => r.account))];
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
       !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
+    m.mood = mood(cur, prev, scoped, dataDay, !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
     m.cur = cur; m.base = base;
     m.worst = rankPosts(cur, base, dataDay, 'worst').slice(0, 5);
     m.typePerf = typePerf(cur, base);
@@ -1953,24 +2000,48 @@
       kpiTile('S komentářem', pctR(t.withC), null, null, `z ${nf.format(t.posts)} příspěvků`),
       kpiTile('Sdílení', fmtN(t.shares), t.dShares, fmtRel, prev),
       kpiTile('Nejvíc diskutují', lead ? `<span style="font-size:17px">${esc(lead.key)}</span>` : '—', null, null, lead ? `${fmtA(lead.avg)} komentářů na příspěvek` : ''),
-      kpiTile('Sentiment', '<span class="rn-na">—</span>', null, null, 'čeká na texty komentářů'),
+      kpiTile('Sentiment', m.mood.score == null ? '<span class="rn-na">—</span>' : fmtScore(m.mood.score), null, null, !m.mood.n ? 'čeká na texty komentářů' : m.mood.score == null ? `jen ${nf.format(m.mood.n)} ohodnocených komentářů` : `z ${nf.format(m.mood.n)} komentářů`),
     ].join('');
   }
 
-  function renderLSent() {
-    const c = 100, cy = 100, r = 76, w = 18, P = (a) => `${(c + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+  const pf2 = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const fmtScore = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + pf2.format(Math.abs(v)));
+  const toneOf = (v) => (v == null ? '' : v >= 0.2 ? 'Spíš pozitivní' : v <= -0.2 ? 'Spíš negativní' : 'Spíš neutrální');
+  const MOOD_TONE = [['neg', 'Negativní', 'var(--bad)', -1], ['neu', 'Neutrální', 'var(--muted)', 0], ['pos', 'Pozitivní', 'var(--ok)', 1]];
+  const moodBar = (x) => `<span class="rn-moodbar">${MOOD_TONE.map(([k, label, col]) => (x[k] ? `<i style="width:${(100 * x[k] / x.n).toFixed(1)}%;background:${col}" title="${label}: ${nf.format(x[k])}"></i>` : '')).join('')}</span>`;
+  const moodRow = (x, dot) => `<div class="rn-trow"><span title="${esc(x.key)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${dot || ''}${esc(x.key)}</span>${moodBar(x)}<span><b>${fmtScore(x.score)}</b> · ${nf.format(x.n)} kom.</span></div>`;
+
+  function renderLSent(m) {
+    const t = m.mood, score = t.score, c = 100, cy = 100, r = 76, w = 18, P = (a, q = r) => `${(c + Math.cos(a) * q).toFixed(1)} ${(cy + Math.sin(a) * q).toFixed(1)}`;
     const seg = (a0, a1, col) => `<path d="M${P(a0)} A${r} ${r} 0 0 1 ${P(a1)}" fill="none" stroke="${col}" stroke-opacity=".28" stroke-width="${w}"/>`;
-    const gauge = `<svg viewBox="0 0 200 130" role="img" aria-label="Celkový sentiment: čeká na data">${seg(Math.PI, Math.PI * 4 / 3, 'var(--bad)')}${seg(Math.PI * 4 / 3, Math.PI * 5 / 3, 'var(--muted)')}${seg(Math.PI * 5 / 3, Math.PI * 2, 'var(--ok)')}
-      <text class="rn-big" x="${c}" y="${cy - 6}" text-anchor="middle">—</text><text x="${c}" y="${cy + 14}" text-anchor="middle">skóre −1 až +1</text><text x="${c - r}" y="${cy + 26}" text-anchor="middle">−1</text><text x="${c + r}" y="${cy + 26}" text-anchor="middle">+1</text></svg>`;
-    const ring = donutSvg([], '—', 'komentářů', 'Rozložení sentimentu: čeká na data').replace('viewBox="0 0 170 170"', 'viewBox="0 0 170 170" style="max-height:170px"');
-    $('rn-l-sent').innerHTML = `<div>${gauge}<p class="rn-sub" style="text-align:center">Celkové naladění</p></div><div>${ring}<p class="rn-sub" style="text-align:center">pozitivní · neutrální · negativní</p></div>
-      <p class="rn-waiting"><b>Čeká na data.</b> Sentiment se počítá z textů komentářů a zmínek. Archiv má jen jejich počty, proto se grafy naplní až po napojení stahování komentářů (YouTube a Meta API nebo Ayrshare). Do té doby jsou níž čísla z počtu komentářů.</p>`;
+    const needle = score == null ? '' : `<path d="M${c} ${cy} L${P(Math.PI * (1.5 + score / 2), r - 16)}" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${c}" cy="${cy}" r="5" fill="var(--fg)"/>`;
+    const gauge = `<svg viewBox="0 0 200 152" role="img" aria-label="Celkový sentiment: ${score == null ? 'bez hodnoty' : fmtScore(score)}">${seg(Math.PI, Math.PI * 4 / 3, 'var(--bad)')}${seg(Math.PI * 4 / 3, Math.PI * 5 / 3, 'var(--muted)')}${seg(Math.PI * 5 / 3, Math.PI * 2, 'var(--ok)')}${needle}
+      <text x="${c - r}" y="${cy + 22}" text-anchor="middle">−1</text><text x="${c + r}" y="${cy + 22}" text-anchor="middle">+1</text><text class="rn-big" x="${c}" y="${cy + 34}" text-anchor="middle">${fmtScore(score)}</text><text x="${c}" y="${cy + 50}" text-anchor="middle">${toneOf(score) || 'skóre −1 až +1'}</text></svg>`;
+    const parts = MOOD_TONE.map(([k, label, color]) => ({v: t[k], color, label}));
+    const ring = donutSvg(parts, t.n ? fmtN(t.n) : '—', 'komentářů', 'Rozložení sentimentu').replace('viewBox="0 0 170 170"', 'viewBox="0 0 170 170" style="max-height:170px"');
+    const pctOf = (v) => (t.n ? pf1.format(v * 100 / t.n) + ' %' : '—');
+    $('rn-l-sent-sub').textContent = t.n ? `Nálada z ${nf.format(t.n)} ohodnocených komentářů ${m.period.span}, ${scopeTxt(m)}.${t.coverage != null ? ` Ohodnoceno ${pf1.format(t.coverage * 100)} % komentářů období.` : ''}` : 'Nálada z textů komentářů a z druhů reakcí na Facebooku.';
+    const note = !t.n ? '<p class="rn-waiting"><b>Čeká na data.</b> Sběr komentářů a jejich hodnocení jsou připravené, ale archiv má jen počty. Čísla se objeví po doplnění klíčů Ayrshare a YouTube a prvním denním běhu. Do té doby jsou v Listeningu čísla z počtu komentářů.</p>'
+      : score == null ? `<p class="rn-waiting"><b>Málo komentářů.</b> Skóre se ukazuje od ${MOOD_MIN} ohodnocených komentářů, teď jich je ${nf.format(t.n)}. Vyber delší období nebo širší výběr.</p>` : '';
+    $('rn-l-sent').innerHTML = `<div>${gauge}<p class="rn-sub" style="text-align:center">Celkové naladění${t.dScore == null ? '' : Math.abs(t.dScore) < 0.005 ? `, beze změny ${esc(m.period.vs)}` : `, změna ${fmtScore(t.dScore)} ${esc(m.period.vs)}`}</p></div><div>${ring}<p class="rn-sub" style="text-align:center">${MOOD_TONE.map(([k, label]) => `${label.toLowerCase()} ${pctOf(t[k])}`).reverse().join(' · ')}</p></div>${note}`;
+    const stations = !m.station && !m.account, x = t.react, h = [];
+    if (t.n) h.push(`<div><h3>Podíl pozitivních a negativních komentářů po týdnech</h3><p class="rn-sub">Procenta ohodnocených komentářů podle data příspěvku; týden pod ${MOOD_MIN} komentáři se neukazuje.</p><div class="rn-chart" id="rn-l-mood-trend"></div></div>`);
+    if (t.per.length) h.push(`<div><h3>${stations ? 'Nálada po stanicích' : 'Nálada po účtech'}</h3>${t.per.slice(0, 10).map((q) => moodRow(q, stations ? stDot(m, q.key) + ' ' : '')).join('')}</div>`);
+    if (t.nets.length > 1) h.push(`<div><h3>Nálada po sítích</h3>${t.nets.map((q) => moodRow(q)).join('')}</div>`);
+    if (x.total) h.push(`<div><h3>Reakce na Facebooku</h3><p class="rn-sub">Skóre reakcí ${fmtScore(x.score)}: srdíčko a objetí proti smutku a hněvu. Smutek může být i účast se smutnou zprávou, smích a údiv se nepočítají.</p><div class="rn-reacts">${x.parts.map((q) => `<div><b>${fmtN(q.v)}</b>${q.label}</div>`).join('')}</div></div>`);
+    if (t.quotes.length) h.push(`<div><h3>Ukázky komentářů</h3><p class="rn-sub">Zkrácené a bez jmen autorů.</p><ol class="rn-mentions">${t.quotes.map((q) => {
+      const tone = q.s > 0 ? ['pos', 'Pozitivní'] : ['neg', 'Negativní'];
+      return `<li>${avatar(q.r.platform, '')}<div><b>${esc(q.r.account)}<small>${esc(q.r.platform)} · ${dShort(q.r.date)}</small></b><p>${esc(q.t)}</p></div><span class="rn-tagc rn-tone-${tone[0]}">${tone[1]}</span></li>`;
+    }).join('')}</ol></div>`);
+    if (t.worst.length) h.push(`<div><h3>Příspěvky s nejhorší náladou</h3><p class="rn-sub">Největší podíl negativních komentářů, od 5 ohodnocených.</p><ol class="rn-mentions">${t.worst.map(({r: q, n}) => `<li>${avatar(q.platform, '')}<div><b>${esc(q.account)}<small>${esc(q.platform)} · ${dShort(q.date)}</small></b><p>${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.title)}</a>` : esc(q.title)}</p></div><span class="rn-tagc rn-tone-neg">${nf.format(q.cNeg)} z ${nf.format(n)}</span></li>`).join('')}</ol></div>`);
+    $('rn-l-mood').innerHTML = h.join('');
+    if (t.n) lineChart('mood', 'rn-l-mood-trend', [{label: 'Pozitivní', color: 'var(--ok)', vals: t.weeks.map((q) => q.pos)}, {label: 'Negativní', color: 'var(--bad)', vals: t.weeks.map((q) => q.neg)}], t.weeks);
   }
 
   function renderListening(m) {
     const t = m.talk, byStation = m.split === 'stations';
     renderLKpis(m);
-    renderLSent();
+    renderLSent(m);
     const col = (k) => (byStation ? stCol(m, k) : NET_COL[k] || '#888');
     const series = t.weeks.filter((w) => w.points.some((p) => p.comments != null)).map((w) => ({label: w.key, color: col(w.key), vals: w.points.map((p) => p.comments)}));
     $('rn-l-trend-sub').textContent = `Součet komentářů po týdnech za posledních 16 týdnů, ${byStation ? 'po stanicích' : 'po sítích'}. Nejnovější týden ještě sbírá.`;

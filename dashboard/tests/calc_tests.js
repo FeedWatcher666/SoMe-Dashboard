@@ -237,6 +237,20 @@ test('subTable: podstanice s typem a sítěmi, hlavní první; stationTable po �
   eq(t.map((x) => x.kind).join(), 'Hlavní,Regionální,DAB+'); eq(t[1].nets.join(), 'Facebook,Instagram');
   eq(prep({radio: 'Fajn rádio', account: 'Fajn radio', platform: 'YouTube', published: '2026-10-01'}).account, 'Fajn Radio', 'název kanálu');
 });
+test('nálada: skóre až od 20 komentářů, bez dat prázdno, reakce zvlášť', () => {
+  eq(moodOf([]).n, 0); eq(moodOf([]).score, null);
+  eq(moodOf([{cPos: 3, cNeu: 1, cNeg: 1}]).score, null, 'pod 20 jen počty');
+  eq(moodOf([{cPos: 15, cNeu: 5, cNeg: 5}]).score, 0.4);
+  const rr = reactOf([{rLove: 15, rCare: 5, rHaha: 90, rWow: 9, rSad: 4, rAngry: 1}]);
+  eq(rr.emo, 25, 'smích a údiv se nepočítají'); eq(rr.score, 0.6); eq(rr.total, 124);
+  eq(reactOf([{rHaha: 50}]).score, null);
+  const row = (o) => Object.assign({platform: 'Facebook', radio: 'A', account: 'A', date: '2026-10-30', at: '2026-10-30', comments: 40, quotes: [], title: 't'}, o);
+  const cur = [row({cPos: 12, cNeu: 4, cNeg: 8, quotes: [{s: -1, t: 'zle'}, {s: 1, t: 'dobre'}]}), row({radio: 'B', platform: 'YouTube', comments: null})];
+  const v = mood(cur, [row({cPos: 20, cNeu: 0, cNeg: 0})], cur, '2026-11-03', {keys: ['A', 'B'], field: 'radio'}, true);
+  eq(v.n, 24); eq(v.dScore, 1 / 6 - 1); eq(v.coverage, 0.6); eq(v.per.length, 1); eq(v.quotes[0].t, 'zle'); eq(v.worst[0].n, 24); eq(v.nets.length, 1);
+  const none = mood([row({})], [], [row({})], '2026-11-03', {keys: ['A'], field: 'radio'}, false);
+  eq(none.n, 0); eq(none.score, null); eq(none.dScore, null); eq(none.quotes.length, 0);
+});
 test('shortStats: formáty podle sítě, stories jen když jsou v datech, galerie podle zhlédnutí', () => {
   const r = (mt, platform, views, extra) => Object.assign({mt, platform, views, inter: 10, comments: 2, completion: null, watchS: null, account: 'A'}, extra);
   const cur = [r('reel', 'Instagram', 100), r('reel', 'Instagram', 300), r('reel', 'Facebook', 50), r('short', 'YouTube', 900, {completion: 0.6}), r('long', 'YouTube', 5000), r('photo', 'Instagram', null)];

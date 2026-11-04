@@ -2,6 +2,7 @@
   "verified": false,
   "_napoveda": "Kde v odpovědích Ayrshare leží jednotlivá pole. Každé pole je seznam tečkových cest, bere se první nalezená. Názvy zatím NEJSOU ověřené na skutečné odpovědi (dokumentace Ayrshare je neuvádí): po prvním skutečném stažení porovnej s data/raw/<datum>/ayrshare_*.json, oprav cesty, přidej odpověď jako fixture do tests/fixtures a teprve pak nastav verified na true. Dokud je false, kontrola dat s daty z Ayrshare nedá verdikt „připraveno“.",
   "analyticsListKeys": ["analytics", "posts", "data"],
+  "comments": {"listKeys": ["comments", "data"], "text": ["comment", "text", "message"], "published": ["created", "publishedAt", "date"]},
   "history": {
     "listKeys": ["history", "posts", "data"],
     "id": ["id"],
@@ -20,6 +21,12 @@
       "shares": ["analytics.shareCount", "analytics.shares"],
       "saves": [],
       "linkClicks": ["analytics.clicksUnique", "analytics.clicks"],
+      "rLove": ["analytics.reactions.love"],
+      "rCare": ["analytics.reactions.care"],
+      "rHaha": ["analytics.reactions.haha"],
+      "rWow": ["analytics.reactions.wow"],
+      "rSad": ["analytics.reactions.sorry", "analytics.reactions.sad"],
+      "rAngry": ["analytics.reactions.anger", "analytics.reactions.angry"],
       "mediaType": {"paths": ["analytics.mediaType"], "historyPaths": [], "values": {"photo": "photo", "video": "reel", "link": "link", "album": "carousel"}, "default": null}
     },
     "instagram": {

@@ -14,6 +14,7 @@ Datum běhu: `date +%F`. Den v týdnu: `date +%u` (1 = pondělí).
 | Krok | Subagent | Výstup |
 |---|---|---|
 | 1 | `sber-dat` souběžně s `hlidac-konkurence` | `data/raw/<datum>/` |
+| 1b | `rozbor-nalady`, když jsou stažené komentáře | `data/historie/komentare.json` |
 | 2 | `kontrola-dat` | `data/clean/<datum>/`, `kontrola.json` |
 | 3 | sám: denní snímek do historie | `data/historie/` |
 | 4 | `publikace-dashboardu`, jen se souhlasem uživatele | aktualizovaný dashboard |

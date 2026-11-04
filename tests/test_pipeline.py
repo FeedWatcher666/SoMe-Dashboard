@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
+import komentare  # noqa: E402
 import normalize  # noqa: E402
 import schema  # noqa: E402
 
@@ -161,6 +162,49 @@ class Normalize(unittest.TestCase):
             rep = normalize.normalize(setup_root(d), RUN, AT, CONFIG, MAPA)
             self.assertIn("žádný čerstvý zdroj", rep["verdikt"])
             self.assertEqual(sorted(os.listdir(os.path.join(d, "data", "clean", RUN))), ["kontrola.json"])
+
+
+class Nalada(unittest.TestCase):
+    def test_scrub_a_ukazka_bez_kontaktu(self):
+        t = komentare.scrub("Super @jan.novak volej +420 777 123 456, a@b.cz https://x.cz/a  díky")
+        self.assertEqual(t, "Super volej , díky")
+        self.assertEqual(komentare.quote(" ".join(str(i) + "a" for i in range(20))).count(" "), 14)
+
+    def test_priprav_uloz_a_slozeni_do_prispevku(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", RUN)
+            os.makedirs(raw)
+            normalize.write_json_atomic(os.path.join(raw, "ayrshare_comments_radioa.json"), [
+                {"platform": "facebook", "nativeId": "1", "response": {"facebook": [{"comment": "Skvělé", "created": "2026-11-02T10:00:00Z"}, {"comment": "Hrozné", "created": "2026-11-02T11:00:00Z"}]}}])
+            normalize.write_json_atomic(os.path.join(raw, "youtube_comments.json"), [
+                {"own": True, "videoId": "v1", "comments": [{"text": "Kdy další díl?", "published": "2026-11-01"}]},
+                {"own": False, "videoId": "k1", "comments": [{"text": "Konkurence", "published": "2026-11-01"}]}])
+            self.assertEqual(komentare.prepare(d, RUN, MAPA), 3)
+            todo = normalize.read_json(os.path.join(raw, komentare.TODO))
+            by = {r["text"]: r["id"] for r in todo}
+            normalize.write_json_atomic(os.path.join(raw, komentare.RATED), [
+                {"id": by["Skvělé"], "s": 1}, {"id": by["Hrozné"], "s": -1}, {"id": by["Kdy další díl?"], "s": 7}, {"id": "cizi", "s": 1}])
+            self.assertEqual(komentare.save(d, RUN), (2, 2, 1))
+            self.assertEqual(komentare.prepare(d, RUN, MAPA), 1, "ohodnocené se znovu nenabízejí")
+            content = [{"id": "facebook-1"}, {"id": "youtube-v1"}]
+            rep = normalize.apply_mood(content, normalize.read_json(komentare.history_path(d)))
+            self.assertEqual((content[0]["cPos"], content[0]["cNeu"], content[0]["cNeg"]), (1, 0, 1))
+            self.assertEqual([q["s"] for q in content[0]["quotes"]], [-1, 1])
+            self.assertNotIn("cPos", content[1], "bez známek zůstává N/A, ne nula")
+            self.assertEqual(rep, {"komentaru": 2, "prispevku": 1, "bezPrispevku": 0})
+
+    def test_ukazky_jen_u_novych_prispevku_ve_vyrezu(self):
+        rows = [{"id": "a", "published": "2026-11-01", "quotes": [{"s": 1, "t": "x"}]}, {"id": "b", "published": "2026-08-01", "quotes": [{"s": 1, "t": "y"}], "cPos": 1}]
+        sets = {n: [] for n in normalize.SETS}
+        sets["content"] = rows
+        cut = json.loads(normalize.dashboard_cut(sets, RUN, 120, 5000)[0]["content"])
+        self.assertIn("quotes", cut[0])
+        self.assertNotIn("quotes", cut[1])
+        self.assertEqual(cut[1]["cPos"], 1)
+
+    def test_druhy_reakci_prochazi_schematem(self):
+        row = {"id": "f", "radio": "A", "platform": "Facebook", "mediaType": "photo", "published": RUN, "rLove": 3, "rAngry": 1, "cNeg": 1, "quotes": [{"s": -1, "t": "x"}]}
+        self.assertEqual(schema.validate("content", [row]), [])
 
 
 if __name__ == "__main__":

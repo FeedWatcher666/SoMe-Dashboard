@@ -3,7 +3,7 @@
 Stejné schéma používá normalize.py při převodu, kontrola dat i testy. Tvar odpovídá
 ukázkám v dashboard/ukazkova-data/ a tomu, co čtou výpočty stránky.
 
-Pole: (typ, povinné, povolené hodnoty nebo None). Typy: str, int, num, bool, date, datetime.
+Pole: (typ, povinné, povolené hodnoty nebo None). Typy: str, int, num, bool, date, datetime, list.
 Povinné pole musí být v řádku a nesmí být null. Nepovinné pole může chybět nebo být null
 (N/A), nikdy se nenahrazuje nulou.
 """
@@ -31,6 +31,8 @@ SCHEMAS = {
             "likes": N("int"), "comments": N("int"), "shares": N("int"), "saves": N("int"),
             "profileVisits": N("int"), "follows": N("int"), "linkClicks": N("int"), "nonfollowerViews": N("int"),
             "durationS": N(), "avgWatchS": N(), "stayedToWatch": N(), "returningShare": N(), "completion": N(),
+            "cPos": N("int"), "cNeu": N("int"), "cNeg": N("int"), "quotes": ("list", False, None),  # nálada komentářů (historie známek)
+            "rLove": N("int"), "rCare": N("int"), "rHaha": N("int"), "rWow": N("int"), "rSad": N("int"), "rAngry": N("int"),  # druhy reakcí, jen Facebook
             "ret3": N(), "ret30": N(), "reactionMin": N(), "prodMinutes": N(), "corrections": N("int"),
             "ai": ("bool", False, None), "paid": ("bool", False, None), "spend": N(),
             "ageHours": N(), "ageDays": N("int"), "fetchedAt": ("datetime", False, None), "source": ("str", False, None),
@@ -85,6 +87,8 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 def _type_ok(t, v):
     if t == "str":
         return isinstance(v, str)
+    if t == "list":
+        return isinstance(v, list)
     if t == "bool":
         return isinstance(v, bool)
     if t == "int":
