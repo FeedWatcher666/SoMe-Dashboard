@@ -285,7 +285,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.17 | 4. 11. 2026 | `xxxxxxx` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |
+| 0.17 | 4. 11. 2026 | `149ad66` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |
 | 0.16 | 4. 11. 2026 | `16cc521` | místo jedné dlouhé stránky samostatné stránky: každé tlačítko v panelu načte jen svou sekci, nově i Typy obsahu a Čas publikace; příspěvek a report se otevřou na vlastní stránce; stránky i na mobilu. Oprava: menu stanic a kalendář při přímém otevření Analytiky a Listeningu |
 | 0.15 | 4. 11. 2026 | `98df6d5` | rolovací menu stanic a sítí pod logem místo pruhu filtrů; klikací kalendář pod nadpisem s výběrem vlastního období (srovnání se stejně dlouhým úsekem předtím) a rychlými volbami |
 | 0.14 | 3. 11. 2026 | `54c50f8` | přehlednější navigace: pět pohledů s ikonami v bočním panelu, odkazy na sekce jako tišší „Na této stránce“, nadpis = název pohledu s rozsahem a obdobím pod ním, stanice, období a síť v jednom pruhu výběru dat, který na počítači zůstává nahoře; zdroj a čas načtení dat v bočním panelu |
