@@ -28,6 +28,7 @@ Výzkumné schopnosti jsou inspirované repem ScrapeCreators/social-media-resear
 | **rozbor-reklam** | aktivní reklamy konkurence: sdělení, háky, výzvy, jak dlouho běží | Meta Ad Library API | ne |
 | **kontrola-dat** | tvar dashboardu, pokrytí, čerstvost, N/A ≠ 0 | soubory | ne |
 | **analytik-vykonu** | metriky podle cíle a typu média, srovnatelné příspěvky, trendy, signály | soubory | ne |
+| **rozbor-nalady** | známka nálady u nových komentářů, historie pro sentiment v dashboardu | soubory (komentáře ze `sber-dat`) | ne |
 | **rozbor-komentaru** | otázky, stížnosti, pochvaly, jazyk publika | Ayrshare komentáře, YouTube komentáře | ne, neodpovídá |
 | **strateg-obsahu** | max. 5 obsahových testů s hypotézou a metrikou | soubory | ne |
 | **reporter** | týdenní přehled pro vedení v češtině | soubory | ne, nic neodesílá |

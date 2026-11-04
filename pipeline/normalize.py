@@ -15,6 +15,7 @@ Vstupy (co chybí, se přeskočí):
   data/raw/<datum>/ayrshare_*.json      odpovědi Ayrshare; převádí se podle pipeline/ayrshare_mapa.json
   data/raw/<datum>/archiv.json          výstup import_archiv.py (archiv příspěvků z .xlsx)
   data/historie/sledujici.csv           datum,radio,platform,followers (pro weekly)
+  data/historie/komentare.json          známky nálady z komentare.py (počty a ukázky u příspěvků)
   pipeline/config.json                  stanice, profily Ayrshare, štítky cílů a formátů
 
 Výstupy:
@@ -47,6 +48,8 @@ SETS = ("content", "accounts", "competitors", "weekly", "sources")
 DASHBOARD_DAYS, DASHBOARD_MAX_KB = 120, 5000  # výchozí hodnoty, přepíše config.json
 DASHBOARD_DROP = ("id", "fetchedAt", "ageDays", "source")  # stránka je nečte; zůstávají v plné sadě
 DASHBOARD_TITLE = 70
+DASHBOARD_QUOTE_DAYS = 30  # ukázky komentářů jen u novějších příspěvků, aby výřez nepřerostl limit
+REACTIONS = ("rLove", "rCare", "rHaha", "rWow", "rSad", "rAngry")
 HASHTAG = re.compile(r"#(\w+)")
 
 
@@ -199,6 +202,7 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
                     "views": metric("views"), "likes": metric("likes"), "comments": metric("comments"),
                     "shares": metric("shares"), "saves": metric("saves"), "linkClicks": metric("linkClicks"),
                     "durationS": metric("durationS", False), "paid": False,
+                    **{k: metric(k) for k in REACTIONS},
                     "ageHours": round((fetched - pub_ts).total_seconds() / 3600, 1) if pub_ts else None,
                     "fetchedAt": fetched.isoformat(timespec="seconds"), "source": "ayrshare",
                 })
@@ -283,6 +287,25 @@ def merge_content(*groups):
     return sorted(best.values(), key=lambda r: (r.get("published") or "", r["id"]))
 
 
+def apply_mood(content, history):
+    """Doplní k příspěvkům počty známek a nejvýš dvě ukázky (negativní a pozitivní). Vrací přehled pro kontrolu."""
+    by_post = {}
+    for c in (history or {}).values():
+        by_post.setdefault(c.get("post"), []).append(c)
+    total = sum(len(v) for v in by_post.values())
+    posts = 0
+    for r in content:
+        rated = by_post.pop(r["id"], None)
+        if not rated:
+            continue
+        posts += 1
+        count = lambda s: sum(1 for c in rated if c.get("s") == s)
+        ordered = sorted(rated, key=lambda c: (-len(c.get("q") or ""), c.get("q") or ""))
+        quotes = [{"s": s, "t": c["q"]} for s in (-1, 1) for c in [next((x for x in ordered if x.get("s") == s and x.get("q")), None)] if c]
+        r.update({"cPos": count(1), "cNeu": count(0), "cNeg": count(-1), "quotes": quotes or None})
+    return {"komentaru": total, "prispevku": posts, "bezPrispevku": sum(len(v) for v in by_post.values())}
+
+
 def without_denominator(content):
     """Kolik příspěvků na síti nemá dosah ani zhlédnutí: počítají se do počtu a interakcí, ne do měr."""
     out = {}
@@ -307,12 +330,14 @@ def dashboard_cut(sets, run_date, days, max_kb):
     u všech řádků bez polí s null (stránka chybějící pole čte jako N/A); u příspěvků navíc bez polí,
     která stránka nečte, s názvem zkráceným na DASHBOARD_TITLE znaků a s hashtagy z celého textu (`tags`). Vrací {sada: text JSON} a přehled."""
     since = (date.fromisoformat(run_date) - timedelta(days=days)).isoformat()
+    quotes_since = (date.fromisoformat(run_date) - timedelta(days=DASHBOARD_QUOTE_DAYS)).isoformat()
     files, summary, too_big = {}, {}, []
     for name in SETS:
         rows = sets[name]
         if name == "content":
             rows = [{**{k: v for k, v in r.items() if k not in DASHBOARD_DROP}, "title": (r.get("title") or "")[:DASHBOARD_TITLE] or None,
-                     "tags": hashtags(r.get("title"))}
+                     "tags": hashtags(r.get("title")),
+                     "quotes": r.get("quotes") if (r.get("published") or "") >= quotes_since else None}
                     for r in rows if (r.get("published") or "") >= since]
         if not rows:
             continue
@@ -388,6 +413,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     ar_content = (archiv or {}).get("content") or []
     problems += [{"zdroj": "archiv", **p} for p in (archiv or {}).get("problemy") or []]
     content = merge_content(ar_content, ay_content)
+    mood = apply_mood(content, read_json(os.path.join(root, "data", "historie", "komentare.json")))
     ay_acc = account_rates(ay_acc, content, run_at)
     ar_acc = account_rates([dict(a) for a in (archiv or {}).get("accounts") or []], content, run_at)
     used_ayrshare = bool(ay_content or ay_acc)
@@ -448,7 +474,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
         "datum": run_date, "at": run_at.isoformat(timespec="seconds"),
         "verdikt": "připraveno" if not blockers else "blokováno: " + "; ".join(blockers),
         "sady": written, "dashboard": cut_summary, "zdroje": sets["sources"], "coverage": coverage(content),
-        "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "problemy": problems + schema_problems,
+        "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "nalada": mood, "problemy": problems + schema_problems,
         "ayrshareMapaOverena": bool(mapa.get("verified")),
     }
     write_json_atomic(os.path.join(out_dir, "kontrola.json"), report)

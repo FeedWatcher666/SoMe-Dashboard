@@ -16,6 +16,7 @@ Datum běhu: `date +%F`. Všechny cesty jsou relativní ke složce projektu.
 | 1 | `sber-dat` | API klíče v prostředí | `data/raw/<datum>/` | s kroky 2 a 3 |
 | 2 | `hlidac-konkurence` | YouTube z kroku 1, Instagram Business Discovery | `competitors.json`, `konkurence.json` | s krokem 1 (YouTube počká na krok 1) |
 | 3 | `rozbor-reklam` | Meta Ad Library | `reklamy.md`, `reklamy.json` | s kroky 1 a 2 |
+| 3b | `rozbor-nalady` | komentáře z kroku 1 | `data/historie/komentare.json` | po kroku 1, před krokem 4 |
 | 4 | `kontrola-dat` | `data/raw/<datum>/` | `data/clean/<datum>/`, `kontrola.json` | — |
 | 5 | `analytik-vykonu` | `data/clean/<datum>/` | `data/analyza/<datum>/` | s krokem 6 |
 | 6 | `rozbor-komentaru` | Ayrshare komentáře, YouTube komentáře | `komentare.md`, `komentare.json` | s krokem 5 |

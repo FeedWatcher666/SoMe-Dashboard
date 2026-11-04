@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.18 ze 4. 11. 2026
+- **Aktuální verze:** 0.19 ze 4. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -44,6 +44,7 @@ SoMe Dashboard/
 │  ├─ normalize.py                data/raw/<datum>/ → data/clean/<datum>/ + kontrola.json
 │  ├─ import_archiv.py            archiv příspěvků .xlsx → data/raw/<datum>/archiv.json
 │  ├─ xlsx.py                     čtení .xlsx jen se standardní knihovnou
+│  ├─ komentare.py                příprava komentářů k hodnocení a známky nálady do historie
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
 │  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
@@ -85,6 +86,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - `stationTable()` srovná stanice skupiny za období (pořadí a podíl na interakcích, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek, 16 týdnů interakcí); platí v něm filtr sítě, ne výběr stanice;
   - `periodRange()` převede zvolené období na rozsah a srovnávací rozsah, `periodOptions()` sestaví nabídku období;
   - pro Analytiku: `partWeeks()` složky interakcí po týdnech, `netTable()` srovnání sítí, `typeNet()` typy obsahu po sítích, `dowTable()` dny v týdnu, `hourGrid()` a `bestSlots()` mapa den × hodina a nejlepší časy (aspoň 10 příspěvků z 5 dnů, nejvýš jeden čas na den), `tagTable()` hashtagy použité aspoň dvakrát s trendem proti minulému období, `videoStats()` videa;
+  - pro sentiment: `moodOf()` a `reactOf()` skóre z hodnocených komentářů a druhů reakcí (pod 20 položek jen počty), `mood()` týdenní podíly, rozpady, ukázky a příspěvky s nejhorší náladou;
   - pro Listening: `talk()` komentáře za období, na příspěvek, podíl příspěvků s komentářem, sdílení, týdenní vývoj, rozdělení po stanicích nebo účtech a nejdiskutovanější příspěvky;
   - pro Obsah: `contentList()` příspěvky období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením, `postDetail()` detail jednoho příspěvku proti obvyklému příspěvku účtu (medián každé metriky, pořadí, další příspěvky účtu). Příspěvek se pozná podle klíče `key` z `prep()`: odkaz, bez odkazu účet, síť, čas a začátek textu;
   - pro Reporty: `reportData()` sestaví model pro období šablony (`reportPeriod()`: měsíc = vybraný nebo poslední celý, týden = 7 dní, jinak zvolené období), `recommendations()` doporučení pevnými pravidly, `typePerf()` a `bestType()` výkon typů obsahu, `exportFile()` soubory CSV (středník, desetinná čárka, BOM) a report jako samostatná stránka HTML (`reportDoc()`).
@@ -154,12 +156,12 @@ Grafy a funkce podle analytické části šablony Social Media Dashboard Kit (ht
 
 ### Listening
 
-Z listeningu šablony jen konverzace: archiv nemá texty komentářů ani zmínky, proto se počítá z počtů komentářů a sdílení. Sentiment je připravený, ale ukazuje „Čeká na data“; ukázkové sady `mentions` a `sentiment` se nepoužívají.
+Archiv nemá texty komentářů ani zmínky, proto se konverzace počítá z počtů komentářů a sdílení. Sentiment čte známky z denního běhu u příspěvků v `content` (`cPos`, `cNeu`, `cNeg`, `quotes`, u Facebooku druhy reakcí `rLove` až `rAngry`), takže platí všechny filtry; dokud známky nejsou, ukazuje „Čeká na data“. Ukázkové sady `mentions` a `sentiment` se nepoužívají.
 
 | Část | Co ukazuje |
 |---|---|
-| Hlavní čísla | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment (čeká na data) |
-| Sentiment | budík a prstenec bez hodnot, s vysvětlením, co chybí |
+| Hlavní čísla | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment |
+| Sentiment | budík −1 až +1 a prstenec z hodnocených komentářů, podíl pozitivních a negativních po týdnech, nálada po stanicích nebo účtech a po sítích, reakce na Facebooku s vlastním skóre (srdíčko a objetí proti smutku a hněvu), ukázky bez jmen autorů, příspěvky s nejhorší náladou |
 | Komentáře po týdnech | čáry za 16 týdnů po stanicích (celá skupina) nebo po sítích (stanice) |
 | Kde se diskutuje | prstenec podílů sítí na komentářích |
 | Komentáře na příspěvek | po stanicích (celá skupina) nebo po účtech (stanice): komentáře, na příspěvek a změna |
@@ -207,7 +209,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 
 **Denní běh** (skill [`denni-beh`](.claude/skills/denni-beh/SKILL.md)) je naplánovaná úloha „Rádia na sítích: denní běh“, každý den v 6:00. Běží jen při otevřené aplikaci Claude; když je zavřená, proběhne po jejím spuštění.
 
-1. `sber-dat` souběžně s `hlidac-konkurence`: stažení dat.
+1. `sber-dat` souběžně s `hlidac-konkurence`: stažení dat včetně komentářů příspěvků mladších 14 dní. Pak `rozbor-nalady` ohodnotí nové komentáře a `pipeline/komentare.py` uloží známky do `data/historie/komentare.json`; texty zbaví odkazů, e-mailů, telefonů a @zmínek a jména autorů neukládá. `normalize.py` z historie doplní počty a nejvýš dvě ukázky k příspěvku (ve výřezu ukázky jen za posledních 30 dní).
 2. `kontrola-dat`: spustí `pipeline/normalize.py`, který pevně převede surová data na čisté sady, ověří je proti schématu a zapíše verdikt do `kontrola.json`. Agent výsledek jen hodnotí, verdikt může zpřísnit, ne povolit.
 3. Denní snímek do `data/historie/` (sledující, kopie čistých dat) a sestavení `weekly`.
 4. `publikace-dashboardu`: nahrání do dashboardu, jen při verdiktu „připraveno“.
@@ -277,7 +279,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - `YOUTUBE_API_KEY` a seznam kanálů v `youtube-napojeni/config.json`.
 - `META_ACCESS_TOKEN`, `IG_USER_ID` a účty v `meta-napojeni/config.json`.
 - Stanice, profily Ayrshare a štítky cílů v `pipeline/config.json`.
-- Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`).
+- Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`), včetně komentářů a druhů reakcí. Bez klíčů sentiment ukazuje „Čeká na data“.
 - Dosah příspěvků na Facebooku: archiv ho neobsahuje, bez něj u Facebooku chybí míra interakce.
 - Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
 - Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
@@ -286,6 +288,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.19 | 4. 11. 2026 | `d5123ab` | sentiment v Listeningu: skóre z komentářů hodnocených agentem `rozbor-nalady`, reakce na Facebooku zvlášť, vývoj, rozpady, ukázky bez jmen; sběr komentářů, `pipeline/komentare.py` a historie známek. Čeká na klíče Ayrshare a YouTube |
 | 0.18 | 4. 11. 2026 | `242948a` | Analytika: nová stránka Stories, Shorts a Reels (hlavní čísla, tabulka formátů, galerie); dosavadní „Videa a reels“ se jmenuje Všechna videa. Stories zatím nejsou v archivu |
 | 0.17 | 4. 11. 2026 | `149ad66` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |
 | 0.16 | 4. 11. 2026 | `16cc521` | místo jedné dlouhé stránky samostatné stránky: každé tlačítko v panelu načte jen svou sekci, nově i Typy obsahu a Čas publikace; příspěvek a report se otevřou na vlastní stránce; stránky i na mobilu. Oprava: menu stanic a kalendář při přímém otevření Analytiky a Listeningu |
