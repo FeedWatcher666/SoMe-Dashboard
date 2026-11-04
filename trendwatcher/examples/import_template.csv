@@ -1,2 +1,2 @@
-trend,trend_kind,url,platform,market,country,market_confidence,creator,published_at,observed_at,views,likes,comments,shares,saves,title,hashtags,audio_id,sponsored,verified
-Název trendu,video_format,https://example.com/nahradit-skutecnym-odkazem,TikTok,CZ,CZ,0.9,jmeno_autora,2026-11-01,2026-11-03T09:00:00+01:00,12000,800,40,15,,Popisek videa,#tag1 #tag2,,no,yes
+trend,trend_kind,url,platform,market,country,market_confidence,creator,published_at,observed_at,views,likes,comments,shares,saves,title,hashtags,audio_id,sponsored,verified,origin_type
+Název trendu,video_format,https://example.com/nahradit-skutecnym-odkazem,TikTok,CZ,CZ,0.9,jmeno_autora,2026-11-01,2026-11-03T09:00:00+01:00,12000,800,40,15,,Popisek videa,#tag1 #tag2,,no,yes,adaptation

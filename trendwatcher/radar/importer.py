@@ -10,6 +10,9 @@ from . import db
 COLUMNS = ("trend", "url", "platform", "market", "creator")
 KINDS = ("video_format", "narrative_mechanic", "hook_type", "audio_pattern", "editing_pattern", "visual_template", "meme",
          "interaction_mechanic", "creator_behavior", "platform_feature", "hashtag")
+ORIGINS = ("original", "adaptation", "copy", "unknown")
+COMPLEXITY = ("low", "medium", "high")
+CARD_TEXT = ("hook", "structure", "visual_pattern", "audio_pattern", "interaction_mechanic", "coverage_notes", "radio_concept", "radio_why")
 
 
 def canon_url(url):
@@ -33,6 +36,16 @@ def slug(text):
     return re.sub(r"\s+", " ", str(text).strip()).casefold()
 
 
+def _conf_errors(r):
+    conf = str(r.get("market_confidence") or "").strip()
+    if not conf:
+        return []
+    try:
+        return [] if 0 <= float(conf) <= 1 else ["market_confidence mimo 0 až 1"]
+    except ValueError:
+        return ["market_confidence není číslo"]
+
+
 def row_errors(r, platforms):
     errs = [f"chybí {c}" for c in COLUMNS if not str(r.get(c) or "").strip()]
     if str(r.get("url") or "").strip() and not canon_url(r["url"]):
@@ -46,13 +59,9 @@ def row_errors(r, platforms):
     for f in ("published_at", "observed_at"):
         if str(r.get(f) or "").strip() and not db.parse(r[f]):
             errs.append(f"nečitelné datum {f}")
-    conf = str(r.get("market_confidence") or "").strip()
-    if conf:
-        try:
-            if not 0 <= float(conf) <= 1:
-                errs.append("market_confidence mimo 0 až 1")
-        except ValueError:
-            errs.append("market_confidence není číslo")
+    if str(r.get("origin_type") or "").strip() and r["origin_type"].strip() not in ORIGINS:
+        errs.append(f"neznámý původ {r['origin_type']!r}")
+    errs += _conf_errors(r)
     return errs + [e for f in ("views", "likes", "comments", "shares", "saves") for e in [count(r.get(f))[1]] if e]
 
 
@@ -68,12 +77,13 @@ def upsert_post(conn, r, source_id, scoring, now):
     published = db.parse(r.get("published_at"))
     conn.execute(
         """INSERT INTO posts (id, platform, canonical_url, creator_key, published_at, duration_seconds, title, hashtags, audio_id, source_id,
-             scoring_allowed, sponsored_status, verified, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-           ON CONFLICT(id) DO UPDATE SET title=COALESCE(excluded.title, title), updated_at=excluded.updated_at, verified=MAX(verified, excluded.verified)""",
+             scoring_allowed, sponsored_status, verified, created_at, updated_at, origin_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(id) DO UPDATE SET title=COALESCE(excluded.title, title), updated_at=excluded.updated_at, verified=MAX(verified, excluded.verified),
+             origin_type=CASE WHEN excluded.origin_type='unknown' THEN origin_type ELSE excluded.origin_type END""",
         (pid, platform, url, creator, db.utc(published) if published else None, r.get("duration_seconds"), (r.get("title") or "").strip() or None,
          (r.get("hashtags") or "").strip() or None, (r.get("audio_id") or "").strip() or None, source_id, 1 if scoring else 0,
          {"yes": "yes", "no": "no"}.get(str(r.get("sponsored") or "").strip().lower(), "unknown"),
-         1 if str(r.get("verified") or "").strip().lower() == "yes" else 0, db.utc(now), db.utc(now)))
+         1 if str(r.get("verified") or "").strip().lower() == "yes" else 0, db.utc(now), db.utc(now), (r.get("origin_type") or "").strip() or "unknown"))
     observed = db.utc(db.parse(r.get("observed_at")) or now)
     conf = str(r.get("market_confidence") or "").strip()
     conn.execute(
@@ -107,6 +117,63 @@ def import_rows(conn, rows, now, platforms):
         status = "ok" if not bad else "degraded"
         conn.execute("INSERT INTO source_runs (source_id, started_at, finished_at, status, records, note) VALUES ('manual',?,?,?,?,?)",
                      (db.utc(now), db.utc(now), status, done, f"{len(bad)} vadných řádků" if bad else None))
+    return {"pridano": done, "chyby": bad}
+
+
+def import_watchlist(conn, rows, now, platforms):
+    """Watchlist autorů, zvlášť pro každý trh. Datum zařazení se při opakovaném importu nemění: sledování začíná tehdy, ne dřív."""
+    done, bad = 0, []
+    with conn:
+        for i, r in enumerate(rows, 2):
+            errs = [f"chybí {c}" for c in ("creator", "market", "platform") if not str(r.get(c) or "").strip()]
+            market, platform, url = str(r.get("market") or "").strip(), str(r.get("platform") or "").strip(), str(r.get("profile_url") or "").strip()
+            if market and market not in db.MARKETS:
+                errs.append(f"neznámý trh {market!r}")
+            if platform and platform not in platforms:
+                errs.append(f"neznámá síť {platform!r}")
+            if url and not canon_url(url):
+                errs.append("neplatná adresa")
+            followers, err = count(r.get("followers"))
+            errs += ([err] if err else []) + _conf_errors(r)
+            if errs:
+                bad.append({"radek": i, "chyby": errs})
+                continue
+            conf = str(r.get("market_confidence") or "").strip()
+            vals = (str(r["creator"]).strip(), platform, url or None, (r.get("language") or "").strip() or None, (r.get("topic") or "").strip() or None, followers,
+                    float(conf) if conf else None, (r.get("note") or "").strip() or None)
+            conn.execute("""INSERT INTO watchlist (creator_key, market, name, platform, profile_url, language, topic, followers, market_confidence, note, added_at)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(creator_key, market) DO UPDATE SET name=excluded.name, platform=excluded.platform,
+                              profile_url=excluded.profile_url, language=excluded.language, topic=excluded.topic, followers=excluded.followers,
+                              market_confidence=excluded.market_confidence, note=excluded.note""",
+                         (slug(r["creator"]), market, *vals, db.utc(now)))
+            done += 1
+    return {"pridano": done, "chyby": bad}
+
+
+def import_cards(conn, rows):
+    """Kreativní rozbor a nápad pro rádia k existujícímu trendu. Vyplňuje redaktor, nic se neodvozuje."""
+    done, bad = 0, []
+    with conn:
+        for i, r in enumerate(rows, 2):
+            errs = []
+            name = str(r.get("trend") or "").strip()
+            t = conn.execute("SELECT id FROM trends WHERE key=?", (slug(name),)).fetchone() if name else None
+            if not t:
+                errs.append(f"neznámý trend {name!r}" if name else "chybí trend")
+            origin, cx, ver = (str(r.get(k) or "").strip() for k in ("origin_market", "radio_complexity", "last_verified_at"))
+            if origin and origin not in db.MARKETS:
+                errs.append(f"neznámý trh {origin!r}")
+            if cx and cx not in COMPLEXITY:
+                errs.append(f"neznámá náročnost {cx!r}")
+            if ver and not db.parse(ver):
+                errs.append("nečitelné datum last_verified_at")
+            if errs:
+                bad.append({"radek": i, "chyby": errs})
+                continue
+            text = [str(r.get(k) or "").strip() or None for k in CARD_TEXT]
+            conn.execute(f"""INSERT OR REPLACE INTO trend_cards (trend_id, {', '.join(CARD_TEXT)}, origin_market, last_verified_at, radio_complexity)
+                             VALUES (?,{','.join('?' * len(CARD_TEXT))},?,?,?)""", (t["id"], *text, origin or None, db.utc(db.parse(ver)) if ver else None, cx or None))
+            done += 1
     return {"pridano": done, "chyby": bad}
 
 

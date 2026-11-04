@@ -7,5 +7,8 @@
   "outlier_cap": 10,
   "report_min_confidence": 40,
   "single_creator_share": 0.6,
+  "outlier_min_ratio": 2,
+  "confidence_medium": 50,
+  "confidence_high": 75,
   "stage": {"seed_creators": 3, "breakout_creators": 10, "mainstream_creators": 30, "mainstream_platforms": 2}
 }

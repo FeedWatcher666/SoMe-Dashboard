@@ -19,7 +19,7 @@ Složky se převádějí na 0 až 1: pořadím v kohortě, má-li aspoň 5 trend
 
 ## Důvěra
 
-Oddělená od skóre. Průměr šesti částí 0 až 1: počet autorů, počet pozorování na příspěvek, podíl příspěvků se známými zhlédnutími, jistota zařazení do trhu, čerstvost a podíl ručně ověřených. Do reportu jde trend s důvěrou aspoň 40.
+Oddělená od skóre. Průměr šesti částí 0 až 1: počet autorů, počet pozorování na příspěvek, podíl příspěvků se známými zhlédnutími, jistota zařazení do trhu, čerstvost a podíl ručně ověřených. Do reportu jde trend s důvěrou aspoň 40. Slovně: pod 50 nízká, od 50 střední, od 75 vysoká.
 
 ## Fáze
 
@@ -37,15 +37,25 @@ Autor se pozná podle názvu bez ohledu na síť, takže crossposting nepřidá 
 
 Výpadek zdroje v okně přidá varování `pokles_pokryti` a pokles se pak nevyhlásí.
 
+## Neobvyklá videa
+
+Poměr zhlédnutí videa k mediánu stejně starých videí téhož autora (stáří 0,5 až 2× ve stejném čase), jen ze scorovatelných dat. Potřebuje aspoň 5 srovnání a výsledek aspoň 2×. Video bez této historie se nezobrazí, nedopočítává se. Do skóre jde stejný poměr se stropem 10×.
+
+## Období a graf
+
+Trendy se počítají pro okna 3, 7, 30 a 90 dní. Report používá 7 dní. Graf ukazuje nové příspěvky po dnech a začíná prvním doloženým příspěvkem. Období před ním se nekreslí, zpětná historie neexistuje.
+
 ## Přenos
 
 Porovnává první pozorování téhož trendu ve vzorku, nejde o skutečný vznik. `potential_transfer` znamená „zatím nezachyceno v monitorovaném vzorku“, nikdy že trend v trhu není. `early_local_adoption` má méně než 3 místní autory, `confirmed_local_spread` aspoň 3. `local_origin` nemá předchůdce ve světovém vzorku.
+
+U Česka a Slovenska se ukazuje i rozestup mezi nimi. Výchozí trh na kartě zadává redaktor, „nejdřív ve vzorku“ se počítá a může se lišit.
 
 WORLD je známý vzorek zemí z `config/markets.json`, ne celý svět.
 
 ## Co metodika neumí
 
-- Trendy nerozpozná sama, pojmenovává je redaktor.
+- Trendy nerozpozná sama, pojmenovává je redaktor. Creative DNA i nápady pro rádia také pocházejí od redaktora.
 - Nevidí obraz ani nezná práva ke zvuku. Zvuk je jen metadata a `audio_rights` zůstává `unknown`.
 - Sledovanost vzorku není sledovanost trhu.
 - Shorts v žebříčku YouTube nerozliší.

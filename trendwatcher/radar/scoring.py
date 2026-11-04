@@ -39,24 +39,72 @@ def view_velocity(conn, posts, frm, to, days):
     return total / days if used else None
 
 
+def post_ratio(conn, p, as_of, cfg):
+    """Poměr příspěvku k mediánu stejně starých příspěvků téhož autora, bez stropu. Vrací (poměr, počet srovnání); bez dost dlouhé historie (None, n)."""
+    s = [x for x in _snaps(conn, p["id"], as_of) if x["views"] is not None]
+    when = _when(p)
+    if not s or not when:
+        return None, 0
+    age = (as_of - when).total_seconds()
+    base = []
+    for o in conn.execute("SELECT id, published_at FROM posts WHERE creator_key=? AND id<>? AND scoring_allowed=1", (p["creator_key"], p["id"])).fetchall():
+        ow = db.parse(o["published_at"])
+        os_ = [x for x in _snaps(conn, o["id"], as_of) if x["views"] is not None]
+        if ow and os_ and age > 0 and 0.5 <= (as_of - ow).total_seconds() / age <= 2:
+            base.append(os_[-1]["views"])
+    if len(base) < cfg["min_baseline_posts"] or median(base) <= 0:
+        return None, len(base)
+    return s[-1]["views"] / median(base), len(base)
+
+
 def outlier(conn, posts, as_of, cfg):
-    """Medián poměru příspěvku ke stejně starým příspěvkům téhož autora. Bez dost dlouhé historie None."""
-    ratios = []
-    for p in posts:
-        s = [x for x in _snaps(conn, p["id"], as_of) if x["views"] is not None]
-        when = _when(p)
-        if not s or not when:
-            continue
-        age = (as_of - when).total_seconds()
-        base = []
-        for o in conn.execute("SELECT id, published_at FROM posts WHERE creator_key=? AND id<>? AND scoring_allowed=1", (p["creator_key"], p["id"])).fetchall():
-            ow = db.parse(o["published_at"])
-            os_ = [x for x in _snaps(conn, o["id"], as_of) if x["views"] is not None]
-            if ow and os_ and age > 0 and 0.5 <= (as_of - ow).total_seconds() / age <= 2:
-                base.append(os_[-1]["views"])
-        if len(base) >= cfg["min_baseline_posts"] and median(base) > 0:
-            ratios.append(min(cfg["outlier_cap"], s[-1]["views"] / median(base)))
+    """Medián poměrů příspěvků, se stropem. Bez dost dlouhé historie None."""
+    ratios = [min(cfg["outlier_cap"], x) for x in (post_ratio(conn, p, as_of, cfg)[0] for p in posts) if x is not None]
     return median(ratios) if ratios else None
+
+
+def outlier_posts(conn, market, days, as_of, cfg):
+    """Jednotlivá videa trhu výrazně nad normálem autora, od nejvyššího poměru. Jen data se scoring_allowed=1."""
+    frm, out = as_of - timedelta(days=days), []
+    rows = conn.execute("""SELECT p.*, MIN(m.first_observed_at) first_observed_at, m.market_confidence, m.country, c.name creator, t.name trend
+                           FROM posts p JOIN post_markets m ON m.post_id=p.id JOIN creators c ON c.key=p.creator_key
+                           LEFT JOIN trend_posts tp ON tp.post_id=p.id LEFT JOIN trends t ON t.id=tp.trend_id
+                           WHERE m.market=? AND p.scoring_allowed=1 GROUP BY p.id""", (market,)).fetchall()
+    for p in rows:
+        when = _when(p)
+        if not (when and frm < when <= as_of):
+            continue
+        ratio, base = post_ratio(conn, p, as_of, cfg)
+        if ratio is None or ratio < cfg["outlier_min_ratio"]:
+            continue
+        views = [x["views"] for x in _snaps(conn, p["id"], as_of) if x["views"] is not None][-1]
+        hours = (as_of - when).total_seconds() / 3600
+        out.append({"market": market, "url": p["canonical_url"], "platform": p["platform"], "title": (p["title"] or "")[:120], "creator": p["creator"], "trend": p["trend"],
+                    "published": p["published_at"], "ageDays": round(hours / 24, 1), "views": views, "ratio": round(ratio, 1), "baseline": base,
+                    "viewsPerHour": round(views / hours) if hours > 0 else None, "origin": p["origin_type"]})
+    return sorted(out, key=lambda x: x["ratio"], reverse=True)
+
+
+def daily_series(posts, frm, as_of):
+    """Nové příspěvky po dnech. Začíná prvním doloženým příspěvkem, období před ním se nekreslí."""
+    when = [w for w in map(_when, posts) if w and w <= as_of]
+    if not when:
+        return []
+    day, last, counts = max(frm.date(), min(when).date()), as_of.date(), {}
+    for w in when:
+        if w > frm:
+            counts[w.date()] = counts.get(w.date(), 0) + 1
+    out = []
+    while day <= last:
+        out.append([day.isoformat(), counts.get(day, 0)])
+        day += timedelta(days=1)
+    return out
+
+
+def confidence_label(value, cfg):
+    if value is None:
+        return None
+    return "high" if value >= cfg["confidence_high"] else "medium" if value >= cfg["confidence_medium"] else "low"
 
 
 def diversity(conn, posts, as_of):
@@ -126,7 +174,10 @@ def measure(conn, trend, market, days, as_of, cfg):
             "first_observed": min(p["first_observed_at"] for p in known), "volume": len(cur), "posts_all": len(known), "status": "insufficient_data",
             "creators": len({p["creator_key"] for p in cur}), "emergence": None, "confidence": None, "velocity": len(cur) / days, "velocity_prev": len(prev) / days,
             "view_velocity": None, "acceleration": None, "effective_creators": None, "outlier": None, "platforms": len({p["platform"] for p in cur}),
-            "flags": [], "countries": sorted({p["country"] for p in known if p["country"]}), "cur": cur, "components": {}}
+            "flags": [], "countries": sorted({p["country"] for p in known if p["country"]}), "cur": cur, "components": {},
+            "series": daily_series(known, frm, as_of), "confidence_label": None, "origins": {}}
+    for p in cur:
+        base["origins"][p["origin_type"]] = base["origins"].get(p["origin_type"], 0) + 1
     if not cur:
         base["flags"].append("bez_prispevku_v_okne")
         return base
@@ -145,6 +196,7 @@ def measure(conn, trend, market, days, as_of, cfg):
     if degraded_runs(conn, sorted({p["source_id"] for p in cur + prev}), frm, as_of):
         base["flags"].append("pokles_pokryti")
     base["confidence"], base["confidence_parts"] = confidence(conn, cur, base["creators"], as_of)
+    base["confidence_label"] = confidence_label(base["confidence"], cfg)
     return base
 
 
@@ -198,6 +250,13 @@ def detect(conn, market, days, as_of, cfg):
     return rows
 
 
+def _lag(first, second):
+    """Rozestup prvních pozorování ve dnech; kladný znamená, že `second` přišel později."""
+    if not first or not second:
+        return None
+    return round((db.parse(second["first_observed"]) - db.parse(first["first_observed"])).total_seconds() / 86400, 1)
+
+
 def transfers(all_rows):
     """Porovná stejný trend mezi trhy. Chybějící příklady znamenají „nezachyceno ve vzorku“, ne že trend v trhu není."""
     by = {}
@@ -219,10 +278,8 @@ def transfers(all_rows):
             else:
                 status = "confirmed_local_spread" if local["creators"] >= 3 else "early_local_adoption"
                 note = "Doložené místní příklady."
-            lag = None
-            if world and local:
-                lag = round((db.parse(local["first_observed"]) - db.parse(world["first_observed"])).total_seconds() / 86400, 1)
-            out.append({"key": key, "name": name, "market": market, "status": status, "note": note, "lagDays": lag,
+            lag = _lag(world, local)
+            out.append({"key": key, "name": name, "market": market, "status": status, "note": note, "lagDays": lag, "peerLagDays": _lag(seen.get("SK" if market == "CZ" else "CZ"), local),
                         "worldFirst": world and world["first_observed"], "localFirst": local and local["first_observed"],
                         "worldScore": world and world["emergence"], "worldStage": world and world["stage"], "localCreators": local["creators"] if local else None})
     return sorted(out, key=lambda t: (t["worldScore"] or 0), reverse=True)
@@ -231,7 +288,7 @@ def transfers(all_rows):
 def public(r):
     """Řádek pro report a dashboard: bez vnitřních polí."""
     d = {k: r[k] for k in ("key", "name", "kind", "market", "days", "status", "stage", "emergence", "confidence", "volume", "creators", "effective_creators",
-                           "velocity", "velocity_prev", "acceleration", "view_velocity", "outlier", "platforms", "first_observed", "flags", "countries")}
+                           "velocity", "velocity_prev", "acceleration", "view_velocity", "outlier", "platforms", "first_observed", "flags", "countries", "series", "confidence_label", "origins")}
     d["velocity"], d["velocity_prev"] = round(d["velocity"], 3), round(d["velocity_prev"], 3)
     if d["acceleration"] is not None:
         d["acceleration"] = round(d["acceleration"], 3)

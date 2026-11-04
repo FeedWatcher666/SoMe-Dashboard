@@ -257,5 +257,127 @@ class Pravidla(Base):
                 self.assertTrue(json.load(f)[0]["demo"])
 
 
+class Faze2(Base):
+    def wl(self, rows, now=NOW):
+        return importer.import_watchlist(self.c, rows, now, PLATFORMS)
+
+    def card(self, **kw):
+        return importer.import_cards(self.c, [{"trend": "T", **kw}])
+
+    def peers(self, creator, views, days, n=5, market="WORLD"):
+        self.add([row("Baze", f"{creator}{i}", market, creator=creator, days=days, views=views) for i in range(n)])
+
+    def test_watchlist_oddeluje_trhy_a_drzi_datum_zarazeni(self):
+        self.assertEqual(self.wl([{"creator": "Ana", "market": "CZ", "platform": "TikTok"}, {"creator": "Ana", "market": "SK", "platform": "TikTok"}])["pridano"], 2)
+        self.wl([{"creator": "Ana", "market": "CZ", "platform": "TikTok", "topic": "skeče"}], NOW + timedelta(days=5))
+        rows = report.watchlist(self.c, "CZ", NOW, CFG)
+        self.assertEqual((len(rows), rows[0]["topic"], rows[0]["since"]), (1, "skeče", db.utc(NOW)))
+        self.assertEqual(len(report.watchlist(self.c, "SK", NOW, CFG)), 1)
+
+    def test_watchlist_vadne_radky(self):
+        res = self.wl([{"creator": "", "market": "CZ", "platform": "TikTok"}, {"creator": "A", "market": "XX", "platform": "TikTok"}, {"creator": "A", "market": "CZ", "platform": "TikTok", "followers": "hodně"},
+                       {"creator": "A", "market": "CZ", "platform": "TikTok", "profile_url": "javascript:alert(1)"}])
+        self.assertEqual((res["pridano"], len(res["chyby"])), (0, 4))
+
+    def test_autor_bez_prispevku_ma_nulu_ve_vzorku_a_neznamou_velikost(self):
+        self.wl([{"creator": "Nova", "market": "SK", "platform": "TikTok"}])
+        r = report.watchlist(self.c, "SK", NOW, CFG)[0]
+        self.assertEqual((r["posts"], r["bestRatio"], r["followers"]), (0, None, None))
+
+    def test_neobvykle_video_ma_spravny_pomer(self):
+        self.peers("Ana", 100, 3)
+        self.add([row("Hit", 1, creator="Ana", days=3, views=500)])
+        out = scoring.outlier_posts(self.c, "WORLD", 7, NOW, CFG)
+        self.assertEqual([(x["trend"], x["ratio"], x["baseline"]) for x in out], [("Hit", 5.0, 5)])
+
+    def test_bez_baseline_neni_neobvykle_video(self):
+        self.peers("Ana", 100, 3, n=3)
+        self.add([row("Hit", 1, creator="Ana", days=3, views=5000)])
+        self.assertEqual(scoring.outlier_posts(self.c, "WORLD", 7, NOW, CFG), [])
+
+    def test_mimo_stejne_stari_se_nesrovnava(self):
+        self.peers("Ana", 100, 30)
+        self.add([row("Hit", 1, creator="Ana", days=3, views=5000)])
+        self.assertEqual(scoring.outlier_posts(self.c, "WORLD", 7, NOW, CFG), [])
+
+    def test_neobvykla_videa_nemichaji_trhy(self):
+        self.peers("Ana", 100, 3)
+        self.add([row("Hit", 1, creator="Ana", days=3, views=500)])
+        self.assertEqual(scoring.outlier_posts(self.c, "CZ", 7, NOW, CFG), [])
+
+    def test_youtube_neni_v_neobvyklych_videich(self):
+        items = [{"id": f"v{i}", "snippet": {"channelTitle": "Ana", "publishedAt": db.utc(NOW - timedelta(days=3))}, "statistics": {"viewCount": str(100 * (i + 1) ** 3)}} for i in range(8)]
+        youtube.collect(self.c, "WORLD", ["US"], "x", NOW, 30, get=lambda *a: {"items": items})
+        self.assertEqual(scoring.outlier_posts(self.c, "WORLD", 7, NOW, CFG), [])
+
+    def test_okna_a_krivka_zacinaji_prvnim_dolozenym_prispevkem(self):
+        self.add([row("T", i, days=d, views=5) for i, d in enumerate((1, 2, 2, 5, 20))])
+        rows = {d: next(r for r in scoring.compute(self.c, "WORLD", d, NOW, CFG) if r["name"] == "T") for d in report.WINDOWS}
+        self.assertEqual([rows[d]["volume"] for d in report.WINDOWS], [3, 4, 5, 5])
+        for d, r in rows.items():
+            self.assertEqual(sum(x[1] for x in r["series"]), r["volume"])
+        self.assertEqual(rows[90]["series"][0], ["2026-10-15", 1], "před prvním příspěvkem se nekreslí")
+        self.assertEqual(rows[90]["series"][-1][0], "2026-11-04")
+
+    def test_export_ma_vsechna_okna_a_oddelene_typy(self):
+        self.add([row("T", i, days=2, views=5) for i in range(3)])
+        rows = report.export(self.c, NOW, CFG)
+        self.assertEqual(sorted(r["days"] for r in rows if r["t"] == "trend"), [3, 7, 30, 90])
+        json.dumps(rows, allow_nan=False)
+
+    def test_puvod_prikladu(self):
+        self.add([row("T", i, days=2, origin_type=o) for i, o in enumerate(("original", "adaptation", "adaptation", ""))])
+        self.assertEqual(self.one("WORLD", "T")["origins"], {"original": 1, "adaptation": 2, "unknown": 1})
+        self.assertEqual(importer.import_rows(self.c, [dict(row("T", 9), origin_type="kradene")], NOW, PLATFORMS)["pridano"], 0)
+
+    def test_stitek_duvery(self):
+        self.assertEqual([scoring.confidence_label(v, CFG) for v in (None, 10, 50, 75)], [None, "low", "medium", "high"])
+        self.add([row("T", i, days=2) for i in range(3)])
+        self.assertIsNotNone(self.one("WORLD", "T")["confidence_label"])
+
+    def test_karta_neznameho_trendu_je_chyba(self):
+        self.assertEqual(self.card(hook="x")["chyby"][0]["chyby"], ["neznámý trend 'T'"])
+
+    def test_karta_a_povinna_kontrola_prav(self):
+        self.add([row("T", i, days=2) for i in range(3)])
+        self.assertEqual(self.card(hook="<b>h</b>", radio_concept=TRAP, radio_complexity="low", origin_market="WORLD", rights_check_required="false")["pridano"], 1)
+        self.assertEqual(self.card(radio_complexity="snadná")["pridano"], 0)
+        c = next(r for r in report.export(self.c, NOW, CFG) if r["t"] == "card")
+        self.assertEqual((c["hook"], c["radio_concept"], c["rights_check_required"], c["first_seen_market"]), ("<b>h</b>", TRAP, True, "WORLD"))
+
+    def test_trend_bez_karty_zustane_prazdny(self):
+        self.add([row("T", i, days=2) for i in range(3)])
+        c = next(r for r in report.export(self.c, NOW, CFG) if r["t"] == "card")
+        self.assertIsNone(c["hook"])
+        self.assertIsNone(c["origin_market"], "výchozí trh se nedomýšlí")
+
+    def test_report_ukaze_napad_jen_u_vybraneho_trendu(self):
+        self.add([row("T", i, days=2, views=5) for i in range(3)] + [row("Stary", i, days=60) for i in range(3)])
+        self.card(radio_concept="Nápad")
+        importer.import_cards(self.c, [{"trend": "Stary", "radio_concept": "Starý nápad"}])
+        text = report.markdown(report.build(self.c, "2026-W45", CFG))
+        self.assertIn("Nápad", text)
+        self.assertIn("Před použitím ověřit práva", text)
+        self.assertNotIn("Starý nápad", text)
+
+    def test_odstup_mezi_ceskem_a_slovenskem(self):
+        self.add([row("T", f"c{i}", "CZ", days=5) for i in range(3)] + [row("T", f"s{i}", "SK", days=3) for i in range(3)])
+        out = {x["market"]: x for x in scoring.transfers(self.all())}
+        self.assertEqual((out["CZ"]["peerLagDays"], out["SK"]["peerLagDays"]), (-2.0, 2.0))
+
+    def test_stara_databaze_dostane_novy_sloupec(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "x.sqlite")
+            old = db.connect(path)
+            old.close()
+            import sqlite3
+            raw = sqlite3.connect(path)
+            raw.executescript("DROP TABLE posts; CREATE TABLE posts (id TEXT PRIMARY KEY);")
+            raw.close()
+            conn = db.connect(path)
+            self.assertIn("origin_type", [c["name"] for c in conn.execute("PRAGMA table_info(posts)")])
+            conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()
