@@ -78,6 +78,7 @@ def main(argv=None):
         print(out, len(rows), "řádků")
     elif a.cmd == "demo":
         res = importer.import_rows(conn, demo.rows(now), now, mk["platforms"])
+        demo.discovery(conn, now)
         print(f"SYNTHETIC DEMO: {res['pridano']} řádků, vadných {len(res['chyby'])}")
     return 0
 
