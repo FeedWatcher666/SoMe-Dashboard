@@ -1,0 +1,51 @@
+# Metodika
+
+Startovní konfigurace, ne vědecky ověřený standard. Váhy a prahy jsou v `config/scoring.json`.
+
+## Co se počítá
+
+Skóre se počítá zvlášť pro každý trh a okno, jen z příspěvků se `scoring_allowed=1`.
+
+| Složka | Váha | Výpočet |
+|---|---|---|
+| Momentum | 25 | Přírůstek zhlédnutí za den ze dvou a více snímků, jinak příspěvky za den |
+| Zrychlení | 20 | Změna počtu příspěvků proti předchozímu oknu, záporná se bere jako 0 |
+| Pestrost autorů | 20 | Efektivní počet autorů: 1 ÷ součet čtverců podílů na zhlédnutích |
+| Výjimečný výkon | 15 | Medián poměru ke stejně starým příspěvkům téhož autora, potřebuje aspoň 5 srovnání |
+| Novost | 10 | Zatím se nepočítá, přijde s klastry |
+| Napříč sítěmi | 10 | Počet sítí mínus jedna |
+
+Složky se převádějí na 0 až 1: pořadím v kohortě, má-li aspoň 5 trendů, jinak křivkou `x / (x + k)`. Pestrost a sítě používají vždy křivku, aby nezávisely na tom, co dalšího je v kohortě. Chybějící složka do skóre nevstupuje a váhy se přepočítají. Bez momenta a pestrosti, nebo s méně než 3 příspěvky v okně, skóre nevznikne: stav `insufficient_data`, fáze `unverified`.
+
+## Důvěra
+
+Oddělená od skóre. Průměr šesti částí 0 až 1: počet autorů, počet pozorování na příspěvek, podíl příspěvků se známými zhlédnutími, jistota zařazení do trhu, čerstvost a podíl ručně ověřených. Do reportu jde trend s důvěrou aspoň 40.
+
+## Fáze
+
+| Fáze | Podmínka |
+|---|---|
+| unverified | Málo dat |
+| seed | Pod 3 autory |
+| emerging | Aspoň 3 autoři |
+| breakout | Aspoň 10 autorů |
+| mainstream | Aspoň 30 autorů na 2 a více sítích |
+| saturated | Tempo pod polovinou předchozího okna, aspoň 10 autorů |
+| declining | Tempo pod polovinou předchozího okna, méně autorů |
+
+Autor se pozná podle názvu bez ohledu na síť, takže crossposting nepřidá nezávislého autora. Dva různí autoři se stejným názvem se tím slijí, což je opatrnější chyba než opačná.
+
+Výpadek zdroje v okně přidá varování `pokles_pokryti` a pokles se pak nevyhlásí.
+
+## Přenos
+
+Porovnává první pozorování téhož trendu ve vzorku, nejde o skutečný vznik. `potential_transfer` znamená „zatím nezachyceno v monitorovaném vzorku“, nikdy že trend v trhu není. `early_local_adoption` má méně než 3 místní autory, `confirmed_local_spread` aspoň 3. `local_origin` nemá předchůdce ve světovém vzorku.
+
+WORLD je známý vzorek zemí z `config/markets.json`, ne celý svět.
+
+## Co metodika neumí
+
+- Trendy nerozpozná sama, pojmenovává je redaktor.
+- Nevidí obraz ani nezná práva ke zvuku. Zvuk je jen metadata a `audio_rights` zůstává `unknown`.
+- Sledovanost vzorku není sledovanost trhu.
+- Shorts v žebříčku YouTube nerozliší.
