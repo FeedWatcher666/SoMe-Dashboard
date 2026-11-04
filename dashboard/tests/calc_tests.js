@@ -237,6 +237,15 @@ test('subTable: podstanice s typem a sítěmi, hlavní první; stationTable po �
   eq(t.map((x) => x.kind).join(), 'Hlavní,Regionální,DAB+'); eq(t[1].nets.join(), 'Facebook,Instagram');
   eq(prep({radio: 'Fajn rádio', account: 'Fajn radio', platform: 'YouTube', published: '2026-10-01'}).account, 'Fajn Radio', 'název kanálu');
 });
+test('shortStats: formáty podle sítě, stories jen když jsou v datech, galerie podle zhlédnutí', () => {
+  const r = (mt, platform, views, extra) => Object.assign({mt, platform, views, inter: 10, comments: 2, completion: null, watchS: null, account: 'A'}, extra);
+  const cur = [r('reel', 'Instagram', 100), r('reel', 'Instagram', 300), r('reel', 'Facebook', 50), r('short', 'YouTube', 900, {completion: 0.6}), r('long', 'YouTube', 5000), r('photo', 'Instagram', null)];
+  const v = shortStats(cur, [r('reel', 'Instagram', 100)], new Map(), true);
+  eq(v.n, 4, 'dlouhé video a fotka se nepočítají'); eq(v.fmts.map((f) => f.label).join(), 'Reels Instagram,Reels a videa Facebook,Shorts YouTube');
+  eq(v.fmts[0].medViews, 200); eq(v.fmts[0].dViews, 1); eq(v.completion, 0.6); eq(v.nComp, 1); eq(v.comments, 8);
+  eq(v.reels[0].views, 300); eq(v.hasStories, false); eq(v.stories.length, 0);
+  eq(shortStats([r('story', 'Instagram', 40)], [], new Map(), false).fmts[0].label, 'Stories Instagram');
+});
 test('stationNets: u stanice jen sítě, kde má příspěvky', () => {
   const r = stationNets([{radio: 'A', platform: 'Facebook'}, {radio: 'A', platform: 'TikTok'}, {radio: 'B', platform: 'TikTok'}], ['A', 'B'], ['Facebook', 'Instagram', 'TikTok']);
   eq(r.A.join(), 'Facebook,TikTok'); eq(r.B.join(), 'TikTok');

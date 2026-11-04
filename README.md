@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.17 ze 4. 11. 2026
+- **Aktuální verze:** 0.18 ze 4. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -148,7 +148,8 @@ Grafy a funkce podle analytické části šablony Social Media Dashboard Kit (ht
 | Nejlepší časy publikace | mapa den × hodina s výkonem proti obvyklému za 120 dní (medián denních mediánů) a seznam nejlepších časů |
 | Srovnání a metriky stanic | radar šesti ukazatelů (interakce, příspěvky, běžný příspěvek, nad obvyklým, míra interakce IG, zhlédnutí) jako poměr k nejlepší stanici a tabulka hodnot |
 | Hashtagy | oblak a tabulka hashtagů s počtem použití, mediánem interakcí a trendem (nový, roste, klesá) |
-| Videa a reels | počet, zhlédnutí, doba sledování a dokoukání, kde jsou data; nejlepší videa |
+| Stories, Shorts a Reels | krátká videa: počet, medián zhlédnutí, dokoukanost a komentáře, tabulka formátů po sítích (`shortStats()`) a galerie nejsledovanějších Reels a Shorts. Stories v archivu nejsou, proto sekce říká, že chybí; čísla se nedopočítávají. Dokoukanost má jen YouTube, Facebook neodliší reels od běžných videí |
+| Všechna videa | počet, zhlédnutí, doba sledování a dokoukání, kde jsou data; nejlepší videa |
 | Souhrn podle sítí | tabulka hlavních čísel po sítích |
 
 ### Listening
@@ -285,6 +286,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.18 | 4. 11. 2026 | `HASH18` | Analytika: nová stránka Stories, Shorts a Reels (hlavní čísla, tabulka formátů, galerie); dosavadní „Videa a reels“ se jmenuje Všechna videa. Stories zatím nejsou v archivu |
 | 0.17 | 4. 11. 2026 | `149ad66` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |
 | 0.16 | 4. 11. 2026 | `16cc521` | místo jedné dlouhé stránky samostatné stránky: každé tlačítko v panelu načte jen svou sekci, nově i Typy obsahu a Čas publikace; příspěvek a report se otevřou na vlastní stránce; stránky i na mobilu. Oprava: menu stanic a kalendář při přímém otevření Analytiky a Listeningu |
 | 0.15 | 4. 11. 2026 | `98df6d5` | rolovací menu stanic a sítí pod logem místo pruhu filtrů; klikací kalendář pod nadpisem s výběrem vlastního období (srovnání se stejně dlouhým úsekem předtím) a rychlými volbami |
