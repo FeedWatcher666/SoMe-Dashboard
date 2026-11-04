@@ -284,7 +284,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.16 | 4. 11. 2026 | `xxxxxxx` | místo jedné dlouhé stránky samostatné stránky: každé tlačítko v panelu načte jen svou sekci, nově i Typy obsahu a Čas publikace; příspěvek a report se otevřou na vlastní stránce; stránky i na mobilu. Oprava: menu stanic a kalendář při přímém otevření Analytiky a Listeningu |
+| 0.16 | 4. 11. 2026 | `16cc521` | místo jedné dlouhé stránky samostatné stránky: každé tlačítko v panelu načte jen svou sekci, nově i Typy obsahu a Čas publikace; příspěvek a report se otevřou na vlastní stránce; stránky i na mobilu. Oprava: menu stanic a kalendář při přímém otevření Analytiky a Listeningu |
 | 0.15 | 4. 11. 2026 | `98df6d5` | rolovací menu stanic a sítí pod logem místo pruhu filtrů; klikací kalendář pod nadpisem s výběrem vlastního období (srovnání se stejně dlouhým úsekem předtím) a rychlými volbami |
 | 0.14 | 3. 11. 2026 | `54c50f8` | přehlednější navigace: pět pohledů s ikonami v bočním panelu, odkazy na sekce jako tišší „Na této stránce“, nadpis = název pohledu s rozsahem a obdobím pod ním, stanice, období a síť v jednom pruhu výběru dat, který na počítači zůstává nahoře; zdroj a čas načtení dat v bočním panelu |
 | 0.13 | 3. 11. 2026 | `5399a0e` | pohledy Obsah a Reporty podle šablony Social Media Dashboard Kit: seznam příspěvků se záložkami typu, hledáním, řazením a detailem příspěvku proti obvyklému; šest reportů sestavených z dat s doporučeními, stažení reportu (HTML k tisku do PDF) a export CSV. Na mobilu už stránka nepřetéká do šířky |
