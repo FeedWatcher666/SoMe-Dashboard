@@ -290,7 +290,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.23.1 | 4. 11. 2026 | `HASH` | návod na přenos do firemního Claude (`PRENOS.md`) |
+| 0.23.1 | 4. 11. 2026 | `1a35cec` | návod na přenos do firemního Claude (`PRENOS.md`) |
 | 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
 | 0.22 | 4. 11. 2026 | `d9c4c78` | TrendWatcher, fáze 2: watchlisty CZ a SK, neobvyklá videa, období 3 až 90 dní, graf růstu, karta trendu s Creative DNA, nápady pro rádia, odstup mezi Českem a Slovenskem |
 | 0.21.1 | 4. 11. 2026 | `82cfeae` | modelová sada TrendWatcheru se všemi fázemi a stavy přenosu, nahraná do dashboardu se štítkem SYNTHETIC DEMO |
