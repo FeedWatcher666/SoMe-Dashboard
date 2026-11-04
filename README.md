@@ -289,7 +289,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.20 | 4. 11. 2026 | `HASH20` | horní menu s rozcestníkem Rádia na sítích a TrendWatcher; TrendWatcher zatím bez obsahu |
+| 0.20 | 4. 11. 2026 | `91246ca` | horní menu s rozcestníkem Rádia na sítích a TrendWatcher; TrendWatcher zatím bez obsahu |
 | 0.19 | 4. 11. 2026 | `d5123ab` | sentiment v Listeningu: skóre z komentářů hodnocených agentem `rozbor-nalady`, reakce na Facebooku zvlášť, vývoj, rozpady, ukázky bez jmen; sběr komentářů, `pipeline/komentare.py` a historie známek. Čeká na klíče Ayrshare a YouTube |
 | 0.18 | 4. 11. 2026 | `242948a` | Analytika: nová stránka Stories, Shorts a Reels (hlavní čísla, tabulka formátů, galerie); dosavadní „Videa a reels“ se jmenuje Všechna videa. Stories zatím nejsou v archivu |
 | 0.17 | 4. 11. 2026 | `149ad66` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |
