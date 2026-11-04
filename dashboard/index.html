@@ -27,9 +27,9 @@
   .rn-views svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .rn-onpage { border-top: 1px solid var(--line); padding-top: 14px; }
   .rn-nav { display: grid; gap: 1px; }
-  .rn-nav a { display: flex; align-items: center; gap: 9px; padding: 6px 12px; border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 13px; }
-  .rn-nav a:hover { background: var(--panel); color: var(--fg); }
-  .rn-nav a.is-on { background: var(--panel); color: var(--fg); box-shadow: inset 2px 0 0 var(--accent); }
+  .rn-nav button { font: inherit; display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 12px; border: 0; border-radius: 7px; background: none; text-align: left; cursor: pointer; color: var(--muted); font-size: 13px; }
+  .rn-nav button:hover { background: var(--panel); color: var(--fg); }
+  .rn-nav button[aria-current="page"] { background: var(--panel); color: var(--fg); box-shadow: inset 2px 0 0 var(--accent); }
   .rn-nav svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .rn-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .rn-badge:empty { display: none; }
@@ -188,7 +188,7 @@
   .rn-seg button { font: inherit; font-size: 12px; color: var(--fg2); background: none; border: 0; border-radius: 7px; padding: 4px 9px; cursor: pointer; }
   .rn-seg button:hover { color: var(--fg); }
   .rn-seg button[aria-pressed="true"] { background: var(--raised); color: var(--fg); font-weight: 600; }
-  .rn-seg button:focus-visible, .rn-row:focus-visible, .rn-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rn-seg button:focus-visible, .rn-row:focus-visible, .rn-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rn-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 
   .rn-chart { position: relative; }
@@ -382,7 +382,11 @@
     .rn-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
     .rn-views { display: flex; overflow-x: auto; gap: 4px; flex: 1 1 100%; }
     .rn-views button { width: auto; padding: 7px 10px; }
-    .rn-side > .rn-side-lab, .rn-onpage, .rn-databox { display: none; }
+    .rn-databox { display: none; }
+    .rn-onpage { flex: 1 1 100%; min-width: 0; border-top: 0; padding-top: 0; }
+    .rn-onpage .rn-side-lab { display: none; }
+    .rn-nav { display: flex; overflow-x: auto; gap: 2px; }
+    .rn-nav button { width: auto; white-space: nowrap; }
     .rn-scope { flex: 1 1 100%; }
     .rn-datewrap { width: 100%; }
     .rn-date { width: 100%; }
@@ -404,36 +408,38 @@
       <div class="rn-scope-menu" id="rn-scope-menu" hidden></div>
     </div>
     <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
-    <div class="rn-onpage"><span class="rn-side-lab">Na této stránce</span>
-    <nav class="rn-nav" aria-label="Sekce stránky">
-      <a href="#rn-s-top" data-nav="rn-s-top" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</a>
-      <a href="#rn-s-group" data-nav="rn-s-group" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="rn-nav-group">Stanice ve skupině</span></a>
-      <a href="#rn-s-trend" data-nav="rn-s-trend" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Vývoj</a>
-      <a href="#rn-s-nets" data-nav="rn-s-nets" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</a>
-      <a href="#rn-s-top5" data-nav="rn-s-top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</a>
-      <a href="#rn-s-alerts" data-nav="rn-s-alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></a>
-      <a href="#rn-s-story" data-nav="rn-s-story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</a>
-      <a href="#rn-s-table" data-nav="rn-s-table" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Stanice a účty</a>
-      <a href="#rn-s-feed" data-nav="rn-s-feed" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky</a>
-      <a href="#rn-s-top" data-nav="rn-s-top" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</a>
-      <a href="#rn-s-a-parts" data-nav="rn-s-a-parts" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Skladba interakcí</a>
-      <a href="#rn-s-a-nets" data-nav="rn-s-a-nets" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4"/></svg>Sítě a typy obsahu</a>
-      <a href="#rn-s-a-times" data-nav="rn-s-a-times" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nejlepší časy</a>
-      <a href="#rn-s-a-radar" data-nav="rn-s-a-radar" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Srovnání stanic</a>
-      <a href="#rn-s-a-tags" data-nav="rn-s-a-tags" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3L8 21M16 3l-2 18"/></svg>Hashtagy</a>
-      <a href="#rn-s-a-video" data-nav="rn-s-a-video" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Videa a reels</a>
-      <a href="#rn-s-a-sum" data-nav="rn-s-a-sum" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Souhrn podle sítí</a>
-      <a href="#rn-s-top" data-nav="rn-s-top" data-page="listening"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</a>
-      <a href="#rn-s-l-sent" data-nav="rn-s-l-sent" data-page="listening"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>Sentiment</a>
-      <a href="#rn-s-l-trend" data-nav="rn-s-l-trend" data-page="listening"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Komentáře v čase</a>
-      <a href="#rn-s-l-where" data-nav="rn-s-l-where" data-page="listening"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Kde se diskutuje</a>
-      <a href="#rn-s-l-top" data-nav="rn-s-l-top" data-page="listening"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Nejdiskutovanější</a>
-      <a href="#rn-s-c-list" data-nav="rn-s-c-list" data-page="obsah"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Příspěvky</a>
-      <a href="#rn-s-c-detail" data-nav="rn-s-c-detail" data-page="obsah"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>Detail příspěvku</a>
-      <a href="#rn-s-r-tpl" data-nav="rn-s-r-tpl" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Šablony reportů</a>
-      <a href="#rn-s-r-doc" data-nav="rn-s-r-doc" data-page="reporty"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg>Report</a>
-      <a href="#rn-s-r-exp" data-nav="rn-s-r-exp" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export dat</a>
-      <a href="#rn-s-about" data-nav="rn-s-about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</a>
+    <div class="rn-onpage"><span class="rn-side-lab">Stránky</span>
+    <nav class="rn-nav" aria-label="Stránky pohledu">
+      <button type="button" data-set="sub" data-v="kpi" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
+      <button type="button" data-set="sub" data-v="group" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="rn-nav-group">Stanice ve skupině</span></button>
+      <button type="button" data-set="sub" data-v="trend" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Vývoj</button>
+      <button type="button" data-set="sub" data-v="nets" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</button>
+      <button type="button" data-set="sub" data-v="types" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
+      <button type="button" data-set="sub" data-v="top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
+      <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
+      <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
+      <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
+      <button type="button" data-set="sub" data-v="table" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Stanice a účty</button>
+      <button type="button" data-set="sub" data-v="feed" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky</button>
+      <button type="button" data-set="sub" data-v="kpi" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
+      <button type="button" data-set="sub" data-v="parts" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Skladba interakcí</button>
+      <button type="button" data-set="sub" data-v="nets" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4"/></svg>Sítě a typy obsahu</button>
+      <button type="button" data-set="sub" data-v="times" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nejlepší časy</button>
+      <button type="button" data-set="sub" data-v="radar" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Srovnání stanic</button>
+      <button type="button" data-set="sub" data-v="tags" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3L8 21M16 3l-2 18"/></svg>Hashtagy</button>
+      <button type="button" data-set="sub" data-v="video" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Videa a reels</button>
+      <button type="button" data-set="sub" data-v="sum" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Souhrn podle sítí</button>
+      <button type="button" data-set="sub" data-v="kpi" data-page="listening"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
+      <button type="button" data-set="sub" data-v="sent" data-page="listening"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>Sentiment</button>
+      <button type="button" data-set="sub" data-v="trend" data-page="listening"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Komentáře v čase</button>
+      <button type="button" data-set="sub" data-v="where" data-page="listening"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Kde se diskutuje</button>
+      <button type="button" data-set="sub" data-v="top" data-page="listening"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Nejdiskutovanější</button>
+      <button type="button" data-set="sub" data-v="list" data-page="obsah"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Příspěvky</button>
+      <button type="button" data-set="sub" data-v="detail" data-page="obsah"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>Detail příspěvku</button>
+      <button type="button" data-set="sub" data-v="tpl" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Šablony reportů</button>
+      <button type="button" data-set="sub" data-v="doc" data-page="reporty"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg>Report</button>
+      <button type="button" data-set="sub" data-v="exp" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export dat</button>
+      <button type="button" data-set="sub" data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</button>
     </nav></div>
     <div class="rn-databox" id="rn-databox"></div>
   </aside>
@@ -451,15 +457,13 @@
       </div>
     </header>
 
-    <section class="rn-kpis" id="rn-kpis" data-page="prehled" aria-label="Hlavní čísla"></section>
-
-    <section class="rn-card" id="rn-s-group" data-page="prehled">
+<section data-page="prehled" data-sub="kpi" class="rn-kpis" id="rn-kpis" aria-label="Hlavní čísla"></section>
+<section data-page="prehled" data-sub="kpi" class="rn-recap" id="rn-recap"></section>
+<section data-page="prehled" data-sub="group" class="rn-card" id="rn-s-group">
       <div><h2 id="rn-group-title">Stanice ve skupině</h2><p class="rn-sub" id="rn-group-sub"></p></div>
       <div id="rn-group"></div>
     </section>
-
-    <div class="rn-row3" data-page="prehled">
-      <section class="rn-card" id="rn-s-trend">
+<section data-page="prehled" data-sub="trend" class="rn-card" id="rn-s-trend">
         <div class="rn-card-head">
           <div><h2>Vývoj po týdnech</h2><p class="rn-sub" id="rn-trend-sub">Posledních 16 celých týdnů podle sítí; vyznačené jsou dva nejsilnější týdny.</p></div>
           <div class="rn-segs"><span class="rn-seg" id="rn-f-split"></span><span class="rn-seg" id="rn-f-metric"></span></div>
@@ -467,11 +471,12 @@
         <div class="rn-chart" id="rn-trend"></div>
         <div class="rn-legend" id="rn-trend-legend"></div>
       </section>
-      <section class="rn-card" id="rn-s-nets">
+<div class="rn-row2" data-page="prehled" data-sub="nets">
+<section class="rn-card" id="rn-s-nets">
         <div><h2>Sítě: příspěvky nad obvyklým</h2><p class="rn-sub" id="rn-nets-sub">Podíl příspěvků, které překonaly medián svého účtu. Čára 50 % = běžná úroveň.</p></div>
         <div class="rn-bars" id="rn-nets"></div>
       </section>
-      <section class="rn-card" id="rn-s-share">
+<section class="rn-card" id="rn-s-share">
         <div><h2 id="rn-share-title">Podíl na interakcích</h2><p class="rn-sub" id="rn-share-sub"></p></div>
         <div class="rn-stack" id="rn-share-bar"></div>
         <ul class="rn-sharelist" id="rn-share"></ul>
@@ -480,157 +485,139 @@
         <div class="rn-stack" id="rn-mix-bar"></div>
         <div class="rn-legend" id="rn-mix"></div>
       </section>
-    </div>
-
-    <div class="rn-row3" data-page="prehled">
-      <section class="rn-card" id="rn-s-top5">
+</div>
+<section data-page="prehled" data-sub="types" class="rn-card" id="rn-s-types">
+        <div><h2>Co funguje: typy obsahu</h2><p class="rn-sub" id="rn-types-sub">Medián interakcí na příspěvek podle typu.</p></div>
+        <div class="rn-types" id="rn-types"></div>
+      </section>
+<section data-page="prehled" data-sub="top5" class="rn-card" id="rn-s-top5">
         <div><h2>Nejlepší příspěvky</h2><p class="rn-sub">Podle výkonu proti obvyklému příspěvku stejného účtu, za zvolené období.</p></div>
         <div class="rn-tablewrap" id="rn-top5"></div>
         <p class="rn-foot" id="rn-top5-foot"></p>
       </section>
-      <section class="rn-card" id="rn-s-heat">
+<section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
         <div id="rn-heat"></div>
         <div class="rn-heatlegend"><span>slabší</span><i></i><span>silnější</span></div>
       </section>
-      <section class="rn-card" id="rn-s-alerts">
+<section data-page="prehled" data-sub="alerts" class="rn-card" id="rn-s-alerts">
         <div><h2>Upozornění a špičky</h2><p class="rn-sub">Hlídá se samo z dat. Kliknutím na účet ho vyberete.</p></div>
         <div class="rn-alerts" id="rn-alerts"></div>
       </section>
-    </div>
-
-    <div class="rn-row2" data-page="prehled">
-      <section class="rn-card" id="rn-s-story" aria-live="polite">
+<section data-page="prehled" data-sub="story" class="rn-card" id="rn-s-story" aria-live="polite">
         <h2>Co se stalo</h2>
         <p class="rn-headline" id="rn-headline"></p>
         <ul class="rn-callouts" id="rn-callouts"></ul>
       </section>
-      <section class="rn-card" id="rn-s-types">
-        <div><h2>Co funguje: typy obsahu</h2><p class="rn-sub" id="rn-types-sub">Medián interakcí na příspěvek podle typu.</p></div>
-        <div class="rn-types" id="rn-types"></div>
-      </section>
-    </div>
-
-    <section class="rn-card" id="rn-s-table" data-page="prehled">
+<section data-page="prehled" data-sub="table" class="rn-card" id="rn-s-table">
       <div class="rn-card-head">
         <div><h2>Stanice a účty</h2><p class="rn-sub" id="rn-table-sub">Srovnání za zvolené období; změna proti stejně dlouhému období předtím.</p></div>
         <span class="rn-seg" id="rn-f-view"></span>
       </div>
       <div class="rn-tablewrap" id="rn-table"></div>
     </section>
-
-    <section class="rn-card" id="rn-s-feed" data-page="prehled">
+<section data-page="prehled" data-sub="feed" class="rn-card" id="rn-s-feed">
       <div><h2>Všechny příspěvky</h2><p class="rn-sub" id="rn-posts-sub">Každý příspěvek zvoleného období.</p></div>
       <div class="rn-feedbar"><input type="search" class="rn-search" id="rn-q" placeholder="Hledat v textu nebo názvu účtu" aria-label="Hledat v příspěvcích"><span class="rn-seg" id="rn-f-rank"></span></div>
       <ol class="rn-posts" id="rn-posts"></ol>
       <div id="rn-more"></div>
     </section>
-
-    <section class="rn-recap" id="rn-recap" data-page="prehled"></section>
-
-    <section class="rn-kpis" id="rn-a-kpis" data-page="analytika" aria-label="Hlavní čísla analytiky"></section>
-    <div class="rn-row2" data-page="analytika">
-      <section class="rn-card" id="rn-s-a-parts">
+<section data-page="analytika" data-sub="kpi" class="rn-kpis" id="rn-a-kpis" aria-label="Hlavní čísla analytiky"></section>
+<section data-page="analytika" data-sub="parts" class="rn-card" id="rn-s-a-parts">
         <div><h2>Skladba interakcí po týdnech</h2><p class="rn-sub" id="rn-a-parts-sub"></p></div>
         <div class="rn-chart" id="rn-a-parts"></div>
         <div class="rn-legend" id="rn-a-parts-legend"></div>
       </section>
-      <section class="rn-card" id="rn-s-a-nets">
+<div class="rn-row2" data-page="analytika" data-sub="nets">
+<section class="rn-card" id="rn-s-a-nets">
         <div class="rn-card-head"><div><h2>Sítě</h2><p class="rn-sub" id="rn-a-nets-sub"></p></div><span class="rn-seg" id="rn-f-anet"></span></div>
         <div class="rn-types" id="rn-a-nets"></div>
       </section>
-    </div>
-    <div class="rn-row2" data-page="analytika">
-      <section class="rn-card" id="rn-s-a-types">
+<section class="rn-card" id="rn-s-a-types">
         <div><h2>Typy obsahu podle sítí</h2><p class="rn-sub" id="rn-a-types-sub"></p></div>
         <div class="rn-bars" id="rn-a-types"></div>
         <div class="rn-legend" id="rn-a-types-legend"></div>
       </section>
-      <section class="rn-card" id="rn-s-a-dow">
+</div>
+<section data-page="analytika" data-sub="times" class="rn-card" id="rn-s-a-dow">
         <div><h2>Dny v týdnu</h2><p class="rn-sub" id="rn-a-dow-sub"></p></div>
         <div class="rn-types" id="rn-a-dow"></div>
       </section>
-    </div>
-    <section class="rn-card" id="rn-s-a-times" data-page="analytika">
+<section data-page="analytika" data-sub="times" class="rn-card" id="rn-s-a-times">
       <div><h2>Nejlepší časy publikace</h2><p class="rn-sub">Výkon proti obvyklému podle dne a hodiny publikace za 120 dní (medián denních mediánů). Prázdná buňka = méně než 5 příspěvků nebo 3 dny.</p></div>
       <div class="rn-times">
         <div><div id="rn-a-hours"></div><div class="rn-heatlegend" style="margin-top:8px"><span>slabší</span><i></i><span>silnější</span></div></div>
         <div><h3>Doporučené časy</h3><ol class="rn-slots" id="rn-a-slots"></ol></div>
       </div>
     </section>
-    <div class="rn-row2" data-page="analytika">
-      <section class="rn-card" id="rn-s-a-radar">
+<div class="rn-row2" data-page="analytika" data-sub="radar">
+<section class="rn-card" id="rn-s-a-radar">
         <div><h2>Srovnání stanic</h2><p class="rn-sub" id="rn-a-radar-sub"></p></div>
         <div class="rn-bars" id="rn-a-radar"></div>
         <div class="rn-legend" id="rn-a-radar-legend"></div>
       </section>
-      <section class="rn-card" id="rn-s-a-metrics">
+<section class="rn-card" id="rn-s-a-metrics">
         <div><h2>Metriky stanic</h2><p class="rn-sub" id="rn-a-metrics-sub"></p></div>
         <div class="rn-tablewrap" id="rn-a-metrics"></div>
       </section>
-    </div>
-    <section class="rn-card" id="rn-s-a-tags" data-page="analytika">
+</div>
+<section data-page="analytika" data-sub="tags" class="rn-card" id="rn-s-a-tags">
       <div><h2>Hashtagy</h2><p class="rn-sub" id="rn-a-tags-sub"></p></div>
       <div class="rn-cloud" id="rn-a-cloud"></div>
       <div class="rn-tablewrap" id="rn-a-tags"></div>
     </section>
-    <section class="rn-card" id="rn-s-a-video" data-page="analytika">
+<section data-page="analytika" data-sub="video" class="rn-card" id="rn-s-a-video">
       <div><h2>Videa a reels</h2><p class="rn-sub" id="rn-a-video-sub"></p></div>
       <div class="rn-vstats" id="rn-a-vstats"></div>
       <div class="rn-videos" id="rn-a-videos"></div>
     </section>
-    <section class="rn-card" id="rn-s-a-sum" data-page="analytika">
+<section data-page="analytika" data-sub="sum" class="rn-card" id="rn-s-a-sum">
       <div><h2>Souhrn podle sítí</h2><p class="rn-sub" id="rn-a-sum-sub"></p></div>
       <div class="rn-tablewrap" id="rn-a-sum"></div>
     </section>
-
-    <section class="rn-kpis" id="rn-l-kpis" data-page="listening" aria-label="Hlavní čísla konverzace"></section>
-    <div class="rn-row2" data-page="listening">
-      <section class="rn-card" id="rn-s-l-sent">
+<section data-page="listening" data-sub="kpi" class="rn-kpis" id="rn-l-kpis" aria-label="Hlavní čísla konverzace"></section>
+<section data-page="listening" data-sub="sent" class="rn-card" id="rn-s-l-sent">
         <div><h2>Sentiment</h2><p class="rn-sub">Celkové naladění a rozložení komentářů a zmínek.</p></div>
         <div class="rn-sent" id="rn-l-sent"></div>
       </section>
-      <section class="rn-card" id="rn-s-l-trend">
+<section data-page="listening" data-sub="trend" class="rn-card" id="rn-s-l-trend">
         <div><h2>Komentáře po týdnech</h2><p class="rn-sub" id="rn-l-trend-sub"></p></div>
         <div class="rn-chart" id="rn-l-trend"></div>
         <div class="rn-legend" id="rn-l-trend-legend"></div>
       </section>
-    </div>
-    <div class="rn-row2" data-page="listening">
-      <section class="rn-card" id="rn-s-l-where">
+<div class="rn-row2" data-page="listening" data-sub="where">
+<section class="rn-card" id="rn-s-l-where">
         <div><h2>Kde se diskutuje</h2><p class="rn-sub" id="rn-l-where-sub"></p></div>
         <div class="rn-donutwrap" id="rn-l-where"></div>
       </section>
-      <section class="rn-card" id="rn-s-l-per">
+<section class="rn-card" id="rn-s-l-per">
         <div><h2 id="rn-l-per-title">Komentáře na příspěvek</h2><p class="rn-sub" id="rn-l-per-sub"></p></div>
         <div class="rn-types" id="rn-l-per"></div>
       </section>
-    </div>
-    <section class="rn-card" id="rn-s-l-top" data-page="listening">
+</div>
+<section data-page="listening" data-sub="top" class="rn-card" id="rn-s-l-top">
       <div><h2>Nejdiskutovanější příspěvky</h2><p class="rn-sub" id="rn-l-top-sub"></p></div>
       <ol class="rn-mentions" id="rn-l-top"></ol>
     </section>
-
-    <section class="rn-card" id="rn-s-c-detail" data-page="obsah"><div class="rn-cblock" id="rn-c-detail"></div></section>
-    <section class="rn-card" id="rn-s-c-list" data-page="obsah">
+<section data-page="obsah" data-sub="list" class="rn-card" id="rn-s-c-list">
       <div class="rn-card-head"><div><h2>Příspěvky</h2><p class="rn-sub" id="rn-c-sub"></p></div><span class="rn-seg" id="rn-f-csort"></span></div>
       <div class="rn-feedbar"><span class="rn-seg" id="rn-f-ctype"></span><input type="search" class="rn-search" id="rn-cq" placeholder="Hledat v textu, účtu nebo hashtagu" aria-label="Hledat v obsahu"></div>
       <ol class="rn-clist" id="rn-c-list"></ol>
       <div id="rn-c-more"></div>
     </section>
-
-    <section class="rn-card" id="rn-s-r-tpl" data-page="reporty">
+<section data-page="obsah" data-sub="detail" class="rn-card" id="rn-s-c-detail"><div class="rn-cblock" id="rn-c-detail"></div></section>
+<section data-page="reporty" data-sub="tpl" class="rn-card" id="rn-s-r-tpl">
       <div><h2>Šablony reportů</h2><p class="rn-sub" id="rn-r-sub"></p></div>
       <div class="rn-rtpls" id="rn-r-tpls"></div>
     </section>
-    <section class="rn-card" id="rn-s-r-doc" data-page="reporty"><div id="rn-r-doc"></div></section>
-    <section class="rn-card" id="rn-s-r-exp" data-page="reporty">
+<section data-page="reporty" data-sub="doc" class="rn-card" id="rn-s-r-doc"><div id="rn-r-doc"></div></section>
+<section data-page="reporty" data-sub="exp" class="rn-card" id="rn-s-r-exp">
       <div><h2>Export dat</h2><p class="rn-sub" id="rn-r-exp-sub"></p></div>
       <div class="rn-rtpls" id="rn-r-exp"></div>
     </section>
     <div class="rn-toast" id="rn-toast" role="status" aria-live="polite" hidden></div>
 
-    <section class="rn-card rn-about" id="rn-s-about">
+    <section class="rn-card rn-about" id="rn-s-about" data-sub="about">
       <h2>Jak číst čísla</h2>
       <dl>
         <dt>Interakce</dt><dd>Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.</dd>
@@ -667,6 +654,21 @@
   const STATION_COL = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
+  // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
+  const SUBS = {
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['video', 'Videa a reels'], ['sum', 'Souhrn podle sítí']],
+    listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
+    obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
+    reporty: [['tpl', 'Šablony reportů'], ['doc', 'Report'], ['exp', 'Export dat']],
+  };
+  const SUB_ABOUT = 'Jak číst čísla';
+  // Platná podstránka; detail a report bez otevřeného příspěvku nebo reportu vedou na první stránku pohledu
+  function subOf(page, sub, hasPost, hasRep) {
+    const list = SUBS[page];
+    if (sub === 'about') return sub;
+    return list.some(([k]) => k === sub) && !(sub === 'detail' && !hasPost) && !(sub === 'doc' && !hasRep) ? sub : list[0][0];
+  }
   const PAGE_ICON = {
     prehled: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
     analytika: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
@@ -1294,7 +1296,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', anet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -1911,8 +1913,7 @@
   }
 
   function renderPost(m) {
-    const d = m.post, nl = document.querySelector('[data-nav="rn-s-c-detail"]');
-    $('rn-s-c-detail').hidden = !d;
+    const d = m.post, nl = document.querySelector('.rn-nav [data-v="detail"]');
     if (nl) nl.hidden = !d;
     if (!d) { $('rn-c-detail').innerHTML = ''; return; }
     const r = d.r, u = d.usual, [cls, txt] = postState(d.idx, d.fresh);
@@ -2067,7 +2068,7 @@
   }
 
   function renderReports(m, rep) {
-    const nl = document.querySelector('[data-nav="rn-s-r-doc"]');
+    const nl = document.querySelector('.rn-nav [data-v="doc"]');
     $('rn-r-sub').textContent = `Report se sestaví z dat dashboardu pro výběr ${scopeTxt(m)}. Měsíční výkon bere vybraný nebo poslední celý měsíc, týdenní souhrn posledních 7 dní, ostatní zvolené období. Reporty kampaní, konkurence a publika tu nejsou, protože k nim chybí data.`;
     $('rn-r-tpls').innerHTML = REPORTS.map(([id, title, kind, desc]) => {
       const on = rep && rep.id === id;
@@ -2075,7 +2076,6 @@
         <span class="rn-rtpl-when">Období: ${esc(cap(periodRange(reportPeriod(id, m), m.dataDay).label))}</span>
         <button type="button" class="rn-btn${on ? ' rn-btn-ghost' : ''}" data-set="rep" data-v="${on ? '' : id}">${on ? 'Zavřít report' : 'Sestavit'}</button></div>`;
     }).join('');
-    $('rn-s-r-doc').hidden = !rep;
     if (nl) nl.hidden = !rep;
     $('rn-r-doc').innerHTML = rep ? `<style>${RP_CSS}</style>${reportHtml(rep, true)}` : '';
     $('rn-r-exp-sub').textContent = `Data ${m.period.span} (${dShort(m.from)} – ${dLong(m.to)}), ${scopeTxt(m)}. CSV má středník a desetinnou čárku, otevře se rovnou v českém Excelu.`;
@@ -2124,7 +2124,7 @@
     $('rn-gaps').innerHTML = g.map((x) => `<li>${esc(x)}</li>`).join('');
   }
 
-  let lastM = null, lastRep = null, shownPost = '', shownRep = '', shownPage = '';
+  let lastM = null, lastRep = null, shownPage = '';
   function render() {
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
@@ -2144,14 +2144,24 @@
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
-    $('rn-title').textContent = PAGES.find(([k]) => k === m.page)[1];
+    const sub = subOf(m.page, p.sub, Boolean(m.post), REPORTS.some(([id]) => id === p.rep));
+    const subName = sub === 'about' ? SUB_ABOUT : sub === 'group' && m.station ? 'Ve skupině' : SUBS[m.page].find(([k]) => k === sub)[1];
+    $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
     $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.net ? ' · ' + m.net : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
-    if (shownPage && shownPage !== m.page && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
-    shownPage = m.page;
-    document.querySelectorAll('[data-page]').forEach((el) => { el.hidden = el.dataset.page !== m.page; });
+    const place = m.page + '/' + sub, moved = shownPage && shownPage !== place;
+    if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
+    shownPage = place;
+    document.querySelectorAll('[data-sub]').forEach((el) => { el.hidden = el.dataset.sub !== sub || (sub !== 'about' && el.dataset.page !== m.page); });
+    document.querySelectorAll('.rn-nav [data-set="sub"]').forEach((b) => {
+      b.hidden = Boolean(b.dataset.page) && b.dataset.page !== m.page;
+      if (b.dataset.v !== sub) { b.removeAttribute('aria-current'); return; }
+      b.setAttribute('aria-current', 'page');
+      if (moved && b.scrollIntoView) b.scrollIntoView({block: 'nearest', inline: 'center'});
+    });
+    lastM = m;
     $('rn-headline').innerHTML = m.insights.headline;
     $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
     $('rn-table-sub').textContent = `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)})${m.hasPrev ? `, změna ${m.period.vs}` : ''}. ${view === 'accounts' ? 'Řadit jde kliknutím na název sloupce. Kliknutím na řádek vyberete účet.' : 'Kliknutím na řádek vyberete stanici a síť, druhým kliknutím výběr zrušíte.'}`;
@@ -2163,20 +2173,13 @@
     // Kreslí se jen viditelný pohled; skryté karty nemají šířku a zbytečně by zdržovaly
     if (m.page === 'analytika') { renderAnalytics(m, p); return; }
     if (m.page === 'listening') { renderListening(m); return; }
-    lastM = m;
-    // Detail a report se po otevření posunou do zorného pole
-    const into = (id) => { const el = $(id); if (el && el.scrollIntoView) el.scrollIntoView({block: 'start'}); };
     if (m.page === 'obsah') {
       renderContent(m, p);
-      if (m.post && p.post !== shownPost) into('rn-s-c-detail');
-      shownPost = m.post ? p.post : '';
       return;
     }
     if (m.page === 'reporty') {
       lastRep = reportData(c.data, a.status === 'ok' ? a.data : [], p, m);
       renderReports(m, lastRep);
-      if (lastRep && p.rep !== shownRep) into('rn-s-r-doc');
-      shownRep = lastRep ? p.rep : '';
       return;
     }
     renderKpis(m);
@@ -2223,7 +2226,7 @@
     if (ex) { const f = exportFile(ex.dataset.export, lastM, lastRep); if (f) saveFile(f); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b) {
-      const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : {};
+      const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
       if (k === 'period') setCal(false);
       dash.setParams(Object.assign({[k]: b.dataset.v}, extra)); return;
     }
@@ -2240,15 +2243,6 @@
       dash.setParams(p.account === account && p.net === platform ? {account: '', net: '', station: ''} : {station: radio, net: platform, account, feedN: FEED_STEP});
     }
   });
-  if (typeof IntersectionObserver !== 'undefined') {
-    const seen = new Set();
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) seen.add(en.target.id); else seen.delete(en.target.id); });
-      const navs = [...document.querySelectorAll('[data-nav]')].filter((a) => !a.hidden), on = navs.find((a) => seen.has(a.dataset.nav));
-      if (on) navs.forEach((a) => a.classList.toggle('is-on', a === on));
-    }, {rootMargin: '-8% 0px -55% 0px'});
-    document.querySelectorAll('[data-nav]').forEach((a) => { const t = document.getElementById(a.dataset.nav); if (t) spy.observe(t); });
-  }
   let qTimer = null;
   document.addEventListener('input', (e) => {
     const id = e.target && e.target.id;

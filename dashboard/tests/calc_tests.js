@@ -224,6 +224,12 @@ test('periodRange: rozsah z kalendáře proti stejně dlouhému úseku předtím
   eq(periodRange('r2026-10-19_2026-10-05', '2026-11-03').days, 7, 'konec před začátkem');
   eq(periodRange('r2026-12-01_2026-12-05', '2026-11-03').days, 7, 'začátek až po datech');
 });
+test('subOf: platná podstránka, jinak první stránka pohledu; detail a report jen když jsou otevřené', () => {
+  eq(subOf('prehled', 'alerts'), 'alerts'); eq(subOf('prehled', ''), 'kpi'); eq(subOf('analytika', 'alerts'), 'kpi', 'stránka jiného pohledu');
+  eq(subOf('obsah', 'detail', true), 'detail'); eq(subOf('obsah', 'detail', false), 'list');
+  eq(subOf('reporty', 'doc', false, true), 'doc'); eq(subOf('reporty', 'doc', false, false), 'tpl');
+  eq(subOf('listening', 'about'), 'about');
+});
 test('stationNets: u stanice jen sítě, kde má příspěvky', () => {
   const r = stationNets([{radio: 'A', platform: 'Facebook'}, {radio: 'A', platform: 'TikTok'}, {radio: 'B', platform: 'TikTok'}], ['A', 'B'], ['Facebook', 'Instagram', 'TikTok']);
   eq(r.A.join(), 'Facebook,TikTok'); eq(r.B.join(), 'TikTok');
@@ -381,6 +387,8 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   ['month', 'week', 'nets', 'stations', 'audit', 'exec', 'nic'].forEach((rep) => { dash.setParams({page: 'reporty', rep}); render(); });
   dash.setParams({page: 'reporty', rep: 'exec', station: st[0], net: 'Instagram'}); render();
   dash.setParams({page: 'prehled', period: 'r2026-09-01_2026-09-20', station: st[0], net: 'Instagram'}); render();
+  Object.keys(SUBS).forEach((page) => SUBS[page].concat([['about']]).forEach(([sub]) => { dash.setParams({page, sub}); render(); }));
+  dash.setParams({sub: ''});
   dash.setParams({page: 'prehled', station: '', net: '', period: '7', rep: '', post: ''}); render();
   model(rowsOf('content'), rowsOf('accounts'), P()).periods.forEach((o) => JSON.stringify(model(rowsOf('content'), rowsOf('accounts'), P({period: o.key})), (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(o.key + '.' + k + ' = ' + x); return x; }));
 });
