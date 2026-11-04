@@ -4,7 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.23 ze 4. 11. 2026
+- **Aktuální verze:** 0.23.1 ze 4. 11. 2026
+- **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -28,6 +29,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 SoMe Dashboard/
 ├─ README.md                      tato dokumentace
 ├─ CLAUDE.md                      pravidla pro Clauda v tomto projektu
+├─ PRENOS.md                      přenos do firemního Claude
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
@@ -288,6 +290,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.23.1 | 4. 11. 2026 | `HASH` | návod na přenos do firemního Claude (`PRENOS.md`) |
 | 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
 | 0.22 | 4. 11. 2026 | `d9c4c78` | TrendWatcher, fáze 2: watchlisty CZ a SK, neobvyklá videa, období 3 až 90 dní, graf růstu, karta trendu s Creative DNA, nápady pro rádia, odstup mezi Českem a Slovenskem |
 | 0.21.1 | 4. 11. 2026 | `82cfeae` | modelová sada TrendWatcheru se všemi fázemi a stavy přenosu, nahraná do dashboardu se štítkem SYNTHETIC DEMO |
