@@ -110,7 +110,7 @@ Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, st
 
 ### Přehled
 
-Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek od uživatele, 3. 11. 2026): boční panel s navigací po sekcích, hustá mřížka karet, dlaždice s prstenci, barevné karty upozornění a souhrnný pruh. Prvky šablony, ke kterým nejsou data (ROAS, konverze, sentiment, demografie, cíle kampaně), nahrazují ukazatele z našich dat.
+Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek od uživatele, 3. 11. 2026): boční panel s navigací, hustá mřížka karet, dlaždice s prstenci, barevné karty upozornění a souhrnný pruh. Prvky šablony, ke kterým nejsou data (ROAS, konverze, sentiment, demografie, cíle kampaně), nahrazují ukazatele z našich dat.
 
 | Část | Co ukazuje |
 |---|---|
