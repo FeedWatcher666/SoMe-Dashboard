@@ -230,6 +230,13 @@ test('subOf: platná podstránka, jinak první stránka pohledu; detail a report
   eq(subOf('reporty', 'doc', false, true), 'doc'); eq(subOf('reporty', 'doc', false, false), 'tpl');
   eq(subOf('listening', 'about'), 'about');
 });
+test('subTable: podstanice s typem a sítěmi, hlavní první; stationTable po účtech', () => {
+  const rows = [{radio: 'Hitrádio', account: 'Hitrádio Zlín', platform: 'Facebook'}, {radio: 'Hitrádio', account: 'Hitrádio', platform: 'YouTube'}, {radio: 'Hitrádio', account: 'Hitrádio Devadesátka', platform: 'Instagram'}, {radio: 'Hitrádio', account: 'Hitrádio Zlín', platform: 'Instagram'}];
+  const t = subTable(rows, ['Hitrádio'], ['Facebook', 'Instagram', 'YouTube']).Hitrádio;
+  eq(t.map((x) => x.name).join(), 'Hitrádio,Hitrádio Zlín,Hitrádio Devadesátka');
+  eq(t.map((x) => x.kind).join(), 'Hlavní,Regionální,DAB+'); eq(t[1].nets.join(), 'Facebook,Instagram');
+  eq(prep({radio: 'Fajn rádio', account: 'Fajn radio', platform: 'YouTube', published: '2026-10-01'}).account, 'Fajn Radio', 'název kanálu');
+});
 test('stationNets: u stanice jen sítě, kde má příspěvky', () => {
   const r = stationNets([{radio: 'A', platform: 'Facebook'}, {radio: 'A', platform: 'TikTok'}, {radio: 'B', platform: 'TikTok'}], ['A', 'B'], ['Facebook', 'Instagram', 'TikTok']);
   eq(r.A.join(), 'Facebook,TikTok'); eq(r.B.join(), 'TikTok');
@@ -387,6 +394,9 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   ['month', 'week', 'nets', 'stations', 'audit', 'exec', 'nic'].forEach((rep) => { dash.setParams({page: 'reporty', rep}); render(); });
   dash.setParams({page: 'reporty', rep: 'exec', station: st[0], net: 'Instagram'}); render();
   dash.setParams({page: 'prehled', period: 'r2026-09-01_2026-09-20', station: st[0], net: 'Instagram'}); render();
+  const acc0 = rowsOf('content').find((r) => r.radio === st[0]).account;
+  ['', acc0].forEach((account) => { dash.setParams({page: 'prehled', sub: 'group', station: st[0], net: '', account}); render(); });
+  dash.setParams({account: ''});
   Object.keys(SUBS).forEach((page) => SUBS[page].concat([['about']]).forEach(([sub]) => { dash.setParams({page, sub}); render(); }));
   dash.setParams({sub: ''});
   dash.setParams({page: 'prehled', station: '', net: '', period: '7', rep: '', post: ''}); render();

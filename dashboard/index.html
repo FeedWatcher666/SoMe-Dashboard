@@ -87,6 +87,12 @@
   .rn-scope-menu button[aria-current="true"] { color: var(--fg); font-weight: 600; background: var(--raised); box-shadow: inset 2px 0 0 var(--accent); }
   .rn-scope-menu button em { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 400; }
   .rn-scope-menu .rn-scope-sub { padding-left: 26px; font-size: 12.5px; }
+  .rn-scope-menu .rn-scope-sub2 { padding-left: 40px; font-size: 12px; }
+  .rn-st-head { flex-wrap: wrap; }
+  .rn-st-head b { white-space: normal; overflow: visible; }
+  .rn-st[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .rn-group-h { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .rn-scope-lab { padding: 6px 8px 2px 26px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .rn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; height: 34px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--accent); color: #1a0d02; font-weight: 600; }
   .rn-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0 6px; }
 
@@ -644,6 +650,12 @@
 <script>
   // ---------- konstanty a formáty ----------
   const NETS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X', 'Threads'];
+  // Podstanice = účet bez sítě (regionální verze, DAB+ verze). Název kanálu, který se liší jen velikostí písmen, patří ke stejné podstanici.
+  const ACC_ALIAS = {'Fajn radio': 'Fajn Radio'};
+  const SUB_KIND = {'Hitrádio': 'Hlavní', 'Rádio Blaník': 'Hlavní', 'Rock Radio': 'Hlavní', 'Fajn Radio': 'Hlavní',
+    'Hitrádio Devadesátka': 'DAB+', 'Český Blaník': 'DAB+', 'Rock Radio Stage': 'DAB+', 'Blanická kapela': 'Ostatní'};
+  const SUB_ORDER = ['Hlavní', 'Regionální', 'DAB+', 'Ostatní'];
+  const subKind = (name) => SUB_KIND[name] || 'Regionální';
   const NET_COL = {Facebook: '#3987e5', Instagram: '#d95926', TikTok: '#199e70', YouTube: '#c98500', X: '#d55181', Threads: '#9085e9'};
   const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
@@ -729,7 +741,7 @@
     const date = String(r.published || '').slice(0, 10);
     const at = r.publishedAt ? String(r.publishedAt) : null;
     return {
-      radio: r.radio, account: r.account || r.radio, platform: r.platform, mt: r.mediaType, date,
+      radio: r.radio, account: ACC_ALIAS[r.account] || r.account || r.radio, platform: r.platform, mt: r.mediaType, date,
       hour: at && at.length >= 13 ? Number(at.slice(11, 13)) : null,
       dow: date ? (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7 : null, time: at ? at.slice(11, 16) : null,
       inter: parts.some((x) => x != null) ? sum(parts) : null,
@@ -914,20 +926,30 @@
     }).filter((x) => x.posts);
   }
 
-  // Stanice skupiny vedle sebe za období; platí filtr sítě, ne výběr stanice nebo účtu
-  function stationTable(rows, cur, prev, base, dataDay, stations, nets, hasPrev) {
+  // Podstanice každé stanice s jejich sítěmi: hlavní, regionální, DAB+, ostatní
+  function subTable(all, stations, nets) {
+    const has = new Map();
+    all.forEach((r) => { const k = r.radio + '|' + r.account; if (!has.has(k)) has.set(k, {radio: r.radio, name: r.account, kind: subKind(r.account), pl: new Set()}); has.get(k).pl.add(r.platform); });
+    const rank = (x) => SUB_ORDER.indexOf(x.kind);
+    return Object.fromEntries(stations.map((st) => [st, [...has.values()].filter((x) => x.radio === st)
+      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'))
+      .map((x) => ({name: x.name, kind: x.kind, nets: nets.filter((n) => x.pl.has(n))}))]));
+  }
+
+  // Stanice skupiny (nebo podstanice jedné stanice, field = 'account') vedle sebe za období; platí filtr sítě, ne výběr stanice nebo účtu
+  function stationTable(rows, cur, prev, base, dataDay, stations, nets, hasPrev, field = 'radio') {
     const total = sum(cur.map((r) => r.inter || 0));
     const accts = accountTable(rows, cur, prev, base, dataDay, 'inter');
     return stations.map((radio) => {
-      const of = (rs) => rs.filter((r) => r.radio === radio);
-      const cr = of(cur), c = summarize(cr), pv = summarize(of(prev)), acc = accts.filter((a) => a.radio === radio);
+      const of = (rs) => rs.filter((r) => r[field] === radio);
+      const cr = of(cur), c = summarize(cr), pv = summarize(of(prev)), acc = accts.filter((a) => a[field] === radio);
       const hit = hitRate(evaluated(cr, base, dataDay)), hitPrev = hasPrev ? hitRate(evaluated(of(prev), base, dataDay)) : null;
       const bestNet = netPerf(cr, base, dataDay, nets).filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0] || null;
       return {radio, posts: c.posts, inter: c.inter, med: c.med, hit, er: c.erReach, views: c.views, share: total && c.inter != null ? c.inter / total : null,
         dPosts: hasPrev ? rel(c.posts, pv.posts) : null, dInter: hasPrev ? rel(c.inter, pv.inter) : null, dMed: hasPrev ? rel(c.med, pv.med) : null,
         dHit: hit != null && hitPrev != null ? hit - hitPrev : null,
         active: acc.filter((a) => a.posts > 0).length, of: acc.length, silent: acc.filter((a) => a.silent).length,
-        bestNet, top: rankPosts(cr, base, dataDay, 'best')[0] || null, weeks: weeklySeries(of(rows), dataDay, [radio], 'radio')[0].points};
+        bestNet, top: rankPosts(cr, base, dataDay, 'best')[0] || null, weeks: weeklySeries(of(rows), dataDay, [radio], field)[0].points};
     }).sort((a, b) => (b.inter || 0) - (a.inter || 0) || b.posts - a.posts).map((t, i) => Object.assign(t, {rank: i + 1}));
   }
 
@@ -1203,10 +1225,12 @@
     // Celá skupina ukazuje vývoj po stanicích, stanice po sítích
     const split = !station && !account && p.split !== 'nets' ? 'stations' : 'nets';
     const netAll = net ? all.filter((r) => r.platform === net) : all, [gCur, gPrev] = span(netAll);
+    const subs = subTable(all, stations, nets), ofStation = (r) => r.radio === station;
     const m = {
       dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, stations, nets, station, net, account, period, split,
-      periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets),
+      periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets), subs, accountCount: new Set(all.map((r) => r.account + '|' + r.platform)).size,
       group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev),
+      subGroup: station && subs[station].length > 1 ? stationTable(netAll.filter(ofStation), gCur.filter(ofStation), gPrev.filter(ofStation), base, dataDay, subs[station].map((x) => x.name), shownNets, hasPrev, 'account') : [],
       kpi: {
         posts: {v: S.posts, d: hasPrev ? rel(S.posts, P.posts) : null},
         inter: {v: S.inter, d: hasPrev ? rel(S.inter, P.inter) : null},
@@ -1397,18 +1421,24 @@
   const stCol = (m, radio) => STATION_COL[Math.max(0, m.stations.indexOf(radio)) % STATION_COL.length];
   // Menu v bočním panelu: skupina a stanice, pod každou její sítě. Rozbalená je vybraná stanice, dokud se nerozbalí jiná.
   const CHEV = '<svg class="rn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  let scopeOpen = false, scopeExp = null;
+  let scopeOpen = false, scopeExp = null, scopeSub = null;
   function renderScope(m) {
-    const exp = scopeExp == null ? m.station : scopeExp;
-    const btn = $('rn-scope-btn');
-    btn.innerHTML = `${m.station ? `<i class="rn-dot" style="background:${stCol(m, m.station)}"></i>` : ''}<span>${esc(m.station || 'Celá skupina')}<small>${esc(m.net || 'Všechny sítě')}</small></span>${CHEV}`;
+    const exp = scopeExp == null ? m.station : scopeExp, expSub = scopeSub == null ? m.account : scopeSub;
+    const btn = $('rn-scope-btn'), small = [m.account ? subKind(m.account) : '', m.net || 'Všechny sítě'].filter(Boolean).join(' · ');
+    btn.innerHTML = `${m.station ? `<i class="rn-dot" style="background:${stCol(m, m.station)}"></i>` : ''}<span>${esc(m.account || m.station || 'Celá skupina')}<small>${esc(small)}</small></span>${CHEV}`;
     btn.setAttribute('aria-expanded', String(scopeOpen));
     $('rn-scope-menu').hidden = !scopeOpen;
-    const row = (st, dotHtml, label, nets) => {
-      const on = m.station === st, sub = exp === st ? nets.map((n) => `<button type="button" class="rn-scope-sub" data-scope="${esc(st)}|${esc(n)}" aria-current="${String(on && m.net === n)}">${dot(n)}${esc(n)}</button>`).join('') : '';
-      return `<button type="button" data-scope="${esc(st)}|" aria-current="${String(on && !m.net)}">${dotHtml}${label}<em>${nets.length}</em></button>${sub}`;
+    const opt = (cls, st, net, acc, inner, on) => `<button type="button"${cls ? ` class="${cls}"` : ''} data-scope="${esc(st)}|${esc(net)}|${esc(acc)}" aria-current="${String(on)}">${inner}</button>`;
+    const netRows = (st, acc, nets, cls) => nets.map((n) => opt(cls, st, n, acc, dot(n) + esc(n), m.station === st && m.net === n && m.account === acc)).join('');
+    const row = (st, dotHtml, label, nets, subs) => {
+      const many = subs.length > 1, on = m.station === st && !m.net && !m.account;
+      const head = opt('', st, '', '', `${dotHtml}${label}<em>${many ? subs.length : nets.length}</em>`, on);
+      if (exp !== st) return head;
+      const subRows = many ? `<span class="rn-scope-lab">Stanice</span>` + subs.map((x) => opt('rn-scope-sub', st, '', x.name, `${esc(x.name)}<em>${esc(x.kind)}</em>`, m.account === x.name && !m.net)
+        + (expSub === x.name ? netRows(st, x.name, x.nets, 'rn-scope-sub2') : '')).join('') + '<span class="rn-scope-lab">Sítě</span>' : '';
+      return head + subRows + netRows(st, '', nets, 'rn-scope-sub');
     };
-    $('rn-scope-menu').innerHTML = row('', '', 'Celá skupina', m.nets) + m.stations.map((st) => row(st, `<i class="rn-dot" style="background:${stCol(m, st)}"></i>`, esc(st), m.stationNets[st] || [])).join('');
+    $('rn-scope-menu').innerHTML = row('', '', 'Celá skupina', m.nets, []) + m.stations.map((st) => row(st, `<i class="rn-dot" style="background:${stCol(m, st)}"></i>`, esc(st), m.stationNets[st] || [], m.subs[st] || [])).join('');
   }
 
   // Kalendář období: první klik určí začátek, druhý konec; rychlé volby vedle mřížky
@@ -1450,21 +1480,18 @@
   }
 
   // Celá skupina: karta za každou stanici; u jedné stanice: její pořadí mezi ostatními
+  const groupName = (m) => (m.subGroup.length ? 'Podstanice' : m.station ? 'Ve skupině' : 'Stanice ve skupině');
   function renderGroup(m) {
     const G = m.group, na = '<span class="rn-na">—</span>';
     const d = (v, fmt) => (v == null ? '' : `<span class="rn-d ${tone(v)}">${fmt(v)}</span>`);
     const pct = (v) => (v == null ? '—' : Math.round(v * 100) + ' %');
     const scope = m.net ? ` na síti ${m.net}` : '';
-    $('rn-nav-group').textContent = m.station ? 'Ve skupině' : 'Stanice ve skupině';
+    $('rn-nav-group').textContent = groupName(m);
     if (!G.some((t) => t.posts)) { $('rn-group').innerHTML = '<p class="rn-empty">V období nejsou žádné příspěvky.</p>'; $('rn-group-sub').textContent = ''; return; }
-    const bar = `<div class="rn-sharebar" aria-hidden="true">${G.filter((t) => t.share).map((t) => `<i style="flex:${t.share};background:${stCol(m, t.radio)}" title="${esc(t.radio)}: ${pct(t.share)}"></i>`).join('')}</div>`;
-    if (!m.station) {
-      $('rn-group-title').textContent = 'Stanice ve skupině';
-      $('rn-group-sub').textContent = `${cap(m.period.span)}${scope}, ${m.hasPrev ? m.period.vs : 'bez srovnání s minulým obdobím'}. Pořadí podle interakcí, barevný pruh = podíl na interakcích skupiny. Kliknutím otevřete stanici.`;
-      $('rn-group').innerHTML = bar + `<div class="rn-stations">${G.map((t) => `<button type="button" class="rn-st" data-set="station" data-v="${esc(t.radio)}" style="--c:${stCol(m, t.radio)}">
-        <span class="rn-st-head"><b>${esc(t.radio)}</b><small>#${t.rank} · ${pct(t.share)} interakcí</small></span>
+    const card = (t, attrs, col, tag, go) => `<button type="button" class="rn-st" ${attrs} style="--c:${col}">
+        <span class="rn-st-head"><b>${esc(t.radio)}</b><small>#${t.rank} · ${pct(t.share)} interakcí${tag ? ` · ${esc(tag)}` : ''}</small></span>
         <span class="rn-st-big">${fmtN(t.inter)} <small>interakcí</small> ${d(t.dInter, fmtRel)}</span>
-        ${spark(t.weeks, 'inter', stCol(m, t.radio))}
+        ${spark(t.weeks, 'inter', col)}
         <span class="rn-st-grid">
           <span>Příspěvky</span><span>${nf.format(t.posts)} ${d(t.dPosts, fmtRel)}</span>
           <span>Běžný příspěvek</span><span>${fmtN(t.med)} ${d(t.dMed, fmtRel)}</span>
@@ -1473,21 +1500,28 @@
           <span>Nejsilnější síť</span><span>${t.bestNet ? `${dot(t.bestNet.platform)} ${esc(t.bestNet.platform)} ${fmtX(t.bestNet.medIdx)}` : na}</span>
         </span>
         ${t.top ? `<span class="rn-st-top">★ ${fmtX(t.top.idx)} · ${esc(t.top.r.title)}</span>` : ''}
-        <span class="rn-st-go">Otevřít stanici →</span></button>`).join('')}</div>`;
+        <span class="rn-st-go">${go}</span></button>`;
+    const bar = `<div class="rn-sharebar" aria-hidden="true">${G.filter((t) => t.share).map((t) => `<i style="flex:${t.share};background:${stCol(m, t.radio)}" title="${esc(t.radio)}: ${pct(t.share)}"></i>`).join('')}</div>`;
+    if (!m.station) {
+      $('rn-group-title').textContent = 'Stanice ve skupině';
+      $('rn-group-sub').textContent = `${cap(m.period.span)}${scope}, ${m.hasPrev ? m.period.vs : 'bez srovnání s minulým obdobím'}. Pořadí podle interakcí, barevný pruh = podíl na interakcích skupiny. Kliknutím otevřete stanici.`;
+      $('rn-group').innerHTML = bar + `<div class="rn-stations">${G.map((t) => card(t, `data-set="station" data-v="${esc(t.radio)}"`, stCol(m, t.radio), '', 'Otevřít stanici →')).join('')}</div>`;
       return;
     }
     const me = G.find((t) => t.radio === m.station), gMed = median(G.filter((t) => t.posts).map((t) => t.med));
-    $('rn-group-title').textContent = 'Postavení ve skupině';
+    const S = m.subGroup, subCards = S.length ? `<div class="rn-stations">${S.map((t) => card(t, `data-scope="${esc(m.station)}||${esc(t.radio)}" aria-current="${String(m.account === t.radio)}"`, stCol(m, m.station), subKind(t.radio), 'Otevřít stanici →')).join('')}</div><h3 class="rn-group-h">Postavení ve skupině</h3>` : '';
+    $('rn-group-title').textContent = S.length ? `Podstanice: ${m.station}` : 'Postavení ve skupině';
     $('rn-group-sub').textContent = me && me.posts
       ? `${m.station}: ${m.period.span}${scope} ${me.rank}. místo mezi ${G.length} stanicemi podle interakcí (${pct(me.share)} skupiny); běžný příspěvek má ${me.med != null && gMed ? fmtX(me.med / gMed) : '—'} mediánu stanic. Kliknutím na řádek přepnete stanici.`
       : `${m.station} ${m.period.span}${scope} nepublikovala.`;
-    $('rn-group').innerHTML = bar + `<div class="rn-tablewrap"><table class="rn-table"><thead><tr><th>Stanice</th><th>Interakce</th><th>podíl</th><th>změna</th><th>Příspěvky</th><th>Běžný příspěvek</th><th>Nad obvyklým</th><th>Aktivní účty</th></tr></thead><tbody>${G.map((t) => `<tr class="rn-row" tabindex="0" data-set="station" data-v="${esc(t.radio)}" aria-current="${t.radio === m.station}">
+    if (S.length) $('rn-group-sub').textContent = `${cap(m.period.span)}${scope}, ${m.hasPrev ? m.period.vs : 'bez srovnání s minulým obdobím'}. Regionální a DAB+ verze podle interakcí. Kliknutím otevřete celý dashboard podstanice.`;
+    $('rn-group').innerHTML = subCards + bar + `<div class="rn-tablewrap"><table class="rn-table"><thead><tr><th>Stanice</th><th>Interakce</th><th>podíl</th><th>změna</th><th>Příspěvky</th><th>Běžný příspěvek</th><th>Nad obvyklým</th><th>Aktivní účty</th></tr></thead><tbody>${G.map((t) => `<tr class="rn-row" tabindex="0" data-set="station" data-v="${esc(t.radio)}" aria-current="${t.radio === m.station}">
       <td><span class="rn-who"><i class="rn-dot" style="background:${stCol(m, t.radio)}"></i>${t.rank}. ${esc(t.radio)}</span></td>
       <td>${fmtN(t.inter)}</td><td>${pct(t.share)}</td><td>${d(t.dInter, fmtRel) || na}</td><td>${nf.format(t.posts)}</td><td>${fmtN(t.med)}</td><td>${pct(t.hit)}</td><td>${t.active} z ${t.of}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   function renderSide(m, realSrc, loaded) {
-    $('rn-side-sub').textContent = `${m.stations.length} stanice · ${m.accts.length} účtů`;
+    $('rn-side-sub').textContent = `${m.stations.length} stanice · ${m.accountCount} účtů`;
     const cov = m.counts.all ? m.counts.withDen / m.counts.all : 0;
     $('rn-databox').innerHTML = `<b>Stav dat</b><span>Data k ${dLong(m.dataDay)}</span><span>${esc(realSrc || 'ukázková data')}</span>
       <span>Příspěvků ve výřezu</span><big>${nf.format(m.counts.all)}</big>
@@ -2145,11 +2179,11 @@
     if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
     const sub = subOf(m.page, p.sub, Boolean(m.post), REPORTS.some(([id]) => id === p.rep));
-    const subName = sub === 'about' ? SUB_ABOUT : sub === 'group' && m.station ? 'Ve skupině' : SUBS[m.page].find(([k]) => k === sub)[1];
+    const subName = sub === 'about' ? SUB_ABOUT : sub === 'group' ? groupName(m) : SUBS[m.page].find(([k]) => k === sub)[1];
     $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
-    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.net ? ' · ' + m.net : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
+    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
     const place = m.page + '/' + sub, moved = shownPage && shownPage !== place;
     if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
@@ -2202,13 +2236,13 @@
     if (calOpen && !near('#rn-cal') && !near('#rn-date')) setCal(false);
     if (scopeOpen && !near('#rn-scope') && lastM) { scopeOpen = false; renderScope(lastM); }
     if (near('#rn-date')) { setCal(!calOpen); return; }
-    if (near('#rn-scope-btn') && lastM) { scopeOpen = !scopeOpen; scopeExp = null; renderScope(lastM); return; }
+    if (near('#rn-scope-btn') && lastM) { scopeOpen = !scopeOpen; scopeExp = null; scopeSub = null; renderScope(lastM); return; }
     const sc = near('[data-scope]');
     if (sc) {
-      const [station, net] = sc.dataset.scope.split('|');
-      scopeExp = station;
+      const [station, net, account] = sc.dataset.scope.split('|');
+      scopeExp = station; scopeSub = account;
       if (net) scopeOpen = false;
-      dash.setParams({station, net, account: '', feedN: FEED_STEP, cN: FEED_STEP});
+      dash.setParams({station, net, account, feedN: FEED_STEP, cN: FEED_STEP});
       return;
     }
     const nav = near('[data-calnav]');
