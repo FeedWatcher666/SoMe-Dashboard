@@ -91,6 +91,15 @@
   .rn-st-head { flex-wrap: wrap; }
   .rn-st-head b { white-space: normal; overflow: visible; }
   .rn-st[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .rn-sv-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .rn-sv { display: grid; gap: 8px; align-content: start; padding: 12px; min-width: 0; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; }
+  .rn-sv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--fg2); }
+  .rn-sv-tag { padding: 2px 8px; border-radius: 6px; background: rgba(255, 122, 26, .16); color: var(--fg); font-size: 11px; font-weight: 600; }
+  .rn-sv-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.9em; line-height: 1.3; font-size: 13px; color: var(--fg); text-decoration: none; }
+  a.rn-sv-title:hover { text-decoration: underline; }
+  .rn-sv-acc { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-sv-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 12px; color: var(--fg2); }
+  .rn-sv-nums b { display: block; color: var(--fg); font-size: 15px; font-variant-numeric: tabular-nums; }
   .rn-group-h { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
   .rn-scope-lab { padding: 6px 8px 2px 26px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .rn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; height: 34px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--accent); color: #1a0d02; font-weight: 600; }
@@ -433,7 +442,8 @@
       <button type="button" data-set="sub" data-v="times" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nejlepší časy</button>
       <button type="button" data-set="sub" data-v="radar" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Srovnání stanic</button>
       <button type="button" data-set="sub" data-v="tags" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3L8 21M16 3l-2 18"/></svg>Hashtagy</button>
-      <button type="button" data-set="sub" data-v="video" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Videa a reels</button>
+      <button type="button" data-set="sub" data-v="shorts" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 9.5v5l4-2.5z"/></svg>Stories, Shorts a Reels</button>
+      <button type="button" data-set="sub" data-v="video" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Všechna videa</button>
       <button type="button" data-set="sub" data-v="sum" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Souhrn podle sítí</button>
       <button type="button" data-set="sub" data-v="kpi" data-page="listening"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
       <button type="button" data-set="sub" data-v="sent" data-page="listening"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>Sentiment</button>
@@ -572,8 +582,16 @@
       <div class="rn-cloud" id="rn-a-cloud"></div>
       <div class="rn-tablewrap" id="rn-a-tags"></div>
     </section>
+<section data-page="analytika" data-sub="shorts" class="rn-card" id="rn-s-a-shorts">
+      <div><h2>Stories, Shorts a Reels</h2><p class="rn-sub" id="rn-a-sh-sub"></p></div>
+      <div class="rn-vstats" id="rn-a-sh-stats"></div>
+      <div id="rn-a-sh-fmts"></div>
+    </section>
+<section data-page="analytika" data-sub="shorts" class="rn-card"><div><h2>Stories</h2></div><div id="rn-a-sh-stories"></div></section>
+<section data-page="analytika" data-sub="shorts" class="rn-card"><div><h2>Reels</h2><p class="rn-sub">Nejsledovanější v období.</p></div><div id="rn-a-sh-reels"></div></section>
+<section data-page="analytika" data-sub="shorts" class="rn-card"><div><h2>Shorts</h2><p class="rn-sub">Nejsledovanější v období.</p></div><div id="rn-a-sh-shorts"></div></section>
 <section data-page="analytika" data-sub="video" class="rn-card" id="rn-s-a-video">
-      <div><h2>Videa a reels</h2><p class="rn-sub" id="rn-a-video-sub"></p></div>
+      <div><h2>Všechna videa</h2><p class="rn-sub" id="rn-a-video-sub"></p></div>
       <div class="rn-vstats" id="rn-a-vstats"></div>
       <div class="rn-videos" id="rn-a-videos"></div>
     </section>
@@ -657,7 +675,7 @@
   const SUB_ORDER = ['Hlavní', 'Regionální', 'DAB+', 'Ostatní'];
   const subKind = (name) => SUB_KIND[name] || 'Regionální';
   const NET_COL = {Facebook: '#3987e5', Instagram: '#d95926', TikTok: '#199e70', YouTube: '#c98500', X: '#d55181', Threads: '#9085e9'};
-  const MT = {photo: 'Fotka', carousel: 'Carousel', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
+  const MT = {photo: 'Fotka', carousel: 'Carousel', story: 'Stories', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
   const PERIODS = [7, 28, 56];
   const METRICS = {inter: 'Interakce', posts: 'Příspěvky', med: 'Medián na příspěvek', views: 'Zhlédnutí'};
@@ -669,11 +687,12 @@
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
     prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
-    analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['video', 'Videa a reels'], ['sum', 'Souhrn podle sítí']],
+    analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
     reporty: [['tpl', 'Šablony reportů'], ['doc', 'Report'], ['exp', 'Export dat']],
   };
+  const SHORT_FMT = [['story', 'Instagram', 'Stories Instagram'], ['story', 'Facebook', 'Stories Facebook'], ['reel', 'Instagram', 'Reels Instagram'], ['reel', 'Facebook', 'Reels a videa Facebook'], ['short', 'YouTube', 'Shorts YouTube']];
   const SUB_ABOUT = 'Jak číst čísla';
   // Platná podstránka; detail a report bez otevřeného příspěvku nebo reportu vedou na první stránku pohledu
   function subOf(page, sub, hasPost, hasRep) {
@@ -1037,6 +1056,24 @@
       top: v.filter((r) => r.views != null).sort((a, b) => b.views - a.views).slice(0, 6)};
   }
 
+  // Krátká videa po formátech (stories se přidají samy, až je budou data obsahovat); galerie podle zhlédnutí
+  function shortStats(cur, prev, base, hasPrev) {
+    const of = (rs, f) => rs.filter((r) => r.mt === f[0] && r.platform === f[1]);
+    const all = cur.filter((r) => SHORT_FMT.some(([mt]) => mt === r.mt)), allPrev = prev.filter((r) => SHORT_FMT.some(([mt]) => mt === r.mt));
+    const pick = (rs) => rs.filter((r) => r.views != null).sort((a, b) => b.views - a.views).slice(0, 8);
+    const known = (rs, k) => rs.map((r) => r[k]).filter((x) => x != null);
+    const fmts = SHORT_FMT.map((f) => {
+      const rs = of(cur, f), rp = of(prev, f), medV = median(known(rs, 'views')), medI = median(known(rs, 'inter')), comp = known(rs, 'completion'), watch = known(rs, 'watchS');
+      return {mt: f[0], platform: f[1], label: f[2], n: rs.length, dN: hasPrev ? rel(rs.length, rp.length) : null, medViews: medV, dViews: hasPrev ? rel(medV, median(known(rp, 'views'))) : null,
+        medInter: medI, dInter: hasPrev ? rel(medI, median(known(rp, 'inter'))) : null, idx: median(rs.map((r) => indexOf(r, base)).filter((x) => x != null)),
+        completion: median(comp), nComp: comp.length, watch: median(watch), comments: sum(known(rs, 'comments'))};
+    }).filter((f) => f.n);
+    const views = known(all, 'views'), comp = known(all, 'completion'), mv = median(views), com = sum(known(all, 'comments')), comP = sum(known(allPrev, 'comments'));
+    return {n: all.length, dN: hasPrev ? rel(all.length, allPrev.length) : null, medViews: mv, nViews: views.length, dViews: hasPrev ? rel(mv, median(known(allPrev, 'views'))) : null,
+      completion: median(comp), nComp: comp.length, comments: com, dComments: hasPrev ? rel(com, comP) : null, fmts,
+      stories: pick(all.filter((r) => r.mt === 'story')), reels: pick(all.filter((r) => r.mt === 'reel')), shorts: pick(all.filter((r) => r.mt === 'short')), hasStories: all.some((r) => r.mt === 'story')};
+  }
+
   // ---------- listening: konverzace z počtu komentářů (texty komentářů archiv nemá) ----------
   // lines = řady po týdnech, per = komentáře na příspěvek; obojí {keys, field}
   function talk(cur, prev, rows, dataDay, lines, per, hasPrev) {
@@ -1265,7 +1302,7 @@
       parts: partWeeks(scoped, dataDay), avg: PARTS.map(([k, label, color]) => ({k, label, color, v: avgOf(cur, k), d: hasPrev ? rel(avgOf(cur, k), avgOf(prev, k)) : null})),
       er: {v: S.erReach, d: hasPrev && S.erReach != null && P.erReach != null ? S.erReach - P.erReach : null},
       nets: netTable(cur, prev, shownNets, accScoped, hasPrev), types: typeNet(cur, shownNets), dow: dowTable(cur, base),
-      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: videoStats(cur, prev, hasPrev),
+      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: videoStats(cur, prev, hasPrev), shorts: shortStats(cur, prev, base, hasPrev),
     };
     const accKeys = [...new Set(scoped.map((r) => r.account))];
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
@@ -1813,6 +1850,30 @@
       <td>${t.trend ? `<span class="rn-pill rn-pill-${t.trend === 'down' ? 'down' : t.trend === 'flat' ? 'mid' : 'up'}" style="margin:0">${trendTxt[t.trend]}</span>` : '<span class="rn-na">—</span>'}</td></tr>`).join('')}</tbody></table>`;
   }
 
+  function renderAShorts(m) {
+    const v = m.an.shorts, na = '<span class="rn-na">—</span>', d = (x) => (x == null ? na : `<span class="rn-d ${tone(x)}">${fmtRel(x)}</span>`);
+    const st = (label, val, extra) => `<div><span>${label}</span><b>${val}</b><small>${extra}</small></div>`;
+    $('rn-a-sh-sub').textContent = `Krátká videa ${m.period.span}, ${scopeTxt(m)}. Medián, protože jeden virální příspěvek by průměr zkreslil. Zhlédnutí u YouTube jsou celková za život videa; u Facebooku archiv neodliší reels od běžných videí.`;
+    $('rn-a-sh-stats').innerHTML = [
+      st('Krátká videa', nf.format(v.n), v.dN == null ? 'bez srovnání' : `${fmtRel(v.dN)} ${m.period.vs}`),
+      st('Medián zhlédnutí', fmtN(v.medViews), `${v.dViews == null ? '' : fmtRel(v.dViews) + ' · '}z ${nf.format(v.nViews)} videí`),
+      st('Medián dokoukanosti', fmtPct(v.completion), v.nComp ? `jen Shorts, z ${nf.format(v.nComp)} videí` : 'archiv ji má jen u Shorts'),
+      st('Komentáře celkem', fmtN(v.comments), v.dComments == null ? 'bez srovnání' : `${fmtRel(v.dComments)} ${m.period.vs}`),
+    ].join('');
+    $('rn-a-sh-fmts').innerHTML = v.fmts.length ? `<div class="rn-tablewrap"><table class="rn-table"><thead><tr><th>Formát</th><th>Videa</th><th>změna</th><th>Medián zhlédnutí</th><th>změna</th><th>Medián interakcí</th><th>změna</th><th>Proti obvyklému</th><th>Dokoukanost</th><th>Doba sledování</th></tr></thead><tbody>${v.fmts.map((f) => `<tr>
+      <td><span class="rn-who">${dot(f.platform)}${esc(f.label)}</span></td><td>${nf.format(f.n)}</td><td>${d(f.dN)}</td><td>${fmtN(f.medViews)}</td><td>${d(f.dViews)}</td><td>${fmtN(f.medInter)}</td><td>${d(f.dInter)}</td>
+      <td>${f.idx == null ? na : fmtX(f.idx)}</td><td>${f.nComp ? fmtPct(f.completion) : na}</td><td>${f.watch == null ? na : fmtSec(f.watch)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="rn-empty">Ve výběru nejsou krátká videa.</p>';
+    const card = (r) => `<article class="rn-sv"><div class="rn-sv-top"><span class="rn-sv-tag">${esc(MT[r.mt] || r.mt)}</span><span>${dot(r.platform)}${esc(r.platform)}</span></div>
+      ${r.url ? `<a class="rn-sv-title" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title || 'Bez popisku')}</a>` : `<span class="rn-sv-title">${esc(r.title || 'Bez popisku')}</span>`}
+      <span class="rn-sv-acc">${esc(r.account)} · ${dShort(r.date)}</span>
+      <div class="rn-sv-nums"><span><b>${fmtN(r.views)}</b>zhlédnutí</span><span><b>${fmtN(r.inter)}</b>interakcí</span></div>
+      ${r.completion != null ? `<div class="rn-video-meta"><span>Dokoukanost</span><b>${fmtPct(r.completion)}</b></div><div class="rn-cbar"><i style="width:${Math.round(Math.min(1, r.completion) * 100)}%"></i></div>` : ''}</article>`;
+    const grid = (id, rs, none) => { $(id).innerHTML = rs.length ? `<div class="rn-sv-grid">${rs.map(card).join('')}</div>` : `<p class="rn-empty">${none}</p>`; };
+    grid('rn-a-sh-stories', v.stories, 'Stories v archivu zatím nejsou. Ukážou se tady, až je začne sbírat denní běh.');
+    grid('rn-a-sh-reels', v.reels, 'V období nejsou reels se zhlédnutími.');
+    grid('rn-a-sh-shorts', v.shorts, 'V období nejsou shorts se zhlédnutími.');
+  }
+
   function renderAVideo(m) {
     const v = m.an.video;
     $('rn-a-video-sub').textContent = `Reels, shorts a dlouhá videa ${m.period.span}: ${nf.format(v.n)} videí (${pctR(v.share)} příspěvků). Dokoukanost a doba sledování jsou jen u části videí.`;
@@ -1842,7 +1903,7 @@
 
   function renderAnalytics(m, p) {
     renderAKpis(m); renderAParts(m); renderANets(m, ANET[p.anet] ? p.anet : 'inter'); renderATypes(m); renderADow(m);
-    renderAHours(m); renderARadar(m); renderATags(m); renderAVideo(m); renderASum(m);
+    renderAHours(m); renderARadar(m); renderATags(m); renderAShorts(m); renderAVideo(m); renderASum(m);
   }
 
   // ---------- vykreslení: listening ----------
