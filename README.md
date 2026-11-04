@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.19 ze 4. 11. 2026
+- **Aktuální verze:** 0.20 ze 4. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -107,6 +107,7 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
+- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích a TrendWatcher (parametr `tool`, `renderTool()`). TrendWatcher je zatím prázdná karta a čeká na analýzu. Přepnutí zpět zachová pohled a filtry.
 - **Podstanice** (regionální a DAB+ verze stanice): podstanice je účet bez sítě, typ určuje tabulka `SUB_KIND` (hlavní, DAB+, ostatní, jinak regionální), `ACC_ALIAS` spojí názvy lišící se velikostí písmen. Vybraná podstanice má všechny pohledy jen za sebe. Sledující zůstávají za celou stanici.
 - **Stanice** (položka v menu, pod ní její podstanice a sítě): totéž jen za danou stanici a její pořadí mezi ostatními.
 - **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Boční panel ukazuje pod pohledy tlačítka stránek vybraného pohledu; každé načte jen svou stránku.
@@ -288,6 +289,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.20 | 4. 11. 2026 | `91246ca` | horní menu s rozcestníkem Rádia na sítích a TrendWatcher; TrendWatcher zatím bez obsahu |
 | 0.19 | 4. 11. 2026 | `d5123ab` | sentiment v Listeningu: skóre z komentářů hodnocených agentem `rozbor-nalady`, reakce na Facebooku zvlášť, vývoj, rozpady, ukázky bez jmen; sběr komentářů, `pipeline/komentare.py` a historie známek. Čeká na klíče Ayrshare a YouTube |
 | 0.18 | 4. 11. 2026 | `242948a` | Analytika: nová stránka Stories, Shorts a Reels (hlavní čísla, tabulka formátů, galerie); dosavadní „Videa a reels“ se jmenuje Všechna videa. Stories zatím nejsou v archivu |
 | 0.17 | 4. 11. 2026 | `149ad66` | podstanice: 18 regionálních a DAB+ verzí stanic v menu pod stanicí, karty podstanic a kompletní dashboard každé z nich; YouTube kanál Fajn radio spojený s Fajn Radio; v bočním panelu celkový počet účtů |

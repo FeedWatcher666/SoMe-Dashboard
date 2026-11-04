@@ -12,8 +12,20 @@
   .rn a { color: inherit; }
   .rn-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-  .rn-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
-  .rn-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; gap: 18px; background: var(--deep); }
+  .rn-top { position: sticky; top: 0; z-index: 15; display: flex; gap: 4px; height: 48px; padding: 0 12px; align-items: stretch; background: var(--deep); border-bottom: 1px solid var(--line); }
+  .rn-top button { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--fg2); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .rn-top button:hover { color: var(--fg); }
+  .rn-top button[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .rn-top button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .rn-top svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-top button[aria-current="page"] svg { color: var(--accent); }
+  .rn-tw { min-height: calc(100vh - 48px); padding: 56px 20px; }
+  .rn-tw[hidden], .rn-app[hidden] { display: none; }
+  .rn-tw > div { max-width: 560px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .rn-tw h1 { margin: 0 0 6px; font-size: 20px; }
+  .rn-tw p { margin: 0; color: var(--fg2); }
+  .rn-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: calc(100vh - 48px); }
+  .rn-side { position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto; border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; gap: 18px; background: var(--deep); }
   .rn-logo { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   .rn-logo svg { width: 28px; height: 28px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .rn-logo b { display: block; font-size: 13px; letter-spacing: .04em; }
@@ -425,7 +437,14 @@
   }
 </style>
 <div class="rn">
-<div class="rn-app">
+<nav class="rn-top" aria-label="Nástroje">
+  <button type="button" data-set="tool" data-v="rn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>Rádia na sítích</button>
+  <button type="button" data-set="tool" data-v="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>TrendWatcher</button>
+</nav>
+<section class="rn-tw" id="rn-tw" hidden>
+  <div><h1>TrendWatcher</h1><p>Nástroj se připravuje. Obsah přibude po dodání analýzy.</p></div>
+</section>
+<div class="rn-app" id="rn-app">
   <aside class="rn-side">
     <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><div><b>RÁDIA NA SÍTÍCH</b><small id="rn-side-sub">Social 360</small></div></div>
     <div class="rn-scope" id="rn-scope">
@@ -1404,7 +1423,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -2291,7 +2310,20 @@
   }
 
   let lastM = null, lastRep = null, shownPage = '';
+  // Horní menu přepíná nástroje; TrendWatcher zatím nemá obsah, proto se nic dalšího nevykresluje.
+  let shownTool = null;
+  function renderTool(tool) {
+    const t = tool === 'tw' ? 'tw' : 'rn';
+    document.querySelectorAll('.rn-top [data-set="tool"]').forEach((b) => { if (b.dataset.v === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('rn-tw').hidden = t !== 'tw';
+    $('rn-app').hidden = t === 'tw';
+    if (shownTool && shownTool !== t && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
+    shownTool = t;
+    return t;
+  }
+
   function render() {
+    if (renderTool(params().tool) === 'tw') return;
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();

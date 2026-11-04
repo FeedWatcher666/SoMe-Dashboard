@@ -396,6 +396,10 @@ test('export: CSV se středníkem a desetinnou čárkou, uvozovky jen když je t
 });
 
 // 12. Celá stránka nad ukázkovými daty
+test('horní menu: neznámý nástroj vede na Rádia na sítích, TrendWatcher se vybere', () => {
+  eq(renderTool('tw'), 'tw'); eq(renderTool('nesmysl'), 'rn'); eq(renderTool(undefined), 'rn');
+  dash.setParams({tool: 'tw'}); render(); dash.setParams({tool: 'rn'}); render();
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
