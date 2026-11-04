@@ -400,6 +400,15 @@ test('horní menu: neznámý nástroj vede na Rádia na sítích, TrendWatcher s
   eq(renderTool('tw'), 'tw'); eq(renderTool('nesmysl'), 'rn'); eq(renderTool(undefined), 'rn');
   dash.setParams({tool: 'tw'}); render(); dash.setParams({tool: 'rn'}); render();
 });
+test('TrendWatcher: neohlášená sada je prázdno, trhy se nemíchají, skórované jdou první, odkaz jen http', () => {
+  eq(twData().meta, null); eq(twData().trends.length, 0);
+  const d = {trends: [{market: 'CZ', status: 'scored', emergence: 10}, {market: 'SK', status: 'scored', emergence: 90}, {market: 'CZ', status: 'insufficient_data', emergence: null}, {market: 'CZ', status: 'scored', emergence: 50}]};
+  eq(twTrends(d, 'CZ').map((t) => t.emergence).join(), '50,10,');
+  eq(twTrends(d, 'SK').length, 1); eq(twTrends(d, 'WORLD').length, 0);
+  eq(httpUrl('javascript:alert(1)'), null); eq(httpUrl('https://a.cz/x'), 'https://a.cz/x');
+  ok(twCard({name: '<b>x</b>', stage: 'seed', flags: [], examples: [], first_observed: '2026-11-01', status: 'scored', emergence: null, confidence: 50, volume: 3, creators: 3, acceleration: null}).indexOf('<b>x</b>') < 0, 'text se escapuje');
+  dash.setParams({tool: 'tw', twv: 'sources'}); render(); dash.setParams({twv: 'youtube'}); render(); dash.setParams({twv: 'transfer', twm: 'CZ'}); render(); dash.setParams({tool: 'rn', twv: 'trends', twm: 'WORLD'});
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
