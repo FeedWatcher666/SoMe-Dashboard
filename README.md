@@ -292,7 +292,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.21.1 | 4. 11. 2026 | `HASH` | modelová sada TrendWatcheru se všemi fázemi a stavy přenosu, nahraná do dashboardu se štítkem SYNTHETIC DEMO |
+| 0.21.1 | 4. 11. 2026 | `82cfeae` | modelová sada TrendWatcheru se všemi fázemi a stavy přenosu, nahraná do dashboardu se štítkem SYNTHETIC DEMO |
 | 0.21 | 4. 11. 2026 | `e066367` | TrendWatcher, fáze 1: oddělené trhy, ruční import, YouTube jen pro objevování, skóre a fáze trendu, přenos mezi trhy, týdenní report, stránky v dashboardu |
 | 0.20 | 4. 11. 2026 | `91246ca` | horní menu s rozcestníkem Rádia na sítích a TrendWatcher; TrendWatcher zatím bez obsahu |
 | 0.19 | 4. 11. 2026 | `d5123ab` | sentiment v Listeningu: skóre z komentářů hodnocených agentem `rozbor-nalady`, reakce na Facebooku zvlášť, vývoj, rozpady, ukázky bez jmen; sběr komentářů, `pipeline/komentare.py` a historie známek. Čeká na klíče Ayrshare a YouTube |
