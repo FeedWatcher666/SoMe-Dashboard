@@ -396,6 +396,36 @@ test('export: CSV se středníkem a desetinnou čárkou, uvozovky jen když je t
 });
 
 // 12. Celá stránka nad ukázkovými daty
+test('horní menu: neznámý nástroj vede na Rádia na sítích, TrendWatcher se vybere', () => {
+  eq(renderTool('tw'), 'tw'); eq(renderTool('nesmysl'), 'rn'); eq(renderTool(undefined), 'rn');
+  dash.setParams({tool: 'tw'}); render(); dash.setParams({tool: 'rn'}); render();
+});
+test('TrendWatcher: neohlášená sada je prázdno, trhy se nemíchají, skórované jdou první, odkaz jen http', () => {
+  eq(twData().meta, null); eq(twData().trends.length, 0);
+  const d = {trends: [{market: 'CZ', status: 'scored', emergence: 10}, {market: 'SK', status: 'scored', emergence: 90}, {market: 'CZ', status: 'insufficient_data', emergence: null}, {market: 'CZ', status: 'scored', emergence: 50}]};
+  eq(twTrends(d, 'CZ').map((t) => t.emergence).join(), '50,10,');
+  eq(twTrends(d, 'SK').length, 1); eq(twTrends(d, 'WORLD').length, 0);
+  eq(httpUrl('javascript:alert(1)'), null); eq(httpUrl('https://a.cz/x'), 'https://a.cz/x');
+  ok(twCard({name: '<b>x</b>', stage: 'seed', flags: [], examples: [], first_observed: '2026-11-01', status: 'scored', emergence: null, confidence: 50, volume: 3, creators: 3, acceleration: null}).indexOf('<b>x</b>') < 0, 'text se escapuje');
+  ['sources', 'youtube', 'transfer', 'outliers', 'creators', 'ideas', 'trends'].forEach((v) => { dash.setParams({tool: 'tw', twv: v, twm: 'CZ'}); render(); });
+  dash.setParams({tool: 'rn', twv: 'trends', twm: 'WORLD'});
+});
+test('TrendWatcher: okna, neobvyklá videa, karta a odstup mezi Českem a Slovenskem', () => {
+  const trends = [{market: 'CZ', days: 3, status: 'scored', emergence: 1}, {market: 'CZ', days: 7, status: 'scored', emergence: 2}];
+  eq(twTrends({trends}, 'CZ', 7).length, 1); eq(twTrends({trends}, 'CZ', 7)[0].emergence, 2);
+  const outliers = [{market: 'CZ', ageDays: 2, ratio: 3, viewsPerHour: 900}, {market: 'CZ', ageDays: 20, ratio: 9, viewsPerHour: 10}, {market: 'SK', ageDays: 1, ratio: 50, viewsPerHour: 1}];
+  eq(twOutliers({outliers}, 'CZ', 7, 'ratio').length, 1);
+  eq(twOutliers({outliers}, 'CZ', 30, 'ratio')[0].ratio, 9);
+  eq(twOutliers({outliers}, 'CZ', 30, 'vph')[0].ratio, 3);
+  eq(twOutliers({outliers}, 'CZ', 30, 'new')[0].ageDays, 2);
+  eq(twSpark([]), ''); ok(twSpark([['2026-11-01', 0], ['2026-11-02', 3]]).indexOf('<rect') > 0, 'den s příspěvky má sloupec');
+  ok(twSpark([['2026-11-01', 0], ['2026-11-02', 3]]).split('<rect').length === 2, 'prázdný den sloupec nemá');
+  ok(twDetail({hook: '<img src=x onerror=1>'}).indexOf('<img') < 0, 'rozbor se escapuje');
+  ok(twPeer({market: 'CZ', peerLagDays: 2}).indexOf('Slovensko o 2,0 dne dříve') >= 0, 'Česko později znamená Slovensko dříve');
+  eq(twPeer({market: 'SK', peerLagDays: null}), '');
+  eq(twSize(null), 'velikost neznámá');
+  eq(twOrigins({original: 2, unknown: 5}), '<p>Původ příkladů: originál 2.</p>');
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {

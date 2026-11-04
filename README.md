@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.23 ze 4. 11. 2026
+- **Aktuální verze:** 0.22 ze 4. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -48,6 +48,7 @@ SoMe Dashboard/
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
 │  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
+├─ trendwatcher/                  radar trendů WORLD, CZ a SK: cli.py, radar/, config/, examples/, docs/ (vlastní README.md)
 ├─ tests/                         regresní testy konektorů, převodu a importu (test_connectors.py, test_pipeline.py, test_archiv.py)
 └─ .claude/
    ├─ agents/                     10 subagentů
@@ -107,6 +108,8 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
+- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích a TrendWatcher (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry.
+- **TrendWatcher:** radar vznikajících kreativních trendů, odděleně pro svět, Česko a Slovensko (parametr `twm`), se záložkami Trendy, Neobvyklá videa, Sledovaní autoři, Přenos mezi trhy, Nápady pro rádia, YouTube: objevování a Zdroje a pokrytí (parametr `twv`, `renderTW()`). Trendy a neobvyklá videa se přepínají po 3, 7, 30 a 90 dnech (parametr `twd`). Karta trendu má graf nových příspěvků a kreativní rozbor; rozbor, nápady i watchlisty zadává redaktor přes import. Čte datovou sadu `trendwatcher`, teď s modelovými daty se štítkem SYNTHETIC DEMO z `cli.py demo`; ostrý export je nahradí. Bez sady ukazuje prázdný stav. Skóre vzniká jen z ručního importu, YouTube pravidla API dovolují jen pro objevování. Spuštění a metodika jsou v `trendwatcher/README.md` a `trendwatcher/docs/METODIKA.md`.
 - **Podstanice** (regionální a DAB+ verze stanice): podstanice je účet bez sítě, typ určuje tabulka `SUB_KIND` (hlavní, DAB+, ostatní, jinak regionální), `ACC_ALIAS` spojí názvy lišící se velikostí písmen. Vybraná podstanice má všechny pohledy jen za sebe. Sledující zůstávají za celou stanici.
 - **Stanice** (položka v menu, pod ní její podstanice a sítě): totéž jen za danou stanici a její pořadí mezi ostatními.
 - **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Boční panel ukazuje pod pohledy tlačítka stránek vybraného pohledu; každé načte jen svou stránku.
@@ -282,13 +285,13 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`), včetně komentářů a druhů reakcí. Bez klíčů sentiment ukazuje „Čeká na data“.
 - Dosah příspěvků na Facebooku: archiv ho neobsahuje, bez něj u Facebooku chybí míra interakce.
 - Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
+- TrendWatcher: první ruční import a ostrý export místo modelových dat v sadě `trendwatcher`.
 - Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
 
 ## Historie verzí
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
 | 0.22 | 4. 11. 2026 | `d9c4c78` | TrendWatcher, fáze 2: watchlisty CZ a SK, neobvyklá videa, období 3 až 90 dní, graf růstu, karta trendu s Creative DNA, nápady pro rádia, odstup mezi Českem a Slovenskem |
 | 0.21.1 | 4. 11. 2026 | `82cfeae` | modelová sada TrendWatcheru se všemi fázemi a stavy přenosu, nahraná do dashboardu se štítkem SYNTHETIC DEMO |
 | 0.21 | 4. 11. 2026 | `e066367` | TrendWatcher, fáze 1: oddělené trhy, ruční import, YouTube jen pro objevování, skóre a fáze trendu, přenos mezi trhy, týdenní report, stránky v dashboardu |
