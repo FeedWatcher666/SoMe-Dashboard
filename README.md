@@ -28,6 +28,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 SoMe Dashboard/
 ├─ README.md                      tato dokumentace
 ├─ CLAUDE.md                      pravidla pro Clauda v tomto projektu
+├─ PRENOS.md                      přenos do firemního Claude
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
