@@ -3,6 +3,8 @@
   doctor                                   stav konfigurace, databáze a zdrojů
   sources                                  stav zdrojů
   import SOUBOR                            ruční import CSV nebo JSON
+  watchlist SOUBOR                         autoři sledovaní v trhu, CSV nebo JSON
+  cards SOUBOR                             kreativní rozbor a nápady pro rádia k trendům, CSV nebo JSON
   collect --market WORLD|CZ|SK             YouTube: jen objevování, potřebuje YOUTUBE_API_KEY
   detect --market WORLD|CZ|SK [--window 7] výpočet trendů trhu
   transfers                                přenos WORLD → CZ a SK
@@ -24,7 +26,7 @@ from radar import db, demo, importer, report, scoring, youtube  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("doctor", "sources", "import", "collect", "detect", "transfers", "report", "export", "demo"))
+    ap.add_argument("cmd", choices=("doctor", "sources", "import", "watchlist", "cards", "collect", "detect", "transfers", "report", "export", "demo"))
     ap.add_argument("file", nargs="?")
     ap.add_argument("--market", choices=db.MARKETS)
     ap.add_argument("--window", type=int, default=7)
@@ -43,10 +45,11 @@ def main(argv=None):
             print(f"Databáze: {path}\nYOUTUBE_API_KEY: {'nastaven' if os.environ.get('YOUTUBE_API_KEY') else 'chybí'}")
         for s in report.source_health(conn, now):
             print(f"  {s['status']:<15} {s['label']}  (poslední běh: {s['lastOk'] or '–'})")
-    elif a.cmd == "import":
+    elif a.cmd in ("import", "watchlist", "cards"):
         if not a.file:
-            ap.error("import potřebuje soubor")
-        res = importer.import_rows(conn, importer.read_file(a.file), now, mk["platforms"])
+            ap.error(f"{a.cmd} potřebuje soubor")
+        data = importer.read_file(a.file)
+        res = importer.import_cards(conn, data) if a.cmd == "cards" else (importer.import_rows if a.cmd == "import" else importer.import_watchlist)(conn, data, now, mk["platforms"])
         print(f"Přidáno {res['pridano']}, vadných {len(res['chyby'])}")
         for e in res["chyby"]:
             print(f"  řádek {e['radek']}: {'; '.join(e['chyby'])}")
@@ -79,6 +82,7 @@ def main(argv=None):
     elif a.cmd == "demo":
         res = importer.import_rows(conn, demo.rows(now), now, mk["platforms"])
         demo.discovery(conn, now)
+        demo.extras(conn, now, mk["platforms"])
         print(f"SYNTHETIC DEMO: {res['pridano']} řádků, vadných {len(res['chyby'])}")
     return 0
 

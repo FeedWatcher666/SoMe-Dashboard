@@ -8,6 +8,9 @@ from . import db, scoring
 
 PRAGUE = ZoneInfo("Europe/Prague")
 LIMITS = {"WORLD": 10, "CZ": 5, "SK": 5}
+WINDOWS = (3, 7, 30, 90)
+OUTLIER_LIMIT = 100
+COMPLEXITY_TXT = {"low": "nízká", "medium": "střední", "high": "vysoká"}
 STATUS_TXT = {"potential_transfer": "možný přenos", "early_local_adoption": "první místní příklady", "confirmed_local_spread": "doložené místní šíření",
               "local_origin": "místní vznik"}
 
@@ -57,7 +60,8 @@ def build(conn, week, cfg, demo=False):
     return {"week": week, "from": db.utc(start), "to": db.utc(end), "demo": demo, "status": "NO_VERIFIED_TRENDS" if empty else "OK",
             "reason": "V týdnu není trend s dost důkazy (skóre, důvěra a aspoň jeden zdrojový odkaz)." if empty else None,
             "markets": picked, "transfers": [t for t in scoring.transfers(rows) if t["worldScore"] is not None][:5],
-            "coverage": [coverage(conn, m) for m in db.MARKETS], "sources": source_health(conn, end)}
+            "coverage": [coverage(conn, m) for m in db.MARKETS], "sources": source_health(conn, end),
+            "ideas": [c for c in cards(conn, rows) if c["radio_concept"] and any(t["key"] == c["key"] for v in picked.values() for t in v)]}
 
 
 def card(t):
@@ -87,7 +91,10 @@ def markdown(r):
     out += [f"- {t['name']} → {t['market']}: {STATUS_TXT[t['status']]}. {t['note']}" for t in r["transfers"]] or ["Žádná doložená příležitost."]
     out.append("\n## Pokrytí a zdroje\n")
     out += [f"- {s['label']}: {s['status']}" for s in r["sources"]]
-    out.append("\nRádiové nápady přibudou s Radio Adaptation Lab v další fázi.\n")
+    out.append("\n## Nápady pro rádia\n")
+    ideas = r.get("ideas") or []
+    out += [f"### {c['name']}\n- Nápad: {c['radio_concept']}\n- Proč: {c['radio_why'] or 'neuvedeno'}\n- Náročnost: {COMPLEXITY_TXT.get(c['radio_complexity'], 'neuvedena')}\n- Před použitím ověřit práva.\n"
+            for c in ideas] or ["Žádný nápad od redakce k trendům tohoto týdne.\n"]
     return "\n".join(out)
 
 
@@ -99,11 +106,46 @@ def write(root, r):
     return base
 
 
+def cards(conn, rows):
+    """Karty trendů: rozbor od redaktora a první zachycení ve vzorku. Kontrola práv je povinná vždy, u každého nápadu."""
+    first = {}
+    for market, items in rows.items():
+        for r in items:
+            if r["key"] not in first or r["first_observed"] < first[r["key"]][0]:
+                first[r["key"]] = (r["first_observed"], market)
+    out = []
+    for t in conn.execute("SELECT t.key, t.name, c.* FROM trends t LEFT JOIN trend_cards c ON c.trend_id=t.id ORDER BY t.id").fetchall():
+        if t["key"] in first:
+            d = dict(t)
+            d.pop("trend_id")
+            out.append({**d, "first_seen_market": first[t["key"]][1], "first_seen_at": first[t["key"]][0], "rights_check_required": True})
+    return out
+
+
+def watchlist(conn, market, as_of, cfg):
+    """Autoři sledovaní v trhu a co o nich ve vzorku víme. Autor bez příspěvku zůstává v seznamu s nulou příspěvků ve vzorku."""
+    out = []
+    for w in conn.execute("SELECT * FROM watchlist WHERE market=? ORDER BY name", (market,)).fetchall():
+        posts = conn.execute("""SELECT p.*, m.first_observed_at FROM posts p JOIN post_markets m ON m.post_id=p.id
+                                WHERE p.creator_key=? AND m.market=? AND p.scoring_allowed=1""", (w["creator_key"], market)).fetchall()
+        ratios = [x for x in (scoring.post_ratio(conn, p, as_of, cfg)[0] for p in posts) if x is not None]
+        out.append({"market": market, "name": w["name"], "platform": w["platform"], "url": w["profile_url"], "language": w["language"], "topic": w["topic"], "followers": w["followers"],
+                    "marketConfidence": w["market_confidence"], "note": w["note"], "since": w["added_at"], "posts": len(posts), "lastPost": max((p["published_at"] or "" for p in posts), default="") or None,
+                    "bestRatio": round(max(ratios), 1) if ratios else None})
+    return out
+
+
 def export(conn, as_of, cfg, demo=False):
-    """Řádky datové sady `trendwatcher`: meta, trend, transfer, discovery a source."""
+    """Řádky datové sady `trendwatcher`: meta, trend (po oknech), card, outlier, creator, transfer, discovery a source."""
     rows = {m: scoring.compute(conn, m, 7, as_of, cfg) for m in db.MARKETS}
-    out = [{"t": "meta", "at": db.utc(as_of), "demo": demo, "coverage": [coverage(conn, m) for m in db.MARKETS]}]
-    out += [{"t": "trend", **scoring.public(r)} for m in db.MARKETS for r in rows[m] if r["volume"]]
+    out = [{"t": "meta", "at": db.utc(as_of), "demo": demo, "coverage": [coverage(conn, m) for m in db.MARKETS], "windows": list(WINDOWS)}]
+    for days in WINDOWS:
+        win = rows if days == 7 else {m: scoring.compute(conn, m, days, as_of, cfg) for m in db.MARKETS}
+        out += [{"t": "trend", **scoring.public(r)} for m in db.MARKETS for r in win[m] if r["volume"]]
+    wide = {m: scoring.compute(conn, m, WINDOWS[-1], as_of, cfg) for m in db.MARKETS}
+    out += [{"t": "card", **c} for c in cards(conn, wide)]
+    out += [{"t": "outlier", **x} for m in db.MARKETS for x in scoring.outlier_posts(conn, m, WINDOWS[-1], as_of, cfg)[:OUTLIER_LIMIT]]
+    out += [{"t": "creator", **x} for m in db.MARKETS for x in watchlist(conn, m, as_of, cfg)]
     out += [{"t": "transfer", **x} for x in scoring.transfers(rows)]
     out += [{"t": "source", **s} for s in source_health(conn, as_of)]
     # YouTube: jen oficiální čísla u jednotlivých videí, bez součtů a bez skóre

@@ -33,6 +33,12 @@ CREATE TABLE IF NOT EXISTS trend_posts (
 CREATE TABLE IF NOT EXISTS stage_history (
   trend_id INTEGER NOT NULL REFERENCES trends(id) ON DELETE CASCADE, market TEXT NOT NULL, at TEXT NOT NULL, stage TEXT NOT NULL,
   PRIMARY KEY (trend_id, market, at));
+CREATE TABLE IF NOT EXISTS watchlist (
+  creator_key TEXT NOT NULL, market TEXT NOT NULL CHECK (market IN ('WORLD','CZ','SK')), name TEXT NOT NULL, platform TEXT NOT NULL, profile_url TEXT,
+  language TEXT, topic TEXT, followers INTEGER, market_confidence REAL, note TEXT, added_at TEXT NOT NULL, PRIMARY KEY (creator_key, market));
+CREATE TABLE IF NOT EXISTS trend_cards (
+  trend_id INTEGER PRIMARY KEY REFERENCES trends(id) ON DELETE CASCADE, hook TEXT, structure TEXT, visual_pattern TEXT, audio_pattern TEXT, interaction_mechanic TEXT,
+  origin_market TEXT, last_verified_at TEXT, coverage_notes TEXT, radio_concept TEXT, radio_why TEXT, radio_complexity TEXT);
 CREATE INDEX IF NOT EXISTS ix_pm_market ON post_markets(market, first_observed_at);
 CREATE INDEX IF NOT EXISTS ix_tp_post ON trend_posts(post_id);
 """
@@ -64,6 +70,8 @@ def connect(path):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
     conn.executescript(SCHEMA)
+    if not any(c["name"] == "origin_type" for c in conn.execute("PRAGMA table_info(posts)")):  # databáze z verze 0.21
+        conn.execute("ALTER TABLE posts ADD COLUMN origin_type TEXT NOT NULL DEFAULT 'unknown'")
     return conn
 
 

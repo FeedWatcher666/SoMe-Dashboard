@@ -7,6 +7,8 @@ Radar vznikajících kreativních trendů, odděleně pro WORLD, CZ a SK. Běž�
 ```bash
 python3 trendwatcher/cli.py doctor                    # stav databáze a zdrojů
 python3 trendwatcher/cli.py import soubor.csv         # ruční import CSV nebo JSON
+python3 trendwatcher/cli.py watchlist autori.csv      # autoři sledovaní v trhu
+python3 trendwatcher/cli.py cards karty.csv           # kreativní rozbor a nápady pro rádia
 python3 trendwatcher/cli.py collect --market WORLD    # YouTube, jen objevování, potřebuje YOUTUBE_API_KEY
 python3 trendwatcher/cli.py detect --market CZ        # skóre a fáze trendů
 python3 trendwatcher/cli.py transfers                 # přenos mezi trhy
@@ -21,6 +23,13 @@ Výstupy jsou v `data/trendwatcher/` a necommitují se: databáze `radar.sqlite`
 
 Šablona je `examples/import_template.csv`. Povinné sloupce: `trend`, `url`, `platform`, `market`, `creator`. Sloupec `trend` je pojmenování od redaktora; ve fázi 1 se příspěvky do trendů neshlukují samy. Prázdné metriky znamenají „neznámé“, ne nulu. Vadné řádky se vypíší a přeskočí, opakovaný import nic nezdvojí.
 
+Volitelný sloupec `origin_type` říká, jestli je příspěvek `original`, `adaptation` nebo `copy`.
+
+## Watchlisty a karty trendů
+
+- **Watchlist** (`examples/watchlist_template.csv`) se vede zvlášť pro každý trh. Povinné jsou `creator`, `market` a `platform`. Název autora musí odpovídat sloupci `creator` v importu příspěvků. Datum zařazení se při opakovaném importu nemění a historie začíná tímto dnem. Watchlist je zatím seznam, čísla do něj přicházejí z ručního importu, ne automatický refresh.
+- **Karta trendu** (`examples/trend_card_template.csv`) doplňuje k existujícímu trendu Creative DNA a nápad pro rádia. Vyplňuje je redaktor. Bez přístupu k videím systém nic z toho neodvozuje a prázdné pole zůstává „Nevyplněno“. Kontrola práv je povinná u každého nápadu a nejde vypnout.
+
 ## Zdroje
 
 Stav a pravidla každého zdroje jsou v `config/sources.json`, trhy v `config/markets.json`, váhy a prahy v `config/scoring.json`.
@@ -31,6 +40,7 @@ Stav a pravidla každého zdroje jsou v `config/sources.json`, trhy v `config/ma
 | YouTube Data API | Omezeno pravidly: jen objevování, mazání po 30 dnech | Ne |
 | TikTok Research API | Nedostupné bez schválení | Ne |
 | TikTok Creative Center, Instagram, Facebook | Ručně, přes import | Ano, přes import |
+| Google Trends | Ručně, doplňkový signál zájmu | Ne |
 | Placení poskytovatelé | Čeká na přístup a licenci | Ne |
 
 YouTube se do skóre nedostane záměrně. Pravidla API (Developer Policies III.E.4.h a III.E.2) zakazují z dat API tvořit odvozené metriky a slučovat je napříč vlastníky obsahu, III.E.4.b/d omezuje uložení na 30 dní. Výjimku může přinést audit a povolení podle III.L.
@@ -47,8 +57,8 @@ YouTube se do skóre nedostane záměrně. Pravidla API (Developer Policies III.
 ## Fáze
 
 - **1 (hotovo):** oddělené trhy, import, YouTube objevování, skóre, fáze, přenos, týdenní report, stránky v dashboardu.
-- **2:** kreativní klastry, novost, knihovna mechanik, Radio Adaptation Lab, detail trendu.
-- **3:** automatické běhy, fronta ke kontrole, zpětná vazba redakcí.
+- **2 (rozpracováno):** hotové jsou watchlisty, neobvyklá videa, okna 3/7/30/90 dní, graf růstu, karta trendu s Creative DNA a nápady pro rádia, vše s ručním vstupem. Zbývá automatické shlukování, novost a knihovna mechanik.
+- **3:** automatické běhy, fronta ke kontrole, zpětná vazba redakcí, změny proti minulému týdnu, alerty.
 - **4:** placení poskytovatelé, verzování feedů.
 
 Testy: `python3 tests/test_trendwatcher.py`. Scénář 5 (fáze 2) a 15 (fáze 4) jsou přeskočené, protože funkce ještě neexistují.
