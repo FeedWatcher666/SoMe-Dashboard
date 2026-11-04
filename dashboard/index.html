@@ -41,22 +41,56 @@
 
   .rn-main { min-width: 0; padding: 18px 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
   .rn-head h1 { font-size: 22px; font-weight: 700; letter-spacing: .01em; }
-  .rn-meta { color: var(--fg2); font-size: 14px; margin-top: 2px; }
-  .rn-filters { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-  .rn-flab { font-size: 12px; color: var(--muted); padding: 0 2px 0 4px; }
-  .rn-fst { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
-  .rn-select { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--deep); border-radius: 9px; padding: 0 4px 0 12px; height: 34px; font-size: 12px; color: var(--muted); }
-  .rn-select select { font: inherit; font-size: 13px; color: var(--fg); background: var(--deep); border: 0; height: 32px; padding: 0 6px; cursor: pointer; max-width: 200px; }
-  .rn-select select:focus-visible { outline: 2px solid var(--accent); }
+  .rn-meta { color: var(--fg2); font-size: 14px; }
+  .rn-headrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+  .rn-datewrap { position: relative; }
+  .rn-date { font: inherit; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--fg); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .rn-date:hover, .rn-date[aria-expanded="true"] { border-color: var(--accent); }
+  .rn-date svg, .rn-scope-btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-date .rn-chev { color: var(--muted); }
+  .rn-date small { font-size: 13px; font-weight: 400; color: var(--fg2); }
+  .rn-date:focus-visible, .rn-scope button:focus-visible, .rn-cal button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rn-cal { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; display: grid; grid-template-columns: 200px auto; gap: 16px; padding: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+  .rn-cal[hidden] { display: none; }
+  .rn-cal-pre { display: grid; gap: 1px; align-content: start; max-height: 330px; overflow-y: auto; }
+  .rn-cal-pre button { font: inherit; font-size: 13px; text-align: left; padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: var(--fg2); cursor: pointer; white-space: nowrap; }
+  .rn-cal-pre button:hover { background: var(--panel); color: var(--fg); }
+  .rn-cal-pre button[aria-pressed="true"] { background: var(--accent); color: #1a0d02; font-weight: 600; }
+  .rn-cal-months { display: flex; gap: 20px; }
+  .rn-cal-m { width: 238px; }
+  .rn-cal-mh { display: flex; align-items: center; justify-content: space-between; height: 30px; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+  .rn-cal-mh button { font: inherit; width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
+  .rn-cal-mh button:hover:not(:disabled) { background: var(--panel); color: var(--fg); }
+  .rn-cal-mh button:disabled { visibility: hidden; }
+  .rn-cal-grid { display: grid; grid-template-columns: repeat(7, 34px); row-gap: 2px; }
+  .rn-cal-grid > span { height: 26px; font-size: 11px; color: var(--muted); text-align: center; line-height: 26px; }
+  .rn-day { font: inherit; font-size: 13px; height: 32px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; border-radius: 7px; }
+  .rn-day:hover:not(:disabled) { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .rn-day:disabled { color: var(--muted); opacity: .45; cursor: default; }
+  .rn-day.is-in { background: rgba(255, 122, 26, .2); border-radius: 0; }
+  .rn-day.is-edge { background: var(--accent); color: #1a0d02; font-weight: 700; border-radius: 7px; }
+  @media (max-width: 1100px) {
+    .rn-cal { grid-template-columns: minmax(0, 1fr); gap: 12px; width: 526px; }
+    .rn-cal-pre { display: flex; flex-wrap: wrap; gap: 4px; max-height: none; }
+  }
+  .rn-cal-foot { grid-column: 1 / -1; font-size: 12px; color: var(--fg2); border-top: 1px solid var(--line); padding-top: 10px; }
+  .rn-scope { display: grid; gap: 4px; }
+  .rn-scope-btn { font: inherit; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--fg); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .rn-scope-btn:hover, .rn-scope-btn[aria-expanded="true"] { border-color: var(--accent); }
+  .rn-scope-btn > span { flex: 1 1 auto; min-width: 0; }
+  .rn-scope-btn small { display: block; font-size: 12px; font-weight: 400; color: var(--fg2); }
+  .rn-scope-btn svg { color: var(--muted); }
+  .rn-scope-menu { display: grid; gap: 1px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+  .rn-scope-menu[hidden] { display: none; }
+  .rn-scope-menu button { font: inherit; display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--fg2); font-size: 13px; text-align: left; cursor: pointer; }
+  .rn-scope-menu button:hover { background: var(--raised); color: var(--fg); }
+  .rn-scope-menu button[aria-current="true"] { color: var(--fg); font-weight: 600; background: var(--raised); box-shadow: inset 2px 0 0 var(--accent); }
+  .rn-scope-menu button em { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 400; }
+  .rn-scope-menu .rn-scope-sub { padding-left: 26px; font-size: 12.5px; }
   .rn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; height: 34px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--accent); color: #1a0d02; font-weight: 600; }
   .rn-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0 6px; }
 
-  .rn-tabs { display: flex; gap: 4px; overflow-x: auto; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--deep); }
-  .rn-tabs button { font: inherit; font-size: 13px; color: var(--fg2); background: none; border: 0; border-radius: 7px; padding: 5px 11px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
-  .rn-tabs button:hover { color: var(--fg); background: var(--panel); }
-  .rn-tabs button[aria-pressed="true"] { background: var(--raised); color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
-  .rn-tabs button:focus-visible, .rn-st:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .rn-tabs .rn-tab-group { font-weight: 600; }
+  .rn-st:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .rn-segs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .rn-stations { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .rn-st { font: inherit; color: inherit; text-align: left; background: var(--deep); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; cursor: pointer; min-width: 0; }
@@ -143,7 +177,7 @@
   .rn-row2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 1200px) { .rn-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rn-row3 > :first-child { grid-column: 1 / -1; } }
   @media (max-width: 800px) { .rn-row3, .rn-row2 { grid-template-columns: minmax(0, 1fr); } }
-  .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 72px; }
+  .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 12px; }
   .rn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
   .rn-card h2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
   .rn-card h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
@@ -349,8 +383,12 @@
     .rn-views { display: flex; overflow-x: auto; gap: 4px; flex: 1 1 100%; }
     .rn-views button { width: auto; padding: 7px 10px; }
     .rn-side > .rn-side-lab, .rn-onpage, .rn-databox { display: none; }
-    .rn-filters { position: static; box-shadow: none; }
-    .rn-fst { flex-basis: 100%; }
+    .rn-scope { flex: 1 1 100%; }
+    .rn-datewrap { width: 100%; }
+    .rn-date { width: 100%; }
+    .rn-date .rn-chev { margin-left: auto; }
+    .rn-cal { position: static; margin-top: 6px; padding: 12px; width: auto; }
+    .rn-cal-months { flex-direction: column; align-items: center; }
     .rn-main { padding: 14px 16px 40px; }
     .rn-about dl { grid-template-columns: 1fr; }
     .rn-pill { margin-left: 0; }
@@ -361,6 +399,10 @@
 <div class="rn-app">
   <aside class="rn-side">
     <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><div><b>RÁDIA NA SÍTÍCH</b><small id="rn-side-sub">Social 360</small></div></div>
+    <div class="rn-scope" id="rn-scope">
+      <button type="button" class="rn-scope-btn" id="rn-scope-btn" aria-expanded="false" aria-controls="rn-scope-menu" aria-label="Výběr stanice a sítě"></button>
+      <div class="rn-scope-menu" id="rn-scope-menu" hidden></div>
+    </div>
     <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
     <div class="rn-onpage"><span class="rn-side-lab">Na této stránce</span>
     <nav class="rn-nav" aria-label="Sekce stránky">
@@ -397,13 +439,17 @@
   </aside>
 
   <main class="rn-main">
-    <header class="rn-head" id="rn-s-top"><h1 id="rn-title">Přehled</h1><p class="rn-meta" id="rn-meta">Načítám data…</p></header>
-    <div class="rn-filters" role="toolbar" aria-label="Výběr dat">
-      <div class="rn-fst"><span class="rn-flab">Stanice</span><nav class="rn-tabs" id="rn-tabs" aria-label="Skupina a stanice"></nav></div>
-      <label class="rn-select"><span>Období</span><select data-sel="period" id="rn-f-period"></select></label>
-      <label class="rn-select"><span>Síť</span><select data-sel="net" id="rn-f-net"></select></label>
-      <div id="rn-f-account"></div>
-    </div>
+    <header class="rn-head" id="rn-s-top">
+      <h1 id="rn-title">Přehled</h1>
+      <div class="rn-headrow">
+        <div class="rn-datewrap">
+          <button type="button" class="rn-date" id="rn-date" aria-haspopup="dialog" aria-expanded="false" aria-controls="rn-cal"></button>
+          <div class="rn-cal" id="rn-cal" role="dialog" aria-label="Výběr období" hidden></div>
+        </div>
+        <p class="rn-meta" id="rn-meta">Načítám data…</p>
+        <div id="rn-f-account"></div>
+      </div>
+    </header>
 
     <section class="rn-kpis" id="rn-kpis" data-page="prehled" aria-label="Hlavní čísla"></section>
 
@@ -717,7 +763,7 @@
   }
   const inRange = (r, from, to) => r.date > from && r.date <= to;
 
-  // Kontrolované období: posledních N dní, nebo kalendářní měsíc (rozběhnutý měsíc jen do dne dat).
+  // Kontrolované období: posledních N dní, kalendářní měsíc (rozběhnutý měsíc jen do dne dat), nebo rozsah z kalendáře (r2026-10-05_2026-10-19).
   // from a prevFrom jsou den před začátkem, jako u inRange. Rozběhnutý měsíc se srovnává se stejnými dny minulého měsíce.
   function periodRange(key, dataDay) {
     const mm = /^m(\d{4})-(\d{2})$/.exec(String(key == null ? '' : key));
@@ -730,6 +776,12 @@
         label: partial ? `${name} (zatím ${days} ${days === 1 ? 'den' : days < 5 ? 'dny' : 'dní'})` : name,
         span: `za ${name}`, vs: partial ? 'proti stejným dnům minulého měsíce' : 'proti předchozímu měsíci'};
     }
+    const rr = /^r(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(String(key == null ? '' : key));
+    if (rr && rr[1] <= rr[2] && rr[1] <= dataDay) {
+      const to = rr[2] < dataDay ? rr[2] : dataDay, days = dayDiff(to, rr[1]) + 1, from = addDays(rr[1], -1);
+      return {key: `r${rr[1]}_${to}`, kind: 'range', days, from, to, prevFrom: addDays(from, -days), prevTo: from, partial: false,
+        label: `${dShort(rr[1])} – ${dLong(to)}`, span: `za ${days} ${pl(days, 'den', 'dny', 'dní')}`, vs: `proti ${days} ${pl(days, 'dni', 'dnům', 'dnům')} předtím`};
+    }
     const days = PERIODS.includes(Number(key)) ? Number(key) : 7, from = addDays(dataDay, -days);
     return {key: String(days), kind: 'days', days, from, to: dataDay, prevFrom: addDays(from, -days), prevTo: from, partial: false,
       label: `${days} dní · ${dShort(addDays(from, 1))} – ${dShort(dataDay)}`, span: `za ${days} dní`, vs: `proti ${days} dnům předtím`};
@@ -739,6 +791,12 @@
     const out = PERIODS.map((d) => periodRange(d, dataDay));
     for (let m = dataDay.slice(0, 7) + '-01', i = 0; m >= firstDay && i < 12; m = addMonths(m, -1), i++) out.push(periodRange('m' + m.slice(0, 7), dataDay));
     return out.map((r) => ({key: r.key, label: r.kind === 'month' ? cap(r.label) : r.label, kind: r.kind}));
+  }
+
+  // Sítě každé stanice do menu v bočním panelu
+  function stationNets(all, stations, nets) {
+    const has = new Set(all.map((r) => r.radio + '|' + r.platform));
+    return Object.fromEntries(stations.map((st) => [st, nets.filter((n) => has.has(st + '|' + n))]));
   }
 
   // Medián interakcí účtu na síti za celé období dat: měřítko „obvyklého“ příspěvku
@@ -1145,7 +1203,7 @@
     const netAll = net ? all.filter((r) => r.platform === net) : all, [gCur, gPrev] = span(netAll);
     const m = {
       dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, stations, nets, station, net, account, period, split,
-      periods: periodOptions(firstDay, dataDay),
+      periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets),
       group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev),
       kpi: {
         posts: {v: S.posts, d: hasPrev ? rel(S.posts, P.posts) : null},
@@ -1335,9 +1393,58 @@
   }
 
   const stCol = (m, radio) => STATION_COL[Math.max(0, m.stations.indexOf(radio)) % STATION_COL.length];
-  function renderTabs(m) {
-    const b = (v, label, extra) => `<button type="button" data-set="station" data-v="${esc(v)}" aria-pressed="${String(m.station === v)}"${extra || ''}>${label}</button>`;
-    $('rn-tabs').innerHTML = b('', 'Celá skupina', ' class="rn-tab-group"') + m.stations.map((st) => b(st, `<i class="rn-dot" style="background:${stCol(m, st)}"></i>${esc(st)}`)).join('');
+  // Menu v bočním panelu: skupina a stanice, pod každou její sítě. Rozbalená je vybraná stanice, dokud se nerozbalí jiná.
+  const CHEV = '<svg class="rn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  let scopeOpen = false, scopeExp = null;
+  function renderScope(m) {
+    const exp = scopeExp == null ? m.station : scopeExp;
+    const btn = $('rn-scope-btn');
+    btn.innerHTML = `${m.station ? `<i class="rn-dot" style="background:${stCol(m, m.station)}"></i>` : ''}<span>${esc(m.station || 'Celá skupina')}<small>${esc(m.net || 'Všechny sítě')}</small></span>${CHEV}`;
+    btn.setAttribute('aria-expanded', String(scopeOpen));
+    $('rn-scope-menu').hidden = !scopeOpen;
+    const row = (st, dotHtml, label, nets) => {
+      const on = m.station === st, sub = exp === st ? nets.map((n) => `<button type="button" class="rn-scope-sub" data-scope="${esc(st)}|${esc(n)}" aria-current="${String(on && m.net === n)}">${dot(n)}${esc(n)}</button>`).join('') : '';
+      return `<button type="button" data-scope="${esc(st)}|" aria-current="${String(on && !m.net)}">${dotHtml}${label}<em>${nets.length}</em></button>${sub}`;
+    };
+    $('rn-scope-menu').innerHTML = row('', '', 'Celá skupina', m.nets) + m.stations.map((st) => row(st, `<i class="rn-dot" style="background:${stCol(m, st)}"></i>`, esc(st), m.stationNets[st] || [])).join('');
+  }
+
+  // Kalendář období: první klik určí začátek, druhý konec; rychlé volby vedle mřížky
+  const CAL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  let calOpen = false, calView = '', calStart = '';
+  const monthName = (ym) => cap(`${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`);
+  // Levý z dvou zobrazených měsíců, aby byl vidět konec období a nešlo se dostat mimo data
+  function calLeft(m, ym) {
+    const first = m.firstDay.slice(0, 7), last = addMonths(m.dataDay.slice(0, 7) + '-01', -1).slice(0, 7);
+    const hi = last < first ? first : last;
+    return ym > hi ? hi : ym < first ? first : ym;
+  }
+  function calGrid(ym, m, nav) {
+    const start = ym + '-01', n = dayDiff(addDays(addMonths(start, 1), -1), start) + 1, lead = (new Date(start + 'T12:00:00Z').getUTCDay() + 6) % 7;
+    const a = calStart || m.from, b = calStart || m.to;
+    let cells = DOW.map((d) => `<span>${esc(d)}</span>`).join('') + '<i></i>'.repeat(lead);
+    for (let i = 0; i < n; i++) {
+      const d = addDays(start, i), cls = d === a || d === b ? ' is-edge' : d > a && d < b ? ' is-in' : '';
+      cells += `<button type="button" class="rn-day${cls}" data-day="${d}"${d < m.firstDay || d > m.dataDay ? ' disabled' : ''}>${i + 1}</button>`;
+    }
+    return `<div class="rn-cal-m"><div class="rn-cal-mh">${nav[0]}<span>${monthName(ym)}</span>${nav[1]}</div><div class="rn-cal-grid">${cells}</div></div>`;
+  }
+  function renderCal(m) {
+    const el = $('rn-cal');
+    el.hidden = !calOpen;
+    $('rn-date').setAttribute('aria-expanded', String(calOpen));
+    if (!calOpen) return;
+    const left = calLeft(m, calView), right = addMonths(left + '-01', 1).slice(0, 7);
+    const pre = m.periods.map((o) => `<button type="button" data-set="period" data-v="${esc(o.key)}" aria-pressed="${String(o.key === m.period.key)}">${esc(o.kind === 'days' ? `Posledních ${o.key} dní` : o.label)}</button>`).join('');
+    const prev = `<button type="button" data-calnav="-1" aria-label="Předchozí měsíc"${left <= m.firstDay.slice(0, 7) ? ' disabled' : ''}>‹</button>`;
+    const next = `<button type="button" data-calnav="1" aria-label="Další měsíc"${right >= m.dataDay.slice(0, 7) ? ' disabled' : ''}>›</button>`;
+    const hint = calStart ? `Začátek ${dLong(calStart)}. Klikněte na poslední den období.` : `Klikněte na první a poslední den období. Data jsou od ${dLong(m.firstDay)} do ${dLong(m.dataDay)}.`;
+    el.innerHTML = `<div class="rn-cal-pre">${pre}</div><div class="rn-cal-months">${calGrid(left, m, [prev, '<i></i>'])}${calGrid(right, m, ['<i></i>', next])}</div><p class="rn-cal-foot">${esc(hint)}</p>`;
+  }
+  function setCal(open) {
+    calOpen = open; calStart = '';
+    if (open && lastM) calView = addMonths(lastM.to.slice(0, 7) + '-01', -1).slice(0, 7);
+    if (lastM) renderCal(lastM);
   }
 
   // Celá skupina: karta za každou stanici; u jedné stanice: její pořadí mezi ostatními
@@ -2027,9 +2134,6 @@
     const real = src.status === 'ok' ? src.data.filter((r) => r.real).map((r) => r.label) : [];
     const lastRun = runs.status === 'ok' && runs.data.length ? runs.data.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] : null;
     const loaded = lastRun ? dShort(String(lastRun.at).slice(0, 10)) : '';
-    const opts = (items, cur) => items.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('');
-    $('rn-f-period').innerHTML = opts(m.periods.map((o) => [o.key, o.label]), m.period.key);
-    $('rn-f-net').innerHTML = opts([['', `Všechny sítě (${m.nets.length})`]].concat(m.nets.map((n) => [n, n])), m.net);
     $('rn-f-split').innerHTML = !m.station && !m.account ? segHtml('split', [['stations', 'Stanice'], ['nets', 'Sítě']], m.split) : '';
     $('rn-trend-sub').textContent = `Posledních 16 celých týdnů podle ${m.split === 'stations' ? 'stanic' : 'sítí'}; vyznačené jsou dva nejsilnější týdny.`;
     $('rn-f-metric').innerHTML = segHtml('metric', Object.entries(METRICS), METRICS[p.metric] ? p.metric : 'inter');
@@ -2039,10 +2143,11 @@
     $('rn-f-account').innerHTML = m.account ? `<span class="rn-chip">${esc(m.account)}<button type="button" data-set="account" data-v="" aria-label="Zrušit výběr účtu">✕</button></span>` : '';
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
-    const when = m.period.kind === 'month' ? `${cap(m.period.label)} · ${dShort(m.from)} – ${dLong(m.to)}` : `${m.days === 7 ? 'týden' : `${m.days} dní`} ${dShort(m.from)} – ${dLong(m.to)}`;
-    // Nadpis = pohled, pod ním co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
+    // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
     $('rn-title').textContent = PAGES.find(([k]) => k === m.page)[1];
-    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''} · ${when}`;
+    const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
+    $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
+    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.net ? ' · ' + m.net : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
     if (shownPage && shownPage !== m.page && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
     shownPage = m.page;
@@ -2051,7 +2156,8 @@
     $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
     $('rn-table-sub').textContent = `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)})${m.hasPrev ? `, změna ${m.period.vs}` : ''}. ${view === 'accounts' ? 'Řadit jde kliknutím na název sloupce. Kliknutím na řádek vyberete účet.' : 'Kliknutím na řádek vyberete stanici a síť, druhým kliknutím výběr zrušíte.'}`;
     $('rn-types-sub').textContent = `Medián interakcí na příspěvek podle typu ${m.period.span} · počet příspěvků · podíl na objemu sítě.`;
-    renderTabs(m);
+    renderScope(m);
+    renderCal(m);
     renderSide(m, real.join(', '), loaded);
     renderGaps(m, c.data);
     // Kreslí se jen viditelný pohled; skryté karty nemají šířku a zbytečně by zdržovaly
@@ -2089,11 +2195,36 @@
 
   // ---------- ovládání (delegace na dokument; posluchače na vykreslených prvcích nemusí přežít) ----------
   document.addEventListener('click', (e) => {
+    const near = (sel) => e.target.closest && e.target.closest(sel);
+    if (calOpen && !near('#rn-cal') && !near('#rn-date')) setCal(false);
+    if (scopeOpen && !near('#rn-scope') && lastM) { scopeOpen = false; renderScope(lastM); }
+    if (near('#rn-date')) { setCal(!calOpen); return; }
+    if (near('#rn-scope-btn') && lastM) { scopeOpen = !scopeOpen; scopeExp = null; renderScope(lastM); return; }
+    const sc = near('[data-scope]');
+    if (sc) {
+      const [station, net] = sc.dataset.scope.split('|');
+      scopeExp = station;
+      if (net) scopeOpen = false;
+      dash.setParams({station, net, account: '', feedN: FEED_STEP, cN: FEED_STEP});
+      return;
+    }
+    const nav = near('[data-calnav]');
+    if (nav && lastM) { calView = addMonths(calLeft(lastM, calView) + '-01', Number(nav.dataset.calnav)).slice(0, 7); renderCal(lastM); return; }
+    const day = near('[data-day]');
+    if (day && lastM) {
+      const d = day.dataset.day;
+      if (!calStart) { calStart = d; renderCal(lastM); return; }
+      const [a, b] = calStart < d ? [calStart, d] : [d, calStart];
+      setCal(false);
+      dash.setParams({period: `r${a}_${b}`, feedN: FEED_STEP});
+      return;
+    }
     const ex = e.target.closest && e.target.closest('[data-export]');
     if (ex) { const f = exportFile(ex.dataset.export, lastM, lastRep); if (f) saveFile(f); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b) {
       const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : {};
+      if (k === 'period') setCal(false);
       dash.setParams(Object.assign({[k]: b.dataset.v}, extra)); return;
     }
     if (e.target.closest && e.target.closest('a')) return;
@@ -2108,11 +2239,6 @@
       const [radio, platform, account] = acc.dataset.acc.split('|'), p = params();
       dash.setParams(p.account === account && p.net === platform ? {account: '', net: '', station: ''} : {station: radio, net: platform, account, feedN: FEED_STEP});
     }
-  });
-  document.addEventListener('change', (e) => {
-    const sel = e.target && e.target.dataset && e.target.dataset.sel;
-    if (!sel) return;
-    dash.setParams(Object.assign({[sel]: e.target.value, feedN: FEED_STEP}, sel === 'station' || sel === 'net' ? {account: ''} : {}));
   });
   if (typeof IntersectionObserver !== 'undefined') {
     const seen = new Set();
@@ -2132,7 +2258,15 @@
     qTimer = setTimeout(() => dash.setParams(id === 'rn-q' ? {q: v, feedN: FEED_STEP} : {cq: v, cN: FEED_STEP}), 250);
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && calOpen) { setCal(false); $('rn-date').focus(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-pick],[data-acc],tr[data-set]') && e.target.tagName !== 'INPUT') { e.preventDefault(); e.target.click(); }
+  });
+  // Náhled rozsahu při výběru konce období
+  document.addEventListener('mouseover', (e) => {
+    const h = calStart && e.target.closest && e.target.closest('[data-day]');
+    if (!h) return;
+    const [a, b] = calStart < h.dataset.day ? [calStart, h.dataset.day] : [h.dataset.day, calStart];
+    document.querySelectorAll('.rn-day').forEach((el) => el.classList.toggle('is-in', el.dataset.day > a && el.dataset.day < b));
   });
   document.addEventListener('mousemove', (e) => {
     const hit = e.target.closest && e.target.closest('[data-wk]');

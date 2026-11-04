@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.14 ze 3. 11. 2026
+- **Aktuální verze:** 0.15 ze 4. 11. 2026
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
@@ -95,17 +95,17 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 ### Vykreslování a ovládání
 
 - **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; všechny grafy (plochy, čáry, sloupce, radar, prstence, mapa) jsou ruční SVG, bez d3, s popiskem a osovým křížem při najetí myší.
-- **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`; sekce mají `data-page` a nevybrané dostanou `hidden`; vykresluje se jen vybraný pohled; při změně pohledu stránka skočí nahoru). Pod pohledy jsou tišší odkazy „Na této stránce“ na sekce vybraného pohledu; zvýrazní se sekce, která je právě vidět (`IntersectionObserver`). Výběr dat je jeden pruh pod nadpisem: stanice (Celá skupina a každá stanice), období a síť rozbalovacími výběry (událost `change`, atribut `data-sel`) a případně vybraný účet; na počítači zůstává při posouvání nahoře. Ostatní přepínače jsou tlačítka s `data-set`.
-- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56 nebo měsíc jako `m2026-10`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
+- **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`; sekce mají `data-page` a nevybrané dostanou `hidden`; vykresluje se jen vybraný pohled; při změně pohledu stránka skočí nahoru). Pod pohledy jsou tišší odkazy „Na této stránce“ na sekce vybraného pohledu; zvýrazní se sekce, která je právě vidět (`IntersectionObserver`). Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere se všemi sítěmi a rozbalí její sítě (`stationNets()`), klik na síť vybere obojí a menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
 - **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
 - **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
 ## Obsah dashboardu
 
-Jedna stránka. Pohled se vybírá v bočním panelu, rozsah v pruhu výběru dat pod nadpisem. Nadpis je název pohledu, pod ním rozsah a období:
+Jedna stránka. Pohled, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
-- **Stanice** (záložka pro každou): totéž jen za danou stanici a její pořadí mezi ostatními.
+- **Stanice** (položka v menu, pod ní její sítě): totéž jen za danou stanici a její pořadí mezi ostatními.
 - **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Boční panel ukazuje pod pohledy odkazy na sekce vybraného pohledu.
 
 ### Přehled
@@ -114,8 +114,8 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 
 | Část | Co ukazuje |
 |---|---|
-| Boční panel | název, počet stanic a účtů, pět pohledů, „Na této stránce“ s odkazy na sekce (u Upozornění počet), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
-| Výběr dat | pruh pod nadpisem: Celá skupina a jednotlivé stanice (u stanice tečka její barvy), období, síť, vybraný účet |
+| Boční panel | název, počet stanic a účtů, rolovací menu stanic a sítí, pět pohledů, „Na této stránce“ s odkazy na sekce (u Upozornění počet), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
+| Výběr dat | menu v bočním panelu: Celá skupina a jednotlivé stanice (u stanice tečka její barvy), pod nimi sítě; kalendář pod nadpisem: dva měsíce s výběrem rozsahu (dny bez dat nejdou vybrat), rychlé volby posledních dní a měsíců; štítek vybraného účtu |
 | Hlavička | nadpis „Celá skupina“ nebo název stanice s obdobím, zdroj a datum dat; výběr období (7 / 28 / 56 dní nebo kalendářní měsíc) a sítě, vybraný účet jako štítek s křížkem |
 | Hlavní čísla (7 dlaždic) | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující |
 | Stanice ve skupině (celá skupina) | pruh podílů stanic na interakcích a karta za každou stanici v pořadí podle interakcí: interakce se změnou a 16týdenní křivkou, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek; klik otevře stanici |
@@ -190,7 +190,7 @@ Stahování nabídne soubor přes schopnost `downloads` prostředí claude.ai (u
 - Každá stanice má barvu podle abecedního pořadí (`STATION_COL`, stejná paleta jako sítě: modrá, oranžová, zelená, žlutá…); používá se v záložkách, kartách stanic a ve vývoji celé skupiny. Barva stanice se může shodovat s barvou sítě, proto jsou čáry vždy popsané jménem.
 - Podíly stanic a typů obsahu jsou v odstínech šedomodré (`SHADES`), aby se nepletly s barvami sítí. Zelená, žlutá, červená a modrá jen pro stav a směr změny.
 
-**Mobil (pod 900 px):** boční panel se změní na pruh s vodorovně posuvnými pohledy bez odkazů na sekce a stavu dat, pruh výběru dat se neposouvá s obrazovkou, karty jdou pod sebe, tabulky se posouvají do strany.
+**Mobil (pod 900 px):** boční panel se změní na pruh s vodorovně posuvnými pohledy bez odkazů na sekce a stavu dat, menu stanic je přes celou šířku, kalendář se otevírá pod tlačítkem s měsíci pod sebou, karty jdou pod sebe, tabulky se posouvají do strany.
 
 ## Aktuálnost dat a historie
 
@@ -284,6 +284,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.15 | 4. 11. 2026 | `98df6d5` | rolovací menu stanic a sítí pod logem místo pruhu filtrů; klikací kalendář pod nadpisem s výběrem vlastního období (srovnání se stejně dlouhým úsekem předtím) a rychlými volbami |
 | 0.14 | 3. 11. 2026 | `54c50f8` | přehlednější navigace: pět pohledů s ikonami v bočním panelu, odkazy na sekce jako tišší „Na této stránce“, nadpis = název pohledu s rozsahem a obdobím pod ním, stanice, období a síť v jednom pruhu výběru dat, který na počítači zůstává nahoře; zdroj a čas načtení dat v bočním panelu |
 | 0.13 | 3. 11. 2026 | `5399a0e` | pohledy Obsah a Reporty podle šablony Social Media Dashboard Kit: seznam příspěvků se záložkami typu, hledáním, řazením a detailem příspěvku proti obvyklému; šest reportů sestavených z dat s doporučeními, stažení reportu (HTML k tisku do PDF) a export CSV. Na mobilu už stránka nepřetéká do šířky |
 | 0.12 | 3. 11. 2026 | `3354e81` | pohledy Analytika a Listening podle šablony Social Media Dashboard Kit v našem vzhledu: skladba interakcí, srovnání sítí, typy obsahu, dny a nejlepší časy, radar stanic, hashtagy, videa; konverzace z počtů komentářů, sentiment jako „čeká na data“. Výřez nese hashtagy (`tags`) |
