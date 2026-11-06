@@ -20,7 +20,7 @@ Datum běhu: `date +%F`. Den v týdnu: `date +%u` (1 = pondělí).
 | 4 | `publikace-dashboardu`, jen se souhlasem uživatele | aktualizovaný dashboard |
 | 5 | jen v pondělí: `analytik-vykonu`, `rozbor-komentaru`, `rozbor-reklam`, `strateg-obsahu`, `reporter` (pořadí a brány podle skillu `tydenni-beh`, bez kroku nahrání) | `reporty/<datum>-tydenni-prehled.md` |
 
-Krok, kterému chybí klíč (`YOUTUBE_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, Ayrshare), přeskoč a zapiš ho jako omezení.
+Krok, kterému chybí klíč (`YOUTUBE_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, Ayrshare), přeskoč a zapiš ho jako omezení. Záznam o běhu do `data/historie/runs.json` zapiš i tehdy, když se všechny kroky přeskočily.
 
 ## Krok 3: denní snímek
 
@@ -58,5 +58,7 @@ Když není napojený žádný zdroj, zapiš záznam se stavem `error` a poznám
 - Stránku dashboardu (`files/*`) neměníš, jen datové sady.
 
 ## Na konci
+
+Když se ze žádného zdroje nestáhlo nic, začni shrnutí větou „Nic se nestáhlo“ s důvodem a dnem, ke kterému jsou data v dashboardu. Takový běh není úspěšný, i když proběhl bez technické chyby.
 
 Krátce shrň: co se stáhlo, co chybí a proč, co je neúplné nebo staré, zda se aktualizoval dashboard (nebo které sady čekají na schválení), a v pondělí odkaz na přehled.
