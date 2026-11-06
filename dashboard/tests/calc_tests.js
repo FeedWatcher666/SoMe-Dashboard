@@ -592,3 +592,27 @@ test('Kalendář: den bez příspěvků je prázdný, čerstvý příspěvek se 
   eq(empty.posts, 0);
   eq(kvStats([], kvBase, '2026-11-03').days.length, 0);
 });
+
+const rkPost = (account, published, likes, platform = 'Facebook') => prep({radio: 'R', account, platform, mediaType: 'photo', published, title: 'X', likes, comments: 0});
+const rkWeek = (account, published, likes, n = 3) => Array.from({length: n}, () => rkPost(account, published, likes));
+test('Vývoj pořadí: pořadí po týdnech, změna proti 4 týdnům', () => {
+  const day = '2026-11-03', now = addDays(day, -1), ago = addDays(day, -29);
+  const s = rankStats([...rkWeek('A', now, 10), ...rkWeek('B', now, 30), ...rkWeek('A', ago, 30), ...rkWeek('B', ago, 10)], day, 'inter');
+  eq(s.ends.length, 12); eq(s.ends[11], day);
+  eq(s.lines.map((a) => a.account).join(), 'B,A');
+  eq(s.lines[0].ranks[11], 1); eq(s.lines[0].ranks[7], 2);
+  eq(s.up[0].account, 'B'); eq(s.up[0].d, 1); eq(s.down[0].account, 'A'); eq(s.down[0].d, -1);
+});
+test('Vývoj pořadí: málo příspěvků se neřadí, běžný příspěvek je medián', () => {
+  const day = '2026-11-03', now = addDays(day, -1);
+  const s = rankStats([...rkWeek('A', now, 100, 2), ...rkWeek('B', now, 5)], day, 'inter');
+  eq(s.ranked, 1); eq(s.lines[0].account, 'B');
+  const m = rankStats([rkPost('A', now, 1), rkPost('A', now, 2), rkPost('A', now, 90), ...rkWeek('B', now, 5)], day, 'med');
+  eq(m.lines[0].account, 'B'); eq(m.lines[1].vals[11], 2);
+  eq(rankStats([], day, 'inter').lines.length, 0);
+});
+test('Vývoj pořadí: stejný název účtu na dvou sítích jsou dva účty', () => {
+  const day = '2026-11-03', now = addDays(day, -1);
+  const rows = [...rkWeek('A', now, 5), ...[1, 2, 3].map(() => rkPost('A', now, 9, 'Instagram'))];
+  eq(rankStats(rows, day, 'inter').ranked, 2);
+});

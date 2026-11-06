@@ -347,6 +347,16 @@
   .rn-tomat > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
   .rn-tomat > button[aria-pressed="true"], .rn-tomat > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-tomat > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  .rn-rk { position: relative; margin-top: 12px; }
+  .rn-rk svg { display: block; width: 100%; height: auto; }
+  .rn-rk text { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+  .rn-rk .rn-rkname { fill: var(--fg2); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .rn-rk [data-line] path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-rk [data-line] path:first-child { stroke-width: 2; }
+  .rn-rk [data-line] path:nth-child(2) { stroke: transparent; stroke-width: 14; }
+  .rn-rk [data-line] circle { stroke: var(--bg, #0b1220); stroke-width: 2; }
+  .rn-rk.rn-rkon [data-line] { opacity: 0.18; }
+  .rn-rk.rn-rkon [data-line].rn-on { opacity: 1; }
   .rn-kvwrap { position: relative; margin-top: 12px; }
   .rn-kv { display: grid; gap: 3px; font-family: var(--mono); font-size: 10px; }
   .rn-kv > span { display: flex; align-items: center; min-height: 16px; color: var(--muted); white-space: nowrap; }
@@ -635,6 +645,7 @@
       <button type="button" data-set="sub" data-v="types" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
       <button type="button" data-set="sub" data-v="top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
       <button type="button" data-set="sub" data-v="race" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Žebříček účtů</button>
+      <button type="button" data-set="sub" data-v="rank" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7l6 5 6-7 6 4M3 17l6-3 6 3 6-4"/></svg>Vývoj pořadí</button>
       <button type="button" data-set="sub" data-v="map" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="2"/><circle cx="13" cy="7" r="2"/><circle cx="13" cy="16" r="2"/><circle cx="19" cy="11" r="2"/></svg>Mapa příspěvků</button>
       <button type="button" data-set="sub" data-v="freq" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M12 4v16M4 12h16"/></svg>Frekvence × výkon</button>
       <button type="button" data-set="sub" data-v="dist" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M9 4v6M15 14v6"/></svg>Rozdělení výkonu</button>
@@ -734,6 +745,18 @@
       <div class="rn-legend" id="rn-race-legend"></div>
       <div class="rn-rhead" aria-hidden="true"><span>Účet</span><span id="rn-race-axis"></span><span>Hodnota</span><span>Změna</span></div>
       <div class="rn-race" id="rn-race"></div>
+    </section>
+<section data-page="prehled" data-sub="rank" class="rn-card" id="rn-s-rank">
+      <div class="rn-card-head">
+        <div><h2>Vývoj pořadí</h2><p class="rn-sub" id="rn-rk-sub"></p></div>
+        <span class="rn-seg" id="rn-f-rank2"></span>
+      </div>
+      <div class="rn-rk" id="rn-rk"></div>
+      <div class="rn-legend" id="rn-rk-legend"></div>
+      <div class="rn-pmlists">
+        <div><h3>Polepšili si</h3><div id="rn-rk-up"></div></div>
+        <div><h3>Pohoršili si</h3><div id="rn-rk-down"></div></div>
+      </div>
     </section>
 <section data-page="prehled" data-sub="map" class="rn-card" id="rn-s-map">
       <div class="rn-card-head">
@@ -1010,7 +1033,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['rank', 'Vývoj pořadí'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -2644,117 +2667,8 @@
   }
 
   let lastM = null, lastRep = null, shownPage = '';
-  // ---------- TrendWatcher: jediná sada `trendwatcher`, řádky rozlišuje pole t (meta, trend, transfer, source, discovery) ----------
-  const TW_MARKETS = [['WORLD', 'Svět'], ['CZ', 'Česko'], ['SK', 'Slovensko']];
-  const TW_VIEWS = [['trends', 'Trendy'], ['outliers', 'Neobvyklá videa'], ['creators', 'Sledovaní autoři'], ['transfer', 'Přenos mezi trhy'], ['ideas', 'Nápady pro rádia'], ['youtube', 'YouTube: objevování'], ['sources', 'Zdroje a pokrytí']];
-  const TW_WINDOWS = [['3', '3 dny'], ['7', '7 dní'], ['30', '30 dní'], ['90', '90 dní']];
-  const TW_SORT = [['ratio', 'Nad normálem'], ['vph', 'Za hodinu'], ['new', 'Nejnovější']];
-  const TW_CONF = {low: 'nízká', medium: 'střední', high: 'vysoká'};
-  const TW_ORIGIN = {original: 'originál', adaptation: 'adaptace', copy: 'kopie', unknown: 'neurčeno'};
-  const TW_MARKET_NAME = {WORLD: 'svět', CZ: 'Česko', SK: 'Slovensko'};
-  const TW_STAGE = {unverified: 'Neověřeno', seed: 'Zárodek', emerging: 'Vznikající', breakout: 'Průlom', mainstream: 'Mainstream', saturated: 'Nasycený', declining: 'Klesající'};
-  const TW_FLAG = {jeden_autor: 'Táhne to jeden autor', maly_vzorek: 'Malý vzorek', placeny_obsah: 'Hodně placeného obsahu', pokles_pokryti: 'Výpadek zdroje v období', bez_predchoziho_okna: 'Není s čím srovnat', bez_prispevku_v_okne: 'Bez příspěvků v období'};
-  const TW_TRANSFER = {potential_transfer: 'Možný přenos', early_local_adoption: 'První místní příklady', confirmed_local_spread: 'Doložené místní šíření', local_origin: 'Místní vznik'};
-  const TW_SRC = {ACTIVE: 'Aktivní', MANUAL: 'Ručně', PENDING_ACCESS: 'Čeká na přístup', BLOCKED: 'Nedostupné', POLICY_LIMITED: 'Omezeno pravidly', NOT_CONFIGURED: 'Nenastaveno'};
-  const httpUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : null);
-  const twLink = (u, text) => (httpUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text || u)}</a>` : esc(text || ''));
-  // Řádky sady; neohlášená sada nebo chyba znamená prázdno, ne pád
-  function twData() {
-    let res = null;
-    try { res = dash.data('trendwatcher'); } catch (e) { res = null; }
-    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
-    const of = (t) => rows.filter((r) => r.t === t);
-    return {meta: of('meta')[0] || null, trends: of('trend'), cards: of('card'), outliers: of('outlier'), creators: of('creator'), transfers: of('transfer'), sources: of('source'), discovery: of('discovery')};
-  }
-  function twTrends(d, market, days) {
-    return d.trends.filter((r) => r.market === market && (days == null || r.days === days)).sort((a, b) => (b.status === 'scored') - (a.status === 'scored') || (b.emergence || 0) - (a.emergence || 0));
-  }
-  const twNum = (label, v) => `<div><b>${v == null ? '—' : v}</b>${label}</div>`;
-  const twDate = (iso) => dShort(String(iso || '').slice(0, 10));
-  // Sloupce nových příspěvků po dnech; začínají prvním doloženým příspěvkem
-  function twSpark(series) {
-    if (!series || !series.length) return '';
-    const max = Math.max(1, ...series.map((x) => x[1])), w = 6;
-    const bars = series.map(([day, n], i) => (n ? `<rect x="${i * w + 1}" y="${36 - Math.max(2, (n / max) * 34)}" width="${w - 2}" height="${Math.max(2, (n / max) * 34)}" rx="1"><title>${twDate(day)}: ${n}</title></rect>` : '')).join('');
-    return `<svg class="rn-tw-spark" style="max-width:${series.length * 12}px" viewBox="0 0 ${series.length * w} 36" preserveAspectRatio="none" role="img" aria-label="Nové příspěvky za den, nejvíc ${max}">${bars}</svg><div class="rn-tw-cap">Nové příspěvky za den, od ${twDate(series[0][0])}, nejvíc ${max}</div>`;
-  }
-  function twOrigins(o) {
-    const parts = Object.keys(TW_ORIGIN).filter((k) => k !== 'unknown' && o && o[k]).map((k) => `${TW_ORIGIN[k]} ${o[k]}`);
-    return parts.length ? `<p>Původ příkladů: ${parts.join(', ')}.</p>` : '';
-  }
-  const twRow = (label, v) => `<dt>${label}</dt><dd>${v ? esc(v) : 'Nevyplněno'}</dd>`;
-  function twDetail(c) {
-    if (!c) return '';
-    return `<details class="rn-tw-more"><summary>Kreativní rozbor</summary><dl>${twRow('Hook', c.hook)}${twRow('Struktura', c.structure)}${twRow('Obraz', c.visual_pattern)}${twRow('Zvuk', c.audio_pattern)}${twRow('Zapojení publika', c.interaction_mechanic)}
-      ${twRow('Výchozí trh', TW_MARKET_NAME[c.origin_market])}${twRow('Nejdřív ve vzorku', TW_MARKET_NAME[c.first_seen_market])}${twRow('Naposledy ověřeno', c.last_verified_at ? twDate(c.last_verified_at) : '')}${twRow('Pokrytí', c.coverage_notes)}</dl></details>`;
-  }
-  function twCard(t, c) {
-    const acc = t.acceleration == null ? null : (t.acceleration > 0 ? '+' : t.acceleration < 0 ? '−' : '') + pf1.format(Math.abs(t.acceleration) * 100) + ' %';
-    const conf = t.confidence_label ? `důvěra ${TW_CONF[t.confidence_label]}` : 'důvěra';
-    return `<article class="rn-tw-card"><h2>${esc(t.name)}<span class="rn-tagc">${esc(TW_STAGE[t.stage] || t.stage)}</span></h2>
-      <div class="rn-tw-nums">${twNum('skóre vzniku', t.emergence == null ? null : pf1.format(t.emergence))}${twNum(conf, t.confidence == null ? null : pf1.format(t.confidence))}${twNum('příspěvků', t.volume)}${twNum('autorů', t.creators)}${twNum('zrychlení', acc)}</div>
-      ${twSpark(t.series)}
-      <p>První pozorování ve vzorku: ${twDate(t.first_observed)}${t.countries && t.countries.length ? ' · ' + esc(t.countries.join(', ')) : ''}. Vizuální rozbor není k dispozici, zvuk jen z metadat.</p>
-      ${twOrigins(t.origins)}
-      ${t.status !== 'scored' ? '<p>Málo dat na skóre.</p>' : ''}
-      ${t.flags.length ? `<p class="rn-tw-flag">${t.flags.map((f) => esc(TW_FLAG[f] || f)).join(' · ')}</p>` : ''}
-      ${t.examples.length ? `<ul>${t.examples.map((x) => `<li>${esc(x.platform)}: ${twLink(x.url, x.title || x.url)}</li>`).join('')}</ul>` : ''}${twDetail(c)}</article>`;
-  }
-  const twEmpty = (t) => `<div class="rn-tw-card"><p>${t}</p></div>`;
-  function twOutliers(d, market, days, sort) {
-    const key = {ratio: (x) => x.ratio, vph: (x) => x.viewsPerHour || 0, new: (x) => -x.ageDays}[sort] || ((x) => x.ratio);
-    return d.outliers.filter((x) => x.market === market && x.ageDays <= days).sort((a, b) => key(b) - key(a));
-  }
-  function twPeer(t) {
-    if (t.peerLagDays == null) return '';
-    const peer = TW_MARKET_NAME[t.market === 'CZ' ? 'SK' : 'CZ'];
-    return t.peerLagDays === 0 ? ` ${peer} ve stejnou dobu.` : ` ${peer} o ${pf1.format(Math.abs(t.peerLagDays))} dne ${t.peerLagDays > 0 ? 'dříve' : 'později'}.`;
-  }
-  const twSize = (n) => (n == null ? 'velikost neznámá' : n < 10000 ? 'malý účet' : n < 100000 ? 'střední účet' : n < 1000000 ? 'velký účet' : 'obří účet');
-  function renderTW(p) {
-    const d = twData(), market = TW_MARKETS.some(([k]) => k === p.twm) ? p.twm : 'WORLD', view = TW_VIEWS.some(([k]) => k === p.twv) ? p.twv : 'trends';
-    const win = TW_WINDOWS.some(([k]) => k === p.twd) ? p.twd : '7', days = Number(win), sort = TW_SORT.some(([k]) => k === p.twos) ? p.twos : 'ratio';
-    const cov = d.meta && d.meta.coverage.find((c) => c.market === market), cards = Object.fromEntries(d.cards.map((c) => [c.key, c]));
-    const useWin = view === 'trends' || view === 'outliers';
-    $('rn-tw-demo').hidden = !(d.meta && d.meta.demo);
-    $('rn-tw-markets').innerHTML = segHtml('twm', TW_MARKETS, market);
-    $('rn-tw-views').innerHTML = segHtml('twv', TW_VIEWS, view);
-    $('rn-tw-wins').hidden = !useWin;
-    $('rn-tw-wins').innerHTML = useWin ? segHtml('twd', TW_WINDOWS, win) : '';
-    $('rn-tw-sort').hidden = view !== 'outliers';
-    $('rn-tw-sort').innerHTML = view === 'outliers' ? segHtml('twos', TW_SORT, sort) : '';
-    $('rn-tw-sub').textContent = !d.meta ? 'Vznikající kreativní trendy, odděleně pro svět, Česko a Slovensko.'
-      : `Stav k ${twDate(d.meta.at)} Vzorek: ${cov ? nf.format(cov.posts) : 0} příspěvků${cov && market === 'WORLD' ? `, země ${cov.countries.join(', ')}` : ''}. Není to úplný obraz trhu.`;
-    let h = '';
-    if (view === 'trends') {
-      const list = twTrends(d, market, days);
-      h = list.length ? list.map((t) => twCard(t, cards[t.key])).join('') : twEmpty(!d.meta ? 'Zatím tu nejsou žádná data. Přibudou po ručním importu odkazů (trendwatcher/examples/import_template.csv).' : 'V tomto období nejsou v trhu ve vzorku žádné trendy. Neznamená to, že tam žádné nejsou.');
-    } else if (view === 'outliers') {
-      const list = twOutliers(d, market, days, sort);
-      h = twEmpty('Videa aspoň dvakrát nad normálem autora. Srovnání je se stejně starými videi téhož autora, aspoň pěti. Video bez této historie se tu neobjeví.')
-        + (list.length ? list.map((x) => `<article class="rn-tw-card"><h2>${twLink(x.url, x.title || x.url)}<span class="rn-tw-big">${pf1.format(x.ratio)}× normál</span></h2><p>${esc(x.creator)} · ${esc(x.platform)} · stáří ${pf1.format(x.ageDays)} dne · ${fmtN(x.views)} zhlédnutí${x.viewsPerHour != null ? ` · ${fmtN(x.viewsPerHour)} za hodinu` : ''} · srovnání s ${x.baseline} videi</p><p>${x.trend ? `Trend: ${esc(x.trend)}. ` : ''}Původ: ${esc(TW_ORIGIN[x.origin] || x.origin)}.</p></article>`).join('') : twEmpty('V tomto období tu není žádné video s dost dlouhou historií autora.'));
-    } else if (view === 'creators') {
-      const list = d.creators.filter((c) => c.market === market);
-      h = twEmpty(`Sledováno ${nf.format(list.length)} autorů. Pilot počítá se 100 až 300 účty na trh. Historie začíná dnem zařazení, dřívější data tu nejsou.`)
-        + (list.length ? list.map((c) => `<article class="rn-tw-card"><h2>${c.url ? twLink(c.url, c.name) : esc(c.name)}<span class="rn-tagc">${esc(c.platform)}</span></h2><p>${[c.topic, c.language, twSize(c.followers)].filter(Boolean).map(esc).join(' · ')}. Sledováno od ${twDate(c.since)}</p><p>Příspěvků ve vzorku: ${nf.format(c.posts)}${c.bestRatio != null ? `. Nejlepší video: ${pf1.format(c.bestRatio)}× normál` : ''}${c.lastPost ? `. Poslední: ${twDate(c.lastPost)}` : '.'}</p>${c.note ? `<p>${esc(c.note)}</p>` : ''}</article>`).join('') : twEmpty('Watchlist tohoto trhu je prázdný. Přidává se přes trendwatcher/examples/watchlist_template.csv.'));
-    } else if (view === 'transfer') {
-      const list = d.transfers.filter((t) => t.market === market);
-      h = market === 'WORLD' ? twEmpty('Přenos se ukazuje u Česka a Slovenska. Vyber jeden z těchto trhů.') : list.length ? list.map((t) => `<article class="rn-tw-card"><h2>${esc(t.name)}<span class="rn-tagc">${esc(TW_TRANSFER[t.status] || t.status)}</span></h2><p>${esc(t.note)}${t.lagDays != null ? ` Rozestup prvních pozorování proti světu: ${pf1.format(t.lagDays)} dne, jde o zachycení ve vzorku, ne o skutečný vznik.` : ''}${twPeer(t)}</p></article>`).join('') : twEmpty('Zatím není co porovnat.');
-    } else if (view === 'ideas') {
-      const here = new Set(twTrends(d, market).map((t) => t.key)), list = d.cards.filter((c) => c.radio_concept && here.has(c.key));
-      h = list.length ? list.map((c) => `<article class="rn-tw-card"><h2>${esc(c.name)}<span class="rn-tagc">Náročnost: ${esc(TW_CONF[c.radio_complexity] || 'neuvedena')}</span></h2><p>${esc(c.radio_concept)}</p>${c.radio_why ? `<p>Proč: ${esc(c.radio_why)}</p>` : ''}<p class="rn-tw-flag">Před použitím ověřit práva k hudbě, záběrům i nápadu. Trend se má adaptovat, ne opsat.</p></article>`).join('') : twEmpty('K trendům tohoto trhu zatím redakce nepřidala žádný nápad (trendwatcher/examples/trend_card_template.csv).');
-    } else if (view === 'youtube') {
-      const list = d.discovery.filter((x) => x.market === market).slice(0, 50);
-      h = `<div class="rn-tw-card"><p>Oficiální žebříček YouTube podle země. Čísla jsou od YouTube a nevstupují do skóre, data se po 30 dnech mažou. Shorts z žebříčku nerozlišíme.</p></div>`
-        + (list.length ? list.map((x) => `<article class="rn-tw-card"><p>${esc(x.country)} · ${esc(x.channel)}${x.views != null ? ` · ${fmtN(x.views)} zhlédnutí` : ''}</p><ul><li>${twLink(x.url, x.title || x.url)}</li></ul></article>`).join('') : twEmpty('Bez klíče YouTube tu nic není.'));
-    } else {
-      h = d.sources.length ? d.sources.map((s) => `<article class="rn-tw-card"><h2>${esc(s.label)}<span class="rn-tagc">${esc(TW_SRC[s.status] || s.status)}</span></h2><p>${esc(s.note)}</p><p>Způsob: ${esc(s.method)}. ${s.scoring ? 'Vstupuje do skóre.' : 'Do skóre nevstupuje.'} Poslední úspěšný běh: ${s.lastOk ? twDate(s.lastOk) : 'žádný.'} Příspěvků: svět ${s.records.WORLD}, Česko ${s.records.CZ}, Slovensko ${s.records.SK}.${s.lastRun && s.lastRun !== 'ok' ? ` Poslední běh skončil chybou: ${esc(s.lastNote || '')}` : ''}</p></article>`).join('')
-        : twEmpty('Stav zdrojů se objeví po prvním exportu dat.');
-    }
-    $('rn-tw-body').innerHTML = h;
-  }
-
-  // Horní menu přepíná nástroje.
+  // TrendWatcher je v rn-tw.js: každý soubor dashboardu běží ve vlastním rozsahu, proto sdílené pomůcky jdou přes globalThis.RN
+  globalThis.RN = {$, dShort, esc, fmtN, nf, pf1, rel, segHtml, render: () => render()};
   let shownTool = null;
   function renderTool(tool) {
     const t = tool === 'tw' ? 'tw' : 'rn';
@@ -3597,6 +3511,66 @@
     kvDraw();
   });
 
+  // Vývoj pořadí: účty podle týdnů (po 7 dnech zpět ode dne dat). Účet s méně než RK_MIN příspěvky v týdnu se neřadí, protože
+  // jeden příspěvek by ho vynesl nebo srazil. Graf ukazuje RK_TOP účtů posledního týdne; týden mimo první desítku čáru přeruší.
+  const RK_WEEKS = 12, RK_TOP = 10, RK_MIN = 3, RK_BACK = 4, RK_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek']];
+  function rankStats(rows, dataDay, metric) {
+    const ends = Array.from({length: RK_WEEKS}, (_, i) => addDays(dataDay, -7 * (RK_WEEKS - 1 - i)));
+    const acc = new Map(), start = addDays(ends[0], -6);
+    rows.forEach((r) => {
+      if (r.date < start || r.date > dataDay) return;
+      const k = `${r.radio}|${r.platform}|${r.account}`, w = RK_WEEKS - 1 - Math.floor(dayDiff(dataDay, r.date) / 7);
+      if (!acc.has(k)) acc.set(k, {key: k, radio: r.radio, platform: r.platform, account: r.account, weeks: ends.map(() => [])});
+      acc.get(k).weeks[w].push(r.inter || 0);
+    });
+    const all = [...acc.values()];
+    all.forEach((a) => { a.vals = a.weeks.map((w) => (w.length < RK_MIN ? null : metric === 'med' ? median(w) : sum(w))); a.ranks = ends.map(() => null); });
+    ends.forEach((_, w) => all.filter((a) => a.vals[w] != null).sort((x, y) => y.vals[w] - x.vals[w] || x.key.localeCompare(y.key)).forEach((a, i) => { a.ranks[w] = i + 1; }));
+    const last = RK_WEEKS - 1, ago = last - RK_BACK, moved = all.filter((a) => a.ranks[last] != null && a.ranks[ago] != null).map((a) => Object.assign({d: a.ranks[ago] - a.ranks[last]}, a));
+    return {ends, ranked: all.filter((a) => a.ranks[last] != null).length, lines: all.filter((a) => a.ranks[last] != null && a.ranks[last] <= RK_TOP).sort((x, y) => x.ranks[last] - y.ranks[last]),
+      up: moved.filter((a) => a.d > 0).sort((x, y) => y.d - x.d).slice(0, 3), down: moved.filter((a) => a.d < 0).sort((x, y) => x.d - y.d).slice(0, 3)};
+  }
+  function renderRank(m, met0) {
+    if (typeof window === 'undefined') return;
+    const box = $('rn-rk'), met = RK_MET.some(([k]) => k === met0) ? met0 : 'inter', S = rankStats(m.scoped, m.dataDay, met);
+    const name = RK_MET.find(([k]) => k === met)[1].toLowerCase(), short = {Facebook: 'FB', Instagram: 'IG', YouTube: 'YT'};
+    $('rn-f-rank2').innerHTML = segHtml('rkm', RK_MET, met);
+    $('rn-rk-sub').textContent = `Pořadí účtů po týdnech podle ukazatele ${name} za posledních ${RK_WEEKS} týdnů, bez ohledu na zvolené období. Řadí se účet s aspoň ${RK_MIN} příspěvky v týdnu; teď ${nf.format(S.ranked)} účtů. Přerušená čára znamená týden mimo ${RK_TOP} nejlepších nebo s málo příspěvky.`;
+    if (S.lines.length < 2) { box.innerHTML = '<p class="rn-empty">Pro pořadí je ve výběru málo účtů. Vyberte širší skupinu.</p>'; ['rn-rk-legend', 'rn-rk-up', 'rn-rk-down'].forEach((id) => { $(id).innerHTML = ''; }); return; }
+    const W = Math.max(320, box.clientWidth || 720), small = W < 520, L = 26, R = small ? 112 : 190, T = 22, row = small ? 26 : 30, rows = Math.min(RK_TOP, S.ranked), H = T + rows * row;
+    const x = (i) => L + (W - L - R) * i / (RK_WEEKS - 1), y = (r) => T + (r - 0.5) * row, seen = (r) => r != null && r <= rows;
+    const path = (a) => { let d = '', on = false; a.ranks.forEach((r, i) => { if (!seen(r)) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r).toFixed(1)}`; on = true; }); return d; };
+    const axis = S.ends.map((e, i) => (i % (small ? 3 : 2) === (RK_WEEKS - 1) % (small ? 3 : 2) ? `<text x="${x(i).toFixed(1)}" y="12" text-anchor="middle">${dShort(e)}</text>` : '')).join('');
+    const nums = Array.from({length: rows}, (_, i) => `<text x="${L - 8}" y="${(y(i + 1) + 4).toFixed(1)}" text-anchor="end">${i + 1}</text>`).join('');
+    const cut = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+    const lines = S.lines.slice().reverse().map((a, ix) => {
+      const c = stCol(m, a.radio), pts = a.ranks.map((r, i) => (!seen(r) ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(r).toFixed(1)}" r="${i === RK_WEEKS - 1 ? 4.5 : 2.5}" fill="${c}" data-pt="${esc(`${a.account}, ${a.platform}, týden do ${dShort(S.ends[i])}: ${r}. místo, ${met === 'med' ? 'běžný příspěvek' : 'interakce'} ${fmtN(a.vals[i])}`)}"></circle>`)).join('');
+      return `<g data-line="${S.lines.length - 1 - ix}"><path d="${path(a)}" stroke="${c}"></path><path d="${path(a)}"></path>${pts}<text class="rn-rkname" data-acc="${esc(a.key)}" x="${(W - R + 10).toFixed(1)}" y="${(y(a.ranks[RK_WEEKS - 1]) + 4).toFixed(1)}"><title>${esc(`${a.account} · ${a.platform}`)}</title>${esc(cut(a.account, small ? 13 : 22))} ${short[a.platform] || ''}</text></g>`;
+    }).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj pořadí účtů po týdnech">${axis}${nums}${lines}</svg><div class="rn-tip" id="rn-rk-tip" hidden></div>`;
+    const sts = [...new Set(S.lines.map((a) => a.radio))];
+    $('rn-rk-legend').innerHTML = sts.map((st) => `<span><i class="rn-dot" style="background:${stCol(m, st)}"></i>${esc(st)}</span>`).join('');
+    const mv = (a) => `<button type="button" class="rn-pmrow" data-acc="${esc(a.key)}"><span><b>${esc(a.account)}</b><small>${esc(a.platform)} · z ${a.ranks[RK_WEEKS - 1 - RK_BACK]}. na ${a.ranks[RK_WEEKS - 1]}. místo</small></span><em>${a.d > 0 ? '+' : ''}${a.d}</em></button>`;
+    const none = '<p class="rn-empty">Nikdo za posledních 4 týdny.</p>';
+    $('rn-rk-up').innerHTML = S.up.map(mv).join('') || none; $('rn-rk-down').innerHTML = S.down.map(mv).join('') || none;
+    const tip = $('rn-rk-tip'), off = () => { tip.hidden = true; box.classList.remove('rn-rkon'); box.querySelectorAll('.rn-on').forEach((g) => g.classList.remove('rn-on')); };
+    box.onpointerleave = off;
+    box.onpointermove = (e) => {
+      const g = e.target.closest('[data-line]'), pt = e.target.closest('[data-pt]');
+      off();
+      if (!g) return;
+      box.classList.add('rn-rkon'); g.classList.add('rn-on');
+      if (!pt) return;
+      const b = box.getBoundingClientRect();
+      tip.textContent = pt.dataset.pt; tip.hidden = false;
+      tip.style.left = `${Math.max(4, Math.min(e.clientX - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - b.top - tip.offsetHeight - 10)}px`;
+    };
+    if (!Mo.changed) return;
+    const els = moAll('.rn-rk [data-line]');
+    moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(40), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+
   // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
   const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
   function renderRace(m, key) {
@@ -3647,7 +3621,7 @@
     motionAfter();
   }
   function renderView() {
-    if (renderTool(params().tool) === 'tw') { renderTW(params()); return; }
+    if (renderTool(params().tool) === 'tw') { if (globalThis.RNTW) globalThis.RNTW.renderTW(params()); return; }
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();
@@ -3716,6 +3690,7 @@
     renderTypes(m);
     renderHeat(m);
     renderRace(m, p.rmet);
+    if (sub === 'rank') renderRank(m, p.rkm);
     if (sub === 'map') renderMap(m, p.pmap);
     if (sub === 'freq') renderFreq(m);
     if (sub === 'dist') renderDist(m, p.dsort);
@@ -3803,3 +3778,4 @@
   }
   dash.onData(render);
 </script>
+<script src="rn-tw.js"></script>

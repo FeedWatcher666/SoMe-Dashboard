@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.36 z 6. 11. 2026
+- **Aktuální verze:** 0.37 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -35,6 +35,7 @@ SoMe Dashboard/
 ├─ dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
+│  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
@@ -75,7 +76,8 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 |---|---|---|
 | `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~26 kB |
 | `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~41 kB |
-| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~195 kB |
+| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~238 kB |
+| `files/rn-tw.js` | TrendWatcher, běží po `rn.js` | ~13 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
@@ -138,6 +140,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
 | Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
+| Vývoj pořadí | 10 nejlepších účtů posledního týdne a jejich pořadí za 12 týdnů (po 7 dnech zpět ode dne dat) podle interakcí nebo běžného příspěvku; bere celou historii ve výběru stanice, sítě a účtu; řadí se účet s aspoň 3 příspěvky v týdnu, týden mimo první desítku nebo s málo příspěvky čáru přeruší; seznam největších posunů za 4 týdny, klik vybere účet |
 | Mapa příspěvků | každý hodnocený příspěvek (starší než 2 dny) jako tečka podle výkonu proti obvyklému příspěvku účtu, po stanicích nebo sítích (parametr `pmap`); rozložení počítá `d3-force`, kreslí se do canvasu, nad 4 000 příspěvků jen nejvýraznější; popisek po najetí, klik otevře detail; pod grafem 5 příspěvků nejvíc nad a pod obvyklým bez opakovaných textů |
 | Frekvence × výkon | účty s aspoň 3 příspěvky jako body podle počtu příspěvků a běžného příspěvku (logaritmická osa), každá síť ve vlastním grafu; od 4 účtů v síti dělí mediány účty na Zkusit přidat, Držet, Prověřit a Ubrat a zlepšit; popisek po najetí, klik vybere účet; pod grafy až 6 účtů ke zvážení z obou krajních skupin |
 | Rozdělení výkonu | účty s aspoň 5 hodnocenými příspěvky: prostřední polovina příspěvků, 80 % příspěvků a medián proti obvyklému výkonu účtu (logaritmická osa), běžný rozsah a podíl tří nejsilnějších příspěvků na interakcích; řazení Nejvíc kolísá, Nejstabilnější, Nejvíc táhnou hity (poslední jen účty s aspoň 10 příspěvky); klik přepne na účet |
@@ -271,9 +274,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
-3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-tw.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js` a `rn-tw.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-tw.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -309,6 +312,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.37 | 6. 11. 2026 | `HASH037` | Vývoj pořadí v Přehledu: pořadí účtů za 12 týdnů a největší posuny; TrendWatcher v samostatném souboru `rn-tw.js` |
 | 0.36 | 6. 11. 2026 | `72fea64` | Kalendář výkonu v Přehledu: den po dni výkon, interakce a příspěvky s proklikem na příspěvky dne |
 | 0.35 | 6. 11. 2026 | `ba2710c` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
 | 0.34 | 6. 11. 2026 | `9c40e27` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
