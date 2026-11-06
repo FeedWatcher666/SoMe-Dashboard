@@ -396,6 +396,37 @@ test('export: CSV se středníkem a desetinnou čárkou, uvozovky jen když je t
 });
 
 // 12. Celá stránka nad ukázkovými daty
+test('vnořené hodnoty: runtime je dává jako JSON text, stránka přijme obě podoby', () => {
+  eq(jsonCell('[1,2]').length, 2); eq(jsonCell('{"a":1}').a, 1); eq(jsonCell('[nesmysl'), '[nesmysl'); eq(jsonCell('text'), 'text'); eq(jsonCell(null), null);
+  eq(jsonList('["a"]')[0], 'a'); eq(jsonList(['a'])[0], 'a'); eq(jsonList('[nesmysl').length, 0); eq(jsonList(null).length, 0); eq(jsonList('{"a":1}').length, 0);
+  const post = {radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published: '2026-11-01', likes: 1};
+  eq(prep({...post, title: '#z_titulku', tags: '["Rock","Pop"]'}).tags.join(), 'rock,pop');
+  eq(prep({...post, title: '#z_titulku', tags: null}).tags.join(), 'z_titulku');
+  eq(prep({...post, quotes: '[{"t":"zle"}]'}).quotes[0].t, 'zle');
+});
+test('TrendWatcher: vnořené hodnoty jako JSON text nezastaví stránku', () => {
+  const use = (set) => { DATA.trendwatcher = set; delete CACHE.trendwatcher; };
+  const cov = [{market: 'WORLD', posts: 5, gap: false, countries: ['US', 'GB']}];
+  const trend = {t: 'trend', market: 'WORLD', days: 7, name: 'Vlna', status: 'scored', stage: 'seed', emergence: 60, confidence: 50, volume: 3, creators: 3, first_observed: '2026-11-01', flags: ['low_sample'], countries: ['US'], series: [['2026-11-01', 2]], origins: {first_country: 'US'}, examples: [{platform: 'YouTube', url: 'https://a.cz/x', title: 'x'}], analysis: null};
+  const text = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v && typeof v === 'object' ? JSON.stringify(v) : v]));
+  const rows = [{t: 'meta', at: '2026-11-04T10:30:03+00:00', demo: true, coverage: cov, windows: [7]}, trend, {t: 'source', label: 'Zdroj', status: 'ACTIVE', records: {'2026-11-01': 3}}];
+  try {
+    [rows, rows.map(text)].forEach((set) => {
+      use(set);
+      const d = twData();
+      eq(d.meta.coverage[0].countries.length, 2); eq(d.meta.windows[0], 7);
+      eq(d.trends[0].flags[0], 'low_sample'); eq(d.trends[0].series[0][1], 2); eq(d.trends[0].examples.length, 1); eq(d.trends[0].origins.first_country, 'US'); eq(d.trends[0].analysis, null);
+      eq(d.sources[0].records['2026-11-01'], 3);
+      ['trends', 'sources'].forEach((v) => { dash.setParams({tool: 'tw', twv: v, twm: 'WORLD'}); render(); });
+    });
+    use([{t: 'meta', at: '2026-11-04', coverage: null, windows: null}]);
+    eq(twData().meta.coverage.length, 0);
+    dash.setParams({tool: 'tw', twv: 'trends', twm: 'WORLD'}); render();
+  } finally {
+    delete DATA.trendwatcher; delete CACHE.trendwatcher;
+    dash.setParams({tool: 'rn', twv: 'trends', twm: 'WORLD'});
+  }
+});
 test('horní menu: neznámý nástroj vede na Rádia na sítích, TrendWatcher se vybere', () => {
   eq(renderTool('tw'), 'tw'); eq(renderTool('nesmysl'), 'rn'); eq(renderTool(undefined), 'rn');
   dash.setParams({tool: 'tw'}); render(); dash.setParams({tool: 'rn'}); render();

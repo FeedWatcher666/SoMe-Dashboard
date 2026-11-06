@@ -1,6 +1,6 @@
 // TrendWatcher: samostatný soubor, aby se rn.js vešel do limitu 256 kB na soubor. Běží po rn.js, pomůcky má z globalThis.RN.
 (function () {
-  const {$, dShort, esc, fmtN, nf, pf1, rel, segHtml} = globalThis.RN;
+  const {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml} = globalThis.RN;
   // ---------- TrendWatcher: jediná sada `trendwatcher`, řádky rozlišuje pole t (meta, trend, transfer, source, discovery) ----------
   const TW_MARKETS = [['WORLD', 'Svět'], ['CZ', 'Česko'], ['SK', 'Slovensko']];
   const TW_VIEWS = [['trends', 'Trendy'], ['outliers', 'Neobvyklá videa'], ['creators', 'Sledovaní autoři'], ['transfer', 'Přenos mezi trhy'], ['ideas', 'Nápady pro rádia'], ['youtube', 'YouTube: objevování'], ['sources', 'Zdroje a pokrytí']];
@@ -15,11 +15,18 @@
   const TW_SRC = {ACTIVE: 'Aktivní', MANUAL: 'Ručně', PENDING_ACCESS: 'Čeká na přístup', BLOCKED: 'Nedostupné', POLICY_LIMITED: 'Omezeno pravidly', NOT_CONFIGURED: 'Nenastaveno'};
   const httpUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : null);
   const twLink = (u, text) => (httpUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text || u)}</a>` : esc(text || ''));
+  const twObject = (v) => { const x = jsonCell(v); return x && typeof x === 'object' && !Array.isArray(x) ? x : null; };
+  function twCells(r) {
+    if (r.t === 'meta') return {...r, coverage: jsonList(r.coverage), windows: jsonList(r.windows)};
+    if (r.t === 'trend') return {...r, flags: jsonList(r.flags), countries: jsonList(r.countries), series: jsonList(r.series), examples: jsonList(r.examples), origins: twObject(r.origins), analysis: twObject(r.analysis)};
+    if (r.t === 'source') return {...r, records: twObject(r.records)};
+    return r;
+  }
   // Řádky sady; neohlášená sada nebo chyba znamená prázdno, ne pád
   function twData() {
     let res = null;
     try { res = dash.data('trendwatcher'); } catch (e) { res = null; }
-    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
+    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? res.data.map(twCells) : [];
     const of = (t) => rows.filter((r) => r.t === t);
     return {meta: of('meta')[0] || null, trends: of('trend'), cards: of('card'), outliers: of('outlier'), creators: of('creator'), transfers: of('transfer'), sources: of('source'), discovery: of('discovery')};
   }

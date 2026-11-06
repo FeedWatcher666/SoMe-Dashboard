@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.37 z 6. 11. 2026
+- **Aktuální verze:** 0.37.1 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -37,7 +37,7 @@ SoMe Dashboard/
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
 │  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
-│  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
+│  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
 │  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
@@ -86,6 +86,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
 
 - **Čtené datové sady:** `tagy` (ruční snímek otagovaného vzorku, zdroj `data/tagy/`, denní běh ho nemění), `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
 - **Výpočty jsou čisté funkce ve stránce**, bez `dash.calc`:
+  - runtime předává vnořená pole a objekty ze souboru jako JSON text; `jsonCell()` a `jsonList()` přijmou obě podoby a TrendWatcher je používá přes `globalThis.RN`,
   - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení) i s jednotlivými složkami, dnem v týdnu, hodinou publikace, dobou sledování a hashtagy (`tags`, jinak z titulku); `prepared()` výsledek drží v mezipaměti podle pole dat;
   - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
   - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
@@ -312,6 +313,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.37.1 | 6. 11. 2026 | | Oprava zastavené stránky: TrendWatcher, hashtagy a citace přijímají vnořené hodnoty i jako JSON text; lokální náhled dává data ve tvaru runtime a čte i `trendwatcher` |
 | 0.37 | 6. 11. 2026 | `1dcaef8` | Vývoj pořadí v Přehledu: pořadí účtů za 12 týdnů a největší posuny; TrendWatcher v samostatném souboru `rn-tw.js` |
 | 0.36 | 6. 11. 2026 | `72fea64` | Kalendář výkonu v Přehledu: den po dni výkon, interakce a příspěvky s proklikem na příspěvky dne |
 | 0.35 | 6. 11. 2026 | `ba2710c` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
