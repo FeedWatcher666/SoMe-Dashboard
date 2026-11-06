@@ -543,3 +543,32 @@ test('Témata: kombinace až od 30 příspěvků', () => {
   const p = tagStats(rows).pairs;
   eq(p.length, 1); eq(p[0].n, 30); eq(p[0].hits, 20);
 });
+
+const sameBase = new Map(['A', 'B'].flatMap((a) => [[a + '|Facebook', 10], [a + '|Instagram', 10]]));
+const samePost = (o) => prep(Object.assign({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published: '2026-10-10', title: 'Dnes je krásný den a hrajeme vaše oblíbené písničky', likes: 10, comments: 0}, o));
+test('Stejný obsah: klíč ignoruje háčky, velikost, emoji a hashtagy', () => {
+  eq(sameKey('Příliš ŽLUŤOUČKÝ 😀 kůň #radio https://x.cz/a'), 'prilis zlutoucky kun');
+  eq(sameKey('Ahoj\nsvete'), 'ahoj svete'); eq(sameKey(null), '');
+});
+test('Stejný obsah: vede síť s aspoň dvojnásobným výkonem proti svému obvyklému', () => {
+  const s = sameStats([samePost({likes: 10}), samePost({platform: 'Instagram', likes: 40})], sameBase, '2026-11-03');
+  eq(s.n, 1); eq(s.all.ig, 1); eq(s.all.fb, 0); eq(s.ig.length, 1);
+  const e = sameStats([samePost({likes: 10}), samePost({platform: 'Instagram', likes: 15})], sameBase, '2026-11-03');
+  eq(e.all.even, 1);
+  const small = sameStats([samePost({likes: 1}), samePost({platform: 'Instagram', likes: 10})], sameBase, '2026-11-03');
+  eq(small.all.ig, 0); eq(small.all.even, 1);  // 10× obvyklého, ale jen 10 interakcí
+  const z = sameStats([samePost({likes: 0}), samePost({platform: 'Instagram', likes: 0})], sameBase, '2026-11-03');
+  eq(z.all.even, 1);
+});
+test('Stejný obsah: víc účtů jedné sítě nerozhoduje, bere se medián', () => {
+  const s = sameStats([samePost({likes: 200}), samePost({account: 'B', likes: 10}), samePost({account: 'B', likes: 10, published: '2026-10-11'}), samePost({platform: 'Instagram', likes: 30})], sameBase, '2026-11-03');
+  eq(s.n, 1); eq(s.all.ig, 1);
+});
+test('Stejný obsah: jiná stanice, velký odstup, krátký text a čerstvý příspěvek se nepárují', () => {
+  const ig = {platform: 'Instagram'};
+  eq(sameStats([samePost({}), samePost({...ig, radio: 'S'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({}), samePost({...ig, published: '2026-10-18'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({}), samePost({...ig, published: '2026-10-17'})], sameBase, '2026-11-03').n, 1);
+  eq(sameStats([samePost({title: 'Krátký text'}), samePost({...ig, title: 'Krátký text'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({published: '2026-11-03'}), samePost({...ig, published: '2026-11-03'})], sameBase, '2026-11-03').n, 0);
+});

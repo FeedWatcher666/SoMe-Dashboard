@@ -347,6 +347,15 @@
   .rn-tomat > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
   .rn-tomat > button[aria-pressed="true"], .rn-tomat > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-tomat > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  .rn-samebars { display: grid; gap: 14px; margin: 12px 0 10px; }
+  .rn-samebars h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-samerow { display: grid; grid-template-columns: 132px minmax(0, 1fr) 170px; align-items: center; gap: 10px; min-height: 26px; font-size: 12px; color: var(--fg2); }
+  .rn-samerow[data-sure] > span:first-child { color: var(--fg); font-weight: 600; }
+  .rn-samebar { display: flex; gap: 2px; height: 12px; }
+  .rn-samebar i { display: block; min-width: 2px; border-radius: 3px; }
+  .rn-samerow small { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; }
+  .rn-hitkey i[data-c] { width: 14px; height: 10px; }
+  @media (max-width: 600px) { .rn-samerow { grid-template-columns: minmax(0, 1fr) auto; } .rn-samerow { row-gap: 4px; margin-bottom: 8px; } .rn-samebar { grid-column: 1 / -1; grid-row: 2; } }
   @media (max-width: 900px) { .rn-toneforest { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) { .rn-tonesum { grid-template-columns: minmax(0, 1fr); } .rn-torow { grid-template-columns: 104px minmax(0, 1fr) 42px; } .rn-torow small { display: none; } }
   @media (max-width: 600px) { .rn-hit { grid-template-columns: 58px repeat(7, minmax(0, 1fr)) 30px; gap: 2px; font-size: 10px; } }
@@ -625,6 +634,7 @@
       <button type="button" data-set="sub" data-v="struct" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM13 4v16M13 11h7M4 14h9"/></svg>Struktura skupiny</button>
       <button type="button" data-set="sub" data-v="hit" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
       <button type="button" data-set="sub" data-v="tone" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
+      <button type="button" data-set="sub" data-v="same" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6"/></svg>Stejný obsah</button>
       <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
       <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
       <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
@@ -781,6 +791,16 @@
         <div><h3 id="rn-tone-lt">Příklady</h3><div id="rn-tone-ex"></div></div>
       </div>
       <p class="rn-hitnote" id="rn-tone-note"></p>
+    </section>
+<section data-page="prehled" data-sub="same" class="rn-card" id="rn-s-same">
+      <div><h2>Stejný obsah na různých sítích</h2><p class="rn-sub" id="rn-same-sub"></p></div>
+      <div class="rn-samebars" id="rn-same-bars"></div>
+      <div class="rn-hitkey" id="rn-same-key"></div>
+      <div class="rn-pmlists">
+        <div><h3>Lépe na Instagramu</h3><div id="rn-same-ig"></div></div>
+        <div><h3>Lépe na Facebooku</h3><div id="rn-same-fb"></div></div>
+      </div>
+      <p class="rn-hitnote">Shoda znamená stejný začátek textu, ne nutně stejný obrázek nebo střih. Rozdíl ukazuje, kde obsah zabral, ne proč.</p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
@@ -969,7 +989,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -3424,6 +3444,65 @@
     toneDraw();
   });
 
+  // Stejný obsah: stejná stanice, stejný začátek textu, Facebook i Instagram do SAME_DAYS dní. Porovnává se výkon proti
+  // obvyklému na každé síti, ne interakce: publika sítí jsou různě velká. Když text běží na více účtech, bere se medián sítě,
+  // jinak by vyhrávala síť, kde stanice dala příspěvek na víc účtů.
+  const SAME_DAYS = 7, SAME_LEN = 25, SAME_KEY = 40, SAME_X = 2, SAME_N = 20;
+  const sameKey = (t) => String(t || '').replace(/https?:\/\/\S+|#\S+/g, ' ').replace(/\s+/g, ' ').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim().slice(0, SAME_KEY);
+  function sameStats(rows, base, dataDay) {
+    const g = new Map();
+    rows.forEach((r) => {
+      if (r.platform !== 'Facebook' && r.platform !== 'Instagram') return;
+      if (dayDiff(dataDay, r.date) < MIN_AGE) return;
+      const idx = indexOf(r, base), k = sameKey(r.title);
+      if (idx == null || k.length < SAME_LEN) return;
+      const id = `${r.radio}|${k}`;
+      if (!g.has(id)) g.set(id, []);
+      g.get(id).push({r, idx});
+    });
+    const sets = [];
+    g.forEach((all) => {
+      const xs = all.slice().sort((a, b) => a.r.date.localeCompare(b.r.date));
+      for (let i = 0; i < xs.length;) {
+        const from = xs[i].r.date, c = [];
+        while (i < xs.length && dayDiff(xs[i].r.date, from) <= SAME_DAYS) c.push(xs[i++]);
+        const fb = c.filter((x) => x.r.platform === 'Facebook'), ig = c.filter((x) => x.r.platform === 'Instagram');
+        if (!fb.length || !ig.length) continue;
+        const fi = median(fb.map((x) => x.idx)), ii = median(ig.map((x) => x.idx)), mts = new Set(c.map((x) => x.r.mt));
+        const top = (ys) => ys.reduce((a, b) => (b.idx > a.idx ? b : a));
+        sets.push({radio: c[0].r.radio, mt: mts.size === 1 ? c[0].r.mt : '', fi, ii, win: ii > fi && ii >= SAME_X * fi && top(ig).r.inter >= HIT_ABS ? 'ig' : fi > ii && fi >= SAME_X * ii && top(fb).r.inter >= HIT_ABS ? 'fb' : '', fbTop: top(fb), igTop: top(ig)});
+      }
+    });
+    const tally = (k, xs) => {
+      const ig = xs.filter((x) => x.win === 'ig').length, fb = xs.filter((x) => x.win === 'fb').length, dec = ig + fb;
+      return {k, n: xs.length, ig, fb, even: xs.length - dec, sure: dec >= SAME_N && hitLow(Math.max(ig, fb), dec) > 0.5};
+    };
+    const by = (f) => [...new Set(sets.map(f))].filter(Boolean).map((k) => tally(k, sets.filter((x) => f(x) === k))).filter((t) => t.n >= SAME_N).sort((a, b) => b.n - a.n);
+    const list = (side, top) => sets.filter((x) => x.win === side).sort((a, b) => b[top].r.inter - a[top].r.inter).slice(0, 5);
+    return {n: sets.length, all: tally('Všechno', sets), stations: by((x) => x.radio), types: by((x) => x.mt), ig: list('ig', 'igTop'), fb: list('fb', 'fbTop')};
+  }
+  function renderSame(m) {
+    if (typeof window === 'undefined') return;
+    const clear = (t) => { ['rn-same-bars', 'rn-same-key', 'rn-same-ig', 'rn-same-fb'].forEach((id) => { $(id).innerHTML = ''; }); $('rn-same-sub').textContent = t; };
+    if (m.net) { clear('Stránka porovnává Facebook a Instagram, proto potřebuje výběr všech sítí.'); return; }
+    const S = sameStats(m.scoped, m.base, m.dataDay), pc = (k, n) => `${Math.round(k / n * 100)} %`;
+    if (S.n < SAME_N) { clear(`Pro tento výběr je stejný obsah na obou sítích jen ${nf.format(S.n)}×, což na srovnání nestačí.`); return; }
+    const fbc = NET_COL.Facebook || 'var(--pos)', igc = NET_COL.Instagram || 'var(--neg)';
+    $('rn-same-sub').textContent = `${nf.format(S.n)} případů, kdy stanice dala stejný text na Facebook i Instagram do ${SAME_DAYS} dní. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Síť vede, když má aspoň ${SAME_X}× vyšší výkon proti svému obvyklému příspěvku a její nejsilnější příspěvek má aspoň ${HIT_ABS} interakcí.`;
+    const row = (t, name) => `<div class="rn-samerow"${t.sure ? ' data-sure' : ''} title="${esc(`${name}: Instagram vede ${t.ig}×, Facebook ${t.fb}×, bez jasného rozdílu ${t.even}×${t.sure ? ', převaha není náhoda' : ''}`)}"><span>${esc(name)}</span><span class="rn-samebar"><i style="flex:${t.ig || 0.001};background:${igc}"></i><i style="flex:${t.even || 0.001};background:var(--mid)"></i><i style="flex:${t.fb || 0.001};background:${fbc}"></i></span><small>IG ${pc(t.ig, t.n)} · FB ${pc(t.fb, t.n)} · ${nf.format(t.n)}</small></div>`;
+    const block = (h, xs, f) => (xs.length ? `<div><h3>${h}</h3>${xs.map((t) => row(t, f(t.k))).join('')}</div>` : '');
+    $('rn-same-bars').innerHTML = row(S.all, 'Vše') + block('Podle stanice', S.stations, (k) => k) + block('Podle typu obsahu', S.types, (k) => MT[k] || k);
+    $('rn-same-key').innerHTML = `<span><i data-c style="background:${igc}"></i>vede Instagram</span><span><i data-c style="background:var(--mid)"></i>bez jasného rozdílu</span><span><i data-c style="background:${fbc}"></i>vede Facebook</span><span>tučně: převaha jedné sítě není náhoda</span>`;
+    const same = (v) => (v >= 100 ? `${nf.format(Math.round(v))}×` : fmtX(v));
+    const item = (x, top) => { const r = x[top].r; return `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(x.radio)} · ${dShort(r.date)} · ${fmtN(r.inter)} interakcí</small></span><em>IG ${same(x.ii)} · FB ${same(x.fi)}</em></button>`; };
+    const none = '<p class="rn-empty">Žádný jasný rozdíl.</p>';
+    $('rn-same-ig').innerHTML = S.ig.map((x) => item(x, 'igTop')).join('') || none;
+    $('rn-same-fb').innerHTML = S.fb.map((x) => item(x, 'fbTop')).join('') || none;
+    if (!Mo.changed) return;
+    const els = moAll('.rn-samebar i');
+    moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(10), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+
   // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
   const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
   function renderRace(m, key) {
@@ -3549,6 +3628,7 @@
     if (sub === 'struct') renderStruct(m, p.smet);
     if (sub === 'hit') renderHit(m);
     if (sub === 'tone') renderTone(m, p.tmat);
+    if (sub === 'same') renderSame(m);
     renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 
