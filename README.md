@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.30 z 6. 11. 2026
+- **Aktuální verze:** 0.31 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -165,6 +165,7 @@ Grafy a funkce podle analytické části šablony Social Media Dashboard Kit (ht
 | Nejlepší časy publikace | mapa den × hodina s výkonem proti obvyklému za 120 dní (medián denních mediánů) a seznam nejlepších časů |
 | Srovnání a metriky stanic | radar šesti ukazatelů (interakce, příspěvky, běžný příspěvek, nad obvyklým, míra interakce IG, zhlédnutí) jako poměr k nejlepší stanici a tabulka hodnot |
 | Hashtagy | oblak a tabulka hashtagů s počtem použití, mediánem interakcí a trendem (nový, roste, klesá) |
+| Síť hashtagů | hashtagy použité spolu aspoň dvakrát jako síť (nejvýš 40 nejčastějších, tvary s diakritikou i bez ní sloučené); velikost je počet příspěvků, barva převažující stanice, čára společné příspěvky; přepínač Bez názvů stanic / Všechny hashtagy, tabulka 8 nejčastějších dvojic s výkonem, klik otevře příspěvky v Obsahu; popisek uvádí pokrytí a stanice bez hashtagů |
 | Stories, Shorts a Reels | krátká videa: počet, medián zhlédnutí, dokoukanost a komentáře, tabulka formátů po sítích (`shortStats()`) a galerie nejsledovanějších Reels a Shorts. Stories v archivu nejsou, proto sekce říká, že chybí; čísla se nedopočítávají. Dokoukanost má jen YouTube, Facebook neodliší reels od běžných videí |
 | Všechna videa | počet, zhlédnutí, doba sledování a dokoukání, kde jsou data; nejlepší videa |
 | Souhrn podle sítí | tabulka hlavních čísel po sítích |
@@ -304,6 +305,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.31 | 6. 11. 2026 | | Síť hashtagů v Analytice: které hashtagy se používají spolu |
 | 0.30 | 6. 11. 2026 | `04022a2` | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |
 | 0.29 | 6. 11. 2026 | `20fbc55` | Rozdělení výkonu účtu v Přehledu: stabilní účty proti kolísavým a podíl hitů |
 | 0.28 | 6. 11. 2026 | `8bd3f20` | spojení Rádií na sítích s TrendWatcherem a nasazení animací, Žebříčku účtů, Mapy příspěvků, Frekvence × výkon a výběru období do dashboardu |

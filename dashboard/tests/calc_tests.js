@@ -455,3 +455,14 @@ test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   dash.setParams({page: 'prehled', station: '', net: '', period: '7', rep: '', post: ''}); render();
   model(rowsOf('content'), rowsOf('accounts'), P()).periods.forEach((o) => JSON.stringify(model(rowsOf('content'), rowsOf('accounts'), P({period: o.key})), (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(o.key + '.' + k + ' = ' + x); return x; }));
 });
+
+test('Síť hashtagů: značky, tvary a dvojice', () => {
+  const r = (tags, account) => ({radio: 'Fajn rádio', account: account || 'Fajn Radio', platform: 'Instagram', inter: 10, tags});
+  const cur = [r(['fajnradio', 'zrádci', 'podcast']), r(['zradci', 'podcast']), r(['zrádci', 'podcast']), r(['solo', 'jednou'])];
+  const clean = tagGraph(cur, new Map(), 'clean');
+  eq(clean.nodes.map((n) => n.tag).sort().join(), 'podcast,zrádci');
+  eq(clean.links.length, 1); eq(clean.links[0].w, 3); eq(clean.nodes[0].n, 3);
+  const all = tagGraph(cur, new Map(), 'all');
+  eq(all.nodes.some((n) => n.tag === 'fajnradio'), false);  // s ostatními je jen jednou
+  eq(tagGraph([], new Map(), 'clean').nodes.length, 0);
+});
