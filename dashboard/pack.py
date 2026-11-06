@@ -16,6 +16,5 @@ for name,text in out.items():
     fn=('index' if name=='index' else name)+'.json'
     json.dump({"text":text},open(fn,'w'),ensure_ascii=False)
     print(name,len(json.dumps({"text":text},ensure_ascii=False).encode()))
-# Knihovny jdou do úložiště jako samostatné soubory files/anime.js a files/d3-force.js
-for name in ['anime','d3-force']:
-    json.dump({"text":open(name+'.js').read()},open(name+'.json','w'),ensure_ascii=False)
+# Anime.js jde do úložiště jako samostatný soubor files/anime.js; d3 v7 dává dashboard sám
+json.dump({"text":open('anime.js').read()},open('anime.json','w'),ensure_ascii=False)

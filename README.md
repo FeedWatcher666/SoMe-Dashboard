@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.27 z 6. 11. 2026
+- **Aktuální verze:** 0.27.1 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -35,7 +35,7 @@ SoMe Dashboard/
 ├─ dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
-│  ├─ d3-force.js                 D3 pro rozložení Mapy příspěvků: d3-force 3.0.0 se závislostmi (ISC)
+│  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
@@ -72,13 +72,12 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 
 | Soubor v úložišti | Obsah | Velikost |
 |---|---|---|
-| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~23 kB |
-| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~36 kB |
-| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~164 kB |
+| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~25 kB |
+| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~39 kB |
+| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~181 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
-| `files/d3-force.js` | d3-force 3.0.0 s d3-quadtree, d3-dispatch a d3-timer; Mapa příspěvků a popisky ve Frekvenci × výkon | ~17 kB |
 
-Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`.
+Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
 
 ### Data
 
@@ -262,9 +261,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `anime.json` a `d3-force.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
 3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js`, `files/d3-force.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -299,6 +298,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.27.1 | 6. 11. 2026 | | příprava na nasazení: D3 z dashboardu místo vlastní kopie, síť v žebříčku na mobilu |
 | 0.27 | 6. 11. 2026 | `fd3a91f` | výběr období tažením v grafu Vývoj se souhrnem a odkazy |
 | 0.26 | 6. 11. 2026 | `1982f0a` | Frekvence × výkon po sítích, oprava karet ztlumených po přerušené animaci |
 | 0.25 | 6. 11. 2026 | `00a0c29` | Mapa příspěvků: rozložení příspěvků podle výkonu po stanicích a sítích, D3 modul `d3-force` |

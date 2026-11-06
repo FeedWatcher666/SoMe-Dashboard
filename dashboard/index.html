@@ -232,7 +232,7 @@
   .rn-rname small { color: var(--muted); flex: none; }
   .rn-rtrack i { display: block; transform-origin: left; height: 10px; min-width: 2px; border-radius: 0 4px 4px 0; }
   .rn-rval, .rn-rd { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; }
-  @media (max-width: 600px) { .rn-rrow, .rn-rhead { grid-template-columns: minmax(80px, 1fr) minmax(30px, .7fr) 60px; } .rn-rd, .rn-rname small, .rn-rhead span:last-child { display: none; } }
+  @media (max-width: 600px) { .rn-rrow, .rn-rhead { grid-template-columns: minmax(80px, 1fr) minmax(30px, .7fr) 60px; } .rn-rd, .rn-rhead span:last-child { display: none; } .rn-rname { flex-direction: column; align-items: flex-start; gap: 0; } .rn-rname b { max-width: 100%; line-height: 1.25; } .rn-rname small { font-size: 11px; } }
   .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 12px; }
   .rn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
   .rn-card h2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -749,7 +749,6 @@
 </div>
 </div>
 <script src="anime.js"></script>
-<script src="d3-force.js"></script>
 <script>
   // ---------- konstanty a formáty ----------
   const NETS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X', 'Threads'];
