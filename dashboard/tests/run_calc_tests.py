@@ -37,6 +37,8 @@ def build_bundle():
         + "\n(function (dash, d3, document, requestAnimationFrame) {\n"
         + script
         + "\n;\n"
+        + (DASH / "rn-tw.js").read_text(encoding="utf-8")
+        + "\n;const {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins} = globalThis.RNTW;\n"
         + tests
         + "\n})(dash, d3, document, requestAnimationFrame);\n"
         + "__finish();\n"

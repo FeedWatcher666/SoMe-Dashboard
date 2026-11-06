@@ -1,0 +1,289 @@
+# Logika dashboardu: výpočty a vykreslování
+
+Tento dokument popisuje, jak dashboard „Rádia na sítích“ počítá každé číslo a co přesně kreslí. Popisuje aktuální stav kódu, ne historii změn. Popis souborů, agentů a provozu je v [README.md](README.md), metodika skóre TrendWatcheru v [trendwatcher/docs/METODIKA.md](trendwatcher/docs/METODIKA.md).
+
+Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`), TrendWatcher v `dashboard/rn-tw.js`. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
+
+## 1. Cesta dat
+
+```
+archiv a napojení → pipeline/normalize.py → výřez sad → datové sady dashboardu
+                                                            ↓
+                         prep() → model() → render…() → SVG, canvas a HTML ve stránce
+```
+
+1. **Normalizace:** `pipeline/normalize.py` sjednotí zdroje a vytvoří výřez. Výřez obsahuje příspěvky za posledních 120 dní (`dashboardDni`), počítané od data běhu. Titulek se zkrátí na 70 znaků, hashtagy se předtím vytáhnou z celého textu. Ukázky komentářů (`quotes`) zůstávají jen u příspěvků za 30 dní. Pole s hodnotou null se ze souboru vypouští.
+2. **Načtení:** stránka čte sady `content`, `accounts`, `runs`, `sources`, `tagy` a `trendwatcher`. Runtime dashboardu dává do řádků všechny sloupce sady a vnořené pole nebo objekt předává jako JSON text. `jsonCell()` a `jsonList()` proto přijímají obě podoby.
+3. **Příprava:** `prep()` převede příspěvek na řádek, `prepared()` výsledek drží v mezipaměti podle pole dat a zahodí řádky bez data nebo sítě.
+4. **Model:** `model()` z řádků, účtů a parametrů stránky spočítá vše pro jeden výběr. Je to čistá funkce bez práce se stránkou, proto jde testovat.
+5. **Vykreslení:** `render()` zavolá `motionBefore()`, `renderView()` a `motionAfter()`. Kreslí se jen viditelný pohled a náročné stránky Přehledu jen tehdy, když jsou otevřené.
+
+## 2. Základní metriky
+
+| Název na stránce | Pole | Výpočet | Když chybí data |
+|---|---|---|---|
+| Interakce příspěvku | `inter` | reakce a lajky + komentáře + sdílení + uložení; neznámá složka se bere jako 0 | N/A, když neznáme žádnou složku |
+| Interakce za výběr | `summarize().inter` | součet známých interakcí | N/A bez známých hodnot |
+| Běžný příspěvek | `med` | medián interakcí na příspěvek | N/A |
+| Zhlédnutí | `views` | součet známých zhlédnutí | N/A |
+| Míra interakce podle dosahu | `erReach` | součet interakcí ÷ součet dosahu, jen příspěvky se známým dosahem nad 0 | N/A |
+| Míra interakce podle zhlédnutí | `erViews` | součet interakcí ÷ součet zhlédnutí, jen příspěvky bez dosahu a se zhlédnutími nad 0 | N/A |
+| Obvyklý příspěvek účtu | `baselines()` | medián interakcí účtu na dané síti | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
+| Výkon proti obvyklému | `indexOf()`, `idx` | interakce příspěvku ÷ obvyklý příspěvek účtu | N/A bez měřítka nebo interakcí |
+| Nad obvyklým | `hitRate()` | podíl hodnocených příspěvků s výkonem aspoň 1× | N/A bez hodnocených příspěvků |
+| Hit | `hitStats()` | výkon aspoň 3× a zároveň aspoň 20 interakcí | příspěvek bez výkonu se nehodnotí |
+| Hodnocený příspěvek | `evaluated()` | starší než 2 dny a s výkonem proti obvyklému | |
+| Změna | `rel()` | nové ÷ staré − 1 | N/A, když je jedna hodnota neznámá nebo stará hodnota 0 |
+
+Důležité vlastnosti:
+
+- **Měřítko obvyklého** se počítá z celého výřezu (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
+- **Účet** je dvojice účet a síť. Stejný název na dvou sítích jsou v tabulkách dva účty.
+- **„Nad obvyklým“ a „hit“ jsou různé pojmy.** „Nad obvyklým“ znamená aspoň 1×, takže běžná úroveň je kolem 50 %. Hit znamená aspoň 3× a 20 interakcí.
+- **Míra interakce účtu a dvojice stanice × síť:** Instagram používá dosah, ostatní sítě zhlédnutí. V radaru stanic a hlavních číslech Analytiky je jen míra podle dosahu.
+- **Medián** je průměr dvou prostředních hodnot při sudém počtu. Zaokrouhlení dělá až zobrazení, výpočty pracují s celým číslem.
+
+## 3. Období a srovnání
+
+Den dat `dataDay` je nejnovější den publikace v datech, ne dnešní datum. Rozsah `inRange` nezahrnuje první mez a zahrnuje druhou, proto je `from` den před začátkem. `periodRange()` zná tři druhy období:
+
+| Období | Parametr `period` | Rozsah | Srovnává se s |
+|---|---|---|---|
+| Dny | `7`, `28`, `56` | posledních N dní do dne dat | N dní těsně předtím |
+| Měsíc | `m2026-10` | celý kalendářní měsíc | předchozí měsíc |
+| Rozběhnutý měsíc | `m2026-11` | od 1. dne do dne dat | stejný počet dní minulého měsíce |
+| Rozsah z kalendáře | `r2026-10-05_2026-10-19` | zvolené dny, konec nejvýš den dat | stejně dlouhý úsek těsně předtím |
+
+Neplatné období spadne na 7 dní. Srovnání se ukáže, jen když data pokrývají celé předchozí období (`hasPrev`). Jinak jsou změny N/A a hlavička napíše, že srovnání chybí. Nabídka měsíců (`periodOptions()`) obsahuje nejvýš 12 měsíců pokrytých od prvního dne a rozběhnutý měsíc.
+
+Týdenní řady nepoužívají kalendářní týdny. Každý týden je 7 dní dozadu ode dne dat, kromě Kalendáře výkonu, který začíná pondělím.
+
+## 4. Co se čím filtruje
+
+`model()` vytváří tyto výběry:
+
+| Výběr | Stanice | Síť | Účet | Období | Kde se používá |
+|---|---|---|---|---|---|
+| `all` | ne | ne | ne | ne | měřítko obvyklého, menu, detail příspěvku |
+| `netAll` | ne | ano | ne | ne | karty stanic (Stanice ve skupině), podstanice |
+| `wide` | ano | ano | ne | ne | rytmus publikace účtů |
+| `scoped` | ano | ano | ano | ne | Anatomie hitu, Stejný obsah, Kalendář výkonu, Vývoj pořadí, Kdy publikovat, Nejlepší časy, týdenní grafy |
+| `wideCur`, `widePrev` | ano | ano | ne | ano | tabulka účtů `accts` |
+| `cur`, `prev` | ano | ano | ano | ano | hlavní čísla, tabulky, seznamy, Mapa příspěvků, Rozdělení výkonu |
+
+Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagScope()`). Sledující jsou jen za stanici a síť, proto se u vybraného účtu nezobrazují.
+
+## 5. Prahy a konstanty
+
+| Konstanta | Hodnota | Význam |
+|---|---|---|
+| `WEEKS` | 16 | týdnů v grafech vývoje |
+| `MIN_AGE` | 2 dny | mladší příspěvek se nehodnotí, ukazuje se jako „zatím“ |
+| `MIN_BASE` | 10 | příspěvků účtu na síti potřebných pro měřítko |
+| `HEAT_MIN`, `HEAT_DAYS` | 5, 3 | příspěvků a dnů v buňce časové mapy |
+| `RISE_DAYS`, `RISE_X` | 3 dny, 3× | Rozjíždí se |
+| `FEED_STEP` | 30 | příspěvků na jedno načtení výpisu |
+| `HIT_X`, `HIT_ABS` | 3×, 20 | definice hitu |
+| `HIT_MIN` | 20 | příspěvků v buňce Anatomie hitu |
+| `HIT_Z` | 2,58 | spodní mez Wilsonova intervalu (asi 99 %) |
+| `HIT_SPREAD` | 0,6 | největší podíl jednoho účtu nebo měsíce v rámečku spolehlivosti |
+| `TAG_MIN`, `TAG_PAIR`, `TAG_SMALL` | 20, 30, 500 | tag, kombinace tagů, hranice malého výběru |
+| `TAG_Z` | 3,1 | interval u tagů (asi 99,8 %), přísnější kvůli počtu tagů |
+| `SAME_DAYS`, `SAME_LEN`, `SAME_KEY` | 7, 25, 40 | okno a délky klíče Stejného obsahu |
+| `SAME_X`, `SAME_N` | 2×, 20 | vedení sítě a nejmenší počet případů |
+| `KV_MIN` | 3 | hodnocených příspěvků za den |
+| `RK_WEEKS`, `RK_TOP`, `RK_MIN`, `RK_BACK` | 12, 10, 3, 4 | Vývoj pořadí |
+| `RACE_N` | 12 | účtů v Žebříčku |
+| `FQ_MIN`, `FQ_MIN_ACC` | 3, 4 | Frekvence × výkon |
+| `DS_MIN`, `DS_HITS` | 5, 10 | Rozdělení výkonu |
+| `PM_MAX` | 4 000 | teček v Mapě příspěvků |
+| `TN_MAX` | 40 | uzlů v Síti hashtagů |
+| `MOOD_MIN` | 20 | položek potřebných pro skóre nálady |
+
+## 6. Přehled
+
+| Stránka | Funkce | Logika |
+|---|---|---|
+| Hlavní čísla | `model().kpi`, `renderKpis()` | příspěvky, interakce, běžný příspěvek, zhlédnutí se změnou a 16týdenní křivkou; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |
+| Stanice ve skupině | `stationTable()`, `renderGroup()` | za každou stanici: podíl na interakcích, příspěvky, běžný příspěvek, Nad obvyklým, aktivní a ztichlé účty, nejlepší příspěvek a 16 týdnů interakcí; nejsilnější síť = nejvyšší medián výkonu z aspoň 5 hodnocených příspěvků; platí filtr sítě, ne výběr stanice; řazení podle interakcí, u stanice stejný výpočet pro podstanice |
+| Vývoj | `weeklySeries()`, `renderTrend()` | 16 týdnů za každou stanici, nebo síť; metrika interakce, příspěvky, medián, zhlédnutí; popisky mají nejvyšší bod a další nejvyšší bod aspoň 3 týdny od něj; tažení vybere období |
+| Sítě a stanice | `netPerf()`, `shareBy()`, `renderNets()`, `renderShare()` | sloupce podílu Nad obvyklým po sítích s čarou 50 %; podíl stanic, nebo účtů na interakcích a typů obsahu na počtu příspěvků; nad 5 skupin jde zbytek do Ostatní |
+| Typy obsahu | `typeTable()` | po sítích medián interakcí, počet a podíl každého typu |
+| Nejlepší příspěvky | `rankPosts()` | 5 hodnocených příspěvků s nejvyšším výkonem, shoda se řeší interakcemi |
+| Žebříček účtů | `renderRace()` | 12 účtů podle interakcí, běžného příspěvku, nebo počtu příspěvků; změna vyžaduje aspoň 3 příspěvky v obou obdobích |
+| Vývoj pořadí | `rankStats()` | účty se v každém ze 12 týdnů seřadí podle součtu interakcí, nebo mediánu; řadí se účet s aspoň 3 příspěvky v týdnu; ukazuje se prvních 10 posledního týdne; posun je pořadí před 4 týdny minus pořadí teď, seznamy mají nejvýš 3 účty |
+| Mapa příspěvků | `pmRows()`, `pmLayout()`, `renderMap()` | osa x je logaritmus výkonu, ořezaná na 0,1× až 10×; pásy jsou stanice, nebo sítě; rozložení počítá `d3-force` v 70 krocích; nad 4 000 příspěvků zůstanou ty s největší odchylkou od 1×; souhrn počítá aspoň 2× a nejvýš 0,5×; seznamy 5 nejvyšších a nejnižších bez opakovaných textů |
+| Frekvence × výkon | `renderFreq()` | účty s aspoň 3 příspěvky, každá síť zvlášť, osa y logaritmická; od 4 účtů dělí graf mediány počtu příspěvků a běžného příspěvku: málo příspěvků a nadprůměrný výkon = Zkusit přidat, hodně a nadprůměrný = Držet, málo a slabý = Prověřit, hodně a slabý = Ubrat a zlepšit |
+| Rozdělení výkonu | `renderDist()` | účty s aspoň 5 hodnocenými příspěvky; kvantily 10, 25, 50, 75 a 90 % s lineární interpolací (`dsQ()`); kolísání = Q75 (nejvýš 10) ÷ Q25 (aspoň 0,1); Top 3 = podíl tří nejsilnějších na interakcích účtu, řazení podle něj jen od 10 příspěvků |
+| Struktura skupiny | `renderStruct()`, `stSquarify()` | plošný graf účtů po stanicích podle interakcí, nebo příspěvků; počítá, kolik největších účtů dá dohromady polovinu, podíl největšího a tří největších; účty s nulou se nekreslí |
+| Anatomie hitu | `hitStats()`, `renderHit()` | viz 6.1 |
+| Témata a zabarvení | `tagOdds()`, `tagStats()`, `tagMatrix()`, `renderTone()` | viz 6.2 |
+| Stejný obsah | `sameKey()`, `sameStats()`, `renderSame()` | viz 6.3 |
+| Kalendář výkonu | `kvStats()`, `renderKv()` | den = medián výkonu z aspoň 3 hodnocených příspěvků, nebo součet interakcí, nebo počet příspěvků; interakce patří ke dni publikace; týden začíná pondělím |
+| Kdy publikovat | `heatGrid()`, `renderHeat()` | den × tříhodinový blok; buňka je medián denních mediánů výkonu, aby jedna mimořádná noc nepřebila ostatní dny; bere všech 120 dní výběru a potřebuje 5 příspěvků ze 3 dnů |
+| Upozornění | `alerts()`, `cadence()` | viz 6.4 |
+| Co se stalo | `insights()`, `renderRecap()` | viz 6.5 |
+| Stanice a účty | `pairTable()`, `accountTable()` | řádek za dvojici stanice × síť, nebo účet; změna mediánu účtu vyžaduje aspoň 3 příspěvky v obou obdobích |
+| Všechny příspěvky | `feedPosts()` | řazení nejnovější, nejlepší, nejslabší, nejvíc interakcí; nejlepší a nejslabší vynechávají čerstvé příspěvky; hledání v textu a účtu |
+
+### 6.1 Anatomie hitu
+
+Bere celou historii výběru, ne zvolené období. Pro každou síť vznikne matice typ obsahu × čas (bloky 0–6, 6–9, 9–12, 12–15, 15–18, 18–21 a 21–24 h). Typ obsahu musí mít na síti aspoň 20 hodnocených příspěvků.
+
+- **Buňka:** podíl hitů z aspoň 20 příspěvků, jinak šrafování.
+- **Barva:** podíl buňky ÷ běžný podíl hitů na síti, logaritmicky od 0,5× do 2×.
+- **Rámeček:** spodní mez Wilsonova intervalu (z = 2,58) je nad běžným podílem sítě a výsledek není dílem jednoho účtu nebo měsíce. Podmínka nejvýš 60 % platí, když má síť aspoň 3 účty, respektive 3 měsíce.
+- **Nejlepší kombinace:** rámečkované buňky seřazené podle poměru k běžnému podílu, ukazuje se 5.
+
+### 6.2 Témata a zabarvení
+
+Sada `tagy` je ruční snímek 2 002 příspěvků z 3. 11. 2026 (1 001 hitů, 1 001 běžných). Sloupce: odkaz, síť, účet, stanice, typ obsahu, příznak hitu, téma, zabarvení, spouštěč a výzva. Tagy dal Claude z prvních 120–150 znaků textu.
+
+- **Poměr šancí:** Mantel-Haenszelův poměr uvnitř skupin stejného účtu, sítě a typu obsahu, aby rozdíl nevznikl tím, kdo tag používá. Chyba logaritmu poměru je z Robins-Breslow-Greenlandova vzorce, interval z = 3,1.
+- **Spolehlivý rozdíl:** interval neobsahuje 1. Tag pod 20 příspěvků se nehodnotí.
+- **Matice tag × stanice:** procento hitů z aspoň 20 příspěvků, barva proti podílu stanice, rámeček při Wilsonově mezi z = 3,1 nad nebo pod podílem stanice.
+- **Kombinace:** zabarvení + spouštěč od 30 příspěvků, bez testu, jen jako hypotézy.
+- **Omezení:** vzorek má hity a běžné příspěvky 1 : 1, proto podíl hitů v něm není šance na hit. Výběr pod 500 příspěvků je označený jako tip. Výběr pod 20 příspěvků se nevyhodnotí.
+
+### 6.3 Stejný obsah
+
+Hledá stejný text na Facebooku a Instagramu u jedné stanice.
+
+1. Klíč je prvních 40 znaků textu bez odkazů, hashtagů a interpunkce, malými písmeny. Klíč musí mít aspoň 25 znaků.
+2. Příspěvky jedné stanice se stejným klíčem se seřadí podle data a dělí na skupiny do 7 dnů od prvního z nich. Skupina se počítá, jen když obsahuje obě sítě.
+3. Výkon sítě je medián výkonu jejích příspěvků ve skupině.
+4. Síť vede, když má aspoň 2× vyšší výkon a její nejsilnější příspěvek má aspoň 20 interakcí. Jinak je výsledek vyrovnaný.
+5. Převaha je tučná, když je rozhodnutých případů aspoň 20 a Wilsonova mez vítěze (z = 2,58) přesahuje 50 %. Rozpady po stanicích a typech obsahu potřebují aspoň 20 případů.
+
+Výpočet bere celou historii. S vybranou sítí se stránka nezobrazí, protože potřebuje obě sítě.
+
+### 6.4 Upozornění
+
+| Karta | Podmínka | Řazení, počet |
+|---|---|---|
+| Rozjíždí se | příspěvek z posledních 3 dnů s výkonem aspoň 3× | podle výkonu, nejvýš 6 |
+| Ztichlé účty | dny od posledního příspěvku ≥ větší z hodnot 3 a 3× obvyklá mezera mezi publikačními dny; bez mezery 7 | nejdelší ticho, nejvýš 8 |
+| Méně příspěvků | aspoň 5 příspěvků minule, teď nejvýš 60 % a účet není ztichlý | největší pokles, nejvýš 8 |
+| Slabší výkon | aspoň 5 příspěvků v obou obdobích, minulý medián aspoň 5, pokles aspoň 30 % | největší pokles, nejvýš 8 |
+
+Karta ukazuje 3 položky a odkaz na zbytek. Méně příspěvků a Slabší výkon potřebují srovnání s minulým obdobím.
+
+### 6.5 Automatické postřehy
+
+`insights()` skládá větu o období a nejvýš 5 postřehů:
+
+| Postřeh | Podmínka |
+|---|---|
+| Nejvíc si polepšil, nejvíc ztratil | změna mediánu dvojice stanice × síť o víc než 10 %, aspoň 5 příspěvků v obou obdobích, minulý medián aspoň 5 |
+| Největší stanice, největší změna | celá skupina; změna aspoň 10 % u stanice s aspoň 5 příspěvky |
+| Nejlepší příspěvek | výkon aspoň 2× |
+| Nejlepší typ obsahu | medián výkonu aspoň 1,15× z aspoň 5 příspěvků |
+| Nejsilnější čas | buňka časové mapy s aspoň 10 příspěvky z 5 dnů a mediánem aspoň 1,2× |
+| Chybějící dosah | víc než 30 % příspěvků období nemá dosah ani zhlédnutí |
+
+`renderRecap()` ukáže stav Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky.
+
+## 7. Analytika
+
+| Stránka | Funkce | Logika |
+|---|---|---|
+| Hlavní čísla | `avgOf()`, `renderAKpis()` | průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech |
+| Skladba interakcí | `partWeeks()` | součet reakcí, komentářů, sdílení a uložení po 16 týdnech |
+| Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky |
+| Typy obsahu po sítích | `typeNet()` | medián interakcí z aspoň 3 příspěvků v buňce |
+| Dny v týdnu | `dowTable()` | medián interakcí a počet příspěvků; medián výkonu z aspoň 5 hodnocených |
+| Nejlepší časy | `hourGrid()`, `bestSlots()` | den × hodina se stejnými pravidly jako Kdy publikovat; doporučené časy mají aspoň 10 příspěvků z 5 dnů a nejvýš jeden čas na den, ukazují se 3 |
+| Srovnání stanic | `renderARadar()` | šest os: interakce, příspěvky, běžný příspěvek, Nad obvyklým, míra interakce IG, zhlédnutí; každá je poměr k nejlepší stanici; vyžaduje aspoň 2 stanice; tabulka přidává příspěvky týdně a změnu interakcí |
+| Hashtagy | `tagTable()` | hashtagy použité aspoň 2× v období, nejvýš 30; trend: nový, roste od +20 %, klesá od −20 %, jinak beze změny |
+| Síť hashtagů | `tagGraph()`, `renderTagNet()` | hrana = dvojice ve stejném příspěvku aspoň 2×; tvary s diakritikou a bez ní jsou jeden uzel; režim Bez názvů stanic skryje značky stanic a účtů; 40 nejčastějších uzlů; barva je stanice s nejvíc příspěvky |
+| Stories, Shorts a Reels | `shortStats()` | formáty z `SHORT_FMT`; mediány zhlédnutí a interakcí, dokoukanost, doba sledování, 8 nejsledovanějších na formát; Stories se v datech teď nevyskytují |
+| Všechna videa | `videoStats()` | reel, short a dlouhé video; mediány zhlédnutí, dokoukanosti a doby sledování; 6 nejsledovanějších |
+| Souhrn podle sítí | `renderASum()` | hlavní čísla z `netTable()` |
+
+## 8. Listening
+
+Archiv nemá texty komentářů, proto se konverzace počítá z počtů.
+
+| Stránka | Funkce | Logika |
+|---|---|---|
+| Hlavní čísla | `talk()`, `renderLKpis()` | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení; počítají se jen příspěvky se známým počtem komentářů |
+| Sentiment | `moodOf()`, `mood()`, `renderLSent()` | skóre = (pozitivní − negativní) ÷ všechny hodnocené komentáře, od 20 položek; od +0,2 spíš pozitivní, do −0,2 spíš negativní; pokrytí = hodnocené ÷ všechny komentáře |
+| Reakce | `reactOf()` | srdíčko a objetí proti smutku a hněvu, smích a údiv se do skóre nepočítají; od 20 emočních reakcí |
+| Nejhorší nálada | `mood().worst` | příspěvky s aspoň 5 hodnocenými komentáři a negativním komentářem, podle podílu negativních, nejvýš 5 |
+| Komentáře v čase | `talk().weeks` | 16 týdnů po stanicích, nebo sítích |
+| Kde se diskutuje | `talk().nets`, `talk().per` | podíl sítí na komentářích; komentáře na příspěvek po stanicích, nebo účtech; změna vyžaduje aspoň 3 příspěvky v obou obdobích |
+| Nejdiskutovanější | `talk().top` | 10 příspěvků s nejvíc komentáři a poměrem komentářů k interakcím |
+
+Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
+
+## 9. Obsah
+
+- **Příspěvky (`contentList()`):** záložky typu se ukážou jen neprázdné, hledání prochází text, účet a hashtag, úvodní `#` se ignoruje. Stav řádku vychází z výkonu proti obvyklému a stáří příspěvku.
+- **Detail (`postDetail()`):** příspěvek se najde podle klíče `key` (odkaz, jinak účet, síť, čas a začátek textu). Pole „obvykle“ je medián dané metriky přes všechny příspěvky účtu na síti. Pořadí je mezi příspěvky účtu podle interakcí. Míra interakce používá dosah, jinak zhlédnutí. Dole je 5 nejnovějších dalších příspěvků účtu.
+
+## 10. Reporty a export
+
+| Šablona | Období (`reportPeriod()`) |
+|---|---|
+| Měsíční výkon | vybraný měsíc, jinak poslední celý měsíc |
+| Týdenní souhrn | posledních 7 dní |
+| Srovnání sítí, Srovnání stanic, Audit obsahu, Manažerské shrnutí | zvolené období |
+
+`reportData()` sestaví model pro období šablony. Výkon typů obsahu dává `typePerf()`, nejlepší typ na síti `bestType()`.
+
+**Doporučení (`recommendations()`)** vznikají pevnými pravidly:
+
+| Doporučení | Podmínka |
+|---|---|
+| Plánovat na čas | nejlepší čas s mediánem aspoň 1,2× |
+| Přidat typ obsahu | nejlepší typ s mediánem aspoň 1,15× z aspoň 5 příspěvků |
+| Nejsilnější a nejslabší den | aspoň 3 dny s hodnotou, nejlepší aspoň 1,15×, nejslabší nejvýš 0,9× |
+| Hashtag | použitý aspoň 3× s mediánem výkonu aspoň 1,2× |
+| Oživit účty | ztichlé účty |
+| Hlídat tempo | účty s kartou Méně příspěvků |
+| Projít slabé příspěvky | Nad obvyklým pod 45 % |
+
+**Export (`exportFile()`):** CSV pro český Excel se středníkem, desetinnou čárkou a BOM, čísla na 4 desetinná místa. Soubory: příspěvky období, tabulka stanice × síť, účty a report jako samostatná stránka HTML.
+
+## 11. TrendWatcher
+
+`rn-tw.js` nic neskóruje, jen ukazuje řádky sady `trendwatcher`. Pole `t` určuje druh řádku: `meta`, `trend`, `card`, `outlier`, `creator`, `transfer`, `source` a `discovery`. `twData()` je rozdělí a `twCells()` převede vnořené hodnoty (`coverage`, `windows`, `flags`, `countries`, `series`, `examples`, `origins`, `analysis`, `records`).
+
+| Záložka | Co ukazuje |
+|---|---|
+| Trendy | trendy trhu a období, skórované první, pak podle skóre vzniku; karta má fázi, důvěru, příspěvky, autory, zrychlení, graf nových příspěvků a varování |
+| Neobvyklá videa | videa aspoň 2× nad normálem autora, řazení nad normálem, za hodinu, nejnovější |
+| Sledovaní autoři | autoři trhu, velikost účtu: pod 10 tisíc malý, pod 100 tisíc střední, pod 1 milion velký, jinak obří |
+| Přenos mezi trhy | jen Česko a Slovensko, rozestup prvních pozorování ve vzorku |
+| Nápady pro rádia | karty trendů trhu s vyplněným konceptem |
+| YouTube: objevování | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
+| Zdroje a pokrytí | stav zdrojů a počet příspěvků po trzích |
+
+Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada má teď modelová data se štítkem SYNTHETIC DEMO.
+
+## 12. Vykreslování
+
+- **Rozhodnutí o obsahu:** `renderView()` vybere nástroj, spočítá `model()`, nastaví hlavičku, skryje ostatní stránky přes `data-sub` a `data-page` a zavolá kresby vybraného pohledu.
+- **Boční panel:** `renderScope()` kreslí menu stanic, podstanic (`subTable()`) a sítí (`stationNets()`), `renderSide()` stav dat: den dat, zdroj, datum načtení, počet příspěvků a podíl příspěvků s dosahem nebo zhlédnutími. `renderCal()` kreslí kalendář období, `subOf()` vrací platnou stránku pohledu.
+- **Součet křivek:** dlaždice se součtem řad používají `sumSeries()`, u mediánu medián řad.
+- **Grafy:** ruční SVG, Mapa příspěvků je canvas. Rozložení Mapy a Sítě hashtagů počítá d3. Barvy sítí jsou v `NET_COL`, stanic ve `STATION_COL` podle abecedního pořadí stanic.
+- **Teplotní barvy:** `heatColor()` má střed 1×, modrou nad a červenou pod ním, logaritmicky do 2× a 0,5×.
+- **Čísla:** od 10 000 zkrácený zápis, procenta na 1 desetinné místo, změny se znaménkem, neznámá hodnota jako `—`.
+- **Animace:** přehrají se při změně období, výběru, metriky nebo stránky (`moSig()`). Stránka je vždy nejdřív vykreslená hotová. Bez knihovny, při omezeném pohybu a na skryté stránce zůstává statická.
+- **Parametry:** výběr je ve sdílených parametrech dashboardu, seznam je v `params()`.
+
+## 13. Známé limity
+
+- **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší.
+- **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
+- **Facebook** v archivu nemá dosah a neodliší reels od běžných videí.
+- **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
+- **Křivka udržení videa** v datech není, čeká na napojení.
+- **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
+- **Cíle příspěvků a cílové skupiny stanic** v datech nejsou, proto dashboard cíle nehodnotí a rozdíly mezi stanicemi nevysvětluje.
+- **Tagy** ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti.
+- **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
+
+## 14. Kontrola
+
+Regresní testy jsou v `dashboard/tests/`, spouští je `python3 dashboard/tests/run_calc_tests.py`. Volají přímo výpočty i vykreslení nad ukázkovými daty. Lokální náhled `dashboard/nahled.py` dává data ve stejném tvaru jako runtime.

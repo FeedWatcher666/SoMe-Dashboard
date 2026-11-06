@@ -396,6 +396,37 @@ test('export: CSV se středníkem a desetinnou čárkou, uvozovky jen když je t
 });
 
 // 12. Celá stránka nad ukázkovými daty
+test('vnořené hodnoty: runtime je dává jako JSON text, stránka přijme obě podoby', () => {
+  eq(jsonCell('[1,2]').length, 2); eq(jsonCell('{"a":1}').a, 1); eq(jsonCell('[nesmysl'), '[nesmysl'); eq(jsonCell('text'), 'text'); eq(jsonCell(null), null);
+  eq(jsonList('["a"]')[0], 'a'); eq(jsonList(['a'])[0], 'a'); eq(jsonList('[nesmysl').length, 0); eq(jsonList(null).length, 0); eq(jsonList('{"a":1}').length, 0);
+  const post = {radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published: '2026-11-01', likes: 1};
+  eq(prep({...post, title: '#z_titulku', tags: '["Rock","Pop"]'}).tags.join(), 'rock,pop');
+  eq(prep({...post, title: '#z_titulku', tags: null}).tags.join(), 'z_titulku');
+  eq(prep({...post, quotes: '[{"t":"zle"}]'}).quotes[0].t, 'zle');
+});
+test('TrendWatcher: vnořené hodnoty jako JSON text nezastaví stránku', () => {
+  const use = (set) => { DATA.trendwatcher = set; delete CACHE.trendwatcher; };
+  const cov = [{market: 'WORLD', posts: 5, gap: false, countries: ['US', 'GB']}];
+  const trend = {t: 'trend', market: 'WORLD', days: 7, name: 'Vlna', status: 'scored', stage: 'seed', emergence: 60, confidence: 50, volume: 3, creators: 3, first_observed: '2026-11-01', flags: ['low_sample'], countries: ['US'], series: [['2026-11-01', 2]], origins: {first_country: 'US'}, examples: [{platform: 'YouTube', url: 'https://a.cz/x', title: 'x'}], analysis: null};
+  const text = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v && typeof v === 'object' ? JSON.stringify(v) : v]));
+  const rows = [{t: 'meta', at: '2026-11-04T10:30:03+00:00', demo: true, coverage: cov, windows: [7]}, trend, {t: 'source', label: 'Zdroj', status: 'ACTIVE', records: {'2026-11-01': 3}}];
+  try {
+    [rows, rows.map(text)].forEach((set) => {
+      use(set);
+      const d = twData();
+      eq(d.meta.coverage[0].countries.length, 2); eq(d.meta.windows[0], 7);
+      eq(d.trends[0].flags[0], 'low_sample'); eq(d.trends[0].series[0][1], 2); eq(d.trends[0].examples.length, 1); eq(d.trends[0].origins.first_country, 'US'); eq(d.trends[0].analysis, null);
+      eq(d.sources[0].records['2026-11-01'], 3);
+      ['trends', 'sources'].forEach((v) => { dash.setParams({tool: 'tw', twv: v, twm: 'WORLD'}); render(); });
+    });
+    use([{t: 'meta', at: '2026-11-04', coverage: null, windows: null}]);
+    eq(twData().meta.coverage.length, 0);
+    dash.setParams({tool: 'tw', twv: 'trends', twm: 'WORLD'}); render();
+  } finally {
+    delete DATA.trendwatcher; delete CACHE.trendwatcher;
+    dash.setParams({tool: 'rn', twv: 'trends', twm: 'WORLD'});
+  }
+});
 test('horní menu: neznámý nástroj vede na Rádia na sítích, TrendWatcher se vybere', () => {
   eq(renderTool('tw'), 'tw'); eq(renderTool('nesmysl'), 'rn'); eq(renderTool(undefined), 'rn');
   dash.setParams({tool: 'tw'}); render(); dash.setParams({tool: 'rn'}); render();
@@ -470,4 +501,149 @@ test('Síť hashtagů: značky, tvary a dvojice', () => {
 test('Stáří dat: upozornění od 3 dnů', () => {
   eq(staleDays('2026-11-03', '2026-11-05'), null); eq(staleDays('2026-11-03', '2026-11-06'), 3);
   eq(staleDays('2026-10-30', '2026-11-06'), 7); eq(staleDays(null, '2026-11-06'), null);
+});
+
+test('Anatomie hitu: práh, podíly, malé N, mladé příspěvky', () => {
+  const base = new Map([['A|Instagram', 10]]), at = (h) => `2026-10-20T${String(h).padStart(2, '0')}:00`;
+  const rows = [
+    ...many(30, {likes: 30, comments: 0, mediaType: 'reel', published: '2026-10-20', publishedAt: at(16)}),   // 30 hitů
+    ...many(70, {likes: 10, comments: 0, mediaType: 'photo', published: '2026-10-20', publishedAt: at(8)}),   // obvyklé
+    ...many(5, {likes: 50, comments: 0, mediaType: 'photo', published: '2026-10-20', publishedAt: at(16)}),   // málo dat v buňce
+    post({likes: 999, comments: 0, mediaType: 'reel', published: '2026-11-03', publishedAt: '2026-11-03T16:00'}),  // moc mladý
+  ].map(prep);
+  const s = hitStats(rows, base, '2026-11-03'), P = s.panels[0];
+  eq(s.n, 105); eq(s.hits, 35); eq(s.top[0].idx, 5);
+  eq(Math.round(s.interShare * 100), Math.round(1150 / 1850 * 100));
+  const reel = P.types.find((t) => t.mt === 'reel'), photo = P.types.find((t) => t.mt === 'photo');
+  eq(reel.cells[hitSlot(16)].rate, 1); eq(reel.cells[hitSlot(16)].sure, true);  // jediný účet i měsíc ve výběru: pravidlo rozptylu se nepoužije
+  eq(photo.cells[hitSlot(16)].rate, null); eq(photo.cells[hitSlot(16)].n, 5);
+  eq(s.best.length, 1); eq(s.best[0].mt, 'reel');
+  eq(hitStats([], base, '2026-11-03').n, 0);
+});
+test('Anatomie hitu: malé číslo není hit', () => {
+  const base = new Map([['A|Instagram', 1]]);
+  const s = hitStats(many(10, {likes: 5, comments: 0, published: '2026-10-20'}).map(prep), base, '2026-11-03');
+  eq(s.n, 10); eq(s.hits, 0);  // 5× obvyklého, ale jen 5 interakcí
+});
+test('Anatomie hitu: rámeček nedostane buňka jednoho účtu ani jednoho měsíce', () => {
+  const base = new Map(['A', 'B', 'C'].map((a) => [a + '|Instagram', 10]));
+  const mk = (n, account, likes, published, h) => many(n, {account, likes, comments: 0, mediaType: 'reel', published, publishedAt: `${published}T${h}:00`});
+  const fill = ['A', 'B', 'C'].flatMap((a) => ['2026-08-10', '2026-09-10', '2026-10-10'].flatMap((d) => mk(40, a, 10, d, '08')));
+  const oneAcc = ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(10, 'A', 60, d, '16'));
+  const c1 = hitStats([...fill, ...oneAcc].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)];
+  eq(c1.rate, 1); eq(c1.accs, 1); eq(c1.sure, false);
+  const oneMon = ['A', 'B', 'C'].flatMap((a) => mk(10, a, 60, '2026-08-11', '16'));
+  const c2 = hitStats([...fill, ...oneMon].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)];
+  eq(c2.accs, 3); eq(c2.sure, false);
+  const wide = ['A', 'B', 'C'].flatMap((a) => ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(4, a, 60, d, '16')));
+  eq(hitStats([...fill, ...wide].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)].sure, true);
+});
+test('Anatomie hitu: čas a spolehlivost', () => {
+  eq(hitSlot(0), 0); eq(hitSlot(5), 0); eq(hitSlot(6), 1); eq(hitSlot(23), 6); eq(hitSlot(null), -1);
+  eq(hitLow(0, 0), 0); eq(hitLow(30, 30) > 0.7, true); eq(hitLow(3, 10) < 0.3, true);
+});
+
+const tagRow = (hit, tema, acc = 'A', extra = {}) => Object.assign({url: tema + hit + acc, net: 'Facebook', acc, radio: 'R', mt: 'photo', hit, tema, zab: 'humor', spou: 'zajímavost', cta: 'bez výzvy'}, extra);
+const tagRows = (n, hit, tema, acc, extra) => Array.from({length: n}, () => tagRow(hit, tema, acc, extra));
+test('Témata: poměr šancí se počítá uvnitř účtu, velký účet ho nezkreslí', () => {
+  // Účet A má hodně hitů i hodně tagu X, uvnitř účtu ale tag s hitem nesouvisí; prostý poměr by ukázal silný rozdíl
+  const rows = [...tagRows(40, 1, 'X', 'A'), ...tagRows(10, 1, 'Y', 'A'), ...tagRows(8, 0, 'X', 'A'), ...tagRows(2, 0, 'Y', 'A'),
+    ...tagRows(2, 1, 'X', 'B'), ...tagRows(8, 1, 'Y', 'B'), ...tagRows(10, 0, 'X', 'B'), ...tagRows(40, 0, 'Y', 'B')];
+  eq(Math.round(tagOdds(rows, (e) => e.tema === 'X').or * 100), 100);
+  const t = tagStats(rows).dims[0].tags.find((x) => x.v === 'X');
+  eq(t.hits, 42); eq(t.plain, 18); eq(t.sure, false);
+});
+test('Témata: spolehlivý rozdíl a málo dat', () => {
+  const rows = [...tagRows(60, 1, 'X'), ...tagRows(20, 1, 'Y'), ...tagRows(20, 0, 'X'), ...tagRows(60, 0, 'Y'), ...tagRows(3, 1, 'Z'), ...tagRows(3, 0, 'Z')];
+  const d = tagStats(rows).dims[0];
+  eq(d.tags[0].v, 'X'); eq(d.tags[0].sure, true); eq(d.tags[0].lo > 1, true);
+  eq(d.tags.some((t) => t.v === 'Z'), false); eq(d.few, 1);
+  eq(tagOdds(tagRows(5, 1, 'X'), (e) => e.tema === 'X'), null);
+});
+test('Témata: výběr a matice stanic', () => {
+  const rows = [tagRow(1, 'X', 'A', {radio: 'R', net: 'Facebook'}), tagRow(0, 'X', 'B', {radio: 'S', net: 'Instagram'})];
+  eq(tagScope(rows, {station: 'S'}).length, 1); eq(tagScope(rows, {net: 'Facebook'}).length, 1); eq(tagScope(rows, {account: 'B'})[0].radio, 'S'); eq(tagScope(rows, {}).length, 2);
+  const M = tagMatrix([...tagRows(25, 1, 'X'), ...tagRows(25, 0, 'Y'), ...tagRows(5, 1, 'Y')], 'tema');
+  eq(M.st[0].n, 55);
+  const x = M.rows.find((r) => r.v === 'X').cells[0], y = M.rows.find((r) => r.v === 'Y').cells[0];
+  eq(x.rate, 1); eq(y.n, 30); eq(Math.round(y.rate * 100), 17);
+  eq(tagMatrix(tagRows(5, 1, 'X'), 'tema').rows[0].cells[0].rate, null);
+});
+test('Témata: kombinace až od 30 příspěvků', () => {
+  const rows = [...tagRows(20, 1, 'X', 'A', {zab: 'humor', spou: 'zákulisí'}), ...tagRows(10, 0, 'X', 'A', {zab: 'humor', spou: 'zákulisí'}), ...tagRows(29, 1, 'X', 'A', {zab: 'věcné', spou: 'zákulisí'})];
+  const p = tagStats(rows).pairs;
+  eq(p.length, 1); eq(p[0].n, 30); eq(p[0].hits, 20);
+});
+
+const sameBase = new Map(['A', 'B'].flatMap((a) => [[a + '|Facebook', 10], [a + '|Instagram', 10]]));
+const samePost = (o) => prep(Object.assign({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published: '2026-10-10', title: 'Dnes je krásný den a hrajeme vaše oblíbené písničky', likes: 10, comments: 0}, o));
+test('Stejný obsah: klíč ignoruje háčky, velikost, emoji a hashtagy', () => {
+  eq(sameKey('Příliš ŽLUŤOUČKÝ 😀 kůň #radio https://x.cz/a'), 'prilis zlutoucky kun');
+  eq(sameKey('Ahoj\nsvete'), 'ahoj svete'); eq(sameKey(null), '');
+});
+test('Stejný obsah: vede síť s aspoň dvojnásobným výkonem proti svému obvyklému', () => {
+  const s = sameStats([samePost({likes: 10}), samePost({platform: 'Instagram', likes: 40})], sameBase, '2026-11-03');
+  eq(s.n, 1); eq(s.all.ig, 1); eq(s.all.fb, 0); eq(s.ig.length, 1);
+  const e = sameStats([samePost({likes: 10}), samePost({platform: 'Instagram', likes: 15})], sameBase, '2026-11-03');
+  eq(e.all.even, 1);
+  const small = sameStats([samePost({likes: 1}), samePost({platform: 'Instagram', likes: 10})], sameBase, '2026-11-03');
+  eq(small.all.ig, 0); eq(small.all.even, 1);  // 10× obvyklého, ale jen 10 interakcí
+  const z = sameStats([samePost({likes: 0}), samePost({platform: 'Instagram', likes: 0})], sameBase, '2026-11-03');
+  eq(z.all.even, 1);
+});
+test('Stejný obsah: víc účtů jedné sítě nerozhoduje, bere se medián', () => {
+  const s = sameStats([samePost({likes: 200}), samePost({account: 'B', likes: 10}), samePost({account: 'B', likes: 10, published: '2026-10-11'}), samePost({platform: 'Instagram', likes: 30})], sameBase, '2026-11-03');
+  eq(s.n, 1); eq(s.all.ig, 1);
+});
+test('Stejný obsah: jiná stanice, velký odstup, krátký text a čerstvý příspěvek se nepárují', () => {
+  const ig = {platform: 'Instagram'};
+  eq(sameStats([samePost({}), samePost({...ig, radio: 'S'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({}), samePost({...ig, published: '2026-10-18'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({}), samePost({...ig, published: '2026-10-17'})], sameBase, '2026-11-03').n, 1);
+  eq(sameStats([samePost({title: 'Krátký text'}), samePost({...ig, title: 'Krátký text'})], sameBase, '2026-11-03').n, 0);
+  eq(sameStats([samePost({published: '2026-11-03'}), samePost({...ig, published: '2026-11-03'})], sameBase, '2026-11-03').n, 0);
+});
+
+const kvBase = new Map([['A|Facebook', 10]]);
+const kvPost = (published, likes) => prep({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published, title: 'X', likes, comments: 0});
+test('Kalendář: pondělí je první den, medián dne a součty', () => {
+  eq(kvDow('2026-11-02'), 0); eq(kvDow('2026-11-08'), 6);
+  const s = kvStats([kvPost('2026-10-14', 10), kvPost('2026-10-14', 30), kvPost('2026-10-14', 50), kvPost('2026-10-20', 20)], kvBase, '2026-11-03');
+  const d = s.days[0];
+  eq(d.posts, 3); eq(d.inter, 90); eq(d.idx, 3); eq(d.rows[0].likes, 50);
+  eq(s.days[1].idx, null); eq(s.days[1].rated, 1);  // jeden příspěvek den neurčí
+  eq(s.weeks[0].from, '2026-10-12'); eq(s.weeks[0].days[0], null); eq(s.weeks[0].days[2].date, '2026-10-14');
+  eq(s.weeks[s.weeks.length - 1].from, '2026-11-02'); eq(s.weeks[s.weeks.length - 1].days[2], null);
+  eq(s.max.posts, 3); eq(s.max.inter, 90);
+});
+test('Kalendář: den bez příspěvků je prázdný, čerstvý příspěvek se do výkonu nepočítá', () => {
+  const s = kvStats([kvPost('2026-11-02', 10), kvPost('2026-11-02', 10), kvPost('2026-11-02', 10), kvPost('2026-10-30', 10)], kvBase, '2026-11-03');
+  eq(s.days[1].posts, 3); eq(s.days[1].idx, null);
+  const empty = s.weeks[0].days.find((d) => d && d.date === '2026-10-31');
+  eq(empty.posts, 0);
+  eq(kvStats([], kvBase, '2026-11-03').days.length, 0);
+});
+
+const rkPost = (account, published, likes, platform = 'Facebook') => prep({radio: 'R', account, platform, mediaType: 'photo', published, title: 'X', likes, comments: 0});
+const rkWeek = (account, published, likes, n = 3) => Array.from({length: n}, () => rkPost(account, published, likes));
+test('Vývoj pořadí: pořadí po týdnech, změna proti 4 týdnům', () => {
+  const day = '2026-11-03', now = addDays(day, -1), ago = addDays(day, -29);
+  const s = rankStats([...rkWeek('A', now, 10), ...rkWeek('B', now, 30), ...rkWeek('A', ago, 30), ...rkWeek('B', ago, 10)], day, 'inter');
+  eq(s.ends.length, 12); eq(s.ends[11], day);
+  eq(s.lines.map((a) => a.account).join(), 'B,A');
+  eq(s.lines[0].ranks[11], 1); eq(s.lines[0].ranks[7], 2);
+  eq(s.up[0].account, 'B'); eq(s.up[0].d, 1); eq(s.down[0].account, 'A'); eq(s.down[0].d, -1);
+});
+test('Vývoj pořadí: málo příspěvků se neřadí, běžný příspěvek je medián', () => {
+  const day = '2026-11-03', now = addDays(day, -1);
+  const s = rankStats([...rkWeek('A', now, 100, 2), ...rkWeek('B', now, 5)], day, 'inter');
+  eq(s.ranked, 1); eq(s.lines[0].account, 'B');
+  const m = rankStats([rkPost('A', now, 1), rkPost('A', now, 2), rkPost('A', now, 90), ...rkWeek('B', now, 5)], day, 'med');
+  eq(m.lines[0].account, 'B'); eq(m.lines[1].vals[11], 2);
+  eq(rankStats([], day, 'inter').lines.length, 0);
+});
+test('Vývoj pořadí: stejný název účtu na dvou sítích jsou dva účty', () => {
+  const day = '2026-11-03', now = addDays(day, -1);
+  const rows = [...rkWeek('A', now, 5), ...[1, 2, 3].map(() => rkPost('A', now, 9, 'Instagram'))];
+  eq(rankStats(rows, day, 'inter').ranked, 2);
 });

@@ -3,7 +3,12 @@
 import json,os,sys
 data,out=sys.argv[1],sys.argv[2]
 here=os.path.dirname(os.path.abspath(__file__))
-sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs']}
+sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs','tagy','trendwatcher'] if os.path.exists(f'{data}/{k}.json')}
+# Stejně jako runtime: řádky mají všechny sloupce a vnořené hodnoty přicházejí jako JSON text
+def cells(rows):
+    cols=list(dict.fromkeys(k for r in rows for k in r))
+    return [{k:(json.dumps(r[k],ensure_ascii=False,separators=(',',':')) if isinstance(r.get(k),(list,dict)) else r.get(k)) for k in cols} for r in rows]
+sets={k:cells(v) for k,v in sets.items()}
 shim='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rádia na sítích: lokální náhled</title><body style="margin:0;background:#0b1220"><script>
 var PARAMS={},CB=null,DATA=%s;
 try{PARAMS=JSON.parse(decodeURIComponent(location.hash.slice(1))||'{}')}catch(e){}
@@ -17,6 +22,8 @@ anime=open(here+'/anime.js',encoding='utf-8').read().replace('</script','<\\/scr
 # V dashboardu je d3 v7 globálně; náhled si přidá jen potřebné moduly
 force=open(here+'/d3-force.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="anime.js"></script>','<script>'+force+'</script><script>'+anime+'</script>')
+tw=open(here+'/rn-tw.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="rn-tw.js"></script>','<script>'+tw+'</script>')
 os.makedirs(os.path.dirname(out),exist_ok=True)
 open(out,'w',encoding='utf-8').write(shim+page)
 print(os.path.getsize(out))

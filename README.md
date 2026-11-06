@@ -4,7 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.32 z 6. 11. 2026
+- **Aktuální verze:** 0.37.2 z 6. 11. 2026
+- **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -29,14 +30,16 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 SoMe Dashboard/
 ├─ README.md                      tato dokumentace
 ├─ CLAUDE.md                      pravidla pro Clauda v tomto projektu
+├─ LOGIKA.md                      logika všech výpočtů a vykreslování dashboardu
 ├─ PRENOS.md                      přenos do firemního Claude
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
+│  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
-│  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
+│  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
 │  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
@@ -75,15 +78,17 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 |---|---|---|
 | `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~26 kB |
 | `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~41 kB |
-| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~195 kB |
+| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~238 kB |
+| `files/rn-tw.js` | TrendWatcher, běží po `rn.js` | ~13 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
 
 ### Data
 
-- **Čtené datové sady:** `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
+- **Čtené datové sady:** `tagy` (ruční snímek otagovaného vzorku, zdroj `data/tagy/`, denní běh ho nemění), `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
 - **Výpočty jsou čisté funkce ve stránce**, bez `dash.calc`:
+  - runtime předává vnořená pole a objekty ze souboru jako JSON text; `jsonCell()` a `jsonList()` přijmou obě podoby a TrendWatcher je používá přes `globalThis.RN`,
   - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení) i s jednotlivými složkami, dnem v týdnu, hodinou publikace, dobou sledování a hashtagy (`tags`, jinak z titulku); `prepared()` výsledek drží v mezipaměti podle pole dat;
   - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
   - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
@@ -138,10 +143,15 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
 | Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
+| Vývoj pořadí | 10 nejlepších účtů posledního týdne a jejich pořadí za 12 týdnů (po 7 dnech zpět ode dne dat) podle interakcí nebo běžného příspěvku; bere celou historii ve výběru stanice, sítě a účtu; řadí se účet s aspoň 3 příspěvky v týdnu, týden mimo první desítku nebo s málo příspěvky čáru přeruší; seznam největších posunů za 4 týdny, klik vybere účet |
 | Mapa příspěvků | každý hodnocený příspěvek (starší než 2 dny) jako tečka podle výkonu proti obvyklému příspěvku účtu, po stanicích nebo sítích (parametr `pmap`); rozložení počítá `d3-force`, kreslí se do canvasu, nad 4 000 příspěvků jen nejvýraznější; popisek po najetí, klik otevře detail; pod grafem 5 příspěvků nejvíc nad a pod obvyklým bez opakovaných textů |
 | Frekvence × výkon | účty s aspoň 3 příspěvky jako body podle počtu příspěvků a běžného příspěvku (logaritmická osa), každá síť ve vlastním grafu; od 4 účtů v síti dělí mediány účty na Zkusit přidat, Držet, Prověřit a Ubrat a zlepšit; popisek po najetí, klik vybere účet; pod grafy až 6 účtů ke zvážení z obou krajních skupin |
 | Rozdělení výkonu | účty s aspoň 5 hodnocenými příspěvky: prostřední polovina příspěvků, 80 % příspěvků a medián proti obvyklému výkonu účtu (logaritmická osa), běžný rozsah a podíl tří nejsilnějších příspěvků na interakcích; řazení Nejvíc kolísá, Nejstabilnější, Nejvíc táhnou hity (poslední jen účty s aspoň 10 příspěvky); klik přepne na účet |
 | Struktura skupiny | plošný graf účtů seskupených po stanicích, plocha je podíl na interakcích nebo příspěvcích ve výběru; nahoře počet účtů tvořících polovinu celku, podíl největšího účtu a tří největších; po najetí oba podíly; klik přepne na účet |
+| Anatomie hitu | hit je příspěvek s aspoň 3× obvyklým výkonem účtu a aspoň 20 interakcemi; podíl hitů na příspěvcích a interakcích a pro každou síť matice typ obsahu × čas publikace s procentem hitů, barvou proti běžnému podílu na síti a součty; bere celou historii ve výběru stanice, sítě a účtu, ne zvolené období; buňka pod 20 příspěvků je šrafovaná, rámeček znamená nadprůměr větší než náhoda, který nedělá z víc než 60 % jeden účet nebo měsíc; klik na buňku zúží seznam hitů, klik na hit otevře detail |
+| Témata a zabarvení | otagovaný vzorek 2 002 příspěvků z 3. 11. 2026 (sada `tagy`, 1 001 hitů a 1 001 běžných), tagy téma, zabarvení, spouštěč a výzva z prvních 120–150 znaků textu, tagoval Claude; řídí se výběrem stanice, sítě a účtu, ne obdobím; poměr je Mantel-Haenszelův poměr šancí uvnitř stejného účtu, sítě a typu obsahu s intervalem z = 3,1, tag pod 20 příspěvků se nehodnotí; shrnutí spolehlivých rozdílů, graf všech tagů, matice tag × stanice (procento hitů, barva proti běžnému podílu stanice, šrafování pod 20 příspěvků), kombinace zabarvení + spouštěč od 30 příspěvků jako hypotézy, klik ukáže příklady; výběr pod 500 příspěvků je označený jako tip; podíl hitů ve vzorku 1 : 1 není šance na hit |
+| Stejný obsah | stejná stanice a stejný začátek textu (40 znaků po očištění, aspoň 25) na Facebooku i Instagramu do 7 dní; bere celou historii ve výběru stanice a účtu, s vybranou sítí se nezobrazí; síť vede při aspoň 2× vyšším výkonu proti svému obvyklému příspěvku (medián účtů sítě) a nejsilnějším příspěvku s aspoň 20 interakcemi; podíl vedení za vše, po stanicích a typech obsahu od 20 případů, tučně převaha větší než náhoda; seznam nejsilnějších příspěvků na každé síti, klik otevře detail |
+| Kalendář výkonu | každý den od začátku dat jedna buňka, týdny od pondělí; přepínač Výkon (medián výkonu proti obvyklému, méně než 3 hodnocené příspěvky = šrafování), Interakce a Příspěvky; bere celou historii ve výběru stanice, sítě a účtu; interakce patří ke dni publikace; seznam pěti nejsilnějších dnů, klik na den ukáže jeho příspěvky |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -267,9 +277,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
-3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-tw.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js` a `rn-tw.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-tw.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -305,6 +315,13 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.37.2 | 6. 11. 2026 | `6e738f4` | Dokumentace `LOGIKA.md` s logikou všech výpočtů a vykreslování a pravidlo její průběžné aktualizace |
+| 0.37.1 | 6. 11. 2026 | `54c4849` | Oprava zastavené stránky: TrendWatcher, hashtagy a citace přijímají vnořené hodnoty i jako JSON text; lokální náhled dává data ve tvaru runtime a čte i `trendwatcher` |
+| 0.37 | 6. 11. 2026 | `1dcaef8` | Vývoj pořadí v Přehledu: pořadí účtů za 12 týdnů a největší posuny; TrendWatcher v samostatném souboru `rn-tw.js` |
+| 0.36 | 6. 11. 2026 | `72fea64` | Kalendář výkonu v Přehledu: den po dni výkon, interakce a příspěvky s proklikem na příspěvky dne |
+| 0.35 | 6. 11. 2026 | `ba2710c` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
+| 0.34 | 6. 11. 2026 | `9c40e27` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
+| 0.33 | 6. 11. 2026 | `fb8d93d` | Anatomie hitu v Přehledu: matice typ obsahu × čas × síť a co mají hity společného |
 | 0.32 | 6. 11. 2026 | `3574875` | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
 | 0.31 | 6. 11. 2026 | `7a90e9b` | Síť hashtagů v Analytice: které hashtagy se používají spolu |
 | 0.30 | 6. 11. 2026 | `04022a2` | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |

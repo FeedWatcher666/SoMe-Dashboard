@@ -290,6 +290,92 @@
   .rn-stale { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; font-size: 13px; color: var(--fg); }
   .rn-stale svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: var(--warn); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .rn-stale[hidden] { display: none; }
+  .rn-hitbars { display: grid; gap: 6px; margin: 12px 0 16px; }
+  .rn-hitbar { display: grid; grid-template-columns: 84px minmax(0, 1fr) 48px; align-items: center; gap: 10px; font-size: 12px; color: var(--fg2); }
+  .rn-hitbar div { height: 10px; border-radius: 4px; background: var(--mid); overflow: hidden; }
+  .rn-hitbar i { display: block; height: 100%; border-radius: 4px; background: var(--pos); transform-origin: left center; }
+  .rn-hitbar b { text-align: right; font-weight: 600; color: var(--fg); font-family: var(--mono); }
+  .rn-hitwrap { position: relative; display: grid; gap: 18px; }
+  .rn-hitpanel h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-hitpanel h3 small { font-weight: 400; color: var(--muted); }
+  .rn-hit { display: grid; grid-template-columns: 92px repeat(7, minmax(0, 1fr)) 40px; gap: 3px; font-family: var(--mono); font-size: 11px; }
+  .rn-hit > span { display: flex; align-items: center; justify-content: center; min-height: 26px; color: var(--muted); text-align: center; line-height: 1.15; }
+  .rn-hit > span[data-l] { justify-content: flex-start; text-align: left; color: var(--fg2); font-family: var(--font, inherit); }
+  .rn-hit > span[data-t] { color: var(--fg2); font-weight: 600; }
+  .rn-hit > button, .rn-hit > i { display: flex; align-items: center; justify-content: center; min-height: 30px; min-width: 0; padding: 0; border: 0; border-radius: 5px; font: inherit; font-style: normal; color: var(--fg); background: var(--mid); }
+  .rn-hit > button { cursor: pointer; }
+  .rn-hit > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rn-hit > button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-hit > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-hit > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  .rn-hitkey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .rn-hitkey span { display: inline-flex; align-items: center; gap: 6px; }
+  .rn-hitkey i { display: block; width: 14px; height: 14px; border-radius: 3px; }
+  .rn-hitkey i[data-g] { width: 80px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--neg), var(--mid), var(--pos)); }
+  .rn-hitkey i[data-s] { box-shadow: inset 0 0 0 1.5px var(--fg); background: var(--mid); }
+  .rn-hitkey i[data-e] { background: repeating-linear-gradient(135deg, var(--deep) 0 3px, transparent 3px 6px); }
+  .rn-hitcombo { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: none; color: var(--fg); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .rn-hitcombo:hover, .rn-hitcombo:focus-visible, .rn-hitcombo[aria-pressed="true"] { background: var(--raised); }
+  .rn-hitcombo small { display: block; color: var(--muted); }
+  .rn-hitcombo em { flex: none; font-style: normal; font-family: var(--mono); font-size: 12px; }
+  .rn-hitnote { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+  .rn-tonesum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .rn-tonesum > div { padding: 10px 12px; border-radius: 8px; background: var(--panel); font-size: 12px; color: var(--fg2); }
+  .rn-tonesum h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--fg); }
+  .rn-toneforest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+  .rn-toneforest h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-torow { display: grid; grid-template-columns: 132px minmax(0, 1fr) 44px 62px; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 2px 4px; border: 0; border-radius: 6px; background: none; color: var(--fg2); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .rn-torow:hover, .rn-torow:focus-visible, .rn-torow[aria-pressed="true"] { background: var(--raised); }
+  .rn-torow[data-sure] > span:first-child { color: var(--fg); font-weight: 600; }
+  .rn-torow b, .rn-torow small { font-family: var(--mono); text-align: right; font-weight: 500; }
+  .rn-torow small { color: var(--muted); font-size: 11px; }
+  .rn-totrack { position: relative; height: 16px; }
+  .rn-totrack::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--deep); }
+  .rn-totrack i { position: absolute; top: 7px; height: 2px; border-radius: 1px; background: var(--muted); }
+  .rn-totrack em { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--muted); background: var(--bg, var(--panel)); }
+  .rn-totrack[data-d="up"] i { background: var(--pos); } .rn-totrack[data-d="up"] em { border-color: var(--pos); background: var(--pos); }
+  .rn-totrack[data-d="down"] i { background: var(--neg); } .rn-totrack[data-d="down"] em { border-color: var(--neg); background: var(--neg); }
+  .rn-hitkey i[data-o] { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); }
+  .rn-hitkey i[data-h] { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--muted); }
+  .rn-tonehead { margin-top: 20px; }
+  .rn-tonehead h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-tomat { display: grid; gap: 3px; min-width: 460px; margin-top: 8px; font-family: var(--mono); font-size: 11px; }
+  .rn-tomat > span { display: flex; align-items: center; justify-content: center; min-height: 26px; color: var(--muted); text-align: center; line-height: 1.15; }
+  .rn-tomat > span[data-l] { justify-content: flex-start; text-align: left; color: var(--fg2); font-family: var(--font, inherit); }
+  .rn-tomat > button, .rn-tomat > i { display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0; border: 0; border-radius: 5px; color: #fff; font: inherit; }
+  .rn-tomat > button { cursor: pointer; }
+  .rn-tomat > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rn-tomat > button[aria-pressed="true"], .rn-tomat > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-tomat > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  .rn-rk { position: relative; margin-top: 12px; }
+  .rn-rk svg { display: block; width: 100%; height: auto; }
+  .rn-rk text { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+  .rn-rk .rn-rkname { fill: var(--fg2); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .rn-rk [data-line] path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-rk [data-line] path:first-child { stroke-width: 2; }
+  .rn-rk [data-line] path:nth-child(2) { stroke: transparent; stroke-width: 14; }
+  .rn-rk [data-line] circle { stroke: var(--bg, #0b1220); stroke-width: 2; }
+  .rn-rk.rn-rkon [data-line] { opacity: 0.18; }
+  .rn-rk.rn-rkon [data-line].rn-on { opacity: 1; }
+  .rn-kvwrap { position: relative; margin-top: 12px; }
+  .rn-kv { display: grid; gap: 3px; font-family: var(--mono); font-size: 10px; }
+  .rn-kv > span { display: flex; align-items: center; min-height: 16px; color: var(--muted); white-space: nowrap; }
+  .rn-kv > button, .rn-kv > i { display: block; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 4px; }
+  .rn-kv > button { cursor: pointer; }
+  .rn-kv > button[aria-pressed="true"], .rn-kv > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-kv > i[data-few] { background: repeating-linear-gradient(135deg, var(--deep) 0 3px, transparent 3px 6px); }
+  .rn-samebars { display: grid; gap: 14px; margin: 12px 0 10px; }
+  .rn-samebars h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-samerow { display: grid; grid-template-columns: 132px minmax(0, 1fr) 170px; align-items: center; gap: 10px; min-height: 26px; font-size: 12px; color: var(--fg2); }
+  .rn-samerow[data-sure] > span:first-child { color: var(--fg); font-weight: 600; }
+  .rn-samebar { display: flex; gap: 2px; height: 12px; }
+  .rn-samebar i { display: block; min-width: 2px; border-radius: 3px; }
+  .rn-samerow small { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; }
+  .rn-hitkey i[data-c] { width: 14px; height: 10px; }
+  @media (max-width: 600px) { .rn-samerow { grid-template-columns: minmax(0, 1fr) auto; } .rn-samerow { row-gap: 4px; margin-bottom: 8px; } .rn-samebar { grid-column: 1 / -1; grid-row: 2; } }
+  @media (max-width: 900px) { .rn-toneforest { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .rn-tonesum { grid-template-columns: minmax(0, 1fr); } .rn-torow { grid-template-columns: 104px minmax(0, 1fr) 42px; } .rn-torow small { display: none; } }
+  @media (max-width: 600px) { .rn-hit { grid-template-columns: 58px repeat(7, minmax(0, 1fr)) 30px; gap: 2px; font-size: 10px; } }
   .rn-race { position: relative; }
   #rn-race-legend { margin-bottom: 12px; }
   .rn-rhead { display: grid; grid-template-columns: minmax(90px, 260px) minmax(40px, 1fr) 76px 64px; gap: 12px; padding: 0 8px 6px; font-size: 12px; color: var(--muted); }
@@ -559,10 +645,15 @@
       <button type="button" data-set="sub" data-v="types" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
       <button type="button" data-set="sub" data-v="top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
       <button type="button" data-set="sub" data-v="race" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Žebříček účtů</button>
+      <button type="button" data-set="sub" data-v="rank" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7l6 5 6-7 6 4M3 17l6-3 6 3 6-4"/></svg>Vývoj pořadí</button>
       <button type="button" data-set="sub" data-v="map" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="2"/><circle cx="13" cy="7" r="2"/><circle cx="13" cy="16" r="2"/><circle cx="19" cy="11" r="2"/></svg>Mapa příspěvků</button>
       <button type="button" data-set="sub" data-v="freq" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M12 4v16M4 12h16"/></svg>Frekvence × výkon</button>
       <button type="button" data-set="sub" data-v="dist" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M9 4v6M15 14v6"/></svg>Rozdělení výkonu</button>
       <button type="button" data-set="sub" data-v="struct" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM13 4v16M13 11h7M4 14h9"/></svg>Struktura skupiny</button>
+      <button type="button" data-set="sub" data-v="hit" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
+      <button type="button" data-set="sub" data-v="tone" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
+      <button type="button" data-set="sub" data-v="same" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6"/></svg>Stejný obsah</button>
+      <button type="button" data-set="sub" data-v="kv" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendář výkonu</button>
       <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
       <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
       <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
@@ -655,6 +746,18 @@
       <div class="rn-rhead" aria-hidden="true"><span>Účet</span><span id="rn-race-axis"></span><span>Hodnota</span><span>Změna</span></div>
       <div class="rn-race" id="rn-race"></div>
     </section>
+<section data-page="prehled" data-sub="rank" class="rn-card" id="rn-s-rank">
+      <div class="rn-card-head">
+        <div><h2>Vývoj pořadí</h2><p class="rn-sub" id="rn-rk-sub"></p></div>
+        <span class="rn-seg" id="rn-f-rank2"></span>
+      </div>
+      <div class="rn-rk" id="rn-rk"></div>
+      <div class="rn-legend" id="rn-rk-legend"></div>
+      <div class="rn-pmlists">
+        <div><h3>Polepšili si</h3><div id="rn-rk-up"></div></div>
+        <div><h3>Pohoršili si</h3><div id="rn-rk-down"></div></div>
+      </div>
+    </section>
 <section data-page="prehled" data-sub="map" class="rn-card" id="rn-s-map">
       <div class="rn-card-head">
         <div><h2>Mapa příspěvků</h2><p class="rn-sub" id="rn-pm-sub"></p></div>
@@ -692,6 +795,56 @@
       <div class="rn-stfacts" id="rn-st-facts"></div>
       <div class="rn-legend" id="rn-st-legend"></div>
       <div class="rn-st" id="rn-st"></div>
+    </section>
+<section data-page="prehled" data-sub="hit" class="rn-card" id="rn-s-hit">
+      <div><h2>Anatomie hitu</h2><p class="rn-sub" id="rn-hit-sub"></p></div>
+      <div class="rn-hitbars" id="rn-hit-bars"></div>
+      <div class="rn-hitwrap" id="rn-hit"></div>
+      <div class="rn-hitkey" id="rn-hit-key"></div>
+      <div class="rn-pmlists">
+        <div><h3>Nejsilnější kombinace</h3><div id="rn-hit-best"></div></div>
+        <div><h3 id="rn-hit-lt">Nejsilnější hity</h3><div id="rn-hit-top"></div></div>
+      </div>
+      <p class="rn-hitnote">Matice ukazuje, s čím se hity potkávají, ne proč fungují. Obsah hitů rozebírá stránka Témata a zabarvení.</p>
+    </section>
+<section data-page="prehled" data-sub="tone" class="rn-card" id="rn-s-tone">
+      <div><h2>Témata a zabarvení</h2><p class="rn-sub" id="rn-tone-sub"></p></div>
+      <div class="rn-tonesum" id="rn-tone-sum"></div>
+      <div class="rn-toneforest" id="rn-tone-forest"></div>
+      <div class="rn-hitkey" id="rn-tone-key"></div>
+      <div class="rn-card-head rn-tonehead">
+        <div><h3>Rozdíly mezi stanicemi</h3><p class="rn-sub" id="rn-tone-msub"></p></div>
+        <span class="rn-seg" id="rn-f-tone"></span>
+      </div>
+      <div class="rn-tablewrap" id="rn-tone-mat"></div>
+      <div class="rn-pmlists">
+        <div><h3>Kombinace k otestování</h3><div id="rn-tone-pairs"></div></div>
+        <div><h3 id="rn-tone-lt">Příklady</h3><div id="rn-tone-ex"></div></div>
+      </div>
+      <p class="rn-hitnote" id="rn-tone-note"></p>
+    </section>
+<section data-page="prehled" data-sub="same" class="rn-card" id="rn-s-same">
+      <div><h2>Stejný obsah na různých sítích</h2><p class="rn-sub" id="rn-same-sub"></p></div>
+      <div class="rn-samebars" id="rn-same-bars"></div>
+      <div class="rn-hitkey" id="rn-same-key"></div>
+      <div class="rn-pmlists">
+        <div><h3>Lépe na Instagramu</h3><div id="rn-same-ig"></div></div>
+        <div><h3>Lépe na Facebooku</h3><div id="rn-same-fb"></div></div>
+      </div>
+      <p class="rn-hitnote">Shoda znamená stejný začátek textu, ne nutně stejný obrázek nebo střih. Rozdíl ukazuje, kde obsah zabral, ne proč.</p>
+    </section>
+<section data-page="prehled" data-sub="kv" class="rn-card" id="rn-s-kv">
+      <div class="rn-card-head">
+        <div><h2>Kalendář výkonu</h2><p class="rn-sub" id="rn-kv-sub"></p></div>
+        <span class="rn-seg" id="rn-f-kv"></span>
+      </div>
+      <div class="rn-kvwrap" id="rn-kv"></div>
+      <div class="rn-hitkey" id="rn-kv-key"></div>
+      <div class="rn-pmlists">
+        <div><h3 id="rn-kv-bt">Nejsilnější dny</h3><div id="rn-kv-best"></div></div>
+        <div><h3 id="rn-kv-lt">Nejsilnější příspěvky</h3><div id="rn-kv-top"></div></div>
+      </div>
+      <p class="rn-hitnote">Interakce se počítají ke dni publikace, ne ke dni, kdy přišly. Starší příspěvky měly víc času je nasbírat, proto je srovnání dnů férovější přes výkon proti obvyklému.</p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
@@ -880,7 +1033,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['rank', 'Vývoj pořadí'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -946,10 +1099,17 @@
   // „Fajn rádio“ → „Fajn rádia“ by bylo hezčí, ale bez slovníku tvarů zůstává 1. pád v závorce
   const who = (r, p) => `${p} · ${r}`;
   // Hashtagy z textu, když je výřez nenese (ukázková data)
+  // Runtime předává vnořené hodnoty ze souboru jako JSON text; pole a objekty přijímáme v obou podobách
+  function jsonCell(v) {
+    if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return v;
+    try { return JSON.parse(v); } catch (e) { return v; }
+  }
+  const jsonList = (v) => { const x = jsonCell(v); return Array.isArray(x) ? x : []; };
   const tagsOf = (t) => [...new Set((String(t || '').match(/#[\p{L}\p{N}_]+/gu) || []).map((x) => x.slice(1).toLowerCase()).filter((x) => !/^\d+$/.test(x)))];
 
   // ---------- příprava řádků ----------
   function prep(r) {
+    const tags = jsonCell(r.tags);
     const parts = [r.likes, r.comments, r.shares, r.saves].map(num);
     const date = String(r.published || '').slice(0, 10);
     const at = r.publishedAt ? String(r.publishedAt) : null;
@@ -961,9 +1121,9 @@
       views: num(r.views), reach: num(r.reach), title: r.title || '(bez textu)', url: r.url || null,
       at: at || date, clicks: num(r.linkClicks), completion: num(r.completion),
       likes: num(r.likes), comments: num(r.comments), shares: num(r.shares), saves: num(r.saves), watchS: num(r.avgWatchS),
-      cPos: num(r.cPos), cNeu: num(r.cNeu), cNeg: num(r.cNeg), quotes: Array.isArray(r.quotes) ? r.quotes : [],
+      cPos: num(r.cPos), cNeu: num(r.cNeu), cNeg: num(r.cNeg), quotes: jsonList(r.quotes),
       rLove: num(r.rLove), rCare: num(r.rCare), rHaha: num(r.rHaha), rWow: num(r.rWow), rSad: num(r.rSad), rAngry: num(r.rAngry),
-      tags: Array.isArray(r.tags) ? r.tags.map((x) => String(x).toLowerCase()) : tagsOf(r.title),
+      tags: Array.isArray(tags) ? tags.map((x) => String(x).toLowerCase()) : tagsOf(r.title),
       // Výřez nenese id; odkaz je jedinečný, bez něj účet, síť, čas a začátek textu
       key: r.url || [r.account || r.radio, r.platform, at || date, String(r.title || '').slice(0, 24)].join('|'),
     };
@@ -1536,7 +1696,7 @@
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
       !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
     m.mood = mood(cur, prev, scoped, dataDay, !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
-    m.cur = cur; m.base = base;
+    m.cur = cur; m.base = base; m.scoped = scoped;
     m.worst = rankPosts(cur, base, dataDay, 'worst').slice(0, 5);
     m.typePerf = typePerf(cur, base);
     m.daily = Array.from({length: days}, (_, i) => { const d = addDays(from, i + 1), rs = cur.filter((r) => r.date === d); return {date: d, posts: rs.length, inter: summarize(rs).inter}; });
@@ -2514,117 +2674,8 @@
   }
 
   let lastM = null, lastRep = null, shownPage = '';
-  // ---------- TrendWatcher: jediná sada `trendwatcher`, řádky rozlišuje pole t (meta, trend, transfer, source, discovery) ----------
-  const TW_MARKETS = [['WORLD', 'Svět'], ['CZ', 'Česko'], ['SK', 'Slovensko']];
-  const TW_VIEWS = [['trends', 'Trendy'], ['outliers', 'Neobvyklá videa'], ['creators', 'Sledovaní autoři'], ['transfer', 'Přenos mezi trhy'], ['ideas', 'Nápady pro rádia'], ['youtube', 'YouTube: objevování'], ['sources', 'Zdroje a pokrytí']];
-  const TW_WINDOWS = [['3', '3 dny'], ['7', '7 dní'], ['30', '30 dní'], ['90', '90 dní']];
-  const TW_SORT = [['ratio', 'Nad normálem'], ['vph', 'Za hodinu'], ['new', 'Nejnovější']];
-  const TW_CONF = {low: 'nízká', medium: 'střední', high: 'vysoká'};
-  const TW_ORIGIN = {original: 'originál', adaptation: 'adaptace', copy: 'kopie', unknown: 'neurčeno'};
-  const TW_MARKET_NAME = {WORLD: 'svět', CZ: 'Česko', SK: 'Slovensko'};
-  const TW_STAGE = {unverified: 'Neověřeno', seed: 'Zárodek', emerging: 'Vznikající', breakout: 'Průlom', mainstream: 'Mainstream', saturated: 'Nasycený', declining: 'Klesající'};
-  const TW_FLAG = {jeden_autor: 'Táhne to jeden autor', maly_vzorek: 'Malý vzorek', placeny_obsah: 'Hodně placeného obsahu', pokles_pokryti: 'Výpadek zdroje v období', bez_predchoziho_okna: 'Není s čím srovnat', bez_prispevku_v_okne: 'Bez příspěvků v období'};
-  const TW_TRANSFER = {potential_transfer: 'Možný přenos', early_local_adoption: 'První místní příklady', confirmed_local_spread: 'Doložené místní šíření', local_origin: 'Místní vznik'};
-  const TW_SRC = {ACTIVE: 'Aktivní', MANUAL: 'Ručně', PENDING_ACCESS: 'Čeká na přístup', BLOCKED: 'Nedostupné', POLICY_LIMITED: 'Omezeno pravidly', NOT_CONFIGURED: 'Nenastaveno'};
-  const httpUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : null);
-  const twLink = (u, text) => (httpUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text || u)}</a>` : esc(text || ''));
-  // Řádky sady; neohlášená sada nebo chyba znamená prázdno, ne pád
-  function twData() {
-    let res = null;
-    try { res = dash.data('trendwatcher'); } catch (e) { res = null; }
-    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
-    const of = (t) => rows.filter((r) => r.t === t);
-    return {meta: of('meta')[0] || null, trends: of('trend'), cards: of('card'), outliers: of('outlier'), creators: of('creator'), transfers: of('transfer'), sources: of('source'), discovery: of('discovery')};
-  }
-  function twTrends(d, market, days) {
-    return d.trends.filter((r) => r.market === market && (days == null || r.days === days)).sort((a, b) => (b.status === 'scored') - (a.status === 'scored') || (b.emergence || 0) - (a.emergence || 0));
-  }
-  const twNum = (label, v) => `<div><b>${v == null ? '—' : v}</b>${label}</div>`;
-  const twDate = (iso) => dShort(String(iso || '').slice(0, 10));
-  // Sloupce nových příspěvků po dnech; začínají prvním doloženým příspěvkem
-  function twSpark(series) {
-    if (!series || !series.length) return '';
-    const max = Math.max(1, ...series.map((x) => x[1])), w = 6;
-    const bars = series.map(([day, n], i) => (n ? `<rect x="${i * w + 1}" y="${36 - Math.max(2, (n / max) * 34)}" width="${w - 2}" height="${Math.max(2, (n / max) * 34)}" rx="1"><title>${twDate(day)}: ${n}</title></rect>` : '')).join('');
-    return `<svg class="rn-tw-spark" style="max-width:${series.length * 12}px" viewBox="0 0 ${series.length * w} 36" preserveAspectRatio="none" role="img" aria-label="Nové příspěvky za den, nejvíc ${max}">${bars}</svg><div class="rn-tw-cap">Nové příspěvky za den, od ${twDate(series[0][0])}, nejvíc ${max}</div>`;
-  }
-  function twOrigins(o) {
-    const parts = Object.keys(TW_ORIGIN).filter((k) => k !== 'unknown' && o && o[k]).map((k) => `${TW_ORIGIN[k]} ${o[k]}`);
-    return parts.length ? `<p>Původ příkladů: ${parts.join(', ')}.</p>` : '';
-  }
-  const twRow = (label, v) => `<dt>${label}</dt><dd>${v ? esc(v) : 'Nevyplněno'}</dd>`;
-  function twDetail(c) {
-    if (!c) return '';
-    return `<details class="rn-tw-more"><summary>Kreativní rozbor</summary><dl>${twRow('Hook', c.hook)}${twRow('Struktura', c.structure)}${twRow('Obraz', c.visual_pattern)}${twRow('Zvuk', c.audio_pattern)}${twRow('Zapojení publika', c.interaction_mechanic)}
-      ${twRow('Výchozí trh', TW_MARKET_NAME[c.origin_market])}${twRow('Nejdřív ve vzorku', TW_MARKET_NAME[c.first_seen_market])}${twRow('Naposledy ověřeno', c.last_verified_at ? twDate(c.last_verified_at) : '')}${twRow('Pokrytí', c.coverage_notes)}</dl></details>`;
-  }
-  function twCard(t, c) {
-    const acc = t.acceleration == null ? null : (t.acceleration > 0 ? '+' : t.acceleration < 0 ? '−' : '') + pf1.format(Math.abs(t.acceleration) * 100) + ' %';
-    const conf = t.confidence_label ? `důvěra ${TW_CONF[t.confidence_label]}` : 'důvěra';
-    return `<article class="rn-tw-card"><h2>${esc(t.name)}<span class="rn-tagc">${esc(TW_STAGE[t.stage] || t.stage)}</span></h2>
-      <div class="rn-tw-nums">${twNum('skóre vzniku', t.emergence == null ? null : pf1.format(t.emergence))}${twNum(conf, t.confidence == null ? null : pf1.format(t.confidence))}${twNum('příspěvků', t.volume)}${twNum('autorů', t.creators)}${twNum('zrychlení', acc)}</div>
-      ${twSpark(t.series)}
-      <p>První pozorování ve vzorku: ${twDate(t.first_observed)}${t.countries && t.countries.length ? ' · ' + esc(t.countries.join(', ')) : ''}. Vizuální rozbor není k dispozici, zvuk jen z metadat.</p>
-      ${twOrigins(t.origins)}
-      ${t.status !== 'scored' ? '<p>Málo dat na skóre.</p>' : ''}
-      ${t.flags.length ? `<p class="rn-tw-flag">${t.flags.map((f) => esc(TW_FLAG[f] || f)).join(' · ')}</p>` : ''}
-      ${t.examples.length ? `<ul>${t.examples.map((x) => `<li>${esc(x.platform)}: ${twLink(x.url, x.title || x.url)}</li>`).join('')}</ul>` : ''}${twDetail(c)}</article>`;
-  }
-  const twEmpty = (t) => `<div class="rn-tw-card"><p>${t}</p></div>`;
-  function twOutliers(d, market, days, sort) {
-    const key = {ratio: (x) => x.ratio, vph: (x) => x.viewsPerHour || 0, new: (x) => -x.ageDays}[sort] || ((x) => x.ratio);
-    return d.outliers.filter((x) => x.market === market && x.ageDays <= days).sort((a, b) => key(b) - key(a));
-  }
-  function twPeer(t) {
-    if (t.peerLagDays == null) return '';
-    const peer = TW_MARKET_NAME[t.market === 'CZ' ? 'SK' : 'CZ'];
-    return t.peerLagDays === 0 ? ` ${peer} ve stejnou dobu.` : ` ${peer} o ${pf1.format(Math.abs(t.peerLagDays))} dne ${t.peerLagDays > 0 ? 'dříve' : 'později'}.`;
-  }
-  const twSize = (n) => (n == null ? 'velikost neznámá' : n < 10000 ? 'malý účet' : n < 100000 ? 'střední účet' : n < 1000000 ? 'velký účet' : 'obří účet');
-  function renderTW(p) {
-    const d = twData(), market = TW_MARKETS.some(([k]) => k === p.twm) ? p.twm : 'WORLD', view = TW_VIEWS.some(([k]) => k === p.twv) ? p.twv : 'trends';
-    const win = TW_WINDOWS.some(([k]) => k === p.twd) ? p.twd : '7', days = Number(win), sort = TW_SORT.some(([k]) => k === p.twos) ? p.twos : 'ratio';
-    const cov = d.meta && d.meta.coverage.find((c) => c.market === market), cards = Object.fromEntries(d.cards.map((c) => [c.key, c]));
-    const useWin = view === 'trends' || view === 'outliers';
-    $('rn-tw-demo').hidden = !(d.meta && d.meta.demo);
-    $('rn-tw-markets').innerHTML = segHtml('twm', TW_MARKETS, market);
-    $('rn-tw-views').innerHTML = segHtml('twv', TW_VIEWS, view);
-    $('rn-tw-wins').hidden = !useWin;
-    $('rn-tw-wins').innerHTML = useWin ? segHtml('twd', TW_WINDOWS, win) : '';
-    $('rn-tw-sort').hidden = view !== 'outliers';
-    $('rn-tw-sort').innerHTML = view === 'outliers' ? segHtml('twos', TW_SORT, sort) : '';
-    $('rn-tw-sub').textContent = !d.meta ? 'Vznikající kreativní trendy, odděleně pro svět, Česko a Slovensko.'
-      : `Stav k ${twDate(d.meta.at)} Vzorek: ${cov ? nf.format(cov.posts) : 0} příspěvků${cov && market === 'WORLD' ? `, země ${cov.countries.join(', ')}` : ''}. Není to úplný obraz trhu.`;
-    let h = '';
-    if (view === 'trends') {
-      const list = twTrends(d, market, days);
-      h = list.length ? list.map((t) => twCard(t, cards[t.key])).join('') : twEmpty(!d.meta ? 'Zatím tu nejsou žádná data. Přibudou po ručním importu odkazů (trendwatcher/examples/import_template.csv).' : 'V tomto období nejsou v trhu ve vzorku žádné trendy. Neznamená to, že tam žádné nejsou.');
-    } else if (view === 'outliers') {
-      const list = twOutliers(d, market, days, sort);
-      h = twEmpty('Videa aspoň dvakrát nad normálem autora. Srovnání je se stejně starými videi téhož autora, aspoň pěti. Video bez této historie se tu neobjeví.')
-        + (list.length ? list.map((x) => `<article class="rn-tw-card"><h2>${twLink(x.url, x.title || x.url)}<span class="rn-tw-big">${pf1.format(x.ratio)}× normál</span></h2><p>${esc(x.creator)} · ${esc(x.platform)} · stáří ${pf1.format(x.ageDays)} dne · ${fmtN(x.views)} zhlédnutí${x.viewsPerHour != null ? ` · ${fmtN(x.viewsPerHour)} za hodinu` : ''} · srovnání s ${x.baseline} videi</p><p>${x.trend ? `Trend: ${esc(x.trend)}. ` : ''}Původ: ${esc(TW_ORIGIN[x.origin] || x.origin)}.</p></article>`).join('') : twEmpty('V tomto období tu není žádné video s dost dlouhou historií autora.'));
-    } else if (view === 'creators') {
-      const list = d.creators.filter((c) => c.market === market);
-      h = twEmpty(`Sledováno ${nf.format(list.length)} autorů. Pilot počítá se 100 až 300 účty na trh. Historie začíná dnem zařazení, dřívější data tu nejsou.`)
-        + (list.length ? list.map((c) => `<article class="rn-tw-card"><h2>${c.url ? twLink(c.url, c.name) : esc(c.name)}<span class="rn-tagc">${esc(c.platform)}</span></h2><p>${[c.topic, c.language, twSize(c.followers)].filter(Boolean).map(esc).join(' · ')}. Sledováno od ${twDate(c.since)}</p><p>Příspěvků ve vzorku: ${nf.format(c.posts)}${c.bestRatio != null ? `. Nejlepší video: ${pf1.format(c.bestRatio)}× normál` : ''}${c.lastPost ? `. Poslední: ${twDate(c.lastPost)}` : '.'}</p>${c.note ? `<p>${esc(c.note)}</p>` : ''}</article>`).join('') : twEmpty('Watchlist tohoto trhu je prázdný. Přidává se přes trendwatcher/examples/watchlist_template.csv.'));
-    } else if (view === 'transfer') {
-      const list = d.transfers.filter((t) => t.market === market);
-      h = market === 'WORLD' ? twEmpty('Přenos se ukazuje u Česka a Slovenska. Vyber jeden z těchto trhů.') : list.length ? list.map((t) => `<article class="rn-tw-card"><h2>${esc(t.name)}<span class="rn-tagc">${esc(TW_TRANSFER[t.status] || t.status)}</span></h2><p>${esc(t.note)}${t.lagDays != null ? ` Rozestup prvních pozorování proti světu: ${pf1.format(t.lagDays)} dne, jde o zachycení ve vzorku, ne o skutečný vznik.` : ''}${twPeer(t)}</p></article>`).join('') : twEmpty('Zatím není co porovnat.');
-    } else if (view === 'ideas') {
-      const here = new Set(twTrends(d, market).map((t) => t.key)), list = d.cards.filter((c) => c.radio_concept && here.has(c.key));
-      h = list.length ? list.map((c) => `<article class="rn-tw-card"><h2>${esc(c.name)}<span class="rn-tagc">Náročnost: ${esc(TW_CONF[c.radio_complexity] || 'neuvedena')}</span></h2><p>${esc(c.radio_concept)}</p>${c.radio_why ? `<p>Proč: ${esc(c.radio_why)}</p>` : ''}<p class="rn-tw-flag">Před použitím ověřit práva k hudbě, záběrům i nápadu. Trend se má adaptovat, ne opsat.</p></article>`).join('') : twEmpty('K trendům tohoto trhu zatím redakce nepřidala žádný nápad (trendwatcher/examples/trend_card_template.csv).');
-    } else if (view === 'youtube') {
-      const list = d.discovery.filter((x) => x.market === market).slice(0, 50);
-      h = `<div class="rn-tw-card"><p>Oficiální žebříček YouTube podle země. Čísla jsou od YouTube a nevstupují do skóre, data se po 30 dnech mažou. Shorts z žebříčku nerozlišíme.</p></div>`
-        + (list.length ? list.map((x) => `<article class="rn-tw-card"><p>${esc(x.country)} · ${esc(x.channel)}${x.views != null ? ` · ${fmtN(x.views)} zhlédnutí` : ''}</p><ul><li>${twLink(x.url, x.title || x.url)}</li></ul></article>`).join('') : twEmpty('Bez klíče YouTube tu nic není.'));
-    } else {
-      h = d.sources.length ? d.sources.map((s) => `<article class="rn-tw-card"><h2>${esc(s.label)}<span class="rn-tagc">${esc(TW_SRC[s.status] || s.status)}</span></h2><p>${esc(s.note)}</p><p>Způsob: ${esc(s.method)}. ${s.scoring ? 'Vstupuje do skóre.' : 'Do skóre nevstupuje.'} Poslední úspěšný běh: ${s.lastOk ? twDate(s.lastOk) : 'žádný.'} Příspěvků: svět ${s.records.WORLD}, Česko ${s.records.CZ}, Slovensko ${s.records.SK}.${s.lastRun && s.lastRun !== 'ok' ? ` Poslední běh skončil chybou: ${esc(s.lastNote || '')}` : ''}</p></article>`).join('')
-        : twEmpty('Stav zdrojů se objeví po prvním exportu dat.');
-    }
-    $('rn-tw-body').innerHTML = h;
-  }
-
-  // Horní menu přepíná nástroje.
+  // TrendWatcher je v rn-tw.js: každý soubor dashboardu běží ve vlastním rozsahu, proto sdílené pomůcky jdou přes globalThis.RN
+  globalThis.RN = {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, render: () => render()};
   let shownTool = null;
   function renderTool(tool) {
     const t = tool === 'tw' ? 'tw' : 'rn';
@@ -3128,6 +3179,405 @@
     moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(7), ease: 'outQuart', onComplete: () => moClear(els)});
   }
 
+  // Anatomie hitu: hit je příspěvek s aspoň HIT_X násobkem obvyklého výkonu svého účtu a aspoň HIT_ABS interakcemi
+  // (u účtu s mediánem 1 by jinak hitem byly 3 lajky). Matice typ × čas se počítá po sítích, protože obvyklý podíl hitů
+  // se mezi sítěmi liší. Rámeček dostane jen buňka, u které je rozdíl větší než náhoda při tomto N a kterou nedělá
+  // jeden účet nebo jeden měsíc: silná buňka bývá jinak jen jeden účet nebo jedna akce.
+  const HIT_X = 3, HIT_ABS = 20, HIT_MIN = 20, HIT_Z = 2.58, HIT_SPREAD = 0.6;
+  const HIT_SLOTS = [[0, 6], [6, 9], [9, 12], [12, 15], [15, 18], [18, 21], [21, 24]];
+  const hitSlot = (h) => (h == null ? -1 : HIT_SLOTS.findIndex(([a, b]) => h >= a && h < b));
+  const hitSlotName = (i) => `${HIT_SLOTS[i][0]}–${HIT_SLOTS[i][1]}`;
+  const hitLow = (k, n, z = HIT_Z) => {  // spodní mez Wilsonova intervalu
+    if (!n) return 0;
+    const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), e = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+    return (c - e) / d;
+  };
+  function hitStats(rows, base, dataDay) {
+    const ev = rows.filter((r) => dayDiff(dataDay, r.date) >= MIN_AGE).map((r) => ({r, idx: indexOf(r, base)})).filter((x) => x.idx != null);
+    const isHit = (x) => x.idx >= HIT_X && x.r.inter >= HIT_ABS;
+    const hits = ev.filter(isHit), tot = sum(ev.map((x) => x.r.inter)), hitI = sum(hits.map((x) => x.r.inter));
+    const tally = (xs) => { const k = xs.filter(isHit).length; return {n: xs.length, hits: k, rate: xs.length ? k / xs.length : null}; };
+    const groups = (xs, f) => { const g = new Map(); xs.forEach((x) => g.set(f(x), (g.get(f(x)) || 0) + 1)); return g; };
+    const mon = (x) => x.r.date.slice(0, 7), acc = (x) => x.r.account, topShare = (g, n) => Math.max(...g.values()) / n;
+    const nets = [...new Set(ev.map((x) => x.r.platform))].map((net) => [net, ev.filter((x) => x.r.platform === net)]).sort((a, b) => b[1].length - a[1].length);
+    const best = [];
+    const panels = nets.map(([net, xs]) => {
+      const all = tally(xs), manyA = groups(xs, acc).size >= 3, manyM = groups(xs, mon).size >= 3, cell = (ys, mt, s) => {
+        const c = tally(ys), accs = ys.length ? groups(ys, acc) : new Map();
+        if (c.n < HIT_MIN) return {n: c.n, hits: c.hits, rate: null, lift: null, sure: false, accs: accs.size};
+        const broad = (!manyA || topShare(accs, c.n) <= HIT_SPREAD) && (!manyM || topShare(groups(ys, mon), c.n) <= HIT_SPREAD);
+        const out = Object.assign(c, {lift: all.rate ? c.rate / all.rate : null, accs: accs.size, sure: mt != null && broad && hitLow(c.hits, c.n) > all.rate});
+        if (out.sure) best.push({net, mt, slot: s, n: c.n, hits: c.hits, rate: c.rate, lift: out.lift, accs: accs.size});
+        return out;
+      };
+      const mts = [...new Set(xs.map((x) => x.r.mt))].map((mt) => [mt, xs.filter((x) => x.r.mt === mt)]).filter(([, ys]) => ys.length >= HIT_MIN).sort((a, b) => b[1].length - a[1].length);
+      const types = mts.map(([mt, ys]) => ({mt, all: tally(ys), cells: HIT_SLOTS.map((_, s) => cell(ys.filter((x) => hitSlot(x.r.hour) === s), mt, s))}));
+      const slots = HIT_SLOTS.map((_, s) => cell(xs.filter((x) => hitSlot(x.r.hour) === s), null, s));
+      return Object.assign({net, types, slots}, all);
+    });
+    best.sort((a, b) => b.lift - a.lift || b.n - a.n);
+    return {n: ev.length, hits: hits.length, rate: ev.length ? hits.length / ev.length : null, interShare: tot ? hitI / tot : null, panels, best,
+      top: [...hits].sort((a, b) => b.r.inter - a.r.inter)};
+  }
+  const HIT = {sel: '', top: []};
+  function hitDraw() {
+    const [net, mt, s] = HIT.sel ? HIT.sel.split('|') : [], slot = Number(s);
+    const rows = HIT.sel ? HIT.top.filter((x) => x.r.platform === net && x.r.mt === mt && hitSlot(x.r.hour) === slot) : HIT.top;
+    const seen = new Set(), list = rows.filter((x) => !seen.has(x.r.title) && seen.add(x.r.title)).slice(0, 6);
+    $('rn-hit-lt').textContent = HIT.sel ? `Hity: ${net} · ${MT[mt] || mt} · ${hitSlotName(slot)} h` : 'Nejsilnější hity';
+    $('rn-hit-top').innerHTML = list.map((x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)} · ${fmtX(x.idx)} obvyklého</small></span><em>${fmtN(x.r.inter)}</em></button>`).join('') || '<p class="rn-empty">V této kombinaci žádný hit není.</p>';
+    document.querySelectorAll('[data-hit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hit === HIT.sel)));
+  }
+  function renderHit(m) {
+    if (typeof window === 'undefined') return;
+    const S = hitStats(m.scoped, m.base, m.dataDay), box = $('rn-hit');
+    const pc = (v) => (v == null ? '—' : `${Math.round(v * 100)}`);
+    $('rn-hit-sub').textContent = `Hit je příspěvek s aspoň ${HIT_X}× obvyklým výkonem svého účtu a aspoň ${HIT_ABS} interakcemi. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období, kromě příspěvků mladších ${MIN_AGE} dnů. Čísla v matici jsou procenta hitů.`;
+    HIT.top = S.top;
+    if (!S.n) {
+      $('rn-hit-bars').innerHTML = ''; $('rn-hit-key').innerHTML = ''; $('rn-hit-best').innerHTML = ''; $('rn-hit-top').innerHTML = '';
+      box.innerHTML = '<p class="rn-empty">Pro tento výběr nejsou hodnocené příspěvky.</p>'; return;
+    }
+    const bar = (l, v, t) => `<div class="rn-hitbar"><span>${l}</span><div><i style="width:${(v || 0) * 100}%"></i></div><b>${t}</b></div>`;
+    $('rn-hit-bars').innerHTML = bar('Příspěvky', S.rate, fmtPct(S.rate)) + bar('Interakce', S.interShare, fmtPct(S.interShare));
+    const keys = new Set(), title = (where, c) => `${where}: ${c.rate == null ? `málo dat, jen ${c.n} příspěvků` : `${pc(c.rate)} % hitů, ${c.hits} z ${c.n}${c.accs ? `, ${c.accs} ${c.accs === 1 ? 'účet' : c.accs < 5 ? 'účty' : 'účtů'}` : ''}`}`;
+    box.innerHTML = S.panels.map((P) => {
+      const head = `<span></span>${HIT_SLOTS.map((_, i) => `<span>${hitSlotName(i)}</span>`).join('')}<span>vše</span>`;
+      const rows = P.types.map((t) => `<span data-l>${esc(MT[t.mt] || t.mt)}</span>${t.cells.map((c, s) => {
+        const where = `${P.net} · ${MT[t.mt] || t.mt} · ${hitSlotName(s)} h`, label = title(where, c);
+        if (c.rate == null) return `<i data-tip="${esc(label)}" aria-label="${esc(label)}"></i>`;
+        const key = `${P.net}|${t.mt}|${s}`; keys.add(key);
+        return `<button type="button" data-hit="${esc(key)}" data-tip="${esc(label)}" aria-label="${esc(label)}" aria-pressed="false"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)}">${pc(c.rate)}</button>`;
+      }).join('')}<span data-t title="${esc(title(P.net + ' · ' + (MT[t.mt] || t.mt), t.all))}">${pc(t.all.rate)}</span>`).join('');
+      const foot = `<span data-l>Vše</span>${P.slots.map((c) => `<span data-t>${c.rate == null ? '·' : pc(c.rate)}</span>`).join('')}<span data-t>${pc(P.rate)}</span>`;
+      return `<div class="rn-hitpanel"><h3><i class="rn-dot" style="background:${NET_COL[P.net] || 'var(--muted)'}"></i>${esc(P.net)}<small>${pc(P.rate)} % hitů z ${nf.format(P.n)} příspěvků</small></h3><div class="rn-hit" role="group" aria-label="Podíl hitů podle typu obsahu a času, ${esc(P.net)}">${head}${rows}${foot}</div></div>`;
+    }).join('') + '<div class="rn-tip" id="rn-hit-tip" hidden></div>';
+    if (!keys.has(HIT.sel)) HIT.sel = '';
+    $('rn-hit-key').innerHTML = `<span>míň hitů, než je na síti běžné<i data-g></i>víc hitů</span><span><i data-s></i>rámeček: nadprůměr není náhoda ani jeden účet či měsíc</span><span><i data-e></i>méně než ${HIT_MIN} příspěvků</span>`;
+    $('rn-hit-best').innerHTML = S.best.slice(0, 5).map((b) => `<button type="button" class="rn-hitcombo" data-hit="${esc(`${b.net}|${b.mt}|${b.slot}`)}" aria-pressed="false"><span>${esc(MT[b.mt] || b.mt)} · ${hitSlotName(b.slot)} h<small>${esc(b.net)} · ${pc(b.rate)} % hitů, ${b.hits} z ${b.n}, účtů ${b.accs}</small></span><em>${fmtX(b.lift)}</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace není spolehlivě nad běžným podílem.</p>';
+    hitDraw();
+    const tip = $('rn-hit-tip'), hide = () => { tip.hidden = true; };
+    box.onpointerleave = hide;
+    box.onpointermove = (e) => {
+      const el = e.pointerType === 'mouse' && e.target.closest('[data-tip]');
+      if (!el) { hide(); return; }
+      const b = box.getBoundingClientRect();
+      tip.textContent = el.dataset.tip; tip.hidden = false;
+      tip.style.left = `${Math.max(4, Math.min(e.clientX - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - b.top - tip.offsetHeight - 10)}px`;
+    };
+    if (!Mo.changed) return;
+    const bars = moAll('.rn-hitbar i'), cells = moAll('.rn-hit > button, .rn-hit > i');
+    moGo(bars, {scaleX: [0, 1], duration: 700, delay: moStag(120), ease: 'outQuart', onComplete: () => moClear(bars)});
+    moGo(cells, {opacity: [0, 1], duration: 320, delay: moStag(4), ease: 'outQuart', onComplete: () => moClear(cells)});
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-hit]') : null;
+    if (!b) return;
+    HIT.sel = HIT.sel === b.dataset.hit ? '' : b.dataset.hit;
+    hitDraw();
+  });
+
+  // Témata a zabarvení: tagy z textu příspěvků. Vzorek má hity a běžné příspěvky 1 : 1, takže podíl hitů v něm není šance
+  // na hit; platí jen poměr šancí. Počítá se Mantel-Haenszel uvnitř stejného účtu, sítě a typu obsahu, aby rozdíl nebyl
+  // jen tím, kdo a v jakém formátu tag používá. Tagů je přes 30, proto přísnější interval (z = 3,1, asi 99,8 %).
+  const TAG_DIMS = [['tema', 'Téma'], ['zab', 'Zabarvení'], ['spou', 'Spouštěč'], ['cta', 'Výzva']];
+  const TAG_Z = 3.1, TAG_MIN = 20, TAG_PAIR = 30, TAG_SMALL = 500, TAG_AX = Math.log(4);
+  const tagScope = (rows, m) => rows.filter((e) => (!m.station || e.radio === m.station) && (!m.net || e.net === m.net) && (!m.account || e.acc === m.account));
+  function tagOdds(rows, has) {
+    const st = new Map();
+    rows.forEach((e) => { const k = `${e.acc}|${e.net}|${e.mt}`; if (st.has(k)) st.get(k).push(e); else st.set(k, [e]); });
+    let R = 0, S = 0, PR = 0, PS = 0, QR = 0, QS = 0;
+    st.forEach((g) => {
+      let a = 0, b = 0, c = 0, d = 0;
+      g.forEach((e) => { if (e.hit) { if (has(e)) a++; else c++; } else if (has(e)) b++; else d++; });
+      const n = g.length, r = a * d / n, s = b * c / n, p = (a + d) / n, q = (b + c) / n;
+      R += r; S += s; PR += p * r; PS += p * s; QR += q * r; QS += q * s;
+    });
+    if (!R || !S) return null;
+    const or = R / S, se = Math.sqrt(PR / (2 * R * R) + (PS + QR) / (2 * R * S) + QS / (2 * S * S));
+    return {or, lo: Math.exp(Math.log(or) - TAG_Z * se), hi: Math.exp(Math.log(or) + TAG_Z * se)};
+  }
+  function tagStats(rows) {
+    const hits = rows.filter((e) => e.hit).length;
+    const dims = TAG_DIMS.map(([k, label]) => {
+      const all = [...new Set(rows.map((e) => e[k]))].map((v) => {
+        const xs = rows.filter((e) => e[k] === v), h = xs.filter((e) => e.hit).length;
+        const o = xs.length >= TAG_MIN ? tagOdds(rows, (e) => e[k] === v) : null;
+        return Object.assign({k, v, n: xs.length, hits: h, plain: xs.length - h, or: null, lo: null, hi: null, sure: false}, o || {}, o ? {sure: o.lo > 1 || o.hi < 1} : {});
+      });
+      return {k, label, tags: all.filter((t) => t.or != null).sort((a, b) => b.or - a.or), few: all.filter((t) => t.or == null).length};
+    });
+    const pairs = new Map();
+    rows.forEach((e) => { const k = `${e.zab}|${e.spou}`, c = pairs.get(k) || {zab: e.zab, spou: e.spou, n: 0, hits: 0}; c.n++; if (e.hit) c.hits++; pairs.set(k, c); });
+    return {n: rows.length, hits, dims, pairs: [...pairs.values()].filter((c) => c.n >= TAG_PAIR).map((c) => Object.assign(c, {rate: c.hits / c.n})).sort((a, b) => b.rate - a.rate || b.n - a.n)};
+  }
+  function tagMatrix(rows, k) {
+    const st = [...new Set(rows.map((e) => e.radio))].map((radio) => {
+      const xs = rows.filter((e) => e.radio === radio), hits = xs.filter((e) => e.hit).length;
+      return {radio, n: xs.length, hits, rate: hits / xs.length, xs};
+    }).sort((a, b) => b.n - a.n);
+    const vals = [...new Set(rows.map((e) => e[k]))].map((v) => [v, rows.filter((e) => e[k] === v).length]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    return {st: st.map(({radio, n, hits, rate}) => ({radio, n, hits, rate})), rows: vals.map((v) => ({v, cells: st.map((s) => {
+      const xs = s.xs.filter((e) => e[k] === v), h = xs.filter((e) => e.hit).length, n = xs.length;
+      if (n < TAG_MIN) return {radio: s.radio, n, hits: h, rate: null, lift: null, sure: false};
+      return {radio: s.radio, n, hits: h, rate: h / n, lift: s.rate ? (h / n) / s.rate : null, sure: hitLow(h, n, TAG_Z) > s.rate || hitLow(n - h, n, TAG_Z) > 1 - s.rate};
+    })}))};
+  }
+  const TONE = {sel: '', rows: [], posts: new Map()};
+  const tonePick = (sel, rows) => {
+    const [kind, a, b] = sel.split('|');
+    if (kind === 'pair') return {name: `${cap(a)} + ${b}`, rows: rows.filter((e) => e.zab === a && e.spou === b)};
+    return {name: b ? `${cap(a)} · ${b}` : cap(a), rows: rows.filter((e) => e[kind] === a && (!b || e.radio === b))};
+  };
+  function toneDraw() {
+    const pick = TONE.sel ? tonePick(TONE.sel, TONE.rows) : {name: '', rows: TONE.rows};
+    const seen = new Set(), take = (hit) => pick.rows.filter((e) => Boolean(e.hit) === hit).map((e) => TONE.posts.get(e.url)).filter((r) => r && !seen.has(r.title) && seen.add(r.title)).sort((a, b) => b.inter - a.inter).slice(0, 3);
+    const row = (r, lab) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(lab)} · ${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+    const list = take(true).map((r) => row(r, 'hit')).concat(take(false).map((r) => row(r, 'běžný')));
+    $('rn-tone-lt').textContent = TONE.sel ? `Příklady: ${pick.name}` : 'Příklady ze vzorku';
+    $('rn-tone-ex').innerHTML = list.join('') || '<p class="rn-empty">Příspěvky k tomuto výběru už v dashboardu nejsou.</p>';
+    document.querySelectorAll('[data-tone]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === TONE.sel)));
+  }
+  function renderTone(m, mat0) {
+    if (typeof window === 'undefined') return;
+    let res = null;
+    try { res = dash.data('tagy'); } catch (e) { res = null; }
+    const ids = ['rn-tone-sum', 'rn-tone-forest', 'rn-tone-key', 'rn-tone-mat', 'rn-tone-pairs', 'rn-tone-ex', 'rn-f-tone'];
+    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? tagScope(res.data, m) : [];
+    TONE.rows = rows; TONE.posts = new Map(m.scoped.map((r) => [r.key, r]));
+    $('rn-tone-note').textContent = 'Tagy vycházejí z prvních 120–150 znaků textu, bez obrazu a videa, a dal je jeden tagovač (Claude). Ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti. Cílové skupiny stanic v datech zatím nejsou, takže rozdíly mezi stanicemi nejsou vysvětlením proč.';
+    if (rows.length < TAG_MIN) {
+      ids.forEach((id) => { $(id).innerHTML = ''; });
+      $('rn-tone-lt').textContent = 'Příklady'; $('rn-tone-msub').textContent = '';
+      $('rn-tone-sub').textContent = rows.length ? `Pro tento výběr je otagováno jen ${nf.format(rows.length)} příspěvků.` : 'Pro tento výběr nejsou otagované příspěvky.';
+      return;
+    }
+    const S = tagStats(rows), mat = TAG_DIMS.some(([k]) => k === mat0) ? mat0 : 'tema', M = tagMatrix(rows, mat);
+    $('rn-tone-sub').textContent = `Otagovaný vzorek ${nf.format(S.n)} příspěvků z 3. 11. 2026: ${nf.format(S.hits)} hitů a ${nf.format(S.n - S.hits)} běžných. Vzorek se neřídí zvoleným obdobím, jen výběrem stanice, sítě a účtu. Poměr říká, kolikrát je tag častější u hitů než u běžných příspěvků stejného účtu a typu obsahu.${S.n < TAG_SMALL ? ' Malý výběr: i výrazný rozdíl ber jen jako tip k ověření.' : ''}`;
+    const sure = S.dims.flatMap((d) => d.tags.filter((t) => t.sure)), line = (xs) => (xs.length ? xs.map((t) => `${esc(cap(t.v))} ${pf1.format(t.or)}×`).join(', ') : 'V tomto výběru nic, co by nebylo možné přičíst náhodě.');
+    $('rn-tone-sum').innerHTML = `<div><h3>Častěji u hitů</h3>${line(sure.filter((t) => t.or > 1).sort((a, b) => b.or - a.or))}</div><div><h3>Častěji u běžných příspěvků</h3>${line(sure.filter((t) => t.or < 1).sort((a, b) => a.or - b.or))}</div>`;
+    const x = (v) => Math.max(0, Math.min(100, (Math.log(v) + TAG_AX) / (2 * TAG_AX) * 100));
+    $('rn-tone-forest').innerHTML = S.dims.map((d) => `<div><h3>${d.label}</h3>${d.tags.map((t) => {
+      const dir = !t.sure ? '' : t.or > 1 ? 'up' : 'down', lab = `${cap(t.v)}: poměr ${pf1.format(t.or)}×, interval ${t.lo.toFixed(2).replace('.', ',')}–${t.hi.toFixed(2).replace('.', ',')}, ${t.hits} hitů a ${t.plain} běžných${t.sure ? '' : ', může být náhoda'}`;
+      return `<button type="button" class="rn-torow" data-tone="${esc(`${t.k}|${t.v}`)}" aria-pressed="false" aria-label="${esc(lab)}" title="${esc(lab)}"${t.sure ? ' data-sure' : ''}><span>${esc(cap(t.v))}</span><span class="rn-totrack"${dir ? ` data-d="${dir}"` : ''}><i style="left:${x(t.lo)}%;width:${Math.max(0, x(t.hi) - x(t.lo))}%"></i><em style="left:${x(t.or)}%"></em></span><b>${pf1.format(t.or)}×</b><small>${t.hits} : ${t.plain}</small></button>`;
+    }).join('')}${d.few ? `<p class="rn-sub">Dalších ${d.few} tagů má méně než ${TAG_MIN} příspěvků.</p>` : ''}</div>`).join('');
+    $('rn-tone-key').innerHTML = '<span><i data-o></i>rozdíl není náhoda</span><span><i data-h></i>může být náhoda</span><span>svislá čára = bez rozdílu, osa 0,25× až 4×, vodorovná úsečka = interval spolehlivosti, čísla vpravo = hity : běžné</span>';
+    $('rn-f-tone').innerHTML = segHtml('tmat', TAG_DIMS.map(([k, l]) => [k, l]), mat);
+    $('rn-tone-msub').textContent = 'Podíl hitů ve vzorku, barva proti běžnému podílu stejné stanice. Rámeček: rozdíl není náhoda. Šrafování: méně než ' + TAG_MIN + ' příspěvků. Klik ukáže příklady.';
+    const cols = M.st.length;
+    $('rn-tone-mat').innerHTML = `<div class="rn-tomat" style="grid-template-columns:150px repeat(${cols}, minmax(64px, 1fr))"><span></span>${M.st.map((s) => `<span title="${esc(s.radio)}: ${s.hits} hitů z ${s.n}">${esc(s.radio)}</span>`).join('')}${M.rows.map((r) => `<span data-l>${esc(cap(r.v))}</span>${r.cells.map((c) => {
+      const lab = `${cap(r.v)} · ${c.radio}: ${c.rate == null ? `málo dat, jen ${c.n} příspěvků` : `${Math.round(c.rate * 100)} % hitů, ${c.hits} z ${c.n}`}`;
+      if (c.rate == null) return `<i title="${esc(lab)}" aria-label="${esc(lab)}"></i>`;
+      return `<button type="button" data-tone="${esc(`${mat}|${r.v}|${c.radio}`)}" aria-pressed="false" title="${esc(lab)}" aria-label="${esc(lab)}"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)}">${Math.round(c.rate * 100)}</button>`;
+    }).join('')}`).join('')}</div>`;
+    $('rn-tone-pairs').innerHTML = S.pairs.slice(0, 6).map((c) => `<button type="button" class="rn-hitcombo" data-tone="${esc(`pair|${c.zab}|${c.spou}`)}" aria-pressed="false"><span>${esc(cap(c.zab))} + ${esc(c.spou)}<small>${c.hits} hitů z ${c.n} příspěvků, hypotéza</small></span><em>${Math.round(c.rate * 100)} %</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace nemá aspoň ' + TAG_PAIR + ' příspěvků.</p>';
+    const keys = new Set([...document.querySelectorAll('[data-tone]')].map((b) => b.dataset.tone));
+    if (!keys.has(TONE.sel)) TONE.sel = '';
+    toneDraw();
+    if (!Mo.changed) return;
+    const els = moAll('.rn-torow, .rn-tomat > button, .rn-tomat > i');
+    moGo(els, {opacity: [0, 1], duration: 320, delay: moStag(5), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-tone]') : null;
+    if (!b) return;
+    TONE.sel = TONE.sel === b.dataset.tone ? '' : b.dataset.tone;
+    toneDraw();
+  });
+
+  // Stejný obsah: stejná stanice, stejný začátek textu, Facebook i Instagram do SAME_DAYS dní. Porovnává se výkon proti
+  // obvyklému na každé síti, ne interakce: publika sítí jsou různě velká. Když text běží na více účtech, bere se medián sítě,
+  // jinak by vyhrávala síť, kde stanice dala příspěvek na víc účtů.
+  const SAME_DAYS = 7, SAME_LEN = 25, SAME_KEY = 40, SAME_X = 2, SAME_N = 20;
+  const sameKey = (t) => String(t || '').replace(/https?:\/\/\S+|#\S+/g, ' ').replace(/\s+/g, ' ').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim().slice(0, SAME_KEY);
+  function sameStats(rows, base, dataDay) {
+    const g = new Map();
+    rows.forEach((r) => {
+      if (r.platform !== 'Facebook' && r.platform !== 'Instagram') return;
+      if (dayDiff(dataDay, r.date) < MIN_AGE) return;
+      const idx = indexOf(r, base), k = sameKey(r.title);
+      if (idx == null || k.length < SAME_LEN) return;
+      const id = `${r.radio}|${k}`;
+      if (!g.has(id)) g.set(id, []);
+      g.get(id).push({r, idx});
+    });
+    const sets = [];
+    g.forEach((all) => {
+      const xs = all.slice().sort((a, b) => a.r.date.localeCompare(b.r.date));
+      for (let i = 0; i < xs.length;) {
+        const from = xs[i].r.date, c = [];
+        while (i < xs.length && dayDiff(xs[i].r.date, from) <= SAME_DAYS) c.push(xs[i++]);
+        const fb = c.filter((x) => x.r.platform === 'Facebook'), ig = c.filter((x) => x.r.platform === 'Instagram');
+        if (!fb.length || !ig.length) continue;
+        const fi = median(fb.map((x) => x.idx)), ii = median(ig.map((x) => x.idx)), mts = new Set(c.map((x) => x.r.mt));
+        const top = (ys) => ys.reduce((a, b) => (b.idx > a.idx ? b : a));
+        sets.push({radio: c[0].r.radio, mt: mts.size === 1 ? c[0].r.mt : '', fi, ii, win: ii > fi && ii >= SAME_X * fi && top(ig).r.inter >= HIT_ABS ? 'ig' : fi > ii && fi >= SAME_X * ii && top(fb).r.inter >= HIT_ABS ? 'fb' : '', fbTop: top(fb), igTop: top(ig)});
+      }
+    });
+    const tally = (k, xs) => {
+      const ig = xs.filter((x) => x.win === 'ig').length, fb = xs.filter((x) => x.win === 'fb').length, dec = ig + fb;
+      return {k, n: xs.length, ig, fb, even: xs.length - dec, sure: dec >= SAME_N && hitLow(Math.max(ig, fb), dec) > 0.5};
+    };
+    const by = (f) => [...new Set(sets.map(f))].filter(Boolean).map((k) => tally(k, sets.filter((x) => f(x) === k))).filter((t) => t.n >= SAME_N).sort((a, b) => b.n - a.n);
+    const list = (side, top) => sets.filter((x) => x.win === side).sort((a, b) => b[top].r.inter - a[top].r.inter).slice(0, 5);
+    return {n: sets.length, all: tally('Všechno', sets), stations: by((x) => x.radio), types: by((x) => x.mt), ig: list('ig', 'igTop'), fb: list('fb', 'fbTop')};
+  }
+  function renderSame(m) {
+    if (typeof window === 'undefined') return;
+    const clear = (t) => { ['rn-same-bars', 'rn-same-key', 'rn-same-ig', 'rn-same-fb'].forEach((id) => { $(id).innerHTML = ''; }); $('rn-same-sub').textContent = t; };
+    if (m.net) { clear('Stránka porovnává Facebook a Instagram, proto potřebuje výběr všech sítí.'); return; }
+    const S = sameStats(m.scoped, m.base, m.dataDay), pc = (k, n) => `${Math.round(k / n * 100)} %`;
+    if (S.n < SAME_N) { clear(`Pro tento výběr je stejný obsah na obou sítích jen ${nf.format(S.n)}×, což na srovnání nestačí.`); return; }
+    const fbc = NET_COL.Facebook || 'var(--pos)', igc = NET_COL.Instagram || 'var(--neg)';
+    $('rn-same-sub').textContent = `${nf.format(S.n)} případů, kdy stanice dala stejný text na Facebook i Instagram do ${SAME_DAYS} dní. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Síť vede, když má aspoň ${SAME_X}× vyšší výkon proti svému obvyklému příspěvku a její nejsilnější příspěvek má aspoň ${HIT_ABS} interakcí.`;
+    const row = (t, name) => `<div class="rn-samerow"${t.sure ? ' data-sure' : ''} title="${esc(`${name}: Instagram vede ${t.ig}×, Facebook ${t.fb}×, bez jasného rozdílu ${t.even}×${t.sure ? ', převaha není náhoda' : ''}`)}"><span>${esc(name)}</span><span class="rn-samebar"><i style="flex:${t.ig || 0.001};background:${igc}"></i><i style="flex:${t.even || 0.001};background:var(--mid)"></i><i style="flex:${t.fb || 0.001};background:${fbc}"></i></span><small>IG ${pc(t.ig, t.n)} · FB ${pc(t.fb, t.n)} · ${nf.format(t.n)}</small></div>`;
+    const block = (h, xs, f) => (xs.length ? `<div><h3>${h}</h3>${xs.map((t) => row(t, f(t.k))).join('')}</div>` : '');
+    $('rn-same-bars').innerHTML = row(S.all, 'Vše') + block('Podle stanice', S.stations, (k) => k) + block('Podle typu obsahu', S.types, (k) => MT[k] || k);
+    $('rn-same-key').innerHTML = `<span><i data-c style="background:${igc}"></i>vede Instagram</span><span><i data-c style="background:var(--mid)"></i>bez jasného rozdílu</span><span><i data-c style="background:${fbc}"></i>vede Facebook</span><span>tučně: převaha jedné sítě není náhoda</span>`;
+    const same = (v) => (v >= 100 ? `${nf.format(Math.round(v))}×` : fmtX(v));
+    const item = (x, top) => { const r = x[top].r; return `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(x.radio)} · ${dShort(r.date)} · ${fmtN(r.inter)} interakcí</small></span><em>IG ${same(x.ii)} · FB ${same(x.fi)}</em></button>`; };
+    const none = '<p class="rn-empty">Žádný jasný rozdíl.</p>';
+    $('rn-same-ig').innerHTML = S.ig.map((x) => item(x, 'igTop')).join('') || none;
+    $('rn-same-fb').innerHTML = S.fb.map((x) => item(x, 'fbTop')).join('') || none;
+    if (!Mo.changed) return;
+    const els = moAll('.rn-samebar i');
+    moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(10), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+
+  // Kalendář výkonu: každý den jedna buňka. Výkon je medián výkonu proti obvyklému u příspěvků dne; méně než KV_MIN
+  // hodnocených příspěvků je málo a buňka zůstane šrafovaná, jinak by den určil jeden příspěvek. Týdny začínají pondělím.
+  const KV_MIN = 3, KV_MET = [['idx', 'Výkon'], ['inter', 'Interakce'], ['posts', 'Příspěvky']];
+  const kvDow = (d) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
+  function kvStats(rows, base, dataDay) {
+    const map = new Map();
+    rows.forEach((r) => {
+      if (!map.has(r.date)) map.set(r.date, {date: r.date, posts: 0, inter: 0, idxs: [], rows: []});
+      const d = map.get(r.date), v = dayDiff(dataDay, r.date) >= MIN_AGE ? indexOf(r, base) : null;
+      d.posts++; d.inter += r.inter || 0; d.rows.push(r);
+      if (v != null) d.idxs.push(v);
+    });
+    if (!map.size) return {days: [], weeks: [], max: {idx: 0, inter: 0, posts: 0}};
+    const days = [...map.values()].map((d) => Object.assign(d, {idx: d.idxs.length >= KV_MIN ? median(d.idxs) : null, rated: d.idxs.length, rows: d.rows.slice().sort((a, b) => (b.inter || 0) - (a.inter || 0))})).sort((a, b) => a.date.localeCompare(b.date));
+    const first = days[0].date, start = addDays(first, -kvDow(first)), weeks = [];
+    for (let w = start; w <= dataDay; w = addDays(w, 7)) weeks.push({from: w, days: Array.from({length: 7}, (_, i) => { const day = addDays(w, i); return day < first || day > dataDay ? null : map.get(day) || {date: day, posts: 0, inter: 0, idx: null, rated: 0, rows: []}; })});
+    return {days, weeks, max: {idx: Math.max(0, ...days.map((d) => d.idx || 0)), inter: Math.max(...days.map((d) => d.inter)), posts: Math.max(...days.map((d) => d.posts))}};
+  }
+  const KV = {sel: '', byDay: new Map(), top: []};
+  const kvRow = (r) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+  function kvDraw() {
+    const d = KV.sel ? KV.byDay.get(KV.sel) : null, seen = new Set(), rows = (d ? d.rows : KV.top).filter((r) => !seen.has(r.title) && seen.add(r.title)).slice(0, 5);
+    $('rn-kv-lt').textContent = d ? `Příspěvky ${dShort(d.date)}` : 'Nejsilnější příspěvky';
+    $('rn-kv-top').innerHTML = rows.map(kvRow).join('') || '<p class="rn-empty">Tento den nevyšel žádný příspěvek.</p>';
+    document.querySelectorAll('[data-kv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kv === KV.sel)));
+  }
+  function renderKv(m, met0) {
+    if (typeof window === 'undefined') return;
+    const met = KV_MET.some(([k]) => k === met0) ? met0 : 'idx', S = kvStats(m.scoped, m.base, m.dataDay), box = $('rn-kv');
+    $('rn-f-kv').innerHTML = segHtml('kmet', KV_MET, met);
+    $('rn-kv-sub').textContent = `Každý čtvereček je jeden den od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Klik ukáže příspěvky dne.`;
+    if (!S.days.length) { box.innerHTML = '<p class="rn-empty">Pro tento výběr nejsou příspěvky.</p>'; ['rn-kv-key', 'rn-kv-best', 'rn-kv-top'].forEach((id) => { $(id).innerHTML = ''; }); return; }
+    KV.byDay = new Map(S.days.map((d) => [d.date, d])); KV.top = m.scoped.slice().sort((a, b) => (b.inter || 0) - (a.inter || 0)).slice(0, 12);
+    const val = (d) => (met === 'idx' ? d.idx : d[met]), show = (d) => (met === 'idx' ? fmtX(d.idx) : met === 'inter' ? fmtN(d.inter) : nf.format(d.posts));
+    const color = (d) => (met === 'idx' ? heatColor(d.idx || 0.001) : heatColor(2 ** Math.sqrt(val(d) / (S.max[met] || 1))));
+    const label = (d) => `${dLong(d.date)}: ${d.posts ? `${d.posts} ${pl(d.posts, 'příspěvek', 'příspěvky', 'příspěvků')}, ${fmtN(d.inter)} interakcí, výkon ${d.idx == null ? `nehodnocen (${d.rated} hodnocených)` : fmtX(d.idx)}` : 'bez příspěvků'}`;
+    const mon = new Intl.DateTimeFormat('cs', {month: 'short', timeZone: 'UTC'}), head = S.weeks.map((w, i) => {
+      const prev = i ? S.weeks[i - 1].from.slice(5, 7) : '', cur = w.from.slice(5, 7);
+      return `<span>${cur !== prev ? esc(mon.format(new Date(`${w.from}T12:00:00Z`))) : ''}</span>`;
+    }).join('');
+    const cell = (d) => {
+      if (!d) return '<i></i>';
+      if (val(d) == null || !d.posts) return `<i data-few data-tip="${esc(label(d))}" aria-label="${esc(label(d))}"></i>`;
+      return `<button type="button" data-kv="${d.date}" data-tip="${esc(label(d))}" aria-label="${esc(label(d))}" aria-pressed="false" style="background:${color(d)}"></button>`;
+    };
+    box.innerHTML = `<div class="rn-kv" style="grid-template-columns:22px repeat(${S.weeks.length}, minmax(0, 1fr))"><span></span>${head}${DOW.map((n, i) => `<span>${esc(n)}</span>${S.weeks.map((w) => cell(w.days[i])).join('')}`).join('')}</div><div class="rn-tip" id="rn-kv-tip" hidden></div>`;
+    if (KV.sel && !KV.byDay.has(KV.sel)) KV.sel = '';
+    $('rn-kv-key').innerHTML = met === 'idx' ? `<span>pod obvyklým<i data-g></i>nad obvyklým</span><span><i data-e></i>méně než ${KV_MIN} hodnocené příspěvky nebo nic</span>` : `<span>méně<i data-g style="background:linear-gradient(90deg,var(--mid),var(--pos))"></i>více</span><span><i data-e></i>den bez příspěvků</span>`;
+    const best = S.days.filter((d) => val(d) != null && d.posts).sort((a, b) => val(b) - val(a)).slice(0, 5);
+    $('rn-kv-bt').textContent = `Nejsilnější dny: ${KV_MET.find(([k]) => k === met)[1].toLowerCase()}`;
+    $('rn-kv-best').innerHTML = best.map((d) => `<button type="button" class="rn-hitcombo" data-kv="${d.date}" aria-pressed="false"><span>${dLong(d.date)}<small>${esc(d.rows[0].title)}</small></span><em>${show(d)}</em></button>`).join('');
+    kvDraw();
+    const tip = $('rn-kv-tip'), wrap = box;
+    wrap.onpointerleave = () => { tip.hidden = true; };
+    wrap.onpointermove = (e) => {
+      const el = e.pointerType === 'mouse' && e.target.closest('[data-tip]');
+      if (!el) { tip.hidden = true; return; }
+      const b = wrap.getBoundingClientRect();
+      tip.textContent = el.dataset.tip; tip.hidden = false;
+      tip.style.left = `${Math.max(4, Math.min(e.clientX - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - b.top - tip.offsetHeight - 10)}px`;
+    };
+    if (!Mo.changed) return;
+    const els = moAll('.rn-kv > button');
+    moGo(els, {opacity: [0, 1], duration: 300, delay: moStag(3), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-kv]') : null;
+    if (!b) return;
+    KV.sel = KV.sel === b.dataset.kv ? '' : b.dataset.kv;
+    kvDraw();
+  });
+
+  // Vývoj pořadí: účty podle týdnů (po 7 dnech zpět ode dne dat). Účet s méně než RK_MIN příspěvky v týdnu se neřadí, protože
+  // jeden příspěvek by ho vynesl nebo srazil. Graf ukazuje RK_TOP účtů posledního týdne; týden mimo první desítku čáru přeruší.
+  const RK_WEEKS = 12, RK_TOP = 10, RK_MIN = 3, RK_BACK = 4, RK_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek']];
+  function rankStats(rows, dataDay, metric) {
+    const ends = Array.from({length: RK_WEEKS}, (_, i) => addDays(dataDay, -7 * (RK_WEEKS - 1 - i)));
+    const acc = new Map(), start = addDays(ends[0], -6);
+    rows.forEach((r) => {
+      if (r.date < start || r.date > dataDay) return;
+      const k = `${r.radio}|${r.platform}|${r.account}`, w = RK_WEEKS - 1 - Math.floor(dayDiff(dataDay, r.date) / 7);
+      if (!acc.has(k)) acc.set(k, {key: k, radio: r.radio, platform: r.platform, account: r.account, weeks: ends.map(() => [])});
+      acc.get(k).weeks[w].push(r.inter || 0);
+    });
+    const all = [...acc.values()];
+    all.forEach((a) => { a.vals = a.weeks.map((w) => (w.length < RK_MIN ? null : metric === 'med' ? median(w) : sum(w))); a.ranks = ends.map(() => null); });
+    ends.forEach((_, w) => all.filter((a) => a.vals[w] != null).sort((x, y) => y.vals[w] - x.vals[w] || x.key.localeCompare(y.key)).forEach((a, i) => { a.ranks[w] = i + 1; }));
+    const last = RK_WEEKS - 1, ago = last - RK_BACK, moved = all.filter((a) => a.ranks[last] != null && a.ranks[ago] != null).map((a) => Object.assign({d: a.ranks[ago] - a.ranks[last]}, a));
+    return {ends, ranked: all.filter((a) => a.ranks[last] != null).length, lines: all.filter((a) => a.ranks[last] != null && a.ranks[last] <= RK_TOP).sort((x, y) => x.ranks[last] - y.ranks[last]),
+      up: moved.filter((a) => a.d > 0).sort((x, y) => y.d - x.d).slice(0, 3), down: moved.filter((a) => a.d < 0).sort((x, y) => x.d - y.d).slice(0, 3)};
+  }
+  function renderRank(m, met0) {
+    if (typeof window === 'undefined') return;
+    const box = $('rn-rk'), met = RK_MET.some(([k]) => k === met0) ? met0 : 'inter', S = rankStats(m.scoped, m.dataDay, met);
+    const name = RK_MET.find(([k]) => k === met)[1].toLowerCase(), short = {Facebook: 'FB', Instagram: 'IG', YouTube: 'YT'};
+    $('rn-f-rank2').innerHTML = segHtml('rkm', RK_MET, met);
+    $('rn-rk-sub').textContent = `Pořadí účtů po týdnech podle ukazatele ${name} za posledních ${RK_WEEKS} týdnů, bez ohledu na zvolené období. Řadí se účet s aspoň ${RK_MIN} příspěvky v týdnu; teď ${nf.format(S.ranked)} účtů. Přerušená čára znamená týden mimo ${RK_TOP} nejlepších nebo s málo příspěvky.`;
+    if (S.lines.length < 2) { box.innerHTML = '<p class="rn-empty">Pro pořadí je ve výběru málo účtů. Vyberte širší skupinu.</p>'; ['rn-rk-legend', 'rn-rk-up', 'rn-rk-down'].forEach((id) => { $(id).innerHTML = ''; }); return; }
+    const W = Math.max(320, box.clientWidth || 720), small = W < 520, L = 26, R = small ? 112 : 190, T = 22, row = small ? 26 : 30, rows = Math.min(RK_TOP, S.ranked), H = T + rows * row;
+    const x = (i) => L + (W - L - R) * i / (RK_WEEKS - 1), y = (r) => T + (r - 0.5) * row, seen = (r) => r != null && r <= rows;
+    const path = (a) => { let d = '', on = false; a.ranks.forEach((r, i) => { if (!seen(r)) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r).toFixed(1)}`; on = true; }); return d; };
+    const axis = S.ends.map((e, i) => (i % (small ? 3 : 2) === (RK_WEEKS - 1) % (small ? 3 : 2) ? `<text x="${x(i).toFixed(1)}" y="12" text-anchor="middle">${dShort(e)}</text>` : '')).join('');
+    const nums = Array.from({length: rows}, (_, i) => `<text x="${L - 8}" y="${(y(i + 1) + 4).toFixed(1)}" text-anchor="end">${i + 1}</text>`).join('');
+    const cut = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+    const lines = S.lines.slice().reverse().map((a, ix) => {
+      const c = stCol(m, a.radio), pts = a.ranks.map((r, i) => (!seen(r) ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(r).toFixed(1)}" r="${i === RK_WEEKS - 1 ? 4.5 : 2.5}" fill="${c}" data-pt="${esc(`${a.account}, ${a.platform}, týden do ${dShort(S.ends[i])}: ${r}. místo, ${met === 'med' ? 'běžný příspěvek' : 'interakce'} ${fmtN(a.vals[i])}`)}"></circle>`)).join('');
+      return `<g data-line="${S.lines.length - 1 - ix}"><path d="${path(a)}" stroke="${c}"></path><path d="${path(a)}"></path>${pts}<text class="rn-rkname" data-acc="${esc(a.key)}" x="${(W - R + 10).toFixed(1)}" y="${(y(a.ranks[RK_WEEKS - 1]) + 4).toFixed(1)}"><title>${esc(`${a.account} · ${a.platform}`)}</title>${esc(cut(a.account, small ? 13 : 22))} ${short[a.platform] || ''}</text></g>`;
+    }).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj pořadí účtů po týdnech">${axis}${nums}${lines}</svg><div class="rn-tip" id="rn-rk-tip" hidden></div>`;
+    const sts = [...new Set(S.lines.map((a) => a.radio))];
+    $('rn-rk-legend').innerHTML = sts.map((st) => `<span><i class="rn-dot" style="background:${stCol(m, st)}"></i>${esc(st)}</span>`).join('');
+    const mv = (a) => `<button type="button" class="rn-pmrow" data-acc="${esc(a.key)}"><span><b>${esc(a.account)}</b><small>${esc(a.platform)} · z ${a.ranks[RK_WEEKS - 1 - RK_BACK]}. na ${a.ranks[RK_WEEKS - 1]}. místo</small></span><em>${a.d > 0 ? '+' : ''}${a.d}</em></button>`;
+    const none = '<p class="rn-empty">Nikdo za posledních 4 týdny.</p>';
+    $('rn-rk-up').innerHTML = S.up.map(mv).join('') || none; $('rn-rk-down').innerHTML = S.down.map(mv).join('') || none;
+    const tip = $('rn-rk-tip'), off = () => { tip.hidden = true; box.classList.remove('rn-rkon'); box.querySelectorAll('.rn-on').forEach((g) => g.classList.remove('rn-on')); };
+    box.onpointerleave = off;
+    box.onpointermove = (e) => {
+      const g = e.target.closest('[data-line]'), pt = e.target.closest('[data-pt]');
+      off();
+      if (!g) return;
+      box.classList.add('rn-rkon'); g.classList.add('rn-on');
+      if (!pt) return;
+      const b = box.getBoundingClientRect();
+      tip.textContent = pt.dataset.pt; tip.hidden = false;
+      tip.style.left = `${Math.max(4, Math.min(e.clientX - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - b.top - tip.offsetHeight - 10)}px`;
+    };
+    if (!Mo.changed) return;
+    const els = moAll('.rn-rk [data-line]');
+    moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(40), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+
   // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
   const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
   function renderRace(m, key) {
@@ -3178,7 +3628,7 @@
     motionAfter();
   }
   function renderView() {
-    if (renderTool(params().tool) === 'tw') { renderTW(params()); return; }
+    if (renderTool(params().tool) === 'tw') { if (globalThis.RNTW) globalThis.RNTW.renderTW(params()); return; }
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();
@@ -3247,10 +3697,15 @@
     renderTypes(m);
     renderHeat(m);
     renderRace(m, p.rmet);
+    if (sub === 'rank') renderRank(m, p.rkm);
     if (sub === 'map') renderMap(m, p.pmap);
     if (sub === 'freq') renderFreq(m);
     if (sub === 'dist') renderDist(m, p.dsort);
     if (sub === 'struct') renderStruct(m, p.smet);
+    if (sub === 'hit') renderHit(m);
+    if (sub === 'tone') renderTone(m, p.tmat);
+    if (sub === 'same') renderSame(m);
+    if (sub === 'kv') renderKv(m, p.kmet);
     renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 
@@ -3330,3 +3785,4 @@
   }
   dash.onData(render);
 </script>
+<script src="rn-tw.js"></script>
