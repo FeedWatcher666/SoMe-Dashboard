@@ -16,3 +16,5 @@ for name,text in out.items():
     fn=('index' if name=='index' else name)+'.json'
     json.dump({"text":text},open(fn,'w'),ensure_ascii=False)
     print(name,len(json.dumps({"text":text},ensure_ascii=False).encode()))
+# Knihovna animací jde do úložiště jako samostatný soubor files/anime.js
+json.dump({"text":open('anime.js').read()},open('anime.json','w'),ensure_ascii=False)

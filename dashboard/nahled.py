@@ -1,0 +1,20 @@
+# Lokální náhled dashboardu se skutečnými daty, bez claude.ai: python3 nahled.py <složka s daty> <výstup.html>
+# Stránka běží na jednoduché náhradě rozhraní dash. Výstup obsahuje data, proto nepatří do gitu.
+import json,os,sys
+data,out=sys.argv[1],sys.argv[2]
+here=os.path.dirname(os.path.abspath(__file__))
+sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs']}
+shim='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rádia na sítích: lokální náhled</title><body style="margin:0;background:#0b1220"><script>
+var PARAMS={},CB=null,DATA=%s;
+try{PARAMS=JSON.parse(decodeURIComponent(location.hash.slice(1))||'{}')}catch(e){}
+var dash={data:function(id){return{status:'ok',data:DATA[id]||[]}},params:function(){return PARAMS},
+setParams:function(p){Object.assign(PARAMS,p);history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(PARAMS)));CB&&CB()},
+resetParams:function(){PARAMS={};CB&&CB()},setLink:function(){},draw:function(){},calc:function(){},loader:function(){},refresh:function(){},colors:[],
+onData:function(f){CB=f;f()}};
+</script>''' % json.dumps(sets,ensure_ascii=False).replace('</','<\\/')
+page=open(here+'/index.html',encoding='utf-8').read()
+anime=open(here+'/anime.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="anime.js"></script>','<script>'+anime+'</script>')
+os.makedirs(os.path.dirname(out),exist_ok=True)
+open(out,'w',encoding='utf-8').write(shim+page)
+print(os.path.getsize(out))

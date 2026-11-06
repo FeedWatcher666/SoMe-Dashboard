@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.23.1 ze 4. 11. 2026
+- **Aktuální verze:** 0.24 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -34,7 +34,9 @@ SoMe Dashboard/
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
 ├─ dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
-│  ├─ pack.py                     rozdělí a zhustí zdroj na 3 soubory pro nahrání
+│  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
+│  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
+│  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
 │  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
 │  ├─ index-v07.html              předchozí stránka se záložkami (0.7), jen pro srovnání
@@ -69,9 +71,10 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 
 | Soubor v úložišti | Obsah | Velikost |
 |---|---|---|
-| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~19 kB |
-| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~29 kB |
-| `files/rn.js` | výpočty, vykreslování, ovládání, sestavení reportů a export | ~131 kB |
+| `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~23 kB |
+| `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~36 kB |
+| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~164 kB |
+| `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`.
 
@@ -99,6 +102,7 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 ### Vykreslování a ovládání
 
 - **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; všechny grafy (plochy, čáry, sloupce, radar, prstence, mapa) jsou ruční SVG, bez d3, s popiskem a osovým křížem při najetí myší.
+- **Animace:** `render()` obaluje vykreslení funkcemi `motionBefore()` a `motionAfter()`. Stránka se vždy vykreslí celá a hotová, Anime.js jen přehraje změnu: čísla doběhnou z předchozí hodnoty, čáry grafu se vykreslí nebo přejdou na nové hodnoty, karty stanic se přesunou, heatmapy se rozsvítí od nejsilnějšího času. Přehrává se jen při změně období, výběru, metriky nebo stránky (`moSig()`), ne při změně velikosti okna nebo hledání. Bez knihovny, při omezeném pohybu v systému a na skryté stránce zůstává vzhled statický.
 - **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`). Každý pohled má v panelu tlačítka svých stránek (blok Stránky, tabulka `SUBS`, parametr `sub`, u „Jak číst čísla“ `about`): stránka ukazuje jen své sekce (`data-page` a `data-sub`, ostatní dostanou `hidden`) a začíná nahoře. Vykresluje se vybraný pohled. `subOf()` vrací platnou stránku; Detail příspěvku a Report se otevřou kliknutím na příspěvek nebo „Sestavit“ a bez nich vedou na první stránku pohledu. Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere a rozbalí její podstanice a sítě (`subTable()`, `stationNets()`), klik na podstanici vybere celý její dashboard (parametr `account`) a rozbalí její sítě, klik na síť menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
 - **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
 - **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
@@ -129,6 +133,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Sítě: příspěvky nad obvyklým | sloupce po sítích, čárkovaná čára 50 % = běžná úroveň |
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
+| Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí, s pruhem, hodnotou a změnou běžného příspěvku; kliknutím se vybere účet |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -253,11 +258,11 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json` a `rn.js.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
 3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
-6. Otevři dashboard a projdi ho na šířce počítače i mobilu.
+6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
 **Na co si dát pozor:**
 - Proměnnou, kterou čte `dash.onData`, je potřeba deklarovat před jeho voláním, protože se spouští hned.
@@ -290,6 +295,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.24 | 6. 11. 2026 | | animace Anime.js ve všech pohledech, nová stránka Žebříček účtů, lokální náhled `nahled.py` |
 | 0.23.1 | 4. 11. 2026 | `1a35cec` | návod na přenos do firemního Claude (`PRENOS.md`) |
 | 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
 | 0.22 | 4. 11. 2026 | `d9c4c78` | TrendWatcher, fáze 2: watchlisty CZ a SK, neobvyklá videa, období 3 až 90 dní, graf růstu, karta trendu s Creative DNA, nápady pro rádia, odstup mezi Českem a Slovenskem |

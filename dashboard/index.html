@@ -202,6 +202,15 @@
   .rn-row2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 1200px) { .rn-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rn-row3 > :first-child { grid-column: 1 / -1; } }
   @media (max-width: 800px) { .rn-row3, .rn-row2 { grid-template-columns: minmax(0, 1fr); } }
+  .rn-race { position: relative; }
+  .rn-rrow { position: absolute; inset: 0 0 auto 0; width: 100%; height: 38px; display: grid; grid-template-columns: minmax(90px, 260px) minmax(40px, 1fr) 76px 64px; gap: 12px; align-items: center; font: inherit; font-size: 13px; color: var(--fg); text-align: left; background: none; border: 0; border-radius: 7px; padding: 0 8px; cursor: pointer; }
+  .rn-rrow:hover, .rn-rrow[aria-current="true"] { background: var(--raised); }
+  .rn-rname { display: flex; gap: 7px; align-items: center; min-width: 0; }
+  .rn-rname b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-rname small { color: var(--muted); flex: none; }
+  .rn-rtrack i { display: block; transform-origin: left; height: 10px; min-width: 2px; border-radius: 5px; }
+  .rn-rval, .rn-rd { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; }
+  @media (max-width: 600px) { .rn-rrow { grid-template-columns: minmax(80px, 1fr) minmax(30px, .7fr) 60px; } .rn-rd, .rn-rname small { display: none; } }
   .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 12px; }
   .rn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
   .rn-card h2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -441,6 +450,7 @@
       <button type="button" data-set="sub" data-v="nets" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</button>
       <button type="button" data-set="sub" data-v="types" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
       <button type="button" data-set="sub" data-v="top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
+      <button type="button" data-set="sub" data-v="race" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Žebříček účtů</button>
       <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
       <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
       <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
@@ -521,6 +531,13 @@
         <div class="rn-tablewrap" id="rn-top5"></div>
         <p class="rn-foot" id="rn-top5-foot"></p>
       </section>
+<section data-page="prehled" data-sub="race" class="rn-card" id="rn-s-race">
+      <div class="rn-card-head">
+        <div><h2>Žebříček účtů</h2><p class="rn-sub" id="rn-race-sub"></p></div>
+        <span class="rn-seg" id="rn-f-race"></span>
+      </div>
+      <div class="rn-race" id="rn-race"></div>
+    </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
         <div id="rn-heat"></div>
@@ -677,6 +694,7 @@
   </main>
 </div>
 </div>
+<script src="anime.js"></script>
 <script>
   // ---------- konstanty a formáty ----------
   const NETS = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X', 'Threads'];
@@ -698,7 +716,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -1404,7 +1422,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -1686,8 +1704,8 @@
       let d = '';
       s.vals.forEach((v, i) => { if (v == null) return; d += (d && s.vals[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
       const area = s.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v || 0).toFixed(1)).join('') + `L${x(s.vals.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
-      areas += `<path d="${area}" fill="${s.color}" fill-opacity="${series.length > 1 ? 0.1 : 0.18}"/>`;
-      lines += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      areas += `<path data-k="a:${esc(s.platform)}" d="${area}" fill="${s.color}" fill-opacity="${series.length > 1 ? 0.1 : 0.18}"/>`;
+      lines += `<path data-k="l:${esc(s.platform)}" d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
       const li = s.vals.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
       if (li != null) labels.push({y: y(s.vals[li]), x: x(li), text: s.platform, color: s.color, v: s.vals[li]});
     });
@@ -1749,7 +1767,7 @@
     m.heat.forEach((row, d) => {
       h += `<span>${DOW[d]}</span>` + row.map((c, i) => c.med == null
         ? `<i data-empty title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: málo dat (${c.n} příspěvků, ${c.days} dní)"></i>`
-        : `<i style="background:${heatColor(c.med)}" title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: medián ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech">${pf1.format(c.med)}</i>`).join('');
+        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: medián ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech">${pf1.format(c.med)}</i>`).join('');
     });
     $('rn-heat').innerHTML = `<div class="rn-heat" role="img" aria-label="Výkon podle dne a času publikace">${h}</div>`;
   }
@@ -1845,7 +1863,7 @@
     m.an.hours.forEach((row, d) => {
       h += `<span>${DOW[d]}</span>` + row.map((c, i) => (c.med == null
         ? `<i data-empty title="${DOW[d]} ${i}–${i + 1} h: málo dat (${c.n} příspěvků)"></i>`
-        : `<i style="background:${heatColor(c.med)}" title="${DOW[d]} ${i}–${i + 1} h: ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech"></i>`)).join('');
+        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" title="${DOW[d]} ${i}–${i + 1} h: ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech"></i>`)).join('');
     });
     $('rn-a-hours').innerHTML = `<div class="rn-heat24" role="img" aria-label="Výkon podle dne a hodiny publikace">${h}</div>`;
     $('rn-a-slots').innerHTML = m.an.slots.length
@@ -2291,7 +2309,165 @@
   }
 
   let lastM = null, lastRep = null, shownPage = '';
+  // ---------- pohyb (Anime.js) ----------
+  // Stránka se vykreslí celá a hotová; pohled jen přehraje změnu. Bez knihovny nebo při omezeném pohybu zůstane statická.
+  const Mo = {sig: null, place: null, rects: new Map(), nums: new Map(), paths: new Map(), rings: new Map(), run: [], race: new Map()};
+  const moOn = () => typeof anime !== 'undefined' && typeof window !== 'undefined' && !document.hidden && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const moGo = (t, o) => { try { const a = anime.animate(t, o); Mo.run.push(a); return a; } catch (e) { return null; } };
+  const moStag = (v, o) => anime.stagger(v, o);
+  const moAll = (sel) => Array.from(document.querySelectorAll(sel)).filter((e) => !e.closest('[hidden]'));
+  const moClear = (els) => els.forEach((e) => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
+  function moKeyOf(el) { return el.dataset.scope || el.dataset.v || ''; }
+  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.metric, p.split, p.rmet, p.anet, p.page, p.sub].join('|'); };
+  function motionBefore() {
+    Mo.changed = moOn() && moSig() !== Mo.sig;
+    if (!Mo.changed) return;
+    Mo.run.forEach((a) => { if (a && a.cancel) a.cancel(); });
+    Mo.run = [];
+    Mo.rects = new Map();
+    moAll('.rn-st').forEach((el) => Mo.rects.set(moKeyOf(el), el.getBoundingClientRect()));
+  }
+  // Začátek textu jako číslo: „12,3 tis.“, „1 204“, „18 %“; přípona zůstane
+  function moParse(s) {
+    const m = /^([^\d−-]*)([−-]?\d[\d\s ]*(?:,\d+)?)(.*)$/s.exec(s);
+    if (!m) return null;
+    const raw = m[2].replace(/[\s ]/g, ''), dec = (raw.split(',')[1] || '').length, v = Number(raw.replace('−', '-').replace(',', '.'));
+    return Number.isFinite(v) ? {pre: m[1], v, dec, post: m[3]} : null;
+  }
+  function moCount(el, key, delay) {
+    const node = Array.from(el.childNodes).find((n) => n.nodeType === 3 && n.nodeValue.trim());
+    if (!node) return;
+    const final = node.nodeValue, n = moParse(final);
+    if (!n) return;
+    const was = Mo.nums.get(key), from = was && was.post === n.post ? was.v : 0;
+    Mo.nums.set(key, n);
+    if (from === n.v) return;
+    const fmt = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits: n.dec, maximumFractionDigits: n.dec}), o = {v: from};
+    node.nodeValue = n.pre + fmt.format(from) + n.post;
+    moGo(o, {v: n.v, duration: 900, delay, ease: 'outExpo', onUpdate: () => { node.nodeValue = n.pre + fmt.format(o.v) + n.post; }, onComplete: () => { node.nodeValue = final; }});
+  }
+  function moReveal(el, delay, side) {
+    const o = {p: 0}, set = () => { const r = ((1 - o.p) * 100).toFixed(1) + '%'; el.style.clipPath = side === 'up' ? `inset(${r} 0 0 0)` : `inset(0 ${r} 0 0)`; };
+    set();
+    moGo(o, {p: 1, duration: 820, delay, ease: 'inOutQuad', onUpdate: set, onComplete: () => { el.style.clipPath = ''; }});
+  }
+  const moNums = (d) => (String(d).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const moTpl = (d) => String(d).replace(/-?\d+(?:\.\d+)?/g, '#');
+  function moPaths() {
+    const lines = [], seen = new Map();
+    moAll('path[data-k]').forEach((p) => {
+      const k = p.dataset.k, d = p.getAttribute('d'), was = Mo.paths.get(k);
+      seen.set(k, d);
+      if (was && moTpl(was) === moTpl(d) && was !== d) {
+        const a = moNums(was), b = moNums(d), parts = d.split(/-?\d+(?:\.\d+)?/), o = {t: 0};
+        const set = () => { let s = ''; parts.forEach((t, i) => { s += t; if (i < a.length) s += (a[i] + (b[i] - a[i]) * o.t).toFixed(1); }); p.setAttribute('d', s); };
+        set();
+        moGo(o, {t: 1, duration: 720, ease: 'inOutCubic', onUpdate: set, onComplete: () => p.setAttribute('d', d)});
+      } else if (!was && k.startsWith('l:')) lines.push(p);
+      else if (!was) moGo(p, {opacity: [0, 1], duration: 700, delay: 300, ease: 'outQuad'});
+    });
+    Mo.paths = seen;
+    if (lines.length) {
+      const fix = () => lines.forEach((p) => { ['stroke-dasharray', 'stroke-dashoffset', 'pathLength'].forEach((x) => p.removeAttribute(x)); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.setAttribute('stroke-linecap', 'round'); });
+      try { moGo(lines.flatMap((p) => anime.svg.createDrawable(p)), {draw: ['0 0', '0 1'], duration: 1100, delay: moStag(90), ease: 'inOutQuad', onComplete: fix}); } catch (e) { fix(); }
+    }
+    const marks = moAll('#rn-trend .rn-peak, #rn-trend .rn-endlab, #rn-trend circle');
+    if (marks.length) moGo(marks, {opacity: [0, 1], duration: 300, delay: 560, ease: 'outQuad'});
+  }
+  function moRings() {
+    moAll('.rn-kpi-ring circle:nth-of-type(2)').forEach((c, i) => {
+      const [len, tot] = (c.getAttribute('stroke-dasharray') || '0 0').split(' ').map(Number), key = 'r' + i, from = Mo.rings.get(key) || 0, o = {v: from};
+      Mo.rings.set(key, len);
+      if (from === len) return;
+      const set = () => c.setAttribute('stroke-dasharray', `${o.v.toFixed(1)} ${tot}`);
+      set();
+      moGo(o, {v: len, duration: 900, ease: 'outQuart', onUpdate: set});
+    });
+  }
+  function moHeat(sel, cols) {
+    const cells = moAll(sel + ' > i');
+    if (!cells.length) return;
+    let hot = 0, best = -Infinity;
+    cells.forEach((c, i) => { const v = Number(c.dataset.v); if (c.dataset.v != null && v > best) { best = v; hot = i; } });
+    moGo(cells, {opacity: [0, 1], scale: [0.55, 1], duration: 480, ease: 'outBack', delay: moStag(cols > 8 ? 4 : 16, {grid: [cols, Math.round(cells.length / cols)], from: hot}), onComplete: () => moClear(cells)});
+  }
+  function motionAfter() {
+    if (!Mo.changed) return;
+    const p = params();
+    const nav = document.querySelector('.rn-nav button[aria-current="page"]'), place = p.page + '/' + (nav ? nav.dataset.v : ''), same = Mo.place === place, first = Mo.sig === null;
+    Mo.sig = moSig(); Mo.place = place;
+    if (!same) {
+      const cards = moAll('.rn-card, .rn-kpi');
+      moGo(cards, {opacity: [0, 1], translateY: [12, 0], delay: moStag(first ? 45 : 30), duration: 460, ease: 'outQuart', onComplete: () => moClear(cards)});
+    }
+    moAll('.rn-kpi-val, .rn-st-big').forEach((el, i) => moCount(el, place + ':' + (el.closest('[data-v],[data-scope]') ? moKeyOf(el.closest('[data-v],[data-scope]')) : i), i * 35));
+    moAll('.rn-kpi > svg, .rn-st > svg').forEach((s, i) => moReveal(s, 80 + i * 40));
+    moAll('.rn-sharebar, #rn-share-bar').forEach((s) => moReveal(s, 120));
+    moAll('#rn-nets svg').forEach((s) => moReveal(s, 80, 'up'));
+    if (!same) {
+      const bars = moAll('.rn-rrow:not([hidden]) .rn-rtrack i');
+      if (bars.length) moGo(bars, {scaleX: [0, 1], duration: 760, delay: moStag(45, {start: 160}), ease: 'outQuart', onComplete: () => moClear(bars)});
+    }
+    moRings();
+    moPaths();
+    moHeat('#rn-heat .rn-heat', 8);
+    moHeat('#rn-a-hours .rn-heat24', 24);
+    const lists = moAll('#rn-top5 tbody tr, #rn-callouts > li, #rn-alerts > *');
+    if (lists.length) moGo(lists, {opacity: [0, 1], translateY: [8, 0], delay: moStag(45, {start: 120}), duration: 380, ease: 'outQuart', onComplete: () => moClear(lists)});
+    moAll('.rn-st').forEach((el) => {
+      const a = Mo.rects.get(moKeyOf(el));
+      if (!a || !same) return;
+      const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      moGo(el, {translateX: [dx, 0], translateY: [dy, 0], ease: anime.spring({bounce: 0.2, duration: 560}), onComplete: () => { el.style.transform = ''; }});
+    });
+  }
+
+  // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
+  const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
+  function renderRace(m, key) {
+    const box = $('rn-race'), metric = RACE_MET.some(([k]) => k === key) ? key : 'inter', anim = Mo.changed && Mo.place !== null;
+    $('rn-f-race').innerHTML = segHtml('rmet', RACE_MET, metric);
+    $('rn-race-sub').textContent = `${cap(m.period.span)}, ${RACE_N} nejsilnějších účtů podle zvolené metriky. Kliknutím vyberete účet.`;
+    if (typeof window === 'undefined') return;
+    const list = m.accts.filter((a) => a.posts && a[metric] != null).sort((a, b) => b[metric] - a[metric]).slice(0, RACE_N);
+    box.style.height = Math.max(1, list.length) * RACE_H + 'px';
+    const top = list.length ? list[0][metric] || 1 : 1, seen = new Set();
+    list.forEach((a, i) => {
+      const k = accKey(a); seen.add(k);
+      let r = Mo.race.get(k);
+      if (!r) {
+        const el = document.createElement('button');
+        el.type = 'button'; el.className = 'rn-rrow'; el.setAttribute('data-acc', `${a.radio}|${a.platform}|${a.account}`);
+        el.innerHTML = `<span class="rn-rname">${dot(a.platform)}<b>${esc(a.account)}</b><small>${esc(a.platform)}</small></span><span class="rn-rtrack"><i style="background:${stCol(m, a.radio)}"></i></span><span class="rn-rval"></span><span class="rn-rd"></span>`;
+        box.append(el);
+        r = {el, fill: el.querySelector('.rn-rtrack i'), val: el.querySelector('.rn-rval'), d: el.querySelector('.rn-rd'), y: i * RACE_H, w: 0, v: 0};
+        Mo.race.set(k, r);
+        if (anim) moGo(el, {opacity: [0, 1], duration: 320, ease: 'outQuad'});
+      }
+      const y = i * RACE_H, w = (a[metric] / top) * 100, to = a[metric];
+      r.el.hidden = false;
+      r.el.setAttribute('aria-current', String(m.account === a.account && m.net === a.platform));
+      r.d.innerHTML = a.dmed == null ? '<span class="rn-na">—</span>' : `<span class="rn-d ${tone(a.dmed)}">${fmtRel(a.dmed)}</span>`;
+      if (!anim) { r.el.style.transform = `translateY(${y}px)`; r.fill.style.width = w + '%'; r.val.textContent = fmtN(to); }
+      else {
+        r.el.style.transform = `translateY(${r.y}px)`; r.fill.style.width = r.w + '%'; r.val.textContent = fmtN(r.v);
+        moGo(r.el, {translateY: [r.y, y], ease: anime.spring({bounce: 0.2, duration: 560}), delay: i * 22});
+        moGo(r.fill, {width: [r.w + '%', w + '%'], duration: 720, ease: 'outQuart', delay: i * 22});
+        const o = {v: r.v};
+        moGo(o, {v: to, duration: 800, ease: 'outExpo', delay: i * 22, onUpdate: () => { r.val.textContent = fmtN(o.v); }, onComplete: () => { r.val.textContent = fmtN(to); }});
+      }
+      r.y = y; r.w = w; r.v = to;
+    });
+    Mo.race.forEach((r, k) => { if (!seen.has(k)) { r.el.hidden = true; r.w = 0; r.v = 0; r.y = list.length * RACE_H; } });
+  }
+
   function render() {
+    motionBefore();
+    renderView();
+    motionAfter();
+  }
+  function renderView() {
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();
@@ -2359,6 +2535,7 @@
     renderTrend(m, METRICS[p.metric] ? p.metric : 'inter');
     renderTypes(m);
     renderHeat(m);
+    renderRace(m, p.rmet);
     renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 
