@@ -203,14 +203,17 @@
   @media (max-width: 1200px) { .rn-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rn-row3 > :first-child { grid-column: 1 / -1; } }
   @media (max-width: 800px) { .rn-row3, .rn-row2 { grid-template-columns: minmax(0, 1fr); } }
   .rn-race { position: relative; }
+  #rn-race-legend { margin-bottom: 12px; }
+  .rn-rhead { display: grid; grid-template-columns: minmax(90px, 260px) minmax(40px, 1fr) 76px 64px; gap: 12px; padding: 0 8px 6px; font-size: 12px; color: var(--muted); }
+  .rn-rhead span:nth-child(n+3) { text-align: right; }
   .rn-rrow { position: absolute; inset: 0 0 auto 0; width: 100%; height: 38px; display: grid; grid-template-columns: minmax(90px, 260px) minmax(40px, 1fr) 76px 64px; gap: 12px; align-items: center; font: inherit; font-size: 13px; color: var(--fg); text-align: left; background: none; border: 0; border-radius: 7px; padding: 0 8px; cursor: pointer; }
   .rn-rrow:hover, .rn-rrow[aria-current="true"] { background: var(--raised); }
   .rn-rname { display: flex; gap: 7px; align-items: center; min-width: 0; }
   .rn-rname b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rn-rname small { color: var(--muted); flex: none; }
-  .rn-rtrack i { display: block; transform-origin: left; height: 10px; min-width: 2px; border-radius: 5px; }
+  .rn-rtrack i { display: block; transform-origin: left; height: 10px; min-width: 2px; border-radius: 0 4px 4px 0; }
   .rn-rval, .rn-rd { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; }
-  @media (max-width: 600px) { .rn-rrow { grid-template-columns: minmax(80px, 1fr) minmax(30px, .7fr) 60px; } .rn-rd, .rn-rname small { display: none; } }
+  @media (max-width: 600px) { .rn-rrow, .rn-rhead { grid-template-columns: minmax(80px, 1fr) minmax(30px, .7fr) 60px; } .rn-rd, .rn-rname small, .rn-rhead span:last-child { display: none; } }
   .rn-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 12px; }
   .rn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
   .rn-card h2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -536,6 +539,8 @@
         <div><h2>Žebříček účtů</h2><p class="rn-sub" id="rn-race-sub"></p></div>
         <span class="rn-seg" id="rn-f-race"></span>
       </div>
+      <div class="rn-legend" id="rn-race-legend"></div>
+      <div class="rn-rhead" aria-hidden="true"><span>Účet</span><span id="rn-race-axis"></span><span>Hodnota</span><span>Změna</span></div>
       <div class="rn-race" id="rn-race"></div>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
@@ -704,14 +709,14 @@
     'Hitrádio Devadesátka': 'DAB+', 'Český Blaník': 'DAB+', 'Rock Radio Stage': 'DAB+', 'Blanická kapela': 'Ostatní'};
   const SUB_ORDER = ['Hlavní', 'Regionální', 'DAB+', 'Ostatní'];
   const subKind = (name) => SUB_KIND[name] || 'Regionální';
-  const NET_COL = {Facebook: '#3987e5', Instagram: '#d95926', TikTok: '#199e70', YouTube: '#c98500', X: '#d55181', Threads: '#9085e9'};
+  const NET_COL = {Facebook: '#3987e5', Instagram: '#d8482e', TikTok: '#199e70', YouTube: '#c08800', X: '#d55181', Threads: '#9085e9'};
   const MT = {photo: 'Fotka', carousel: 'Carousel', story: 'Stories', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
   const PERIODS = [7, 28, 56];
   const METRICS = {inter: 'Interakce', posts: 'Příspěvky', med: 'Medián na příspěvek', views: 'Zhlédnutí'};
   const WEEKS = 16, MIN_AGE = 2, MIN_BASE = 10, HEAT_MIN = 5, HEAT_DAYS = 3, RISE_DAYS = 3, RISE_X = 3, FEED_STEP = 30;
   const RANKS = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['worst', 'Nejslabší'], ['inter', 'Nejvíc interakcí']];
-  const STATION_COL = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
+  const STATION_COL = ['#3987e5', '#d8482e', '#199e70', '#c08800', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
@@ -933,7 +938,7 @@
       const cr = pick(cur, a), c = summarize(cr), pr = summarize(pick(prev, a));
       const er = a.platform === 'Instagram' ? c.erReach : c.erViews;
       const idx = cr.map((r) => indexOf(r, base)).filter((x) => x != null);
-      return Object.assign({radio: a.radio, account: a.account, platform: a.platform, posts: c.posts, postsPrev: pr.posts, inter: c.inter, med: c.med, medPrev: pr.med,
+      return Object.assign({radio: a.radio, account: a.account, platform: a.platform, posts: c.posts, postsPrev: pr.posts, inter: c.inter, interPrev: pr.inter, med: c.med, medPrev: pr.med,
         dmed: pr.posts >= 3 && c.posts >= 3 ? rel(c.med, pr.med) : null, er, erBasis: a.platform === 'Instagram' ? 'dosah' : 'zhlédnutí',
         bestIdx: idx.length ? Math.max(...idx) : null}, cadence(a.all, dataDay));
     });
@@ -2428,10 +2433,13 @@
   function renderRace(m, key) {
     const box = $('rn-race'), metric = RACE_MET.some(([k]) => k === key) ? key : 'inter', anim = Mo.changed && Mo.place !== null;
     $('rn-f-race').innerHTML = segHtml('rmet', RACE_MET, metric);
-    $('rn-race-sub').textContent = `${cap(m.period.span)}, ${RACE_N} nejsilnějších účtů podle zvolené metriky. Kliknutím vyberete účet.`;
+    $('rn-race-sub').textContent = `${cap(m.period.span)}, ${RACE_N} nejsilnějších účtů podle zvolené metriky, změna proti minulému období. Kliknutím vyberete účet.`;
     if (typeof window === 'undefined') return;
+    const prevOf = {inter: 'interPrev', med: 'medPrev', posts: 'postsPrev'}[metric], enough = (a) => a.posts >= 3 && a.postsPrev >= 3;
     const list = m.accts.filter((a) => a.posts && a[metric] != null).sort((a, b) => b[metric] - a[metric]).slice(0, RACE_N);
     box.style.height = Math.max(1, list.length) * RACE_H + 'px';
+    $('rn-race-axis').textContent = RACE_MET.find(([k]) => k === metric)[1];
+    $('rn-race-legend').innerHTML = m.stations.filter((st) => list.some((a) => a.radio === st)).map((st) => `<span><i class="rn-dot" style="background:${stCol(m, st)}"></i>${esc(st)}</span>`).join('');
     const top = list.length ? list[0][metric] || 1 : 1, seen = new Set();
     list.forEach((a, i) => {
       const k = accKey(a); seen.add(k);
@@ -2439,7 +2447,7 @@
       if (!r) {
         const el = document.createElement('button');
         el.type = 'button'; el.className = 'rn-rrow'; el.setAttribute('data-acc', `${a.radio}|${a.platform}|${a.account}`);
-        el.innerHTML = `<span class="rn-rname">${dot(a.platform)}<b>${esc(a.account)}</b><small>${esc(a.platform)}</small></span><span class="rn-rtrack"><i style="background:${stCol(m, a.radio)}"></i></span><span class="rn-rval"></span><span class="rn-rd"></span>`;
+        el.innerHTML = `<span class="rn-rname"><b>${esc(a.account)}</b><small>${esc(a.platform)}</small></span><span class="rn-rtrack"><i style="background:${stCol(m, a.radio)}"></i></span><span class="rn-rval"></span><span class="rn-rd"></span>`;
         box.append(el);
         r = {el, fill: el.querySelector('.rn-rtrack i'), val: el.querySelector('.rn-rval'), d: el.querySelector('.rn-rd'), y: i * RACE_H, w: 0, v: 0};
         Mo.race.set(k, r);
@@ -2448,7 +2456,9 @@
       const y = i * RACE_H, w = (a[metric] / top) * 100, to = a[metric];
       r.el.hidden = false;
       r.el.setAttribute('aria-current', String(m.account === a.account && m.net === a.platform));
-      r.d.innerHTML = a.dmed == null ? '<span class="rn-na">—</span>' : `<span class="rn-d ${tone(a.dmed)}">${fmtRel(a.dmed)}</span>`;
+      const d = enough(a) ? rel(a[metric], a[prevOf]) : null, metricName = RACE_MET.find(([k]) => k === metric)[1];
+      r.d.innerHTML = d == null ? '<span class="rn-na">—</span>' : `<span class="rn-d ${tone(d)}">${fmtRel(d)}</span>`;
+      r.el.title = `${a.account}, ${a.platform} (${a.radio}). ${metricName}: ${fmtN(a[metric])}, změna ${d == null ? 'není k dispozici' : fmtRel(d)}`;
       if (!anim) { r.el.style.transform = `translateY(${y}px)`; r.fill.style.width = w + '%'; r.val.textContent = fmtN(to); }
       else {
         r.el.style.transform = `translateY(${r.y}px)`; r.fill.style.width = r.w + '%'; r.val.textContent = fmtN(r.v);

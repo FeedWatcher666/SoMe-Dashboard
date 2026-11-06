@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.24 z 6. 11. 2026
+- **Aktuální verze:** 0.24.1 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -133,7 +133,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Sítě: příspěvky nad obvyklým | sloupce po sítích, čárkovaná čára 50 % = běžná úroveň |
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
-| Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí, s pruhem, hodnotou a změnou běžného příspěvku; kliknutím se vybere účet |
+| Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -295,6 +295,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.24.1 | 6. 11. 2026 | | oprava sloupce Změna v žebříčku (odpovídá vybrané metrice), legenda a nadpisy žebříčku, rozlišitelnější oranžová a jantarová |
 | 0.24 | 6. 11. 2026 | `6d2fcdc` | animace Anime.js ve všech pohledech, nová stránka Žebříček účtů, lokální náhled `nahled.py` |
 | 0.23.1 | 4. 11. 2026 | `1a35cec` | návod na přenos do firemního Claude (`PRENOS.md`) |
 | 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
