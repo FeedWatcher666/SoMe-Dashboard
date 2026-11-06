@@ -248,6 +248,13 @@
   .rn-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 
   .rn-chart { position: relative; }
+  #rn-trend svg { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+  #rn-tband { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-opacity: .55; pointer-events: none; }
+  .rn-tsel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 13px; color: var(--fg2); }
+  .rn-tsel b { color: var(--fg); font-weight: 600; }
+  .rn-tacts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rn-tacts button { font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: var(--fg); cursor: pointer; }
+  .rn-tacts button:hover { border-color: var(--muted); }
   .rn-chart svg, .rn-bars svg { display: block; width: 100%; overflow: visible; }
   .rn-chart text, .rn-bars text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
   .rn-chart .rn-endlab { font-size: 12px; fill: var(--fg2); }
@@ -530,6 +537,7 @@
         </div>
         <div class="rn-chart" id="rn-trend"></div>
         <div class="rn-legend" id="rn-trend-legend"></div>
+        <div class="rn-tsel" id="rn-trend-sel"></div>
       </section>
 <div class="rn-row2" data-page="prehled" data-sub="nets">
 <section class="rn-card" id="rn-s-nets">
@@ -1733,7 +1741,34 @@
   const tips = {};
   let tipOn = false;
   const hitRects = (id, pts, x, L, R, T, B, W, H) => pts.map((_, i) => `<rect data-wk="${i}" data-chart="${id}" x="${x(i) - (W - L - R) / (pts.length - 1) / 2}" y="${T}" width="${(W - L - R) / (pts.length - 1)}" height="${H - T - B}" fill="transparent"/>`).join('');
-  let trendState = null;
+  let trendState = null, tDrag = null;
+  // Výběr období tažením v grafu Vývoj; z týdnů vznikne stejné období jako z kalendáře
+  const tWeek = (e) => {
+    const st = trendState, svg = $('rn-trend').querySelector('svg');
+    if (!st || !svg) return 0;
+    const r = svg.getBoundingClientRect(), vx = ((e.clientX - r.left) * st.W) / r.width;
+    return Math.max(0, Math.min(st.pts.length - 1, Math.round(((vx - st.L) / (st.W - st.L - st.R)) * (st.pts.length - 1))));
+  };
+  const tPaint = () => {
+    const st = trendState, b = $('rn-tband'), lo = Math.min(tDrag.a, tDrag.b), hi = Math.max(tDrag.a, tDrag.b);
+    b.setAttribute('x', st.bx(lo)); b.setAttribute('width', st.bw(lo, hi));
+  };
+  document.addEventListener('pointerdown', (e) => {
+    const hit = e.button === 0 && e.target.closest && e.target.closest('[data-wk][data-chart="trend"]');
+    if (!hit || !trendState) return;
+    const i = tWeek(e);
+    tDrag = {a: i, b: i};
+    hideTip(); tPaint();
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove', (e) => { if (tDrag) { tDrag.b = tWeek(e); tPaint(); } });
+  document.addEventListener('pointerup', () => {
+    if (!tDrag) return;
+    const {pts} = trendState, lo = Math.min(tDrag.a, tDrag.b), hi = Math.max(tDrag.a, tDrag.b);
+    tDrag = null;
+    dash.setParams({period: `r${pts[lo].from}_${pts[hi].to}`, feedN: FEED_STEP});
+  });
+  document.addEventListener('pointercancel', () => { tDrag = null; });
   function renderTrend(m, metric) {
     const el = $('rn-trend');
     const col = (k) => (m.split === 'stations' ? stCol(m, k) : NET_COL[k] || '#888');
@@ -1765,9 +1800,16 @@
     const marks = peaks.length ? [peaks[0]].concat(peaks.filter((p) => Math.abs(p.i - peaks[0].i) >= 3).slice(0, 1)) : [];
     const peakSvg = marks.map((p) => { const t = `${fmtN(p.v)} · ${p.pl}`, w = t.length * 6.6 + 14, px = Math.min(Math.max(x(p.i) - w / 2, L), W - R - w), py = Math.max(0, y(p.v) - 30);
       return `<g class="rn-peak"><rect x="${px}" y="${py}" width="${w}" height="20" rx="4"/><text x="${px + w / 2}" y="${py + 14}" text-anchor="middle">${esc(t)}</text></g><circle cx="${x(p.i)}" cy="${y(p.v)}" r="4.5" fill="${p.color}" stroke="var(--panel)" stroke-width="2"/>`; }).join('');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech podle ${m.split === 'stations' ? 'stanic' : 'sítí'}">${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
+    const inSel = pts.map((p, i) => (p.to > m.from && p.from <= m.to ? i : -1)).filter((i) => i >= 0), hs = (W - L - R) / (WEEKS - 1) / 2;
+    const bx = (i) => Math.max(L, x(i) - hs), bw = (a, b) => Math.min(W - R, x(b) + hs) - bx(a), showBand = inSel.length > 0;
+    const band = `<rect id="rn-tband" x="${showBand ? bx(inSel[0]) : L}" y="${T}" width="${showBand ? bw(inSel[0], inSel[inSel.length - 1]) : 0}" height="${H - T - B}"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech podle ${m.split === 'stations' ? 'stanic' : 'sítí'}">${band}${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
     $('rn-trend-legend').innerHTML = series.length > 1 ? series.map((s) => `<span><i class="rn-dot" style="background:${s.color}"></i>${esc(s.platform)}</span>`).join('') : '';
-    trendState = {series, pts, metric, x, W};
+    trendState = {series, pts, metric, x, W, L, R, bx, bw};
+    const k = m.kpi, range = m.period.kind === 'range';
+    $('rn-trend-sel').innerHTML = range
+      ? `<span><b>${esc(m.period.label)}</b>: ${nf.format(k.posts.v)} příspěvků · ${fmtN(k.inter.v)} interakcí · běžný příspěvek ${fmtN(k.med.v)}</span><span class="rn-tacts"><button type="button" data-set="sub" data-v="top5">Nejlepší příspěvky</button><button type="button" data-set="sub" data-v="map">Mapa příspěvků</button><button type="button" data-set="period" data-v="7">Zrušit výběr</button></span>`
+      : '<span class="rn-na">Tažením v grafu vyberete období, kliknutím jeden týden. Přepočítá se celý dashboard.</span>';
     tips.trend = {el: 'rn-trend', series, pts, x, fmt: fmtN};
   }
   function niceStep(raw) {
@@ -2846,7 +2888,7 @@
     document.querySelectorAll('.rn-day').forEach((el) => el.classList.toggle('is-in', el.dataset.day > a && el.dataset.day < b));
   });
   document.addEventListener('mousemove', (e) => {
-    const hit = e.target.closest && e.target.closest('[data-wk]');
+    const hit = !tDrag && e.target.closest && e.target.closest('[data-wk]');
     if (hit) showTip(hit.getAttribute('data-chart') || 'trend', Number(hit.getAttribute('data-wk')), e); else if (tipOn) hideTip();
   });
   if (typeof window !== 'undefined' && window.addEventListener) {
