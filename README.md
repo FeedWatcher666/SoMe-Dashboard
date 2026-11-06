@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.27.1 z 6. 11. 2026
+- **Aktuální verze:** 0.29 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -137,6 +137,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
 | Mapa příspěvků | každý hodnocený příspěvek (starší než 2 dny) jako tečka podle výkonu proti obvyklému příspěvku účtu, po stanicích nebo sítích (parametr `pmap`); rozložení počítá `d3-force`, kreslí se do canvasu, nad 4 000 příspěvků jen nejvýraznější; popisek po najetí, klik otevře detail; pod grafem 5 příspěvků nejvíc nad a pod obvyklým bez opakovaných textů |
 | Frekvence × výkon | účty s aspoň 3 příspěvky jako body podle počtu příspěvků a běžného příspěvku (logaritmická osa), každá síť ve vlastním grafu; od 4 účtů v síti dělí mediány účty na Zkusit přidat, Držet, Prověřit a Ubrat a zlepšit; popisek po najetí, klik vybere účet; pod grafy až 6 účtů ke zvážení z obou krajních skupin |
+| Rozdělení výkonu | účty s aspoň 5 hodnocenými příspěvky: prostřední polovina příspěvků, 80 % příspěvků a medián proti obvyklému výkonu účtu (logaritmická osa), běžný rozsah a podíl tří nejsilnějších příspěvků na interakcích; řazení Nejvíc kolísá, Nejstabilnější, Nejvíc táhnou hity (poslední jen účty s aspoň 10 příspěvky); klik přepne na účet |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -298,6 +299,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.29 | 6. 11. 2026 | | Rozdělení výkonu účtu v Přehledu: stabilní účty proti kolísavým a podíl hitů |
 | 0.27.1 | 6. 11. 2026 | `7cc91f4` | příprava na nasazení: D3 z dashboardu místo vlastní kopie, síť v žebříčku na mobilu |
 | 0.27 | 6. 11. 2026 | `fd3a91f` | výběr období tažením v grafu Vývoj se souhrnem a odkazy |
 | 0.26 | 6. 11. 2026 | `1982f0a` | Frekvence × výkon po sítích, oprava karet ztlumených po přerušené animaci |
