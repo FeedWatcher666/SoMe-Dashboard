@@ -304,7 +304,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.30 | 6. 11. 2026 | | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |
+| 0.30 | 6. 11. 2026 | `04022a2` | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |
 | 0.29 | 6. 11. 2026 | `20fbc55` | Rozdělení výkonu účtu v Přehledu: stabilní účty proti kolísavým a podíl hitů |
 | 0.28 | 6. 11. 2026 | `8bd3f20` | spojení Rádií na sítích s TrendWatcherem a nasazení animací, Žebříčku účtů, Mapy příspěvků, Frekvence × výkon a výběru období do dashboardu |
 | 0.27.1 | 6. 11. 2026 | `7cc91f4` | příprava na nasazení: D3 z dashboardu místo vlastní kopie, síť v žebříčku na mobilu |
