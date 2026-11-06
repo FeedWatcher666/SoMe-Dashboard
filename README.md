@@ -302,7 +302,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.28 | 6. 11. 2026 | | spojení Rádií na sítích s TrendWatcherem a nasazení animací, Žebříčku účtů, Mapy příspěvků, Frekvence × výkon a výběru období do dashboardu |
+| 0.28 | 6. 11. 2026 | `8bd3f20` | spojení Rádií na sítích s TrendWatcherem a nasazení animací, Žebříčku účtů, Mapy příspěvků, Frekvence × výkon a výběru období do dashboardu |
 | 0.27.1 | 6. 11. 2026 | `7cc91f4` | příprava na nasazení: D3 z dashboardu místo vlastní kopie, síť v žebříčku na mobilu |
 | 0.27 | 6. 11. 2026 | `fd3a91f` | výběr období tažením v grafu Vývoj se souhrnem a odkazy |
 | 0.26 | 6. 11. 2026 | `1982f0a` | Frekvence × výkon po sítích, oprava karet ztlumených po přerušené animaci |
