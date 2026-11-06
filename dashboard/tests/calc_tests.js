@@ -471,3 +471,43 @@ test('Stáří dat: upozornění od 3 dnů', () => {
   eq(staleDays('2026-11-03', '2026-11-05'), null); eq(staleDays('2026-11-03', '2026-11-06'), 3);
   eq(staleDays('2026-10-30', '2026-11-06'), 7); eq(staleDays(null, '2026-11-06'), null);
 });
+
+test('Anatomie hitu: práh, podíly, malé N, mladé příspěvky', () => {
+  const base = new Map([['A|Instagram', 10]]), at = (h) => `2026-10-20T${String(h).padStart(2, '0')}:00`;
+  const rows = [
+    ...many(30, {likes: 30, comments: 0, mediaType: 'reel', published: '2026-10-20', publishedAt: at(16)}),   // 30 hitů
+    ...many(70, {likes: 10, comments: 0, mediaType: 'photo', published: '2026-10-20', publishedAt: at(8)}),   // obvyklé
+    ...many(5, {likes: 50, comments: 0, mediaType: 'photo', published: '2026-10-20', publishedAt: at(16)}),   // málo dat v buňce
+    post({likes: 999, comments: 0, mediaType: 'reel', published: '2026-11-03', publishedAt: '2026-11-03T16:00'}),  // moc mladý
+  ].map(prep);
+  const s = hitStats(rows, base, '2026-11-03'), P = s.panels[0];
+  eq(s.n, 105); eq(s.hits, 35); eq(s.top[0].idx, 5);
+  eq(Math.round(s.interShare * 100), Math.round(1150 / 1850 * 100));
+  const reel = P.types.find((t) => t.mt === 'reel'), photo = P.types.find((t) => t.mt === 'photo');
+  eq(reel.cells[hitSlot(16)].rate, 1); eq(reel.cells[hitSlot(16)].sure, true);  // jediný účet i měsíc ve výběru: pravidlo rozptylu se nepoužije
+  eq(photo.cells[hitSlot(16)].rate, null); eq(photo.cells[hitSlot(16)].n, 5);
+  eq(s.best.length, 1); eq(s.best[0].mt, 'reel');
+  eq(hitStats([], base, '2026-11-03').n, 0);
+});
+test('Anatomie hitu: malé číslo není hit', () => {
+  const base = new Map([['A|Instagram', 1]]);
+  const s = hitStats(many(10, {likes: 5, comments: 0, published: '2026-10-20'}).map(prep), base, '2026-11-03');
+  eq(s.n, 10); eq(s.hits, 0);  // 5× obvyklého, ale jen 5 interakcí
+});
+test('Anatomie hitu: rámeček nedostane buňka jednoho účtu ani jednoho měsíce', () => {
+  const base = new Map(['A', 'B', 'C'].map((a) => [a + '|Instagram', 10]));
+  const mk = (n, account, likes, published, h) => many(n, {account, likes, comments: 0, mediaType: 'reel', published, publishedAt: `${published}T${h}:00`});
+  const fill = ['A', 'B', 'C'].flatMap((a) => ['2026-08-10', '2026-09-10', '2026-10-10'].flatMap((d) => mk(40, a, 10, d, '08')));
+  const oneAcc = ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(10, 'A', 60, d, '16'));
+  const c1 = hitStats([...fill, ...oneAcc].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)];
+  eq(c1.rate, 1); eq(c1.accs, 1); eq(c1.sure, false);
+  const oneMon = ['A', 'B', 'C'].flatMap((a) => mk(10, a, 60, '2026-08-11', '16'));
+  const c2 = hitStats([...fill, ...oneMon].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)];
+  eq(c2.accs, 3); eq(c2.sure, false);
+  const wide = ['A', 'B', 'C'].flatMap((a) => ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(4, a, 60, d, '16')));
+  eq(hitStats([...fill, ...wide].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)].sure, true);
+});
+test('Anatomie hitu: čas a spolehlivost', () => {
+  eq(hitSlot(0), 0); eq(hitSlot(5), 0); eq(hitSlot(6), 1); eq(hitSlot(23), 6); eq(hitSlot(null), -1);
+  eq(hitLow(0, 0), 0); eq(hitLow(30, 30) > 0.7, true); eq(hitLow(3, 10) < 0.3, true);
+});
