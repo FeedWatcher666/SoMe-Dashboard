@@ -295,7 +295,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.24.1 | 6. 11. 2026 | | oprava sloupce Změna v žebříčku (odpovídá vybrané metrice), legenda a nadpisy žebříčku, rozlišitelnější oranžová a jantarová |
+| 0.24.1 | 6. 11. 2026 | `b82907a` | oprava sloupce Změna v žebříčku (odpovídá vybrané metrice), legenda a nadpisy žebříčku, rozlišitelnější oranžová a jantarová |
 | 0.24 | 6. 11. 2026 | `6d2fcdc` | animace Anime.js ve všech pohledech, nová stránka Žebříček účtů, lokální náhled `nahled.py` |
 | 0.23.1 | 4. 11. 2026 | `1a35cec` | návod na přenos do firemního Claude (`PRENOS.md`) |
 | 0.23 | 4. 11. 2026 | `753cd0f` | větev jen s Rádii na sítích: TrendWatcher a horní menu odděleny do větve `trendwatcher` |
