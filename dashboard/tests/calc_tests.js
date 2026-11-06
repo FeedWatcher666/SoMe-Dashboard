@@ -572,3 +572,23 @@ test('Stejný obsah: jiná stanice, velký odstup, krátký text a čerstvý př
   eq(sameStats([samePost({title: 'Krátký text'}), samePost({...ig, title: 'Krátký text'})], sameBase, '2026-11-03').n, 0);
   eq(sameStats([samePost({published: '2026-11-03'}), samePost({...ig, published: '2026-11-03'})], sameBase, '2026-11-03').n, 0);
 });
+
+const kvBase = new Map([['A|Facebook', 10]]);
+const kvPost = (published, likes) => prep({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published, title: 'X', likes, comments: 0});
+test('Kalendář: pondělí je první den, medián dne a součty', () => {
+  eq(kvDow('2026-11-02'), 0); eq(kvDow('2026-11-08'), 6);
+  const s = kvStats([kvPost('2026-10-14', 10), kvPost('2026-10-14', 30), kvPost('2026-10-14', 50), kvPost('2026-10-20', 20)], kvBase, '2026-11-03');
+  const d = s.days[0];
+  eq(d.posts, 3); eq(d.inter, 90); eq(d.idx, 3); eq(d.rows[0].likes, 50);
+  eq(s.days[1].idx, null); eq(s.days[1].rated, 1);  // jeden příspěvek den neurčí
+  eq(s.weeks[0].from, '2026-10-12'); eq(s.weeks[0].days[0], null); eq(s.weeks[0].days[2].date, '2026-10-14');
+  eq(s.weeks[s.weeks.length - 1].from, '2026-11-02'); eq(s.weeks[s.weeks.length - 1].days[2], null);
+  eq(s.max.posts, 3); eq(s.max.inter, 90);
+});
+test('Kalendář: den bez příspěvků je prázdný, čerstvý příspěvek se do výkonu nepočítá', () => {
+  const s = kvStats([kvPost('2026-11-02', 10), kvPost('2026-11-02', 10), kvPost('2026-11-02', 10), kvPost('2026-10-30', 10)], kvBase, '2026-11-03');
+  eq(s.days[1].posts, 3); eq(s.days[1].idx, null);
+  const empty = s.weeks[0].days.find((d) => d && d.date === '2026-10-31');
+  eq(empty.posts, 0);
+  eq(kvStats([], kvBase, '2026-11-03').days.length, 0);
+});

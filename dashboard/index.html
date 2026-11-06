@@ -347,6 +347,13 @@
   .rn-tomat > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
   .rn-tomat > button[aria-pressed="true"], .rn-tomat > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-tomat > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  .rn-kvwrap { position: relative; margin-top: 12px; }
+  .rn-kv { display: grid; gap: 3px; font-family: var(--mono); font-size: 10px; }
+  .rn-kv > span { display: flex; align-items: center; min-height: 16px; color: var(--muted); white-space: nowrap; }
+  .rn-kv > button, .rn-kv > i { display: block; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 4px; }
+  .rn-kv > button { cursor: pointer; }
+  .rn-kv > button[aria-pressed="true"], .rn-kv > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-kv > i[data-few] { background: repeating-linear-gradient(135deg, var(--deep) 0 3px, transparent 3px 6px); }
   .rn-samebars { display: grid; gap: 14px; margin: 12px 0 10px; }
   .rn-samebars h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
   .rn-samerow { display: grid; grid-template-columns: 132px minmax(0, 1fr) 170px; align-items: center; gap: 10px; min-height: 26px; font-size: 12px; color: var(--fg2); }
@@ -635,6 +642,7 @@
       <button type="button" data-set="sub" data-v="hit" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
       <button type="button" data-set="sub" data-v="tone" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
       <button type="button" data-set="sub" data-v="same" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6"/></svg>Stejný obsah</button>
+      <button type="button" data-set="sub" data-v="kv" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendář výkonu</button>
       <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
       <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
       <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
@@ -801,6 +809,19 @@
         <div><h3>Lépe na Facebooku</h3><div id="rn-same-fb"></div></div>
       </div>
       <p class="rn-hitnote">Shoda znamená stejný začátek textu, ne nutně stejný obrázek nebo střih. Rozdíl ukazuje, kde obsah zabral, ne proč.</p>
+    </section>
+<section data-page="prehled" data-sub="kv" class="rn-card" id="rn-s-kv">
+      <div class="rn-card-head">
+        <div><h2>Kalendář výkonu</h2><p class="rn-sub" id="rn-kv-sub"></p></div>
+        <span class="rn-seg" id="rn-f-kv"></span>
+      </div>
+      <div class="rn-kvwrap" id="rn-kv"></div>
+      <div class="rn-hitkey" id="rn-kv-key"></div>
+      <div class="rn-pmlists">
+        <div><h3 id="rn-kv-bt">Nejsilnější dny</h3><div id="rn-kv-best"></div></div>
+        <div><h3 id="rn-kv-lt">Nejsilnější příspěvky</h3><div id="rn-kv-top"></div></div>
+      </div>
+      <p class="rn-hitnote">Interakce se počítají ke dni publikace, ne ke dni, kdy přišly. Starší příspěvky měly víc času je nasbírat, proto je srovnání dnů férovější přes výkon proti obvyklému.</p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
@@ -989,7 +1010,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -3503,6 +3524,79 @@
     moGo(els, {opacity: [0, 1], duration: 420, delay: moStag(10), ease: 'outQuart', onComplete: () => moClear(els)});
   }
 
+  // Kalendář výkonu: každý den jedna buňka. Výkon je medián výkonu proti obvyklému u příspěvků dne; méně než KV_MIN
+  // hodnocených příspěvků je málo a buňka zůstane šrafovaná, jinak by den určil jeden příspěvek. Týdny začínají pondělím.
+  const KV_MIN = 3, KV_MET = [['idx', 'Výkon'], ['inter', 'Interakce'], ['posts', 'Příspěvky']];
+  const kvDow = (d) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
+  function kvStats(rows, base, dataDay) {
+    const map = new Map();
+    rows.forEach((r) => {
+      if (!map.has(r.date)) map.set(r.date, {date: r.date, posts: 0, inter: 0, idxs: [], rows: []});
+      const d = map.get(r.date), v = dayDiff(dataDay, r.date) >= MIN_AGE ? indexOf(r, base) : null;
+      d.posts++; d.inter += r.inter || 0; d.rows.push(r);
+      if (v != null) d.idxs.push(v);
+    });
+    if (!map.size) return {days: [], weeks: [], max: {idx: 0, inter: 0, posts: 0}};
+    const days = [...map.values()].map((d) => Object.assign(d, {idx: d.idxs.length >= KV_MIN ? median(d.idxs) : null, rated: d.idxs.length, rows: d.rows.slice().sort((a, b) => (b.inter || 0) - (a.inter || 0))})).sort((a, b) => a.date.localeCompare(b.date));
+    const first = days[0].date, start = addDays(first, -kvDow(first)), weeks = [];
+    for (let w = start; w <= dataDay; w = addDays(w, 7)) weeks.push({from: w, days: Array.from({length: 7}, (_, i) => { const day = addDays(w, i); return day < first || day > dataDay ? null : map.get(day) || {date: day, posts: 0, inter: 0, idx: null, rated: 0, rows: []}; })});
+    return {days, weeks, max: {idx: Math.max(0, ...days.map((d) => d.idx || 0)), inter: Math.max(...days.map((d) => d.inter)), posts: Math.max(...days.map((d) => d.posts))}};
+  }
+  const KV = {sel: '', byDay: new Map(), top: []};
+  const kvRow = (r) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+  function kvDraw() {
+    const d = KV.sel ? KV.byDay.get(KV.sel) : null, seen = new Set(), rows = (d ? d.rows : KV.top).filter((r) => !seen.has(r.title) && seen.add(r.title)).slice(0, 5);
+    $('rn-kv-lt').textContent = d ? `Příspěvky ${dShort(d.date)}` : 'Nejsilnější příspěvky';
+    $('rn-kv-top').innerHTML = rows.map(kvRow).join('') || '<p class="rn-empty">Tento den nevyšel žádný příspěvek.</p>';
+    document.querySelectorAll('[data-kv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kv === KV.sel)));
+  }
+  function renderKv(m, met0) {
+    if (typeof window === 'undefined') return;
+    const met = KV_MET.some(([k]) => k === met0) ? met0 : 'idx', S = kvStats(m.scoped, m.base, m.dataDay), box = $('rn-kv');
+    $('rn-f-kv').innerHTML = segHtml('kmet', KV_MET, met);
+    $('rn-kv-sub').textContent = `Každý čtvereček je jeden den od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Klik ukáže příspěvky dne.`;
+    if (!S.days.length) { box.innerHTML = '<p class="rn-empty">Pro tento výběr nejsou příspěvky.</p>'; ['rn-kv-key', 'rn-kv-best', 'rn-kv-top'].forEach((id) => { $(id).innerHTML = ''; }); return; }
+    KV.byDay = new Map(S.days.map((d) => [d.date, d])); KV.top = m.scoped.slice().sort((a, b) => (b.inter || 0) - (a.inter || 0)).slice(0, 12);
+    const val = (d) => (met === 'idx' ? d.idx : d[met]), show = (d) => (met === 'idx' ? fmtX(d.idx) : met === 'inter' ? fmtN(d.inter) : nf.format(d.posts));
+    const color = (d) => (met === 'idx' ? heatColor(d.idx || 0.001) : heatColor(2 ** Math.sqrt(val(d) / (S.max[met] || 1))));
+    const label = (d) => `${dLong(d.date)}: ${d.posts ? `${d.posts} ${pl(d.posts, 'příspěvek', 'příspěvky', 'příspěvků')}, ${fmtN(d.inter)} interakcí, výkon ${d.idx == null ? `nehodnocen (${d.rated} hodnocených)` : fmtX(d.idx)}` : 'bez příspěvků'}`;
+    const mon = new Intl.DateTimeFormat('cs', {month: 'short', timeZone: 'UTC'}), head = S.weeks.map((w, i) => {
+      const prev = i ? S.weeks[i - 1].from.slice(5, 7) : '', cur = w.from.slice(5, 7);
+      return `<span>${cur !== prev ? esc(mon.format(new Date(`${w.from}T12:00:00Z`))) : ''}</span>`;
+    }).join('');
+    const cell = (d) => {
+      if (!d) return '<i></i>';
+      if (val(d) == null || !d.posts) return `<i data-few data-tip="${esc(label(d))}" aria-label="${esc(label(d))}"></i>`;
+      return `<button type="button" data-kv="${d.date}" data-tip="${esc(label(d))}" aria-label="${esc(label(d))}" aria-pressed="false" style="background:${color(d)}"></button>`;
+    };
+    box.innerHTML = `<div class="rn-kv" style="grid-template-columns:22px repeat(${S.weeks.length}, minmax(0, 1fr))"><span></span>${head}${DOW.map((n, i) => `<span>${esc(n)}</span>${S.weeks.map((w) => cell(w.days[i])).join('')}`).join('')}</div><div class="rn-tip" id="rn-kv-tip" hidden></div>`;
+    if (KV.sel && !KV.byDay.has(KV.sel)) KV.sel = '';
+    $('rn-kv-key').innerHTML = met === 'idx' ? `<span>pod obvyklým<i data-g></i>nad obvyklým</span><span><i data-e></i>méně než ${KV_MIN} hodnocené příspěvky nebo nic</span>` : `<span>méně<i data-g style="background:linear-gradient(90deg,var(--mid),var(--pos))"></i>více</span><span><i data-e></i>den bez příspěvků</span>`;
+    const best = S.days.filter((d) => val(d) != null && d.posts).sort((a, b) => val(b) - val(a)).slice(0, 5);
+    $('rn-kv-bt').textContent = `Nejsilnější dny: ${KV_MET.find(([k]) => k === met)[1].toLowerCase()}`;
+    $('rn-kv-best').innerHTML = best.map((d) => `<button type="button" class="rn-hitcombo" data-kv="${d.date}" aria-pressed="false"><span>${dLong(d.date)}<small>${esc(d.rows[0].title)}</small></span><em>${show(d)}</em></button>`).join('');
+    kvDraw();
+    const tip = $('rn-kv-tip'), wrap = box;
+    wrap.onpointerleave = () => { tip.hidden = true; };
+    wrap.onpointermove = (e) => {
+      const el = e.pointerType === 'mouse' && e.target.closest('[data-tip]');
+      if (!el) { tip.hidden = true; return; }
+      const b = wrap.getBoundingClientRect();
+      tip.textContent = el.dataset.tip; tip.hidden = false;
+      tip.style.left = `${Math.max(4, Math.min(e.clientX - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - b.top - tip.offsetHeight - 10)}px`;
+    };
+    if (!Mo.changed) return;
+    const els = moAll('.rn-kv > button');
+    moGo(els, {opacity: [0, 1], duration: 300, delay: moStag(3), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-kv]') : null;
+    if (!b) return;
+    KV.sel = KV.sel === b.dataset.kv ? '' : b.dataset.kv;
+    kvDraw();
+  });
+
   // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
   const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
   function renderRace(m, key) {
@@ -3629,6 +3723,7 @@
     if (sub === 'hit') renderHit(m);
     if (sub === 'tone') renderTone(m, p.tmat);
     if (sub === 'same') renderSame(m);
+    if (sub === 'kv') renderKv(m, p.kmet);
     renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 

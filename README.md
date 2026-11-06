@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.35 z 6. 11. 2026
+- **Aktuální verze:** 0.36 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -145,6 +145,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Anatomie hitu | hit je příspěvek s aspoň 3× obvyklým výkonem účtu a aspoň 20 interakcemi; podíl hitů na příspěvcích a interakcích a pro každou síť matice typ obsahu × čas publikace s procentem hitů, barvou proti běžnému podílu na síti a součty; bere celou historii ve výběru stanice, sítě a účtu, ne zvolené období; buňka pod 20 příspěvků je šrafovaná, rámeček znamená nadprůměr větší než náhoda, který nedělá z víc než 60 % jeden účet nebo měsíc; klik na buňku zúží seznam hitů, klik na hit otevře detail |
 | Témata a zabarvení | otagovaný vzorek 2 002 příspěvků z 3. 11. 2026 (sada `tagy`, 1 001 hitů a 1 001 běžných), tagy téma, zabarvení, spouštěč a výzva z prvních 120–150 znaků textu, tagoval Claude; řídí se výběrem stanice, sítě a účtu, ne obdobím; poměr je Mantel-Haenszelův poměr šancí uvnitř stejného účtu, sítě a typu obsahu s intervalem z = 3,1, tag pod 20 příspěvků se nehodnotí; shrnutí spolehlivých rozdílů, graf všech tagů, matice tag × stanice (procento hitů, barva proti běžnému podílu stanice, šrafování pod 20 příspěvků), kombinace zabarvení + spouštěč od 30 příspěvků jako hypotézy, klik ukáže příklady; výběr pod 500 příspěvků je označený jako tip; podíl hitů ve vzorku 1 : 1 není šance na hit |
 | Stejný obsah | stejná stanice a stejný začátek textu (40 znaků po očištění, aspoň 25) na Facebooku i Instagramu do 7 dní; bere celou historii ve výběru stanice a účtu, s vybranou sítí se nezobrazí; síť vede při aspoň 2× vyšším výkonu proti svému obvyklému příspěvku (medián účtů sítě) a nejsilnějším příspěvku s aspoň 20 interakcemi; podíl vedení za vše, po stanicích a typech obsahu od 20 případů, tučně převaha větší než náhoda; seznam nejsilnějších příspěvků na každé síti, klik otevře detail |
+| Kalendář výkonu | každý den od začátku dat jedna buňka, týdny od pondělí; přepínač Výkon (medián výkonu proti obvyklému, méně než 3 hodnocené příspěvky = šrafování), Interakce a Příspěvky; bere celou historii ve výběru stanice, sítě a účtu; interakce patří ke dni publikace; seznam pěti nejsilnějších dnů, klik na den ukáže jeho příspěvky |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -308,6 +309,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.36 | 6. 11. 2026 | `HASH036` | Kalendář výkonu v Přehledu: den po dni výkon, interakce a příspěvky s proklikem na příspěvky dne |
 | 0.35 | 6. 11. 2026 | `ba2710c` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
 | 0.34 | 6. 11. 2026 | `9c40e27` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
 | 0.33 | 6. 11. 2026 | `fb8d93d` | Anatomie hitu v Přehledu: matice typ obsahu × čas × síť a co mají hity společného |
