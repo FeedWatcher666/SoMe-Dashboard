@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.31 z 6. 11. 2026
+- **Aktuální verze:** 0.32 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -214,7 +214,7 @@ Stahování nabídne soubor přes schopnost `downloads` prostředí claude.ai (u
 
 ## Aktuálnost dat a historie
 
-- Přehled ukazuje stav dat k nejnovějšímu dni publikace ve výřezu; datum je v hlavičce. Novější data přinese další import nebo denní běh.
+- Přehled ukazuje stav dat k nejnovějšímu dni publikace ve výřezu; datum je v hlavičce. Novější data přinese další import nebo denní běh. Skutečná data starší než 3 dny stránka označí upozorněním nahoře a v boxu Stav dat.
 - Sledující jsou v archivu jen za stanici a síť; při výběru účtu je karta prázdná.
 - Přehled nemá výběr dne v minulosti; data se načtou při otevření stránky.
 - Sledující mají zatím jeden snímek (3. 11. 2026, jen Instagram), takže u nich není změna ani průběh. Historie vzniká v `data/historie/sledujici.csv`.
@@ -229,7 +229,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 2. `kontrola-dat`: spustí `pipeline/normalize.py`, který pevně převede surová data na čisté sady, ověří je proti schématu a zapíše verdikt do `kontrola.json`. Agent výsledek jen hodnotí, verdikt může zpřísnit, ne povolit.
 3. Denní snímek do `data/historie/` (sledující, kopie čistých dat) a sestavení `weekly`.
 4. `publikace-dashboardu`: nahrání do dashboardu, jen při verdiktu „připraveno“.
-5. Vždy se zapíše záznam o běhu (`runs`).
+5. Vždy se zapíše záznam o běhu (`runs`), i když se všechny kroky přeskočily. Když se ze žádného zdroje nestáhlo nic, má běh stav `error` a shrnutí začíná větou „Nic se nestáhlo“.
 6. V pondělí navíc týdenní přehled do `reporty/` (postup podle [`tydenni-beh`](.claude/skills/tydenni-beh/SKILL.md)).
 
 **Omezení:**
@@ -305,6 +305,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.32 | 6. 11. 2026 | | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
 | 0.31 | 6. 11. 2026 | `7a90e9b` | Síť hashtagů v Analytice: které hashtagy se používají spolu |
 | 0.30 | 6. 11. 2026 | `04022a2` | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |
 | 0.29 | 6. 11. 2026 | `20fbc55` | Rozdělení výkonu účtu v Přehledu: stabilní účty proti kolísavým a podíl hitů |

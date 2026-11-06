@@ -466,3 +466,8 @@ test('Síť hashtagů: značky, tvary a dvojice', () => {
   eq(all.nodes.some((n) => n.tag === 'fajnradio'), false);  // s ostatními je jen jednou
   eq(tagGraph([], new Map(), 'clean').nodes.length, 0);
 });
+
+test('Stáří dat: upozornění od 3 dnů', () => {
+  eq(staleDays('2026-11-03', '2026-11-05'), null); eq(staleDays('2026-11-03', '2026-11-06'), 3);
+  eq(staleDays('2026-10-30', '2026-11-06'), 7); eq(staleDays(null, '2026-11-06'), null);
+});

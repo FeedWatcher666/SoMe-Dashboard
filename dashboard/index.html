@@ -287,6 +287,9 @@
   .rn-tnnode text { font-size: 11px; fill: var(--fg); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
   .rn-tnfocus .rn-tnnode:not(.rn-tnon), .rn-tnfocus .rn-tnedge:not(.rn-tnon) { opacity: 0.18; }
   .rn-tnedge.rn-tnon { stroke-opacity: 0.9; }
+  .rn-stale { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; font-size: 13px; color: var(--fg); }
+  .rn-stale svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: var(--warn); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-stale[hidden] { display: none; }
   .rn-race { position: relative; }
   #rn-race-legend { margin-bottom: 12px; }
   .rn-rhead { display: grid; grid-template-columns: minmax(90px, 260px) minmax(40px, 1fr) 76px 64px; gap: 12px; padding: 0 8px 6px; font-size: 12px; color: var(--muted); }
@@ -601,6 +604,7 @@
         <p class="rn-meta" id="rn-meta">Načítám data…</p>
         <div id="rn-f-account"></div>
       </div>
+      <p class="rn-stale" id="rn-stale" role="status" hidden></p>
     </header>
 
 <section data-page="prehled" data-sub="kpi" class="rn-kpis" id="rn-kpis" aria-label="Hlavní čísla"></section>
@@ -1783,10 +1787,16 @@
       <td>${fmtN(t.inter)}</td><td>${pct(t.share)}</td><td>${d(t.dInter, fmtRel) || na}</td><td>${nf.format(t.posts)}</td><td>${fmtN(t.med)}</td><td>${pct(t.hit)}</td><td>${t.active} z ${t.of}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
+  // Stáří dat: ukazuje se jen u skutečných dat, od 3 dnů po posledním dni v datech
+  const STALE_DAYS = 3;
+  const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const staleDays = (dataDay, today) => { if (!dataDay) return null; const n = dayDiff(today, dataDay); return n >= STALE_DAYS ? n : null; };
   function renderSide(m, realSrc, loaded) {
     $('rn-side-sub').textContent = `${m.stations.length} stanice · ${m.accountCount} účtů`;
-    const cov = m.counts.all ? m.counts.withDen / m.counts.all : 0;
-    $('rn-databox').innerHTML = `<b>Stav dat</b><span>Data k ${dLong(m.dataDay)}</span><span>${esc(realSrc || 'ukázková data')}</span>
+    const cov = m.counts.all ? m.counts.withDen / m.counts.all : 0, old = realSrc ? staleDays(m.dataDay, todayIso()) : null, stale = $('rn-stale');
+    stale.hidden = old == null;
+    stale.innerHTML = old == null ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.01"/></svg><span><b>Data nejsou aktuální.</b> Poslední jsou z ${dLong(m.dataDay)}, tedy před ${nf.format(old)} dny. Co se stalo od té doby, tu není vidět.</span>`;
+    $('rn-databox').innerHTML = `<b>Stav dat</b><span>Data k ${dLong(m.dataDay)}${old == null ? '' : ` (před ${nf.format(old)} dny)`}</span><span>${esc(realSrc || 'ukázková data')}</span>
       <span>Příspěvků ve výřezu</span><big>${nf.format(m.counts.all)}</big>
       <span>S dosahem nebo zhlédnutím</span><div class="rn-prog"><i style="width:${Math.round(cov * 100)}%"></i></div><span class="rn-up">${Math.round(cov * 100)} % příspěvků</span>
       <span>Od ${dLong(m.firstDay)}</span>${loaded ? `<span>Načteno ${loaded}</span>` : ''}`;
