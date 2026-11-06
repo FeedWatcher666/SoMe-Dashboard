@@ -15,6 +15,8 @@ onData:function(f){CB=f;f()}};
 page=open(here+'/index.html',encoding='utf-8').read()
 anime=open(here+'/anime.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="anime.js"></script>','<script>'+anime+'</script>')
+force=open(here+'/d3-force.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="d3-force.js"></script>','<script>'+force+'</script>')
 os.makedirs(os.path.dirname(out),exist_ok=True)
 open(out,'w',encoding='utf-8').write(shim+page)
 print(os.path.getsize(out))

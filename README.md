@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.24.1 z 6. 11. 2026
+- **Aktuální verze:** 0.25 z 6. 11. 2026
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -35,6 +35,7 @@ SoMe Dashboard/
 ├─ dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
+│  ├─ d3-force.js                 D3 pro rozložení Mapy příspěvků: d3-force 3.0.0 se závislostmi (ISC)
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
@@ -75,6 +76,7 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 | `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~36 kB |
 | `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~164 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
+| `files/d3-force.js` | d3-force 3.0.0 s d3-quadtree, d3-dispatch a d3-timer | ~17 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`.
 
@@ -134,6 +136,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
 | Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
+| Mapa příspěvků | každý hodnocený příspěvek (starší než 2 dny) jako tečka podle výkonu proti obvyklému příspěvku účtu, po stanicích nebo sítích (parametr `pmap`); rozložení počítá `d3-force`, kreslí se do canvasu, nad 4 000 příspěvků jen nejvýraznější; popisek po najetí, klik otevře detail; pod grafem 5 příspěvků nejvíc nad a pod obvyklým bez opakovaných textů |
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
@@ -258,9 +261,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `anime.json` a `d3-force.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
 3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/anime.js`, `files/d3-force.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -295,6 +298,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.25 | 6. 11. 2026 | | Mapa příspěvků: rozložení příspěvků podle výkonu po stanicích a sítích, D3 modul `d3-force` |
 | 0.24.1 | 6. 11. 2026 | `b82907a` | oprava sloupce Změna v žebříčku (odpovídá vybrané metrice), legenda a nadpisy žebříčku, rozlišitelnější oranžová a jantarová |
 | 0.24 | 6. 11. 2026 | `6d2fcdc` | animace Anime.js ve všech pohledech, nová stránka Žebříček účtů, lokální náhled `nahled.py` |
 | 0.23.1 | 4. 11. 2026 | `1a35cec` | návod na přenos do firemního Claude (`PRENOS.md`) |
