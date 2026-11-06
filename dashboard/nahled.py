@@ -3,7 +3,7 @@
 import json,os,sys
 data,out=sys.argv[1],sys.argv[2]
 here=os.path.dirname(os.path.abspath(__file__))
-sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs']}
+sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs','tagy'] if os.path.exists(f'{data}/{k}.json')}
 shim='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rádia na sítích: lokální náhled</title><body style="margin:0;background:#0b1220"><script>
 var PARAMS={},CB=null,DATA=%s;
 try{PARAMS=JSON.parse(decodeURIComponent(location.hash.slice(1))||'{}')}catch(e){}

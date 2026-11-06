@@ -319,6 +319,36 @@
   .rn-hitcombo small { display: block; color: var(--muted); }
   .rn-hitcombo em { flex: none; font-style: normal; font-family: var(--mono); font-size: 12px; }
   .rn-hitnote { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+  .rn-tonesum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .rn-tonesum > div { padding: 10px 12px; border-radius: 8px; background: var(--panel); font-size: 12px; color: var(--fg2); }
+  .rn-tonesum h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--fg); }
+  .rn-toneforest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+  .rn-toneforest h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-torow { display: grid; grid-template-columns: 132px minmax(0, 1fr) 44px 62px; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 2px 4px; border: 0; border-radius: 6px; background: none; color: var(--fg2); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .rn-torow:hover, .rn-torow:focus-visible, .rn-torow[aria-pressed="true"] { background: var(--raised); }
+  .rn-torow[data-sure] > span:first-child { color: var(--fg); font-weight: 600; }
+  .rn-torow b, .rn-torow small { font-family: var(--mono); text-align: right; font-weight: 500; }
+  .rn-torow small { color: var(--muted); font-size: 11px; }
+  .rn-totrack { position: relative; height: 16px; }
+  .rn-totrack::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--deep); }
+  .rn-totrack i { position: absolute; top: 7px; height: 2px; border-radius: 1px; background: var(--muted); }
+  .rn-totrack em { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--muted); background: var(--bg, var(--panel)); }
+  .rn-totrack[data-d="up"] i { background: var(--pos); } .rn-totrack[data-d="up"] em { border-color: var(--pos); background: var(--pos); }
+  .rn-totrack[data-d="down"] i { background: var(--neg); } .rn-totrack[data-d="down"] em { border-color: var(--neg); background: var(--neg); }
+  .rn-hitkey i[data-o] { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); }
+  .rn-hitkey i[data-h] { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--muted); }
+  .rn-tonehead { margin-top: 20px; }
+  .rn-tonehead h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .rn-tomat { display: grid; gap: 3px; min-width: 460px; margin-top: 8px; font-family: var(--mono); font-size: 11px; }
+  .rn-tomat > span { display: flex; align-items: center; justify-content: center; min-height: 26px; color: var(--muted); text-align: center; line-height: 1.15; }
+  .rn-tomat > span[data-l] { justify-content: flex-start; text-align: left; color: var(--fg2); font-family: var(--font, inherit); }
+  .rn-tomat > button, .rn-tomat > i { display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0; border: 0; border-radius: 5px; color: #fff; font: inherit; }
+  .rn-tomat > button { cursor: pointer; }
+  .rn-tomat > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rn-tomat > button[aria-pressed="true"], .rn-tomat > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .rn-tomat > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
+  @media (max-width: 900px) { .rn-toneforest { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .rn-tonesum { grid-template-columns: minmax(0, 1fr); } .rn-torow { grid-template-columns: 104px minmax(0, 1fr) 42px; } .rn-torow small { display: none; } }
   @media (max-width: 600px) { .rn-hit { grid-template-columns: 58px repeat(7, minmax(0, 1fr)) 30px; gap: 2px; font-size: 10px; } }
   .rn-race { position: relative; }
   #rn-race-legend { margin-bottom: 12px; }
@@ -594,6 +624,7 @@
       <button type="button" data-set="sub" data-v="dist" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M9 4v6M15 14v6"/></svg>Rozdělení výkonu</button>
       <button type="button" data-set="sub" data-v="struct" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM13 4v16M13 11h7M4 14h9"/></svg>Struktura skupiny</button>
       <button type="button" data-set="sub" data-v="hit" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
+      <button type="button" data-set="sub" data-v="tone" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
       <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
       <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
       <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
@@ -733,7 +764,23 @@
         <div><h3>Nejsilnější kombinace</h3><div id="rn-hit-best"></div></div>
         <div><h3 id="rn-hit-lt">Nejsilnější hity</h3><div id="rn-hit-top"></div></div>
       </div>
-      <p class="rn-hitnote">Matice ukazuje, s čím se hity potkávají, ne proč fungují. Téma a zabarvení doplní až otagování příspěvků.</p>
+      <p class="rn-hitnote">Matice ukazuje, s čím se hity potkávají, ne proč fungují. Obsah hitů rozebírá stránka Témata a zabarvení.</p>
+    </section>
+<section data-page="prehled" data-sub="tone" class="rn-card" id="rn-s-tone">
+      <div><h2>Témata a zabarvení</h2><p class="rn-sub" id="rn-tone-sub"></p></div>
+      <div class="rn-tonesum" id="rn-tone-sum"></div>
+      <div class="rn-toneforest" id="rn-tone-forest"></div>
+      <div class="rn-hitkey" id="rn-tone-key"></div>
+      <div class="rn-card-head rn-tonehead">
+        <div><h3>Rozdíly mezi stanicemi</h3><p class="rn-sub" id="rn-tone-msub"></p></div>
+        <span class="rn-seg" id="rn-f-tone"></span>
+      </div>
+      <div class="rn-tablewrap" id="rn-tone-mat"></div>
+      <div class="rn-pmlists">
+        <div><h3>Kombinace k otestování</h3><div id="rn-tone-pairs"></div></div>
+        <div><h3 id="rn-tone-lt">Příklady</h3><div id="rn-tone-ex"></div></div>
+      </div>
+      <p class="rn-hitnote" id="rn-tone-note"></p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
         <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
@@ -922,7 +969,7 @@
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
+    prehled: [['kpi', 'Hlavní čísla'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
     analytika: [['kpi', 'Hlavní čísla'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Hlavní čísla'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
@@ -3269,6 +3316,114 @@
     hitDraw();
   });
 
+  // Témata a zabarvení: tagy z textu příspěvků. Vzorek má hity a běžné příspěvky 1 : 1, takže podíl hitů v něm není šance
+  // na hit; platí jen poměr šancí. Počítá se Mantel-Haenszel uvnitř stejného účtu, sítě a typu obsahu, aby rozdíl nebyl
+  // jen tím, kdo a v jakém formátu tag používá. Tagů je přes 30, proto přísnější interval (z = 3,1, asi 99,8 %).
+  const TAG_DIMS = [['tema', 'Téma'], ['zab', 'Zabarvení'], ['spou', 'Spouštěč'], ['cta', 'Výzva']];
+  const TAG_Z = 3.1, TAG_MIN = 20, TAG_PAIR = 30, TAG_SMALL = 500, TAG_AX = Math.log(4);
+  const tagScope = (rows, m) => rows.filter((e) => (!m.station || e.radio === m.station) && (!m.net || e.net === m.net) && (!m.account || e.acc === m.account));
+  function tagOdds(rows, has) {
+    const st = new Map();
+    rows.forEach((e) => { const k = `${e.acc}|${e.net}|${e.mt}`; if (st.has(k)) st.get(k).push(e); else st.set(k, [e]); });
+    let R = 0, S = 0, PR = 0, PS = 0, QR = 0, QS = 0;
+    st.forEach((g) => {
+      let a = 0, b = 0, c = 0, d = 0;
+      g.forEach((e) => { if (e.hit) { if (has(e)) a++; else c++; } else if (has(e)) b++; else d++; });
+      const n = g.length, r = a * d / n, s = b * c / n, p = (a + d) / n, q = (b + c) / n;
+      R += r; S += s; PR += p * r; PS += p * s; QR += q * r; QS += q * s;
+    });
+    if (!R || !S) return null;
+    const or = R / S, se = Math.sqrt(PR / (2 * R * R) + (PS + QR) / (2 * R * S) + QS / (2 * S * S));
+    return {or, lo: Math.exp(Math.log(or) - TAG_Z * se), hi: Math.exp(Math.log(or) + TAG_Z * se)};
+  }
+  function tagStats(rows) {
+    const hits = rows.filter((e) => e.hit).length;
+    const dims = TAG_DIMS.map(([k, label]) => {
+      const all = [...new Set(rows.map((e) => e[k]))].map((v) => {
+        const xs = rows.filter((e) => e[k] === v), h = xs.filter((e) => e.hit).length;
+        const o = xs.length >= TAG_MIN ? tagOdds(rows, (e) => e[k] === v) : null;
+        return Object.assign({k, v, n: xs.length, hits: h, plain: xs.length - h, or: null, lo: null, hi: null, sure: false}, o || {}, o ? {sure: o.lo > 1 || o.hi < 1} : {});
+      });
+      return {k, label, tags: all.filter((t) => t.or != null).sort((a, b) => b.or - a.or), few: all.filter((t) => t.or == null).length};
+    });
+    const pairs = new Map();
+    rows.forEach((e) => { const k = `${e.zab}|${e.spou}`, c = pairs.get(k) || {zab: e.zab, spou: e.spou, n: 0, hits: 0}; c.n++; if (e.hit) c.hits++; pairs.set(k, c); });
+    return {n: rows.length, hits, dims, pairs: [...pairs.values()].filter((c) => c.n >= TAG_PAIR).map((c) => Object.assign(c, {rate: c.hits / c.n})).sort((a, b) => b.rate - a.rate || b.n - a.n)};
+  }
+  function tagMatrix(rows, k) {
+    const st = [...new Set(rows.map((e) => e.radio))].map((radio) => {
+      const xs = rows.filter((e) => e.radio === radio), hits = xs.filter((e) => e.hit).length;
+      return {radio, n: xs.length, hits, rate: hits / xs.length, xs};
+    }).sort((a, b) => b.n - a.n);
+    const vals = [...new Set(rows.map((e) => e[k]))].map((v) => [v, rows.filter((e) => e[k] === v).length]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    return {st: st.map(({radio, n, hits, rate}) => ({radio, n, hits, rate})), rows: vals.map((v) => ({v, cells: st.map((s) => {
+      const xs = s.xs.filter((e) => e[k] === v), h = xs.filter((e) => e.hit).length, n = xs.length;
+      if (n < TAG_MIN) return {radio: s.radio, n, hits: h, rate: null, lift: null, sure: false};
+      return {radio: s.radio, n, hits: h, rate: h / n, lift: s.rate ? (h / n) / s.rate : null, sure: hitLow(h, n, TAG_Z) > s.rate || hitLow(n - h, n, TAG_Z) > 1 - s.rate};
+    })}))};
+  }
+  const TONE = {sel: '', rows: [], posts: new Map()};
+  const tonePick = (sel, rows) => {
+    const [kind, a, b] = sel.split('|');
+    if (kind === 'pair') return {name: `${cap(a)} + ${b}`, rows: rows.filter((e) => e.zab === a && e.spou === b)};
+    return {name: b ? `${cap(a)} · ${b}` : cap(a), rows: rows.filter((e) => e[kind] === a && (!b || e.radio === b))};
+  };
+  function toneDraw() {
+    const pick = TONE.sel ? tonePick(TONE.sel, TONE.rows) : {name: '', rows: TONE.rows};
+    const seen = new Set(), take = (hit) => pick.rows.filter((e) => Boolean(e.hit) === hit).map((e) => TONE.posts.get(e.url)).filter((r) => r && !seen.has(r.title) && seen.add(r.title)).sort((a, b) => b.inter - a.inter).slice(0, 3);
+    const row = (r, lab) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(lab)} · ${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+    const list = take(true).map((r) => row(r, 'hit')).concat(take(false).map((r) => row(r, 'běžný')));
+    $('rn-tone-lt').textContent = TONE.sel ? `Příklady: ${pick.name}` : 'Příklady ze vzorku';
+    $('rn-tone-ex').innerHTML = list.join('') || '<p class="rn-empty">Příspěvky k tomuto výběru už v dashboardu nejsou.</p>';
+    document.querySelectorAll('[data-tone]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === TONE.sel)));
+  }
+  function renderTone(m, mat0) {
+    if (typeof window === 'undefined') return;
+    let res = null;
+    try { res = dash.data('tagy'); } catch (e) { res = null; }
+    const ids = ['rn-tone-sum', 'rn-tone-forest', 'rn-tone-key', 'rn-tone-mat', 'rn-tone-pairs', 'rn-tone-ex', 'rn-f-tone'];
+    const rows = res && res.status === 'ok' && Array.isArray(res.data) ? tagScope(res.data, m) : [];
+    TONE.rows = rows; TONE.posts = new Map(m.scoped.map((r) => [r.key, r]));
+    $('rn-tone-note').textContent = 'Tagy vycházejí z prvních 120–150 znaků textu, bez obrazu a videa, a dal je jeden tagovač (Claude). Ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti. Cílové skupiny stanic v datech zatím nejsou, takže rozdíly mezi stanicemi nejsou vysvětlením proč.';
+    if (rows.length < TAG_MIN) {
+      ids.forEach((id) => { $(id).innerHTML = ''; });
+      $('rn-tone-lt').textContent = 'Příklady'; $('rn-tone-msub').textContent = '';
+      $('rn-tone-sub').textContent = rows.length ? `Pro tento výběr je otagováno jen ${nf.format(rows.length)} příspěvků.` : 'Pro tento výběr nejsou otagované příspěvky.';
+      return;
+    }
+    const S = tagStats(rows), mat = TAG_DIMS.some(([k]) => k === mat0) ? mat0 : 'tema', M = tagMatrix(rows, mat);
+    $('rn-tone-sub').textContent = `Otagovaný vzorek ${nf.format(S.n)} příspěvků z 3. 11. 2026: ${nf.format(S.hits)} hitů a ${nf.format(S.n - S.hits)} běžných. Vzorek se neřídí zvoleným obdobím, jen výběrem stanice, sítě a účtu. Poměr říká, kolikrát je tag častější u hitů než u běžných příspěvků stejného účtu a typu obsahu.${S.n < TAG_SMALL ? ' Malý výběr: i výrazný rozdíl ber jen jako tip k ověření.' : ''}`;
+    const sure = S.dims.flatMap((d) => d.tags.filter((t) => t.sure)), line = (xs) => (xs.length ? xs.map((t) => `${esc(cap(t.v))} ${pf1.format(t.or)}×`).join(', ') : 'V tomto výběru nic, co by nebylo možné přičíst náhodě.');
+    $('rn-tone-sum').innerHTML = `<div><h3>Častěji u hitů</h3>${line(sure.filter((t) => t.or > 1).sort((a, b) => b.or - a.or))}</div><div><h3>Častěji u běžných příspěvků</h3>${line(sure.filter((t) => t.or < 1).sort((a, b) => a.or - b.or))}</div>`;
+    const x = (v) => Math.max(0, Math.min(100, (Math.log(v) + TAG_AX) / (2 * TAG_AX) * 100));
+    $('rn-tone-forest').innerHTML = S.dims.map((d) => `<div><h3>${d.label}</h3>${d.tags.map((t) => {
+      const dir = !t.sure ? '' : t.or > 1 ? 'up' : 'down', lab = `${cap(t.v)}: poměr ${pf1.format(t.or)}×, interval ${t.lo.toFixed(2).replace('.', ',')}–${t.hi.toFixed(2).replace('.', ',')}, ${t.hits} hitů a ${t.plain} běžných${t.sure ? '' : ', může být náhoda'}`;
+      return `<button type="button" class="rn-torow" data-tone="${esc(`${t.k}|${t.v}`)}" aria-pressed="false" aria-label="${esc(lab)}" title="${esc(lab)}"${t.sure ? ' data-sure' : ''}><span>${esc(cap(t.v))}</span><span class="rn-totrack"${dir ? ` data-d="${dir}"` : ''}><i style="left:${x(t.lo)}%;width:${Math.max(0, x(t.hi) - x(t.lo))}%"></i><em style="left:${x(t.or)}%"></em></span><b>${pf1.format(t.or)}×</b><small>${t.hits} : ${t.plain}</small></button>`;
+    }).join('')}${d.few ? `<p class="rn-sub">Dalších ${d.few} tagů má méně než ${TAG_MIN} příspěvků.</p>` : ''}</div>`).join('');
+    $('rn-tone-key').innerHTML = '<span><i data-o></i>rozdíl není náhoda</span><span><i data-h></i>může být náhoda</span><span>svislá čára = bez rozdílu, osa 0,25× až 4×, vodorovná úsečka = interval spolehlivosti, čísla vpravo = hity : běžné</span>';
+    $('rn-f-tone').innerHTML = segHtml('tmat', TAG_DIMS.map(([k, l]) => [k, l]), mat);
+    $('rn-tone-msub').textContent = 'Podíl hitů ve vzorku, barva proti běžnému podílu stejné stanice. Rámeček: rozdíl není náhoda. Šrafování: méně než ' + TAG_MIN + ' příspěvků. Klik ukáže příklady.';
+    const cols = M.st.length;
+    $('rn-tone-mat').innerHTML = `<div class="rn-tomat" style="grid-template-columns:150px repeat(${cols}, minmax(64px, 1fr))"><span></span>${M.st.map((s) => `<span title="${esc(s.radio)}: ${s.hits} hitů z ${s.n}">${esc(s.radio)}</span>`).join('')}${M.rows.map((r) => `<span data-l>${esc(cap(r.v))}</span>${r.cells.map((c) => {
+      const lab = `${cap(r.v)} · ${c.radio}: ${c.rate == null ? `málo dat, jen ${c.n} příspěvků` : `${Math.round(c.rate * 100)} % hitů, ${c.hits} z ${c.n}`}`;
+      if (c.rate == null) return `<i title="${esc(lab)}" aria-label="${esc(lab)}"></i>`;
+      return `<button type="button" data-tone="${esc(`${mat}|${r.v}|${c.radio}`)}" aria-pressed="false" title="${esc(lab)}" aria-label="${esc(lab)}"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)}">${Math.round(c.rate * 100)}</button>`;
+    }).join('')}`).join('')}</div>`;
+    $('rn-tone-pairs').innerHTML = S.pairs.slice(0, 6).map((c) => `<button type="button" class="rn-hitcombo" data-tone="${esc(`pair|${c.zab}|${c.spou}`)}" aria-pressed="false"><span>${esc(cap(c.zab))} + ${esc(c.spou)}<small>${c.hits} hitů z ${c.n} příspěvků, hypotéza</small></span><em>${Math.round(c.rate * 100)} %</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace nemá aspoň ' + TAG_PAIR + ' příspěvků.</p>';
+    const keys = new Set([...document.querySelectorAll('[data-tone]')].map((b) => b.dataset.tone));
+    if (!keys.has(TONE.sel)) TONE.sel = '';
+    toneDraw();
+    if (!Mo.changed) return;
+    const els = moAll('.rn-torow, .rn-tomat > button, .rn-tomat > i');
+    moGo(els, {opacity: [0, 1], duration: 320, delay: moStag(5), ease: 'outQuart', onComplete: () => moClear(els)});
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-tone]') : null;
+    if (!b) return;
+    TONE.sel = TONE.sel === b.dataset.tone ? '' : b.dataset.tone;
+    toneDraw();
+  });
+
   // Žebříček účtů: řádky zůstávají na stránce a při změně filtru se přeskupí
   const RACE_N = 12, RACE_H = 42, RACE_MET = [['inter', 'Interakce'], ['med', 'Běžný příspěvek'], ['posts', 'Příspěvky']];
   function renderRace(m, key) {
@@ -3393,6 +3548,7 @@
     if (sub === 'dist') renderDist(m, p.dsort);
     if (sub === 'struct') renderStruct(m, p.smet);
     if (sub === 'hit') renderHit(m);
+    if (sub === 'tone') renderTone(m, p.tmat);
     renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 

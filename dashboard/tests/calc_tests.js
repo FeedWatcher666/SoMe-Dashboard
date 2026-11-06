@@ -511,3 +511,35 @@ test('Anatomie hitu: čas a spolehlivost', () => {
   eq(hitSlot(0), 0); eq(hitSlot(5), 0); eq(hitSlot(6), 1); eq(hitSlot(23), 6); eq(hitSlot(null), -1);
   eq(hitLow(0, 0), 0); eq(hitLow(30, 30) > 0.7, true); eq(hitLow(3, 10) < 0.3, true);
 });
+
+const tagRow = (hit, tema, acc = 'A', extra = {}) => Object.assign({url: tema + hit + acc, net: 'Facebook', acc, radio: 'R', mt: 'photo', hit, tema, zab: 'humor', spou: 'zajímavost', cta: 'bez výzvy'}, extra);
+const tagRows = (n, hit, tema, acc, extra) => Array.from({length: n}, () => tagRow(hit, tema, acc, extra));
+test('Témata: poměr šancí se počítá uvnitř účtu, velký účet ho nezkreslí', () => {
+  // Účet A má hodně hitů i hodně tagu X, uvnitř účtu ale tag s hitem nesouvisí; prostý poměr by ukázal silný rozdíl
+  const rows = [...tagRows(40, 1, 'X', 'A'), ...tagRows(10, 1, 'Y', 'A'), ...tagRows(8, 0, 'X', 'A'), ...tagRows(2, 0, 'Y', 'A'),
+    ...tagRows(2, 1, 'X', 'B'), ...tagRows(8, 1, 'Y', 'B'), ...tagRows(10, 0, 'X', 'B'), ...tagRows(40, 0, 'Y', 'B')];
+  eq(Math.round(tagOdds(rows, (e) => e.tema === 'X').or * 100), 100);
+  const t = tagStats(rows).dims[0].tags.find((x) => x.v === 'X');
+  eq(t.hits, 42); eq(t.plain, 18); eq(t.sure, false);
+});
+test('Témata: spolehlivý rozdíl a málo dat', () => {
+  const rows = [...tagRows(60, 1, 'X'), ...tagRows(20, 1, 'Y'), ...tagRows(20, 0, 'X'), ...tagRows(60, 0, 'Y'), ...tagRows(3, 1, 'Z'), ...tagRows(3, 0, 'Z')];
+  const d = tagStats(rows).dims[0];
+  eq(d.tags[0].v, 'X'); eq(d.tags[0].sure, true); eq(d.tags[0].lo > 1, true);
+  eq(d.tags.some((t) => t.v === 'Z'), false); eq(d.few, 1);
+  eq(tagOdds(tagRows(5, 1, 'X'), (e) => e.tema === 'X'), null);
+});
+test('Témata: výběr a matice stanic', () => {
+  const rows = [tagRow(1, 'X', 'A', {radio: 'R', net: 'Facebook'}), tagRow(0, 'X', 'B', {radio: 'S', net: 'Instagram'})];
+  eq(tagScope(rows, {station: 'S'}).length, 1); eq(tagScope(rows, {net: 'Facebook'}).length, 1); eq(tagScope(rows, {account: 'B'})[0].radio, 'S'); eq(tagScope(rows, {}).length, 2);
+  const M = tagMatrix([...tagRows(25, 1, 'X'), ...tagRows(25, 0, 'Y'), ...tagRows(5, 1, 'Y')], 'tema');
+  eq(M.st[0].n, 55);
+  const x = M.rows.find((r) => r.v === 'X').cells[0], y = M.rows.find((r) => r.v === 'Y').cells[0];
+  eq(x.rate, 1); eq(y.n, 30); eq(Math.round(y.rate * 100), 17);
+  eq(tagMatrix(tagRows(5, 1, 'X'), 'tema').rows[0].cells[0].rate, null);
+});
+test('Témata: kombinace až od 30 příspěvků', () => {
+  const rows = [...tagRows(20, 1, 'X', 'A', {zab: 'humor', spou: 'zákulisí'}), ...tagRows(10, 0, 'X', 'A', {zab: 'humor', spou: 'zákulisí'}), ...tagRows(29, 1, 'X', 'A', {zab: 'věcné', spou: 'zákulisí'})];
+  const p = tagStats(rows).pairs;
+  eq(p.length, 1); eq(p[0].n, 30); eq(p[0].hits, 20);
+});
