@@ -299,7 +299,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.26 | 6. 11. 2026 | | Frekvence × výkon po sítích, oprava karet ztlumených po přerušené animaci |
+| 0.26 | 6. 11. 2026 | `1982f0a` | Frekvence × výkon po sítích, oprava karet ztlumených po přerušené animaci |
 | 0.25 | 6. 11. 2026 | `00a0c29` | Mapa příspěvků: rozložení příspěvků podle výkonu po stanicích a sítích, D3 modul `d3-force` |
 | 0.24.1 | 6. 11. 2026 | `b82907a` | oprava sloupce Změna v žebříčku (odpovídá vybrané metrice), legenda a nadpisy žebříčku, rozlišitelnější oranžová a jantarová |
 | 0.24 | 6. 11. 2026 | `6d2fcdc` | animace Anime.js ve všech pohledech, nová stránka Žebříček účtů, lokální náhled `nahled.py` |
