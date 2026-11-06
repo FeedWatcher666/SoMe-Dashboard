@@ -305,7 +305,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.32 | 6. 11. 2026 | | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
+| 0.32 | 6. 11. 2026 | `3574875` | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
 | 0.31 | 6. 11. 2026 | `7a90e9b` | Síť hashtagů v Analytice: které hashtagy se používají spolu |
 | 0.30 | 6. 11. 2026 | `04022a2` | Struktura skupiny v Přehledu: na kolika účtech stojí interakce a příspěvky |
 | 0.29 | 6. 11. 2026 | `20fbc55` | Rozdělení výkonu účtu v Přehledu: stabilní účty proti kolísavým a podíl hitů |
