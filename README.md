@@ -4,7 +4,8 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.37.1 z 6. 11. 2026
+- **Aktuální verze:** 0.37.2 z 6. 11. 2026
+- **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
 
@@ -29,6 +30,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 SoMe Dashboard/
 ├─ README.md                      tato dokumentace
 ├─ CLAUDE.md                      pravidla pro Clauda v tomto projektu
+├─ LOGIKA.md                      logika všech výpočtů a vykreslování dashboardu
 ├─ PRENOS.md                      přenos do firemního Claude
 ├─ AGENTI.md                      podrobný popis agentů
 ├─ metriky-vyber.md               82 metrik a pravidla jejich výpočtu
@@ -313,6 +315,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.37.2 | 6. 11. 2026 | | Dokumentace `LOGIKA.md` s logikou všech výpočtů a vykreslování a pravidlo její průběžné aktualizace |
 | 0.37.1 | 6. 11. 2026 | `54c4849` | Oprava zastavené stránky: TrendWatcher, hashtagy a citace přijímají vnořené hodnoty i jako JSON text; lokální náhled dává data ve tvaru runtime a čte i `trendwatcher` |
 | 0.37 | 6. 11. 2026 | `1dcaef8` | Vývoj pořadí v Přehledu: pořadí účtů za 12 týdnů a největší posuny; TrendWatcher v samostatném souboru `rn-tw.js` |
 | 0.36 | 6. 11. 2026 | `72fea64` | Kalendář výkonu v Přehledu: den po dni výkon, interakce a příspěvky s proklikem na příspěvky dne |
