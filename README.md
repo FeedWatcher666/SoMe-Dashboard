@@ -308,7 +308,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.35 | 6. 11. 2026 | `HASH035` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
+| 0.35 | 6. 11. 2026 | `ba2710c` | Stejný obsah v Přehledu: kde stejný text zabral líp, Facebook proti Instagramu po stanicích a typech obsahu |
 | 0.34 | 6. 11. 2026 | `9c40e27` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
 | 0.33 | 6. 11. 2026 | `fb8d93d` | Anatomie hitu v Přehledu: matice typ obsahu × čas × síť a co mají hity společného |
 | 0.32 | 6. 11. 2026 | `3574875` | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
