@@ -307,7 +307,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.34 | 6. 11. 2026 | `HASH034` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
+| 0.34 | 6. 11. 2026 | `9c40e27` | Témata a zabarvení v Přehledu: otagovaných 2 002 příspěvků, co je spolehlivě častější u hitů a rozdíly mezi stanicemi |
 | 0.33 | 6. 11. 2026 | `fb8d93d` | Anatomie hitu v Přehledu: matice typ obsahu × čas × síť a co mají hity společného |
 | 0.32 | 6. 11. 2026 | `3574875` | upozornění na stará data, denní běh bez dat se hlásí jako neúspěšný |
 | 0.31 | 6. 11. 2026 | `7a90e9b` | Síť hashtagů v Analytice: které hashtagy se používají spolu |
