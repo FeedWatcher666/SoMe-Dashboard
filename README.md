@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.37.2 z 6. 11. 2026
+- **Aktuální verze:** 0.38 z 7. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -38,6 +38,7 @@ SoMe Dashboard/
 │  ├─ index.html                  čitelný zdroj stránky (jeden soubor): přehled, analytika, listening, obsah a reporty pro celou skupinu i jednotlivé stanice
 │  ├─ anime.js                    knihovna animací Anime.js 4.2.2 (MIT)
 │  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
+│  ├─ rn-cb.js                    ContentBrain: doporučení obsahu z vlastních dat a trendů, běží po rn-tw.js
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
@@ -80,6 +81,7 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 | `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~41 kB |
 | `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~238 kB |
 | `files/rn-tw.js` | TrendWatcher, běží po `rn.js` | ~13 kB |
+| `files/rn-cb.js` | ContentBrain, běží po `rn-tw.js` | ~15 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
@@ -120,8 +122,9 @@ Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná 
 Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
-- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích a TrendWatcher (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry.
+- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry.
 - **TrendWatcher:** radar vznikajících kreativních trendů, odděleně pro svět, Česko a Slovensko (parametr `twm`), se záložkami Trendy, Neobvyklá videa, Sledovaní autoři, Přenos mezi trhy, Nápady pro rádia, YouTube: objevování a Zdroje a pokrytí (parametr `twv`, `renderTW()`). Trendy a neobvyklá videa se přepínají po 3, 7, 30 a 90 dnech (parametr `twd`). Karta trendu má graf nových příspěvků a kreativní rozbor; rozbor, nápady i watchlisty zadává redaktor přes import. Čte datovou sadu `trendwatcher`, teď s modelovými daty se štítkem SYNTHETIC DEMO z `cli.py demo`; ostrý export je nahradí. Bez sady ukazuje prázdný stav. Skóre vzniká jen z ručního importu, YouTube pravidla API dovolují jen pro objevování. Spuštění a metodika jsou v `trendwatcher/README.md` a `trendwatcher/docs/METODIKA.md`.
+- **ContentBrain:** porovná vlastní příspěvky s trendy a skládá doporučení obsahu pro celou skupinu, nebo stanici (parametr `cbs`) a trh trendů (`cbm`). Pohledy (`cbv`): Doporučení (recept na příští příspěvek, kroky z vlastních dat, trendy k zapojení), Trendy × naše data (verdikt každého trendu a kam ho dát), Mezery a rezervy, Jak to počítá. Doporučení z vlastních dat stojí na Anatomii hitu, Tématech a zabarvení a Stejném obsahu; trendy jsou zatím SYNTHETIC DEMO a stránka to u nich píše. Logika je v `LOGIKA.md`.
 - **Podstanice** (regionální a DAB+ verze stanice): podstanice je účet bez sítě, typ určuje tabulka `SUB_KIND` (hlavní, DAB+, ostatní, jinak regionální), `ACC_ALIAS` spojí názvy lišící se velikostí písmen. Vybraná podstanice má všechny pohledy jen za sebe. Sledující zůstávají za celou stanici.
 - **Stanice** (položka v menu, pod ní její podstanice a sítě): totéž jen za danou stanici a její pořadí mezi ostatními.
 - **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Boční panel ukazuje pod pohledy tlačítka stránek vybraného pohledu; každé načte jen svou stránku.
@@ -277,9 +280,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Jak upravit a nahrát stránku
 
 1. Uprav `dashboard/index.html`, čitelný zdroj v jednom souboru.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-tw.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
-3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js` a `rn-tw.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-tw.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-tw.js.json`, `rn-cb.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, `rn-tw.js` a `rn-cb.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -315,6 +318,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.38 | 7. 11. 2026 | | ContentBrain: třetí nástroj s doporučeními obsahu z vlastních dat a trendů (recept, verdikty trendů, mezery); horní menu se vejde na mobil |
 | 0.37.2 | 6. 11. 2026 | `6e738f4` | Dokumentace `LOGIKA.md` s logikou všech výpočtů a vykreslování a pravidlo její průběžné aktualizace |
 | 0.37.1 | 6. 11. 2026 | `54c4849` | Oprava zastavené stránky: TrendWatcher, hashtagy a citace přijímají vnořené hodnoty i jako JSON text; lokální náhled dává data ve tvaru runtime a čte i `trendwatcher` |
 | 0.37 | 6. 11. 2026 | `1dcaef8` | Vývoj pořadí v Přehledu: pořadí účtů za 12 týdnů a největší posuny; TrendWatcher v samostatném souboru `rn-tw.js` |

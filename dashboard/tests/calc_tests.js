@@ -404,6 +404,56 @@ test('vnořené hodnoty: runtime je dává jako JSON text, stránka přijme obě
   eq(prep({...post, title: '#z_titulku', tags: null}).tags.join(), 'z_titulku');
   eq(prep({...post, quotes: '[{"t":"zle"}]'}).quotes[0].t, 'zle');
 });
+test('ContentBrain: verdikt trendu', () => {
+  const t = (o) => Object.assign({status: 'scored', stage: 'emerging', confidence: 70, flags: []}, o), idea = {radio_concept: 'Nápad'};
+  eq(cbVerdict(t(), idea).k, 'go'); eq(cbVerdict(t({stage: 'breakout'}), null).k, 'prep'); eq(cbVerdict(t({stage: 'breakout'}), {radio_concept: null}).k, 'prep');
+  eq(cbVerdict(t({status: 'insufficient_data'}), idea).k, 'wait');
+  eq(cbVerdict(t({stage: 'declining'}), idea).k, 'skip'); eq(cbVerdict(t({stage: 'saturated'}), idea).k, 'skip');
+  eq(cbVerdict(t({flags: ['jeden_autor']}), idea).k, 'skip'); eq(cbVerdict(t({flags: ['placeny_obsah']}), idea).k, 'skip');
+  eq(cbVerdict(t({flags: ['maly_vzorek']}), idea).k, 'watch'); eq(cbVerdict(t({confidence: 49}), idea).k, 'watch'); eq(cbVerdict(t({confidence: null}), idea).k, 'watch');
+  eq(cbVerdict(t({stage: 'seed'}), idea).k, 'watch'); eq(cbVerdict(t({stage: 'mainstream'}), idea).k, 'watch');
+  eq(cbVerdict(t({flags: ['bez_predchoziho_okna']}), idea).k, 'go');
+});
+test('ContentBrain: trendy se řadí podle verdiktu a skóre vzniku, trh se nemíchá', () => {
+  const tr = (key, market, emergence, o) => Object.assign({key, name: key, market, days: 7, status: 'scored', stage: 'emerging', confidence: 70, flags: [], emergence}, o);
+  const d = {cards: [{key: 'b', radio_concept: 'Nápad'}], transfers: [{key: 'b', market: 'CZ', status: 'local_origin'}], trends: [tr('a', 'CZ', 90), tr('b', 'CZ', 40), tr('c', 'CZ', 95, {stage: 'declining'}), tr('d', 'SK', 99)]};
+  const list = cbTrends(d, 'CZ');
+  eq(list.map((x) => x.t.key).join(), 'b,a,c'); eq(list[0].transfer.status, 'local_origin'); eq(list[1].transfer, null);
+});
+test('ContentBrain: krátká videa podle sítě, málo příspěvků a čerstvé se nepočítají', () => {
+  const day = '2026-11-03', old = '2026-10-20', rows = [], add = (platform, n, inter, mt = 'reel', date = old) => { for (let i = 0; i < n; i++) rows.push({account: platform, platform, mt, date, inter}); };
+  add('Instagram', 10, 20); add('Facebook', 12, 10); add('YouTube', 9, 90); add('Instagram', 5, 900, 'photo'); add('Instagram', 5, 900, 'reel', day);
+  const m = {scoped: rows, dataDay: day, base: new Map([['Instagram|Instagram', 10], ['Facebook|Facebook', 10], ['YouTube|YouTube', 10]])};
+  const p = cbPlace(m);
+  eq(p.map((x) => x.net).join(), 'Instagram,Facebook'); eq(p[0].med, 2); eq(p[0].n, 10);
+  eq(cbPlace({scoped: [], dataDay: day, base: new Map()}).length, 0);
+});
+test('ContentBrain: tagy nedoporučí úmrtí ani chybějící výzvu, za stanici bez výsledku bere skupinu', () => {
+  const rows = [], add = (radio, n, hit, spou, cta = 'bez výzvy') => { for (let i = 0; i < n; i++) rows.push({acc: 'A', net: 'Facebook', radio, mt: 'photo', hit, tema: 'x', zab: 'y', spou, cta}); };
+  ['novinka', 'úmrtí'].forEach((s) => { add('R', 60, 1, s); add('R', 15, 0, s); });
+  add('R', 120, 0, 'pořad'); add('R', 30, 1, 'pořad'); add('M', 5, 1, 'novinka'); add('M', 5, 0, 'pořad');
+  const g = cbTags(rows, {station: '', net: '', account: ''});
+  ok(g.plus.some((t) => t.v === 'novinka'), 'novinka se doporučí'); ok(!g.plus.some((t) => t.v === 'úmrtí'), 'úmrtí ne');
+  ok(![...g.plus, ...g.minus].some((t) => t.v === 'bez výzvy'), 'bez výzvy ne');
+  const s = cbTags(rows, {station: 'M', net: '', account: ''});
+  eq(s.plus[0].group, true); eq(g.plus[0].group, false);
+  eq(cbTags([], {station: '', net: '', account: ''}).plus.length, 0);
+});
+test('ContentBrain: recept bez soutěže, doporučení s upozorněním', () => {
+  const b = {mt: 'reel', net: 'Instagram', slot: 5, rate: 0.2, hits: 10, n: 50, lift: 2, accs: 3};
+  const tag = (k, v, or) => ({k, v, or, lo: or - 0.5, hi: or + 0.5, rare: true, share: 0.05, group: false, small: false});
+  const tags = {plus: [tag('spou', 'soutěž, výhra', 2), tag('tema', 'region', 1.8)], minus: [tag('zab', 'věcné', 0.6)]};
+  const r = cbRecipe([b], tags);
+  ok(r[0].indexOf('Instagram') > 0, 'formát je první'); ok(r.some((x) => x === 'téma: region'), 'téma v receptu'); ok(!r.some((x) => x.indexOf('soutěž') >= 0), 'soutěž ne');
+  const a = cbActions([b], tags, {all: {sure: true, ig: 30, fb: 10, even: 5}});
+  eq(a.length, 5); ok(a[1].why.indexOf('podmínkou') > 0, 'soutěž má upozornění'); ok(a[4].title.indexOf('Instagram') > 0, 'vede Instagram');
+  eq(cbRecipe([], {plus: [], minus: []}).length, 0); eq(cbActions([], {plus: [], minus: []}, null).length, 0);
+});
+test('ContentBrain: stránka se vykreslí s trendy, bez nich i ve všech pohledech', () => {
+  eq(renderTool('cb'), 'cb');
+  ['plan', 'trends', 'gaps', 'how'].forEach((v) => ['CZ', 'WORLD'].forEach((k) => { dash.setParams({tool: 'cb', cbv: v, cbm: k}); render(); }));
+  dash.setParams({tool: 'rn', cbv: 'plan', cbm: 'CZ'}); render();
+});
 test('TrendWatcher: vnořené hodnoty jako JSON text nezastaví stránku', () => {
   const use = (set) => { DATA.trendwatcher = set; delete CACHE.trendwatcher; };
   const cov = [{market: 'WORLD', posts: 5, gap: false, countries: ['US', 'GB']}];

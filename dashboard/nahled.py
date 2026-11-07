@@ -24,6 +24,8 @@ force=open(here+'/d3-force.js',encoding='utf-8').read().replace('</script','<\\/
 page=page.replace('<script src="anime.js"></script>','<script>'+force+'</script><script>'+anime+'</script>')
 tw=open(here+'/rn-tw.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="rn-tw.js"></script>','<script>'+tw+'</script>')
+cb=open(here+'/rn-cb.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="rn-cb.js"></script>','<script>'+cb+'</script>')
 os.makedirs(os.path.dirname(out),exist_ok=True)
 open(out,'w',encoding='utf-8').write(shim+page)
 print(os.path.getsize(out))
