@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak dashboard „Rádia na sítích“ počítá každé číslo a co přesně kreslí. Popisuje aktuální stav kódu, ne historii změn. Popis souborů, agentů a provozu je v [README.md](README.md), metodika skóre TrendWatcheru v [trendwatcher/docs/METODIKA.md](trendwatcher/docs/METODIKA.md).
 
-Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`), TrendWatcher v `dashboard/rn-tw.js`. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
+Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`), TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
 
 ## 1. Cesta dat
 
@@ -261,7 +261,62 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 
 Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada má teď modelová data se štítkem SYNTHETIC DEMO.
 
-## 12. Vykreslování
+## 12. ContentBrain
+
+`rn-cb.js` nic nového neměří. Skládá doporučení z výpočtů Rádií na sítích a z řádků TrendWatcheru. Pomůcky bere z `globalThis.RN`, které `rn.js` doplní na konci skriptu, a z `globalThis.RNTW`. `renderView()` pro něj spočítá `model()` s vybranou stanicí (`cbs`), bez sítě a účtu. Všechny podklady z vlastních dat proto berou celou historii stanice.
+
+### 12.1 Podklady
+
+| Podklad | Funkce | Co se z něj bere |
+|---|---|---|
+| Anatomie hitu | `hitStats(m.scoped)` | kombinace síť × typ × čas s rámečkem spolehlivosti, seřazené podle poměru k běžnému podílu sítě |
+| Témata a zabarvení | `tagStats()` nad `tagScope()` | tagy se spolehlivým poměrem šancí (interval neobsahuje 1) |
+| Stejný obsah | `sameStats(m.scoped)` | spolehlivá převaha Facebooku, nebo Instagramu u stejného textu |
+| Krátká videa | `cbPlace()` | medián výkonu reels a shorts po sítích z aspoň 10 hodnocených příspěvků |
+| Trendy | `cbTrends()` | trendy vybraného trhu za 7 dní s kartou a přenosem |
+
+### 12.2 Tagy (`cbTags()`)
+
+- Vyřazené hodnoty: úmrtí, smutek, obava a rozhořčení se nedoporučují, „bez výzvy“ je jen chybějící výzva.
+- Za stanici se počítá z jejích otagovaných příspěvků. Když tam žádný spolehlivý tag v daném směru není, vezme se celá skupina a karta to řekne.
+- Podíl tagu = jeho běžné příspěvky ÷ všechny běžné příspěvky výběru. Běžné příspěvky ve vzorku přibližují běžnou produkci. Tag je „málo využitý“, když je jeho podíl nejvýš medián podílů tagů stejné dimenze.
+- Výběr pod 500 otagovaných příspěvků je označený jako tip, pod 20 se nehodnotí.
+
+### 12.3 Doporučení (`cbActions()`, `cbRecipe()`)
+
+| Karta | Počet | Podmínka |
+|---|---|---|
+| Formát a čas | nejvýš 3 | spolehlivé kombinace z Anatomie hitu |
+| Přidat téma, zabarvení, spouštěč, výzvu | nejvýš 4 | spolehlivý tag s poměrem nad 1 |
+| Ubrat | nejvýš 2 | spolehlivý tag s poměrem pod 1 |
+| Stejný text | nejvýš 1 | spolehlivá převaha sítě; s vybranou sítí se nepočítá |
+
+Tag se soutěží má upozornění, že komentář bývá podmínkou účasti. **Recept** skládá nejlepší kombinaci formátu a času s nejsilnějším tagem každé dimenze, soutěže vynechává. Prvky jsou doložené každý zvlášť, kombinace jako celek ověřená není.
+
+### 12.4 Verdikt trendu (`cbVerdict()`)
+
+Pravidla platí v tomto pořadí, první splněné rozhoduje:
+
+| Verdikt | Podmínka |
+|---|---|
+| Málo dat | trend nemá stav `scored` |
+| Nechat být | fáze nasycený nebo klesající, nebo varování `jeden_autor` či `placeny_obsah` |
+| Sledovat | varování `maly_vzorek`, důvěra pod 50, nebo jiná fáze než vznikající a průlom |
+| Zapojit teď | karta trendu má nápad pro rádia |
+| Připravit nápad | nápad chybí |
+
+Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného trendu ukáže síť, kde mají krátká videa stanice nejvyšší medián výkonu, a čas, kdy tam mají krátká videa nejvíc hitů, pokud ho Anatomie hitu spolehlivě ukazuje.
+
+### 12.5 Pohledy
+
+| Pohled | Obsah |
+|---|---|
+| Doporučení | recept, karty z vlastních dat, nejvýš 3 trendy se Zapojit teď |
+| Trendy × naše data | všechny trendy trhu za 7 dní s verdiktem, čísly, nápadem a umístěním |
+| Mezery a rezervy | málo využité spolehlivé tagy, často používané tagy s poměrem pod 1, trendy s Připravit nápad |
+| Jak to počítá | podklady, pravidla verdiktu a limity |
+
+## 13. Vykreslování
 
 - **Rozhodnutí o obsahu:** `renderView()` vybere nástroj, spočítá `model()`, nastaví hlavičku, skryje ostatní stránky přes `data-sub` a `data-page` a zavolá kresby vybraného pohledu.
 - **Boční panel:** `renderScope()` kreslí menu stanic, podstanic (`subTable()`) a sítí (`stationNets()`), `renderSide()` stav dat: den dat, zdroj, datum načtení, počet příspěvků a podíl příspěvků s dosahem nebo zhlédnutími. `renderCal()` kreslí kalendář období, `subOf()` vrací platnou stránku pohledu.
@@ -272,7 +327,7 @@ Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada m
 - **Animace:** přehrají se při změně období, výběru, metriky nebo stránky (`moSig()`). Stránka je vždy nejdřív vykreslená hotová. Bez knihovny, při omezeném pohybu a na skryté stránce zůstává statická.
 - **Parametry:** výběr je ve sdílených parametrech dashboardu, seznam je v `params()`.
 
-## 13. Známé limity
+## 14. Známé limity
 
 - **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší.
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
@@ -282,8 +337,9 @@ Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada m
 - **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
 - **Cíle příspěvků a cílové skupiny stanic** v datech nejsou, proto dashboard cíle nehodnotí a rozdíly mezi stanicemi nevysvětluje.
 - **Tagy** ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti.
+- **ContentBrain** porovnává trendy s vlastními daty jen přes krátká videa, protože trendy jsou kreativní postupy bez tématu. Výkon krátkých videí je proti ostatním příspěvkům účtu na téže síti, ne počet diváků.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
 
-## 14. Kontrola
+## 15. Kontrola
 
 Regresní testy jsou v `dashboard/tests/`, spouští je `python3 dashboard/tests/run_calc_tests.py`. Volají přímo výpočty i vykreslení nad ukázkovými daty. Lokální náhled `dashboard/nahled.py` dává data ve stejném tvaru jako runtime.

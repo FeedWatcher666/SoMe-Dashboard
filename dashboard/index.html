@@ -15,6 +15,7 @@
   .rn-top { position: sticky; top: 0; z-index: 15; display: flex; gap: 4px; height: 48px; padding: 0 12px; align-items: stretch; background: var(--deep); border-bottom: 1px solid var(--line); }
   .rn-top button { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--fg2); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
   .rn-top button:hover { color: var(--fg); }
+  @media (max-width: 560px) { .rn-top { gap: 0; padding: 0 4px; overflow-x: auto; } .rn-top button { padding: 0 7px; gap: 5px; font-size: 13px; white-space: nowrap; } .rn-top svg { width: 15px; height: 15px; } }
   .rn-top button[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
   .rn-top button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .rn-top svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -41,6 +42,12 @@
   .rn-tw-more dl { margin: 8px 0 0; display: grid; grid-template-columns: minmax(96px, 150px) 1fr; gap: 4px 12px; font-size: 13px; }
   .rn-tw-more dt { color: var(--muted); }
   .rn-tw-more dd { margin: 0; color: var(--fg2); }
+  .rn-cb-h { margin: 8px 0 0; font-size: 14px; color: var(--fg2); }
+  .rn-cb-recipe { border-color: var(--accent); }
+  .rn-cb-recipe p:first-of-type { color: var(--fg); font-size: 15px; font-weight: 600; }
+  .rn-cb-v { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--raised); color: var(--fg2); }
+  .rn-cb-v[data-v="go"] { background: var(--ok); color: var(--deep); }
+  .rn-cb-v[data-v="prep"] { background: var(--warn); color: var(--deep); }
   .rn-tw-big { font-family: var(--mono); font-size: 15px; font-weight: 600; white-space: nowrap; }
   .rn-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: calc(100vh - 48px); }
   .rn-side { position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto; border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; gap: 18px; background: var(--deep); }
@@ -621,7 +628,14 @@
 <nav class="rn-top" aria-label="Nástroje">
   <button type="button" data-set="tool" data-v="rn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>Rádia na sítích</button>
   <button type="button" data-set="tool" data-v="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>TrendWatcher</button>
+  <button type="button" data-set="tool" data-v="cb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>ContentBrain</button>
 </nav>
+<section class="rn-tw" id="rn-cb" hidden>
+  <div><h1>ContentBrain</h1><p class="rn-sub" id="rn-cb-sub"></p></div>
+  <div class="rn-tw-demo" id="rn-cb-demo" hidden>Trendy jsou zatím SYNTHETIC DEMO, doporučení z nich jsou jen ukázka. Doporučení z vlastních dat jsou skutečná.</div>
+  <div class="rn-tw-bar"><span class="rn-seg" id="rn-cb-stations"></span><span class="rn-seg" id="rn-cb-views"></span><span class="rn-seg" id="rn-cb-markets"></span></div>
+  <div class="rn-tw-list" id="rn-cb-body"></div>
+</section>
 <section class="rn-tw" id="rn-tw" hidden>
   <div><h1>TrendWatcher</h1><p class="rn-sub" id="rn-tw-sub"></p></div>
   <div class="rn-tw-demo" id="rn-tw-demo" hidden>SYNTHETIC DEMO: vymyšlená data, nejde o skutečné trendy.</div>
@@ -1747,7 +1761,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -2678,10 +2692,11 @@
   globalThis.RN = {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, render: () => render()};
   let shownTool = null;
   function renderTool(tool) {
-    const t = tool === 'tw' ? 'tw' : 'rn';
+    const t = tool === 'tw' || tool === 'cb' ? tool : 'rn';
     document.querySelectorAll('.rn-top [data-set="tool"]').forEach((b) => { if (b.dataset.v === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('rn-tw').hidden = t !== 'tw';
-    $('rn-app').hidden = t === 'tw';
+    $('rn-cb').hidden = t !== 'cb';
+    $('rn-app').hidden = t !== 'rn';
     if (shownTool && shownTool !== t && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
     shownTool = t;
     return t;
@@ -3628,7 +3643,15 @@
     motionAfter();
   }
   function renderView() {
-    if (renderTool(params().tool) === 'tw') { if (globalThis.RNTW) globalThis.RNTW.renderTW(params()); return; }
+    const tool = renderTool(params().tool);
+    if (tool === 'tw') { if (globalThis.RNTW) globalThis.RNTW.renderTW(params()); return; }
+    if (tool === 'cb') {
+      if (!globalThis.RNCB) return;
+      const data = dash.data('content'), acc = dash.data('accounts'), cp = params();
+      const cm = data.status === 'ok' ? model(data.data, acc.status === 'ok' ? acc.data : [], {...cp, station: cp.cbs, net: '', account: '', post: '', period: '7'}) : null;
+      globalThis.RNCB.renderCB(cm, cp);
+      return;
+    }
     const c = dash.data('content'), a = dash.data('accounts'), runs = dash.data('runs'), src = dash.data('sources');
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();
@@ -3783,6 +3806,9 @@
     let rt = null;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   }
+  // ContentBrain běží v rn-cb.js; výpočty stránek se přidávají až tady, kdy už jsou všechny konstanty hotové
+  Object.assign(globalThis.RN, {MIN_AGE, MT, dayDiff, fmtX, hitSlotName, hitStats, indexOf, median, sameStats, tagScope, tagStats});
   dash.onData(render);
 </script>
 <script src="rn-tw.js"></script>
+<script src="rn-cb.js"></script>

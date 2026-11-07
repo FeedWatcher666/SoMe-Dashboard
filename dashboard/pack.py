@@ -1,4 +1,4 @@
-# Packs index.html into store files: index.html (markup), rn.css, rn.js; rn-tw.js is a separate source file
+# Packs index.html into store files: index.html (markup), rn.css, rn.js; rn-tw.js and rn-cb.js are separate source files
 import json,re
 s=open('index.html').read()
 def squeeze(t):
@@ -10,7 +10,7 @@ k=s.index('<script>'); m=s.rindex('</script>',0,s.rindex('<script src="rn-tw.js"
 js=s[k+len('<script>'):m]
 html=s[:i]+'<link rel="stylesheet" href="rn.css">'+s[j+len('</style>'):k]+'<script src="rn.js"></script>'+s[m+len('</script>'):]
 css=squeeze(css); css=re.sub(r'\s*([{};,>])\s*',r'\1',css); css=re.sub(r':\s+',':',css).replace(';}','}')
-out={'index':squeeze(html),'rn.css':css,'rn.js':squeeze(js),'rn-tw.js':squeeze(open('rn-tw.js').read())}
+out={'index':squeeze(html),'rn.css':css,'rn.js':squeeze(js),'rn-tw.js':squeeze(open('rn-tw.js').read()),'rn-cb.js':squeeze(open('rn-cb.js').read())}
 open('page_script.part','w').write(out['rn.js'])
 for name,text in out.items():
     fn=('index' if name=='index' else name)+'.json'
