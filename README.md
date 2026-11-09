@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.38 z 7. 11. 2026
+- **Aktuální verze:** 0.38.1 z 9. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -93,7 +93,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - runtime předává vnořená pole a objekty ze souboru jako JSON text; `jsonCell()` a `jsonList()` přijmou obě podoby a TrendWatcher je používá přes `globalThis.RN`,
   - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení) i s jednotlivými složkami, dnem v týdnu, hodinou publikace, dobou sledování a hashtagy (`tags`, jinak z titulku); `prepared()` výsledek drží v mezipaměti podle pole dat;
   - `summarize()` dá počet, součet a medián interakcí, zhlédnutí a míru interakce zvlášť podle dosahu a zvlášť podle zhlédnutí;
-  - `baselines()` je medián interakcí každého účtu na každé síti za celý výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
+  - `baselines()` je medián interakcí ověřeně organických příspěvků každého účtu na každé síti za celý aktuální výřez (aspoň 10 příspěvků); `indexOf()` z něj počítá výkon příspěvku proti obvyklému;
   - `pairTable()`, `typeTable()`, `weeklySeries()`, `rankPosts()`, `heatGrid()` a `insights()` počítají jednotlivé části stránky; `model()` je sestaví pro zvolené filtry;
   - `netPerf()` dává po sítích podíl příspěvků nad obvyklým (`hitRate()` z hodnocených příspěvků starších než 2 dny), `shareBy()` podíly stanic či účtů na interakcích a typů obsahu na počtu příspěvků (víc než 5 skupin jde do „Ostatní“);
   - `accountTable()` dává řádek na účet a síť, `cadence()` rytmus publikace účtu (poslední příspěvek, obvyklá mezera mezi publikačními dny, ztichnutí), `alerts()` upozornění a `feedPosts()` výpis příspěvků s řazením a hledáním;
@@ -106,7 +106,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - pro Reporty: `reportData()` sestaví model pro období šablony (`reportPeriod()`: měsíc = vybraný nebo poslední celý, týden = 7 dní, jinak zvolené období), `recommendations()` doporučení pevnými pravidly, `typePerf()` a `bestType()` výkon typů obsahu, `exportFile()` soubory CSV (středník, desetinná čárka, BOM) a report jako samostatná stránka HTML (`reportDoc()`).
 - **Období:** posledních 7, 28 nebo 56 dní do nejnovějšího dne publikace v datech, nebo kalendářní měsíc. Nabízí se měsíce, které data pokrývají od prvního dne, a rozběhnutý měsíc. Dny se srovnávají se stejně dlouhým obdobím těsně předtím, celý měsíc s předchozím měsícem, rozběhnutý měsíc se stejnými dny minulého měsíce. Srovnání se ukáže, jen když data celé předchozí období pokrývají.
 
-Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore).
+Měřítko z aktuálního výřezu není tehdejší historický stav a měření nejsou ve stejném stáří od publikace; výběr minulého období tyto limity neruší. Výpočty vrací u chybějících vstupů N/A, ne 0 ani nekonečno, a prázdná data je neshodí. Hlídají to regresní testy: `python3 dashboard/tests/run_calc_tests.py` (bez Node běží přes JavaScriptCore).
 
 ### Vykreslování a ovládání
 
@@ -151,7 +151,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Frekvence × výkon | účty s aspoň 3 příspěvky jako body podle počtu příspěvků a běžného příspěvku (logaritmická osa), každá síť ve vlastním grafu; od 4 účtů v síti dělí mediány účty na Zkusit přidat, Držet, Prověřit a Ubrat a zlepšit; popisek po najetí, klik vybere účet; pod grafy až 6 účtů ke zvážení z obou krajních skupin |
 | Rozdělení výkonu | účty s aspoň 5 hodnocenými příspěvky: prostřední polovina příspěvků, 80 % příspěvků a medián proti obvyklému výkonu účtu (logaritmická osa), běžný rozsah a podíl tří nejsilnějších příspěvků na interakcích; řazení Nejvíc kolísá, Nejstabilnější, Nejvíc táhnou hity (poslední jen účty s aspoň 10 příspěvky); klik přepne na účet |
 | Struktura skupiny | plošný graf účtů seskupených po stanicích, plocha je podíl na interakcích nebo příspěvcích ve výběru; nahoře počet účtů tvořících polovinu celku, podíl největšího účtu a tří největších; po najetí oba podíly; klik přepne na účet |
-| Anatomie hitu | hit je příspěvek s aspoň 3× obvyklým výkonem účtu a aspoň 20 interakcemi; podíl hitů na příspěvcích a interakcích a pro každou síť matice typ obsahu × čas publikace s procentem hitů, barvou proti běžnému podílu na síti a součty; bere celou historii ve výběru stanice, sítě a účtu, ne zvolené období; buňka pod 20 příspěvků je šrafovaná, rámeček znamená nadprůměr větší než náhoda, který nedělá z víc než 60 % jeden účet nebo měsíc; klik na buňku zúží seznam hitů, klik na hit otevře detail |
+| Anatomie hitu | hit je ověřeně organický příspěvek s aspoň 3× obvyklým výkonem a 20 interakcemi; barva ukazuje popisný podíl proti síti, rámeček je pouze observační screening času proti ostatním časům uvnitř stejného účtu, typu a měsíce; zohledňuje počet buněk a vyžaduje srovnávací data; výsledek se ověřuje experimentem |
 | Témata a zabarvení | otagovaný vzorek 2 002 příspěvků z 3. 11. 2026 (sada `tagy`, 1 001 hitů a 1 001 běžných), tagy téma, zabarvení, spouštěč a výzva z prvních 120–150 znaků textu, tagoval Claude; řídí se výběrem stanice, sítě a účtu, ne obdobím; poměr je Mantel-Haenszelův poměr šancí uvnitř stejného účtu, sítě a typu obsahu s intervalem z = 3,1, tag pod 20 příspěvků se nehodnotí; shrnutí spolehlivých rozdílů, graf všech tagů, matice tag × stanice (procento hitů, barva proti běžnému podílu stanice, šrafování pod 20 příspěvků), kombinace zabarvení + spouštěč od 30 příspěvků jako hypotézy, klik ukáže příklady; výběr pod 500 příspěvků je označený jako tip; podíl hitů ve vzorku 1 : 1 není šance na hit |
 | Stejný obsah | stejná stanice a stejný začátek textu (40 znaků po očištění, aspoň 25) na Facebooku i Instagramu do 7 dní; bere celou historii ve výběru stanice a účtu, s vybranou sítí se nezobrazí; síť vede při aspoň 2× vyšším výkonu proti svému obvyklému příspěvku (medián účtů sítě) a nejsilnějším příspěvku s aspoň 20 interakcemi; podíl vedení za vše, po stanicích a typech obsahu od 20 případů, tučně převaha větší než náhoda; seznam nejsilnějších příspěvků na každé síti, klik otevře detail |
 | Kalendář výkonu | každý den od začátku dat jedna buňka, týdny od pondělí; přepínač Výkon (medián výkonu proti obvyklému, méně než 3 hodnocené příspěvky = šrafování), Interakce a Příspěvky; bere celou historii ve výběru stanice, sítě a účtu; interakce patří ke dni publikace; seznam pěti nejsilnějších dnů, klik na den ukáže jeho příspěvky |
@@ -258,10 +258,12 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Stejný příspěvek z více zdrojů (stejné `id`) se počítá jednou, platí novější měření.
 - Příspěvek smí být bez dosahu i zhlédnutí (Facebook z archivu). Stránka ho počítá do počtu příspěvků a interakcí, ne do měr; kolik jich je, hlásí `kontrola.json` → `bezJmenovatele`.
 - Vlastní účty jdou do `accounts`, konkurence do `competitors`. U míry interakce je uvedený jmenovatel (`erBasis`: dosah, zhlédnutí nebo sledující), protože u konkurence dosah neznáme.
-- `weekly` je jeden řádek na stanici a týden (označený pondělím): součet sledujících za sítě k poslednímu dni týdne; síť bez snímku v týdnu se počítá posledním známým stavem.
-- Zapisují se jen neprázdné sady, takže prázdný zdroj nepřepíše ukázková ani dřívější data.
+- `weekly` je jeden řádek na stanici a týden (označený pondělím): součet sledujících za sítě k poslednímu dni týdne; síť bez snímku v týdnu se počítá posledním známým stavem, včetně snímku před začátkem uchovávaného okna.
+- Zapisují se jen neprázdné sady; pokud opakovaný běh pro stejné datum dá prázdnou sadu, předchozí generovaný soubor se odstraní, aby nevypadal jako nový výsledek. Historické snímky jiných dnů se nemění.
 - Do `data/clean/<datum>/dashboard/` jde výřez k nahrání: příspěvky publikované za posledních `dashboardDni` dní (`pipeline/config.json`, výchozí 120), bez prázdných polí a bez polí, která stránka nečte (`id`, `fetchedAt`, `ageDays`, `source`), název zkrácený na 70 znaků. Zůstává účet (`account`), odkaz na příspěvek (`url`) a čas publikace (`publishedAt`, kvůli mapě času). Plné sady zůstávají o úroveň výš. Sada větší než `dashboardMaxKB` (výchozí 5000) zablokuje verdikt. Agent `publikace-dashboardu` nahrává jen tento výřez.
-- Verdikt „připraveno“ vyžaduje sady bez problémů se schématem, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí.
+- Verdikt „připraveno“ vyžaduje sady bez problémů se schématem včetně nezáporných kumulativních počtů, dob, nákladů a sazeb, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí. Podepsaný přírůstek `growth30` může být záporný. Účtové míry vyžadují kladný jmenovatel; příspěvky po datu běhu se do 30denního okna nezapočítají.
+- Čerstvost se posuzuje po řádcích: směs starých, neúplných a čerstvých dat je `partial` bez `lastComplete`. U úplného čerstvého zdroje je poslední úplný stav nejstarším datem měření. Vlastní účty zachovávají `complete`.
+- Ayrshare má `paid` neznámé, dokud výslovně ověřené mapování pole nevrátí boolean. Archiv bez této informace zůstává neznámý; jeho souhrny jsou dál viditelné, organická doporučení z něj bez ověření nevznikají.
 - Mapování Ayrshare je v `pipeline/ayrshare_mapa.json` a zatím **není ověřené**: dokumentace Ayrshare názvy polí v odpovědích neuvádí. Po prvním skutečném stažení se cesty porovnají s odpovědí, odpověď se přidá jako testovací vzorek a teprve pak se nastaví `"verified": true`.
 - Testy: `python3 tests/test_pipeline.py` (mimo jiné ověřují, že ukázková data odpovídají schématu).
 
@@ -294,7 +296,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 ## Pravidla metrik
 
 Podrobně v [metriky-vyber.md](metriky-vyber.md):
-- jen organické příspěvky, hlavní dimenzí je typ média;
+- popisné součty zahrnují všechny příspěvky a uvádějí počty organických, placených a s neznámou distribucí; organické indexy, žebříčky a časová srovnání používají jen explicitní `paid=false`; chybějící hodnota není důkaz organické distribuce;
 - přehled srovnává příspěvek s mediánem stejného účtu na stejné síti za 120 dní („obvyklý výkon“, aspoň 10 příspěvků); stanice mezi sebou srovnává mediánem na příspěvek, ne součty;
 - chybějící hodnota je N/A, nikdy 0;
 - dosah a zhlédnutí se nesčítají a míra interakce podle dosahu a podle zhlédnutí se nekombinuje; součet dosahů příspěvků se tak i jmenuje, nejde o počet lidí;
@@ -318,6 +320,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.38.1 | 9. 11. 2026 | — | Opravy oponentury: domény a čerstvost dat, historie sledujících, rozlišení distribuce, stratifikovaný screening času, opravitelnost importu a jednotné momentum TrendWatcheru; časové hranice a regresní testy |
 | 0.38 | 7. 11. 2026 | `4d1c20c` | ContentBrain: třetí nástroj s doporučeními obsahu z vlastních dat a trendů (recept, verdikty trendů, mezery); horní menu se vejde na mobil |
 | 0.37.2 | 6. 11. 2026 | `6e738f4` | Dokumentace `LOGIKA.md` s logikou všech výpočtů a vykreslování a pravidlo její průběžné aktualizace |
 | 0.37.1 | 6. 11. 2026 | `54c4849` | Oprava zastavené stránky: TrendWatcher, hashtagy a citace přijímají vnořené hodnoty i jako JSON text; lokální náhled dává data ve tvaru runtime a čte i `trendwatcher` |

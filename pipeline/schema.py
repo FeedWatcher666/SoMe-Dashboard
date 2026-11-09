@@ -46,7 +46,7 @@ SCHEMAS = {
             "radio": ("str", True, None), "platform": ("str", True, PLATFORMS), "status": ("str", True, ACCOUNT_STATUS),
             "followers": N("int"), "growth30": N(), "growth30Baseline": ("date", False, None), "growth30Days": N("int"),
             "er": N(), "erBasis": ("str", False, ER_BASIS), "posts30": N("int"),
-            "fetchedAt": ("datetime", False, None), "stale": ("bool", False, None), "source": ("str", False, None),
+            "fetchedAt": ("datetime", False, None), "stale": ("bool", False, None), "complete": ("bool", False, None), "source": ("str", False, None),
         },
     },
     "competitors": {
@@ -82,6 +82,15 @@ SCHEMAS = {
 }
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# Content carries cumulative counts, durations, costs and nonnegative rates;
+# signed changes such as growth30 deliberately remain outside this constraint.
+NONNEGATIVE = {
+    "content": {field for field, (kind, _, _) in SCHEMAS["content"]["fields"].items() if kind in ("int", "num")},
+    "accounts": {"followers", "posts30", "er", "growth30Days"},
+    "competitors": {"followers", "postsWeek", "er", "growth30Days"},
+    "weekly": {"followers"},
+}
 
 
 def _type_ok(t, v):
@@ -132,6 +141,8 @@ def validate(name, rows):
                 out.append({"sada": name, "radek": i, "pole": f, "problem": f"čekán typ {t}, je {type(v).__name__} {str(v)[:30]!r}"})
             elif enum and v not in enum:
                 out.append({"sada": name, "radek": i, "pole": f, "problem": f"hodnota {v!r} není povolená"})
+            elif f in NONNEGATIVE.get(name, ()) and v < 0:
+                out.append({"sada": name, "radek": i, "pole": f, "problem": "počet, doba, náklad nebo míra nesmí být záporné"})
         for group in spec.get("anyOf", []):
             if all(r.get(f) is None for f in group):
                 out.append({"sada": name, "radek": i, "pole": "/".join(group), "problem": "chybí všechna pole: " + ", ".join(group)})

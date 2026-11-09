@@ -99,6 +99,7 @@ class TestConvert(unittest.TestCase):
     def test_rows_match_schema(self):
         content, problems, summary = self.convert()
         self.assertEqual(schema.validate("content", content), [])
+        self.assertTrue(all(r.get("paid") is None for r in content))  # archiv placený režim neobsahuje
         self.assertEqual({s: v["prispevku"] for s, v in summary.items()}, {"Facebook": 1, "Instagram": 1, "YouTube": 1})
 
     def test_facebook_has_no_reach_and_keeps_missing_shares_na(self):
@@ -176,7 +177,9 @@ class TestNormalizeWithArchive(unittest.TestCase):
         self.assertEqual(rep["verdikt"], "připraveno")
         self.assertEqual(len(clean), 3)
         self.assertEqual(rep["bezJmenovatele"], {"Facebook": 1})
-        self.assertEqual(next(s for s in rep["zdroje"] if s["id"] == "archiv")["status"], "connected")
+        source = next(s for s in rep["zdroje"] if s["id"] == "archiv")
+        self.assertEqual(source["status"], "partial")  # YouTube měření je o tři dny starší
+        self.assertIsNone(source["lastComplete"])
         self.assertTrue(any(p.get("zdroj") == "archiv" for p in rep["problemy"]))
 
     def test_dashboard_cut_keeps_recent_posts_without_nulls(self):
@@ -213,7 +216,8 @@ class TestNormalizeWithArchive(unittest.TestCase):
     def test_accounts_from_archive(self):
         sheets = {"Facebook": [fb()], "YouTube": [yt()],
                   "Instagram": [ig(), ig(Odkaz="https://www.instagram.com/p/Two/", Účet="Rádio A Region", **{"Sledujících účtu": 500}),
-                                ig(Odkaz="https://www.instagram.com/p/Old/", **{"Sledujících účtu": 900, "Měřeno k": D - 5})]}
+                                ig(Odkaz="https://www.instagram.com/p/Old/", Publikováno=D - 10,
+                                   **{"Sledujících účtu": 900, "Měřeno k": D - 5})]}
         content, problems, summary = import_archiv.convert(sheets, LABELS)
         acc = import_archiv.accounts(sheets, content)
         self.assertEqual([(a["radio"], a["platform"], a["followers"]) for a in acc],

@@ -33,10 +33,10 @@ def last_closed_week(now):
 def source_health(conn, now):
     out = []
     for s in db.config("sources")["sources"]:
-        last = conn.execute("SELECT MAX(started_at) a FROM source_runs WHERE source_id=? AND status='ok'", (s["id"],)).fetchone()["a"]
-        bad = conn.execute("SELECT status, note, started_at FROM source_runs WHERE source_id=? ORDER BY id DESC LIMIT 1", (s["id"],)).fetchone()
-        counts = {m: conn.execute("SELECT COUNT(DISTINCT p.id) c FROM posts p JOIN post_markets k ON k.post_id=p.id WHERE p.source_id=? AND k.market=?",
-                                  (s["id"], m)).fetchone()["c"] for m in db.MARKETS}
+        last = conn.execute("SELECT MAX(started_at) a FROM source_runs WHERE source_id=? AND status='ok' AND started_at<=?", (s["id"], db.utc(now))).fetchone()["a"]
+        bad = conn.execute("SELECT status, note, started_at FROM source_runs WHERE source_id=? AND started_at<=? ORDER BY started_at DESC,id DESC LIMIT 1", (s["id"], db.utc(now))).fetchone()
+        counts = {m: conn.execute("SELECT COUNT(DISTINCT p.id) c FROM posts p JOIN post_markets k ON k.post_id=p.id WHERE p.source_id=? AND k.market=? AND k.first_observed_at<=? AND (p.published_at IS NULL OR p.published_at<=?)",
+                                  (s["id"], m, db.utc(now), db.utc(now))).fetchone()["c"] for m in db.MARKETS}
         state = s["status"]
         if s["id"] == "youtube" and not os.environ.get("YOUTUBE_API_KEY") and not last:
             state = "NOT_CONFIGURED"
@@ -45,8 +45,10 @@ def source_health(conn, now):
     return out
 
 
-def coverage(conn, market):
-    n = conn.execute("""SELECT COUNT(DISTINCT p.id) c FROM posts p JOIN post_markets k ON k.post_id=p.id WHERE k.market=? AND p.scoring_allowed=1""", (market,)).fetchone()["c"]
+def coverage(conn, market, as_of=None):
+    as_of = db.utc(as_of)
+    n = conn.execute("""SELECT COUNT(DISTINCT p.id) c FROM posts p JOIN post_markets k ON k.post_id=p.id WHERE k.market=? AND p.scoring_allowed=1
+                        AND k.first_observed_at<=? AND (p.published_at IS NULL OR p.published_at<=?)""", (market, as_of, as_of)).fetchone()["c"]
     return {"market": market, "posts": n, "gap": n == 0, "countries": db.config("markets")["markets"][market]["countries"]}
 
 
@@ -60,7 +62,7 @@ def build(conn, week, cfg, demo=False):
     return {"week": week, "from": db.utc(start), "to": db.utc(end), "demo": demo, "status": "NO_VERIFIED_TRENDS" if empty else "OK",
             "reason": "V týdnu není trend s dost důkazy (skóre, důvěra a aspoň jeden zdrojový odkaz)." if empty else None,
             "markets": picked, "transfers": [t for t in scoring.transfers(rows) if t["worldScore"] is not None][:5],
-            "coverage": [coverage(conn, m) for m in db.MARKETS], "sources": source_health(conn, end),
+            "coverage": [coverage(conn, m, as_of) for m in db.MARKETS], "sources": source_health(conn, as_of),
             "ideas": [c for c in cards(conn, rows) if c["radio_concept"] and any(t["key"] == c["key"] for v in picked.values() for t in v)]}
 
 
@@ -125,9 +127,10 @@ def cards(conn, rows):
 def watchlist(conn, market, as_of, cfg):
     """Autoři sledovaní v trhu a co o nich ve vzorku víme. Autor bez příspěvku zůstává v seznamu s nulou příspěvků ve vzorku."""
     out = []
-    for w in conn.execute("SELECT * FROM watchlist WHERE market=? ORDER BY name", (market,)).fetchall():
-        posts = conn.execute("""SELECT p.*, m.first_observed_at FROM posts p JOIN post_markets m ON m.post_id=p.id
-                                WHERE p.creator_key=? AND m.market=? AND p.scoring_allowed=1""", (w["creator_key"], market)).fetchall()
+    for w in conn.execute("SELECT * FROM watchlist WHERE market=? AND added_at<=? ORDER BY name", (market, db.utc(as_of))).fetchall():
+        posts = conn.execute("""SELECT p.*, MIN(m.first_observed_at) first_observed_at FROM posts p JOIN post_markets m ON m.post_id=p.id
+                                WHERE p.creator_key=? AND m.market=? AND p.scoring_allowed=1 AND m.first_observed_at<=?
+                                AND (p.published_at IS NULL OR p.published_at<=?) GROUP BY p.id""", (w["creator_key"], market, db.utc(as_of), db.utc(as_of))).fetchall()
         ratios = [x for x in (scoring.post_ratio(conn, p, as_of, cfg)[0] for p in posts) if x is not None]
         out.append({"market": market, "name": w["name"], "platform": w["platform"], "url": w["profile_url"], "language": w["language"], "topic": w["topic"], "followers": w["followers"],
                     "marketConfidence": w["market_confidence"], "note": w["note"], "since": w["added_at"], "posts": len(posts), "lastPost": max((p["published_at"] or "" for p in posts), default="") or None,
@@ -138,7 +141,7 @@ def watchlist(conn, market, as_of, cfg):
 def export(conn, as_of, cfg, demo=False):
     """Řádky datové sady `trendwatcher`: meta, trend (po oknech), card, outlier, creator, transfer, discovery a source."""
     rows = {m: scoring.compute(conn, m, 7, as_of, cfg) for m in db.MARKETS}
-    out = [{"t": "meta", "at": db.utc(as_of), "demo": demo, "coverage": [coverage(conn, m) for m in db.MARKETS], "windows": list(WINDOWS)}]
+    out = [{"t": "meta", "at": db.utc(as_of), "demo": demo, "coverage": [coverage(conn, m, as_of) for m in db.MARKETS], "windows": list(WINDOWS)}]
     for days in WINDOWS:
         win = rows if days == 7 else {m: scoring.compute(conn, m, days, as_of, cfg) for m in db.MARKETS}
         out += [{"t": "trend", **scoring.public(r)} for m in db.MARKETS for r in win[m] if r["volume"]]
@@ -149,9 +152,12 @@ def export(conn, as_of, cfg, demo=False):
     out += [{"t": "transfer", **x} for x in scoring.transfers(rows)]
     out += [{"t": "source", **s} for s in source_health(conn, as_of)]
     # YouTube: jen oficiální čísla u jednotlivých videí, bez součtů a bez skóre
-    for r in conn.execute("""SELECT p.canonical_url url, p.title, c.name channel, k.market, k.country, k.last_observed_at at,
-                               (SELECT views FROM snapshots s WHERE s.post_id=p.id ORDER BY observed_at DESC LIMIT 1) views
+    for r in conn.execute("""SELECT p.canonical_url url, p.title, c.name channel, k.market, k.country,
+                               COALESCE((SELECT MAX(observed_at) FROM snapshots s WHERE s.post_id=p.id AND observed_at<=?), k.first_observed_at) at,
+                               (SELECT views FROM snapshots s WHERE s.post_id=p.id AND observed_at<=? ORDER BY observed_at DESC LIMIT 1) views
                              FROM posts p JOIN post_markets k ON k.post_id=p.id JOIN creators c ON c.key=p.creator_key
-                             WHERE p.source_id='youtube' ORDER BY k.market, k.country, views DESC""").fetchall():
+                             WHERE p.source_id='youtube' AND k.first_observed_at<=?
+                               AND (p.published_at IS NULL OR p.published_at<=?)
+                             ORDER BY k.market, k.country, views DESC""", (db.utc(as_of),) * 4).fetchall():
         out.append({"t": "discovery", **dict(r)})
     return out

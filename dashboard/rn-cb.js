@@ -71,8 +71,8 @@
 
   function cbActions(best, tags, same) {
     const out = best.slice(0, 3).map((b) => ({kind: 'Formát a čas', title: `${MT[b.mt] || b.mt} na síti ${b.net}, ${hitSlotName(b.slot)} h`,
-      why: `${pc(b.rate)} hitů (${b.hits} z ${b.n}), ${fmtX(b.lift)} běžného podílu sítě, ${b.accs} ${b.accs === 1 ? 'účet' : b.accs < 5 ? 'účty' : 'účtů'}.`, tip: false, source: 'Anatomie hitu'}));
-    const tagWhy = (t) => `Poměr šancí u hitů ${pf1.format(t.or)}× proti běžným příspěvkům stejného účtu a typu obsahu (interval ${ci(t.lo)}–${ci(t.hi)}).`
+      why: `${pc(b.rate)} hitů (${b.hits} z ${b.n}), srovnání uvnitř účtu, typu a měsíce (${b.comparisonN} příspěvků proti ${b.referenceN}), ${b.accs} ${b.accs === 1 ? 'účet' : b.accs < 5 ? 'účty' : 'účtů'}.`, tip: false, source: 'Anatomie hitu'}));
+    const tagWhy = (t) => `Retrospektivní vzorek s neověřenou distribucí: hypotéza pro experiment, ne potvrzený organický přínos. Poměr šancí u hitů ${pf1.format(t.or)}× proti běžným příspěvkům stejného účtu a typu obsahu (interval ${ci(t.lo)}–${ci(t.hi)}).`
       + `${t.or > 1 && t.rare ? ` Má to jen ${pc(t.share)} běžných příspěvků.` : ''}${t.group ? ' Platí pro celou skupinu, za stanici spolehlivý výsledek není.' : ''}${CB_PRIZE.test(t.v) ? ' Komentář bývá podmínkou účasti, proto může být interakce nadhodnocená.' : ''}`;
     tags.plus.slice(0, 4).forEach((t) => out.push({kind: `Přidat ${CB_DIM4[t.k]}`, title: t.v, why: tagWhy(t), tip: t.small, source: 'Témata a zabarvení'}));
     tags.minus.slice(0, 2).forEach((t) => out.push({kind: `Ubrat ${CB_DIM4[t.k]}`, title: t.v, why: tagWhy(t), tip: t.small, source: 'Témata a zabarvení'}));
@@ -101,7 +101,7 @@
     return `Kam: ${p.net}. Krátká videa tam mají medián ${fmtX(p.med)} obvyklého výkonu účtu (${nf.format(p.n)} příspěvků)${slot ? `, nejvíc hitů v ${slot}` : ''}.`;
   }
 
-  const actCard = (a) => `<article class="rn-tw-card"><h2>${esc(a.title)}<span class="rn-tagc">${esc(a.kind)}</span></h2><p>${esc(a.why)}</p><p class="rn-tw-cap">Zdroj: ${esc(a.source)}. ${a.tip ? 'Malý vzorek, ber jako tip.' : 'Rozdíl větší než náhoda, souvislost ale není příčina.'}</p></article>`;
+  const actCard = (a) => `<article class="rn-tw-card"><h2>${esc(a.title)}<span class="rn-tagc">${esc(a.kind)}</span></h2><p>${esc(a.why)}</p><p class="rn-tw-cap">Zdroj: ${esc(a.source)}. ${a.tip ? 'Malý vzorek, ber jako tip.' : 'Observační screening po zohlednění složení dat; ověřit experimentem, nejde o příčinu.'}</p></article>`;
   const empty = (t) => `<div class="rn-tw-card"><p>${esc(t)}</p></div>`;
   function trendCard(x, place, best, demo) {
     const {t, card, verdict, transfer} = x;
@@ -116,8 +116,8 @@
 
   function renderHow() {
     return `<div class="rn-tw-card"><h2>Co je podklad</h2><ul>
-      <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se příspěvky starší než 2 dny.</li>
-      <li>Otagovaný vzorek: 2 002 příspěvků z 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
+      <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se jen ověřeně organické příspěvky starší než 2 dny. Placená a neznámá distribuce se nehodnotí.</li>
+      <li>Otagovaný retrospektivní vzorek s neověřenou distribucí: 2 002 příspěvků z 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
       <li>Trendy: TrendWatcher, období ${CB_DAYS} dní, vybraný trh.</li></ul></div>
       <div class="rn-tw-card"><h2>Verdikt trendu</h2><ul>
       <li>Málo dat: trend nemá skóre.</li><li>Nechat být: fáze nasycený nebo klesající, případně táhne jeden autor nebo placený obsah.</li>
@@ -145,6 +145,7 @@
     try { res = dash.data('tagy'); } catch (e) { res = null; }
     const all = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
     const best = hitStats(m.scoped, m.base, m.dataDay).best, tags = cbTags(all, m), place = cbPlace(m), trends = cbTrends(d, market);
+    const eligibility = `<p class="rn-tw-cap">Ve výběru: organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}. Výkonová srovnání používají jen ověřeně organické příspěvky; měřítko je z celého aktuálního výřezu, ne historický stav.</p>`;
     const head = (t) => `<h2 class="rn-cb-h">${esc(t)}</h2>`;
     if (view === 'trends') {
       body.innerHTML = trends.length ? trends.map((x) => trendCard(x, place, best, demo)).join('') : empty(d.meta ? 'V tomto trhu nejsou za 7 dní žádné trendy ve vzorku.' : 'Trendy zatím nejsou. Přibudou s exportem z TrendWatcheru.');
@@ -159,7 +160,7 @@
       return;
     }
     const same = m.net ? null : sameStats(m.scoped, m.base, m.dataDay), acts = cbActions(best, tags, same), recipe = cbRecipe(best, tags), go = trends.filter((x) => x.verdict.k === 'go').slice(0, 3);
-    body.innerHTML = (recipe.length ? `<article class="rn-tw-card rn-cb-recipe"><h2>Recept na příští příspěvek</h2><p>${recipe.map(esc).join(' · ')}</p><p class="rn-tw-cap">Každý prvek je doložený zvlášť, kombinace jako celek ověřená není. Soutěže v receptu nejsou, jejich interakce bývají nadhodnocené.</p></article>` : '')
+    body.innerHTML = eligibility + (recipe.length ? `<article class="rn-tw-card rn-cb-recipe"><h2>Recept na příští příspěvek</h2><p>${recipe.map(esc).join(' · ')}</p><p class="rn-tw-cap">Každý prvek je doložený zvlášť, kombinace jako celek ověřená není. Tagové prvky mají neověřenou distribuci. Soutěže v receptu nejsou, jejich interakce bývají nadhodnocené.</p></article>` : '')
       + head('Z vlastních dat') + (acts.length ? acts.map(actCard).join('') : empty('Výběr nemá dost dat na spolehlivé doporučení.'))
       + head('Trendy, které jde zapojit') + (go.length ? go.map((x) => trendCard(x, place, best, demo)).join('') : empty(d.meta ? 'V tomto trhu teď žádný trend nesplňuje podmínky pro zapojení.' : 'Trendy zatím nejsou. Přibudou s exportem z TrendWatcheru.'));
   }

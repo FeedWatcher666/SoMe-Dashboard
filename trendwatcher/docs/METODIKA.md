@@ -8,7 +8,7 @@ Skóre se počítá zvlášť pro každý trh a okno, jen z příspěvků se `sc
 
 | Složka | Váha | Výpočet |
 |---|---|---|
-| Momentum | 25 | Přírůstek zhlédnutí za den ze dvou a více snímků, jinak příspěvky za den |
+| Momentum | 25 | Nové příspěvky za den; jediná jednotka společná všem trendům |
 | Zrychlení | 20 | Změna počtu příspěvků proti předchozímu oknu, záporná se bere jako 0 |
 | Pestrost autorů | 20 | Efektivní počet autorů: 1 ÷ součet čtverců podílů na zhlédnutích |
 | Výjimečný výkon | 15 | Medián poměru ke stejně starým příspěvkům téhož autora, potřebuje aspoň 5 srovnání |
@@ -59,3 +59,11 @@ WORLD je známý vzorek zemí z `config/markets.json`, ne celý svět.
 - Nevidí obraz ani nezná práva ke zvuku. Zvuk je jen metadata a `audio_rights` zůstává `unknown`.
 - Sledovanost vzorku není sledovanost trhu.
 - Shorts v žebříčku YouTube nerozliší.
+
+## Opravy a časová konzistence
+
+Přírůstek zhlédnutí za den zůstává samostatnou diagnostikou. Druhý snímek nepřepíná jednotku momenta, ani se views/den nemíchají s posts/den v jedné percentilové kohortě.
+
+Ruční reimport stejného URL opraví výslovně vyplněného autora, síť, datum publikace, placený stav, ověření, text a jistotu trhu. Prázdná pole známé hodnoty nemažou. Změny mají předchozí a novou hodnotu v `post_corrections`; metriky jsou stále samostatné časované snímky. Dílčí oprava snímku zachová jeho nedodané metriky.
+
+Historický report omezuje pokrytí, běhy zdrojů, příspěvky watchlistu a discovery metriky datem reportu. Budoucí pozorování neobnoví historickou čerstvost. Report ale používá aktuální opravená metadata a aktuální konfiguraci zdrojů; nejde o úplnou rekonstrukci někdejší redakční evidence.

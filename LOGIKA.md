@@ -28,7 +28,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 | Zhlédnutí | `views` | součet známých zhlédnutí | N/A |
 | Míra interakce podle dosahu | `erReach` | součet interakcí ÷ součet dosahu, jen příspěvky se známým dosahem nad 0 | N/A |
 | Míra interakce podle zhlédnutí | `erViews` | součet interakcí ÷ součet zhlédnutí, jen příspěvky bez dosahu a se zhlédnutími nad 0 | N/A |
-| Obvyklý příspěvek účtu | `baselines()` | medián interakcí účtu na dané síti | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
+| Obvyklý příspěvek účtu | `baselines()` | medián interakcí ověřeně organických příspěvků účtu na dané síti | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
 | Výkon proti obvyklému | `indexOf()`, `idx` | interakce příspěvku ÷ obvyklý příspěvek účtu | N/A bez měřítka nebo interakcí |
 | Nad obvyklým | `hitRate()` | podíl hodnocených příspěvků s výkonem aspoň 1× | N/A bez hodnocených příspěvků |
 | Hit | `hitStats()` | výkon aspoň 3× a zároveň aspoň 20 interakcí | příspěvek bez výkonu se nehodnotí |
@@ -37,10 +37,11 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 
 Důležité vlastnosti:
 
-- **Měřítko obvyklého** se počítá z celého výřezu (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
+- **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Baseline a index vznikají jen pro `paid=false`; neznámá distribuce se nezmění na organickou. Archiv bez metadat proto nemá organické indexy.
+- **Měřítko obvyklého** se počítá z ověřeně organické části celého výřezu (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
 - **Účet** je dvojice účet a síť. Stejný název na dvou sítích jsou v tabulkách dva účty.
 - **„Nad obvyklým“ a „hit“ jsou různé pojmy.** „Nad obvyklým“ znamená aspoň 1×, takže běžná úroveň je kolem 50 %. Hit znamená aspoň 3× a 20 interakcí.
-- **Míra interakce účtu a dvojice stanice × síť:** Instagram používá dosah, ostatní sítě zhlédnutí. V radaru stanic a hlavních číslech Analytiky je jen míra podle dosahu.
+- **Míra interakce účtu a dvojice stanice × síť:** použije se známý dosah, jinak známá zhlédnutí; chybějící míra se nevynucuje podle názvu sítě. Změna míry se neukáže, pokud se mezi obdobími změnil jmenovatel. V radaru stanic a hlavních číslech Analytiky je jen míra podle dosahu.
 - **Medián** je průměr dvou prostředních hodnot při sudém počtu. Zaokrouhlení dělá až zobrazení, výpočty pracují s celým číslem.
 
 ## 3. Období a srovnání
@@ -85,7 +86,7 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `FEED_STEP` | 30 | příspěvků na jedno načtení výpisu |
 | `HIT_X`, `HIT_ABS` | 3×, 20 | definice hitu |
 | `HIT_MIN` | 20 | příspěvků v buňce Anatomie hitu |
-| `HIT_Z` | 2,58 | spodní mez Wilsonova intervalu (asi 99 %) |
+| `HIT_Z` | 2,58 | Wilsonova mez pro pomocná srovnání; screening času používá samostatný práh podle počtu buněk |
 | `HIT_SPREAD` | 0,6 | největší podíl jednoho účtu nebo měsíce v rámečku spolehlivosti |
 | `TAG_MIN`, `TAG_PAIR`, `TAG_SMALL` | 20, 30, 500 | tag, kombinace tagů, hranice malého výběru |
 | `TAG_Z` | 3,1 | interval u tagů (asi 99,8 %), přísnější kvůli počtu tagů |
@@ -128,19 +129,20 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 
 ### 6.1 Anatomie hitu
 
-Bere celou historii výběru, ne zvolené období. Pro každou síť vznikne matice typ obsahu × čas (bloky 0–6, 6–9, 9–12, 12–15, 15–18, 18–21 a 21–24 h). Typ obsahu musí mít na síti aspoň 20 hodnocených příspěvků.
+Bere celou ověřeně organickou historii výběru, ne zvolené období. Pro každou síť vznikne matice typ obsahu × čas (bloky 0–6, 6–9, 9–12, 12–15, 15–18, 18–21 a 21–24 h). Typ obsahu musí mít na síti aspoň 20 hodnocených příspěvků.
 
 - **Buňka:** podíl hitů z aspoň 20 příspěvků, jinak šrafování.
 - **Barva:** podíl buňky ÷ běžný podíl hitů na síti, logaritmicky od 0,5× do 2×.
-- **Rámeček:** spodní mez Wilsonova intervalu (z = 2,58) je nad běžným podílem sítě a výsledek není dílem jednoho účtu nebo měsíce. Podmínka nejvýš 60 % platí, když má síť aspoň 3 účty, respektive 3 měsíce.
-- **Nejlepší kombinace:** rámečkované buňky seřazené podle poměru k běžnému podílu, ukazuje se 5.
+- **Rámeček:** `hitContrast()` porovnává zvolený čas s ostatními známými časy uvnitř strat účet × typ média × měsíc. Stratum musí mít příspěvky v obou skupinách. CMH skóre s korekcí kontinuity používá konzervativní práh `sqrt(2*log(2*M/0.01))`, kde M zahrnuje všechny prohlížené časové buňky. Obě skupiny vyžadují aspoň 20 příspěvků, očekávané hity i nehity aspoň 5. Zůstává i kontrola nejvýš 60 % jednoho účtu/měsíce, pokud má síť alespoň tři. Jde o observační screening s předpoklady nezávislosti, nikoli důkaz příčiny nebo záruku výhry.
+- **Upravený rozdíl:** očekávané hity se skládají ze sazeb referenčního času v jednotlivých stratech. `adjustedLift` je pozorovaný počet hitů proti tomuto očekávání, není to hrubý podíl buňky proti celé síti. Skládání účtů bez vnitřního časového rozdílu nedostane doporučení.
+- **Nejlepší kombinace:** rámečkované buňky seřazené podle upraveného rozdílu podílu, ukazuje se 5. Bez ověřené organické distribuce a vhodné reference rámeček nevznikne.
 
 ### 6.2 Témata a zabarvení
 
 Sada `tagy` je ruční snímek 2 002 příspěvků z 3. 11. 2026 (1 001 hitů, 1 001 běžných). Sloupce: odkaz, síť, účet, stanice, typ obsahu, příznak hitu, téma, zabarvení, spouštěč a výzva. Tagy dal Claude z prvních 120–150 znaků textu.
 
 - **Poměr šancí:** Mantel-Haenszelův poměr uvnitř skupin stejného účtu, sítě a typu obsahu, aby rozdíl nevznikl tím, kdo tag používá. Chyba logaritmu poměru je z Robins-Breslow-Greenlandova vzorce, interval z = 3,1.
-- **Spolehlivý rozdíl:** interval neobsahuje 1. Tag pod 20 příspěvků se nehodnotí.
+- **Výběrový signál:** interval neobsahuje 1. Tag pod 20 příspěvků se nehodnotí. Slovo „spolehlivý“ v názvech starších polí znamená jen tuto podmínku, nikoli důkaz příčiny či záruku výsledku; vzorek je retrospektivní a jeho distribuce organické/placené není ověřená.
 - **Matice tag × stanice:** procento hitů z aspoň 20 příspěvků, barva proti podílu stanice, rámeček při Wilsonově mezi z = 3,1 nad nebo pod podílem stanice.
 - **Kombinace:** zabarvení + spouštěč od 30 příspěvků, bez testu, jen jako hypotézy.
 - **Omezení:** vzorek má hity a běžné příspěvky 1 : 1, proto podíl hitů v něm není šance na hit. Výběr pod 500 příspěvků je označený jako tip. Výběr pod 20 příspěvků se nevyhodnotí.
@@ -259,7 +261,7 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 | YouTube: objevování | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
 | Zdroje a pokrytí | stav zdrojů a počet příspěvků po trzích |
 
-Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada má teď modelová data se štítkem SYNTHETIC DEMO.
+Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Momentum je vždy počet nových příspěvků za den; views/den je samostatná diagnostika, nikdy alternativní jednotka pro stejné pořadí. Ruční reimport opravuje výslovně vyplněná metadata, prázdnými nemaže známé údaje; změny eviduje SQLite `post_corrections`. Metriky stejného snímku zachovají nedodané známé složky. Historické pokrytí, běhy zdrojů a watchlist nečtou budoucí pozorování. Sada má teď modelová data se štítkem SYNTHETIC DEMO.
 
 ## 12. ContentBrain
 
@@ -269,7 +271,7 @@ Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada m
 
 | Podklad | Funkce | Co se z něj bere |
 |---|---|---|
-| Anatomie hitu | `hitStats(m.scoped)` | kombinace síť × typ × čas s rámečkem spolehlivosti, seřazené podle poměru k běžnému podílu sítě |
+| Anatomie hitu | `hitStats(m.scoped)` | kombinace síť × typ × čas po stratifikovaném observačním screeningu, seřazené podle upraveného rozdílu |
 | Témata a zabarvení | `tagStats()` nad `tagScope()` | tagy se spolehlivým poměrem šancí (interval neobsahuje 1) |
 | Stejný obsah | `sameStats(m.scoped)` | spolehlivá převaha Facebooku, nebo Instagramu u stejného textu |
 | Krátká videa | `cbPlace()` | medián výkonu reels a shorts po sítích z aspoň 10 hodnocených příspěvků |
@@ -286,7 +288,7 @@ Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Sada m
 
 | Karta | Počet | Podmínka |
 |---|---|---|
-| Formát a čas | nejvýš 3 | spolehlivé kombinace z Anatomie hitu |
+| Formát a čas | nejvýš 3 | kombinace ze stratifikovaného screeningu Anatomie hitu k ověření experimentem |
 | Přidat téma, zabarvení, spouštěč, výzvu | nejvýš 4 | spolehlivý tag s poměrem nad 1 |
 | Ubrat | nejvýš 2 | spolehlivý tag s poměrem pod 1 |
 | Stejný text | nejvýš 1 | spolehlivá převaha sítě; s vybranou sítí se nepočítá |
@@ -329,6 +331,7 @@ Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného 
 
 ## 14. Známé limity
 
+- **Historie metadat TrendWatcheru:** audit oprav neznamená automatickou rekonstrukci všech tehdejších metadat; přepočet používá aktuální opravený popis. Časové filtry omezují dostupné příspěvky, snímky a běhy, nikoli všechny historické změny redakčních karet.
 - **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší.
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
 - **Facebook** v archivu nemá dosah a neodliší reels od běžných videí.

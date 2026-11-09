@@ -1005,17 +1005,17 @@
       <dl>
         <dt>Interakce</dt><dd>Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.</dd>
         <dt>Běžný příspěvek</dt><dd>Medián interakcí: prostřední příspěvek období. Nepřeskočí ho jeden virální kus ani hromada malých, proto se hodí na srovnání stanic s různým objemem.</dd>
-        <dt>Výkon proti obvyklému</dt><dd>Interakce příspěvku ÷ medián interakcí příspěvků stejného účtu na stejné síti za posledních 120 dní. 2,0× = dvakrát lepší než běžný příspěvek účtu.</dd>
-        <dt>Nad obvyklým</dt><dd>Podíl příspěvků starších než 2 dny, které měly aspoň tolik interakcí jako běžný příspěvek svého účtu. Dlouhodobě je kolem 50 %; víc znamená období lepší než obvykle.</dd>
+        <dt>Výkon proti obvyklému</dt><dd>Jen ověřeně organické příspěvky: interakce ÷ medián známých interakcí stejného účtu a sítě v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
+        <dt>Nad obvyklým</dt><dd>Podíl ověřeně organických příspěvků starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.</dd>
         <dt>Aktivní účty</dt><dd>Kolik účtů ve výběru v období aspoň jednou publikovalo.</dd>
-        <dt>Míra interakce</dt><dd>Instagram: interakce ÷ dosah. YouTube a videa na Facebooku: interakce ÷ zhlédnutí. Obojí se nesčítá dohromady.</dd>
+        <dt>Míra interakce</dt><dd>Podle dostupných dat: interakce ÷ dosah, jinak interakce ÷ zhlédnutí. Jmenovatele se nesčítají. Při změně typu jmenovatele mezi obdobími se změna míry neukazuje.</dd>
         <dt>Zhlédnutí</dt><dd>Instagram: zhlédnutí příspěvku. Facebook: zhlédnutí videa. YouTube: celkový počet zhlédnutí videa.</dd>
         <dt>Změna</dt><dd>Proti stejně dlouhému období těsně předtím. U měr v procentních bodech.</dd>
         <dt>Ztichlý účet</dt><dd>Od posledního příspěvku uběhlo aspoň 3× víc dní, než je u účtu obvyklá mezera mezi publikačními dny (a nejméně 3 dny).</dd>
         <dt>Skladba interakcí</dt><dd>Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.</dd>
         <dt>Sentiment</dt><dd>(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.</dd>
         <dt>Komentáře na příspěvek</dt><dd>Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.</dd>
-        <dt>Stav příspěvku</dt><dd>Nad obvyklým / pod obvyklým podle výkonu proti obvyklému příspěvku účtu. „Zatím sbírá“ = mladší než 2 dny, „bez měřítka“ = účet má na síti méně než 10 příspěvků za 120 dní.</dd>
+        <dt>Stav příspěvku</dt><dd>Placený obsah a neznámá distribuce nemají organický index. U ověřeně organického příspěvku „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 ověřeně organických příspěvků se známými interakcemi a kladný medián.</dd>
         <dt>Report</dt><dd>Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.</dd>
         <dt>Rozjíždí se</dt><dd>Příspěvek z posledních 3 dní, který už teď má aspoň 3× víc interakcí než obvyklý příspěvek účtu, i když ještě sbírá.</dd>
       </dl>
@@ -1129,6 +1129,7 @@
     const at = r.publishedAt ? String(r.publishedAt) : null;
     return {
       radio: r.radio, account: ACC_ALIAS[r.account] || r.account || r.radio, platform: r.platform, mt: r.mediaType, date,
+      paid: r.paid === true || r.paid === 'true' ? true : r.paid === false || r.paid === 'false' ? false : null,
       hour: at && at.length >= 13 ? Number(at.slice(11, 13)) : null,
       dow: date ? (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7 : null, time: at ? at.slice(11, 16) : null,
       inter: parts.some((x) => x != null) ? sum(parts) : null,
@@ -1205,12 +1206,13 @@
   // Medián interakcí účtu na síti za celé období dat: měřítko „obvyklého“ příspěvku
   function baselines(rows) {
     const g = new Map();
-    rows.forEach((r) => { if (r.inter == null) return; const k = r.account + '|' + r.platform; if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
+    rows.forEach((r) => { if (r.paid !== false || r.inter == null) return; const k = r.account + '|' + r.platform; if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
     const out = new Map();
     g.forEach((v, k) => { const m = median(v); if (v.length >= MIN_BASE && m > 0) out.set(k, m); });
     return out;
   }
-  const indexOf = (r, base) => { const b = base.get(r.account + '|' + r.platform); return b && r.inter != null ? r.inter / b : null; };
+  const indexOf = (r, base) => { const b = base.get(r.account + '|' + r.platform); return r.paid === false && b && r.inter != null ? r.inter / b : null; };
+  const erOf = (s) => s.erReach != null ? {v: s.erReach, basis: 'dosah'} : {v: s.erViews, basis: 'zhlédnutí'};
 
   // Řada za každou hodnotu pole (výchozí síť, pro srovnání stanic „radio“)
   function weeklySeries(rows, end, keys, field) {
@@ -1229,9 +1231,9 @@
       const c = summarize(cur.filter((r) => r.radio === radio && r.platform === platform));
       const p = summarize(prev.filter((r) => r.radio === radio && r.platform === platform));
       const acc = accounts.find((a) => a.radio === radio && a.platform === platform);
-      const er = platform === 'Instagram' ? c.erReach : c.erViews, erPrev = platform === 'Instagram' ? p.erReach : p.erViews;
+      const erC = erOf(c), erP = erOf(p), er = erC.v, erPrev = erP.v;
       return {radio, platform, posts: c.posts, postsPrev: p.posts, inter: c.inter, interPrev: p.inter, med: c.med, medPrev: p.med,
-        er, erBasis: platform === 'Instagram' ? 'dosah' : 'zhlédnutí', erDelta: er != null && erPrev != null ? er - erPrev : null,
+        er, erBasis: erC.basis, erDelta: er != null && erPrev != null && erC.basis === erP.basis ? er - erPrev : null,
         followers: acc ? num(acc.followers) : null};
     }).sort((a, b) => (b.inter || 0) - (a.inter || 0) || b.posts - a.posts);
   }
@@ -1269,10 +1271,10 @@
     const pick = (list, a) => list.filter((r) => r.account === a.account && r.platform === a.platform);
     const rows = [...g.values()].map((a) => {
       const cr = pick(cur, a), c = summarize(cr), pr = summarize(pick(prev, a));
-      const er = a.platform === 'Instagram' ? c.erReach : c.erViews;
+      const er = erOf(c);
       const idx = cr.map((r) => indexOf(r, base)).filter((x) => x != null);
       return Object.assign({radio: a.radio, account: a.account, platform: a.platform, posts: c.posts, postsPrev: pr.posts, inter: c.inter, interPrev: pr.inter, med: c.med, medPrev: pr.med,
-        dmed: pr.posts >= 3 && c.posts >= 3 ? rel(c.med, pr.med) : null, er, erBasis: a.platform === 'Instagram' ? 'dosah' : 'zhlédnutí',
+        dmed: pr.posts >= 3 && c.posts >= 3 ? rel(c.med, pr.med) : null, er: er.v, erBasis: er.basis,
         bestIdx: idx.length ? Math.max(...idx) : null}, cadence(a.all, dataDay));
     });
     const key = ASORT[sortKey] ? sortKey : 'inter';
@@ -1361,7 +1363,7 @@
       const cr = cur.filter((r) => r.platform === pl), c = summarize(cr), p = summarize(prev.filter((r) => r.platform === pl));
       const reach = cr.map((r) => r.reach).filter((x) => x != null), fol = accounts.filter((a) => a.platform === pl).map((a) => num(a.followers)).filter((x) => x != null);
       return {platform: pl, posts: c.posts, inter: c.inter, med: c.med, dInter: hasPrev ? rel(c.inter, p.inter) : null, views: c.views, reach: reach.length ? sum(reach) : null,
-        er: pl === 'Instagram' ? c.erReach : c.erViews, erBasis: pl === 'Instagram' ? 'dosah' : 'zhlédnutí', followers: fol.length ? sum(fol) : null};
+        er: erOf(c).v, erBasis: erOf(c).basis, followers: fol.length ? sum(fol) : null};
     }).filter((n) => n.posts || n.followers != null);
   }
 
@@ -1518,12 +1520,12 @@
   function postDetail(all, base, dataDay, key) {
     const r = key ? all.find((x) => x.key === key) : null;
     if (!r) return null;
-    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform);
+    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform && x.paid === r.paid);
     const usual = {};
     ['inter', 'reach', 'views', 'clicks', 'completion', 'watchS'].concat(PARTS.map(([k]) => k)).forEach((k) => { usual[k] = median(peers.map((x) => x[k])); });
     const ranked = peers.filter((x) => x.inter != null).sort((a, b) => b.inter - a.inter);
     const er = r.inter == null ? null : r.reach ? r.inter / r.reach : r.views ? r.inter / r.views : null;
-    return {r, idx: indexOf(r, base), base: base.get(r.account + '|' + r.platform) || null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
+    return {r, idx: indexOf(r, base), base: r.paid === false ? base.get(r.account + '|' + r.platform) || null : null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
       usual, peers: peers.length, rank: r.inter == null ? null : ranked.indexOf(r) + 1, ranked: ranked.length,
       er, erBasis: r.inter == null ? null : r.reach ? 'dosah' : r.views ? 'zhlédnutí' : null,
       more: peers.filter((x) => x !== r).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 5)
@@ -1596,9 +1598,9 @@
     if (!m) return null;
     const tag = scopeSlug(m);
     if (kind === 'posts') {
-      return {name: `radia-prispevky-${tag}.csv`, data: toCsv(['datum', 'cas', 'stanice', 'ucet', 'sit', 'typ', 'text', 'odkaz', 'interakce', 'reakce', 'komentare', 'sdileni', 'ulozeni', 'zhlednuti', 'dosah', 'vykon_proti_obvyklemu', 'hashtagy'],
+      return {name: `radia-prispevky-${tag}.csv`, data: toCsv(['datum', 'cas', 'stanice', 'ucet', 'sit', 'typ', 'text', 'odkaz', 'interakce', 'reakce', 'komentare', 'sdileni', 'ulozeni', 'zhlednuti', 'dosah', 'vykon_proti_obvyklemu', 'hashtagy', 'distribuce'],
         m.cur.slice().sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).map((r) => [r.date, r.time, r.radio, r.account, r.platform, MT[r.mt] || r.mt, r.title, r.url,
-          r.inter, r.likes, r.comments, r.shares, r.saves, r.views, r.reach, indexOf(r, m.base), r.tags.join(' ')]))};
+          r.inter, r.likes, r.comments, r.shares, r.saves, r.views, r.reach, indexOf(r, m.base), r.tags.join(' '), r.paid === false ? 'organická' : r.paid === true ? 'placená' : 'neznámá']))};
     }
     if (kind === 'pairs') {
       return {name: `radia-stanice-a-site-${tag}.csv`, data: toCsv(['stanice', 'sit', 'prispevky', 'prispevky_minule', 'interakce', 'interakce_minule', 'median_na_prispevek', 'median_minule', 'mira_interakce', 'zaklad_miry', 'sledujici'],
@@ -1683,7 +1685,9 @@
       accts, feed,
       alerts: alerts(account ? accts.filter((a) => a.account === account) : accts, scoped, base, dataDay, hasPrev),
       heat: heatGrid(scoped, base),
-      counts: {cur: cur.length, all: all.length, noDen: cur.filter((r) => r.reach == null && r.views == null).length},
+      counts: {cur: cur.length, all: all.length, organic: cur.filter((r) => r.paid === false).length,
+        paid: cur.filter((r) => r.paid === true).length, distributionUnknown: cur.filter((r) => r.paid == null).length,
+        noDen: cur.filter((r) => r.reach == null && r.views == null).length},
     };
     m.bestType = bestType(cur, base);
     m.insights = insights(m, cur, base);
@@ -1807,7 +1811,7 @@
       ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp), `${nf.format(m.counts.evaluated)} hodnocených příspěvků`),
       ringTile('Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', `${k.active.v}/${k.active.of}`, `${k.active.v} <small>z ${k.active.of}</small>`, '', 'publikovaly v období'),
       tile('Sledující', fmtN(k.followers.v), null, folNote, ''),
-    ].join('');
+    ].join('') + `<p class="rn-na" style="grid-column:1/-1">Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Organické žebříčky a doporučení používají jen ověřeně organické příspěvky. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p>`;
   }
 
   function renderNets(m) {
@@ -2465,9 +2469,9 @@
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l6 6-6 6M20 11H9a5 5 0 0 0-5 5v3"/></svg>',
   };
   const avatar = (pl, cls) => `<span class="rn-av${cls || ''}" style="background:${NET_COL[pl] || '#888'}">${esc(NET_SHORT[pl] || String(pl).slice(0, 2))}</span>`;
-  const postState = (idx, fresh) => (fresh ? ['mid', 'Zatím sbírá'] : idx == null ? ['', 'Bez měřítka'] : idx >= 1 ? ['up', 'Nad obvyklým'] : ['down', 'Pod obvyklým']);
+  const postState = (idx, fresh, paid = false) => (paid !== false ? ['', paid === true ? 'Placený obsah' : 'Distribuce neznámá'] : fresh ? ['mid', 'Zatím sbírá'] : idx == null ? ['', 'Bez organického měřítka'] : idx >= 1 ? ['up', 'Nad obvyklým'] : ['down', 'Pod obvyklým']);
   function crow({r, idx, fresh}, cur) {
-    const [cls, txt] = postState(idx, fresh);
+    const [cls, txt] = postState(idx, fresh, r.paid);
     return `<li><button type="button" class="rn-crow" data-set="post" data-v="${esc(r.key)}"${r.key === cur ? ' aria-current="true"' : ''}>
       <span class="rn-cstat ${cls}">${txt}</span>${avatar(r.platform, ' rn-av-sm')}
       <span class="rn-ctext"><b>${esc(r.title)}</b><small>${esc(r.account)} · ${esc(MT[r.mt] || r.mt || '')} · ${dShort(r.date)}${r.time ? ' ' + r.time : ''}</small></span>
@@ -2479,7 +2483,11 @@
     const d = m.post, nl = document.querySelector('.rn-nav [data-v="detail"]');
     if (nl) nl.hidden = !d;
     if (!d) { $('rn-c-detail').innerHTML = ''; return; }
-    const r = d.r, u = d.usual, [cls, txt] = postState(d.idx, d.fresh);
+    const r = d.r, u = d.usual, [cls, txt] = postState(d.idx, d.fresh, d.r.paid);
+    const reason = r.paid === true ? 'Placený obsah se neporovnává s organickým měřítkem.'
+      : r.paid == null ? 'Distribuce není ověřená; příspěvek nemá organický index.'
+      : d.base ? `Medián účtu na síti ${esc(r.platform)} je ${fmtN(d.base)} interakcí v aktuálním výřezu. Nejde o historický ani stejně starý snímek.`
+      : `Měřítko vyžaduje aspoň ${MIN_BASE} ověřeně organických příspěvků se známými interakcemi a kladný medián.`;
     const max = Math.max(1e-9, r.inter || 0, d.base || 0);
     const bar = (label, v, color) => `<div><span>${label}</span><i><b style="width:${Math.round(100 * (v || 0) / max)}%;background:${color}"></b></i><span>${fmtN(v)}</span></div>`;
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
@@ -2489,8 +2497,8 @@
         <div class="rn-cdet-text">${avatar(r.platform)}<div><p>${esc(r.title)}</p>
           ${r.tags.length ? `<div class="rn-tagrow">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
           <small class="rn-sub">Text je ve výřezu dat zkrácený na 70 znaků.${r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Otevřít příspěvek na síti ↗</a>` : ''}</small></div></div>
-        <div class="rn-cdet-perf"><span class="rn-cstat ${cls}">${txt}</span><big>${fmtX(d.idx)}</big><span class="rn-sub">obvyklého výkonu účtu</span>
-          <p>${d.base ? `Obvyklý příspěvek účtu na síti ${esc(r.platform)} má ${fmtN(d.base)} interakcí (medián z ${nf.format(d.peers)} příspěvků za 120 dní).` : `Účet má na síti ${esc(r.platform)} za 120 dní jen ${nf.format(d.peers)} příspěvků; na měřítko je potřeba aspoň ${MIN_BASE}.`}${d.rank ? ` Podle interakcí je ${d.rank}. z ${nf.format(d.ranked)}.` : ''}</p>
+        <div class="rn-cdet-perf"><span class="rn-cstat ${cls}">${txt}</span><big>${fmtX(d.idx)}</big><span class="rn-sub">mediánu ověřeně organických příspěvků v aktuálním výřezu</span>
+          <p>${reason}${d.rank ? ` V rámci stejné distribuce podle interakcí ${d.rank}. z ${nf.format(d.ranked)}.` : ''}</p>
           <div class="rn-vs">${bar('tento příspěvek', r.inter, 'var(--accent)')}${d.base ? bar('obvyklý', d.base, 'var(--muted)') : ''}</div></div>
       </div>
       <div class="rn-kpis rn-cmetrics">${[tile('Interakce', r.inter, fmtN, u.inter), tile('Dosah', r.reach, fmtN, u.reach), tile('Zhlédnutí', r.views, fmtN, u.views),
@@ -2575,7 +2583,7 @@
     const list = (items) => (items.length ? `<ul class="rp-list">${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
     const dch = (v) => (v == null ? na : em(v, fmtRel));
     const main = kpis([['Příspěvky', nf.format(k.posts.v), k.posts.d], ['Interakce', fmtN(k.inter.v), k.inter.d], ['Běžný příspěvek', fmtN(k.med.v), k.med.d], ['Zhlédnutí', fmtN(k.views.v), k.views.d],
-      ['Nad obvyklým', pctR(k.hit.v), k.hit.d, fmtPp], ['Aktivní účty', `${k.active.v} z ${k.active.of}`, null], ['Míra interakce IG', fmtPct(m.an.er.v), m.an.er.d, fmtPp]]);
+      ['Nad obvyklým', pctR(k.hit.v), k.hit.d, fmtPp], ['Aktivní účty', `${k.active.v} z ${k.active.of}`, null], ['Míra interakce podle dosahu', fmtPct(m.an.er.v), m.an.er.d, fmtPp]]);
     const G = m.group.filter((t) => t.posts);
     const groupT = G.length > 1 ? tbl(['Stanice', 'Interakce', 'Podíl', 'Změna', 'Příspěvky', 'Běžný příspěvek', 'Nad obvyklým', 'Aktivní účty'],
       G.map((t) => [`${t.rank}. ${esc(t.radio)}`, fmtN(t.inter), pctR(t.share), dch(t.dInter), nf.format(t.posts), fmtN(t.med), pctR(t.hit), `${t.active} z ${t.of}`])) : '';
@@ -2623,7 +2631,7 @@
     const when = m.period.kind === 'month' ? `${cap(m.period.label)} (${dShort(m.from)} – ${dLong(m.to)})` : `${dShort(m.from)} – ${dLong(m.to)} (${m.days} dní)`;
     const head = `<header class="rp-head"><div><small>Report · ${rep.kind}</small><h2>${rep.title}</h2><p>${esc(cap(scopeTxt(m)))} · ${esc(when)}${m.hasPrev ? ' · změny ' + esc(m.period.vs) : ''}</p></div>${inPage
       ? `<div class="rp-actions"><button type="button" class="rn-btn" data-export="report">${DL_ICON}Stáhnout report</button><button type="button" class="rn-btn rn-btn-ghost" data-set="rep" data-v="">Zavřít</button></div>` : ''}</header>`;
-    const foot = `<p class="rp-foot">Rádia na sítích · data k ${dLong(m.dataDay)} · archiv příspěvků. Interakce = reakce a lajky + komentáře + sdílení + uložení. Výkon = interakce ÷ obvyklý příspěvek stejného účtu na stejné síti za 120 dní.${inPage ? ' Stažený report je stránka HTML; do PDF ji uložíte tiskem z prohlížeče.' : ' Do PDF: Soubor → Tisk → Uložit jako PDF.'}</p>`;
+    const foot = `<p class="rp-foot">Rádia na sítích · data k ${dLong(m.dataDay)} · archiv příspěvků. Interakce = reakce a lajky + komentáře + sdílení + uložení. Výkon používá jen ověřeně organické příspěvky a medián celého aktuálního výřezu, ne historický ani stejně starý snímek. Součty zahrnují všechny distribuce; organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}.${inPage ? ' Stažený report je stránka HTML; do PDF ji uložíte tiskem z prohlížeče.' : ' Do PDF: Soubor → Tisk → Uložit jako PDF.'}</p>`;
     return `<article class="rp">${head}${body}${foot}</article>`;
   }
   function reportDoc(rep) {
@@ -3207,6 +3215,36 @@
     const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), e = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
     return (c - e) / d;
   };
+  // Porovnání času uvnitř stejného účtu, typu média a měsíce, nikoli proti
+  // složení celé sítě. CMH skóre s korekcí kontinuity a konzervativním prahem
+  // pro všechny prohlížené buňky; jde o observační screening, ne důkaz příčiny.
+  function hitContrast(xs, mt, slot, comparisons) {
+    const strata = new Map();
+    xs.forEach((x) => {
+      if (hitSlot(x.r.hour) < 0 || (mt != null && x.r.mt !== mt)) return;
+      const key = [x.r.account, x.r.mt, x.r.date.slice(0, 7)].join('|');
+      if (!strata.has(key)) strata.set(key, {a: 0, b: 0, c: 0, d: 0});
+      const g = strata.get(key), exposed = hitSlot(x.r.hour) === slot;
+      const hit = x.idx >= HIT_X && x.r.inter >= HIT_ABS;
+      g[exposed ? (hit ? 'a' : 'b') : (hit ? 'c' : 'd')]++;
+    });
+    let score = 0, variance = 0, expected = 0, observed = 0, n = 0, referenceN = 0, pooledExpected = 0;
+    strata.forEach(({a, b, c, d}) => {
+      const exposed = a + b, reference = c + d, total = exposed + reference;
+      if (!exposed || !reference) return;
+      const e = exposed * (a + c) / total;
+      score += a - e;
+      variance += exposed * reference * (a + c) * (b + d) / (total * total * (total - 1));
+      pooledExpected += e; expected += exposed * c / reference; observed += a;
+      n += exposed; referenceN += reference;
+    });
+    const threshold = Math.sqrt(2 * Math.log(2 * Math.max(1, comparisons) / 0.01));
+    const z = variance > 0 ? Math.max(0, (score - 0.5) / Math.sqrt(variance)) : null;
+    return {comparisonN: n, referenceN, adjustedLift: expected > 0 ? observed / expected : null,
+      difference: n ? (observed - expected) / n : null, z, threshold,
+      screened: n >= HIT_MIN && referenceN >= HIT_MIN && pooledExpected >= 5
+        && n - pooledExpected >= 5 && z != null && z > threshold};
+  }
   function hitStats(rows, base, dataDay) {
     const ev = rows.filter((r) => dayDiff(dataDay, r.date) >= MIN_AGE).map((r) => ({r, idx: indexOf(r, base)})).filter((x) => x.idx != null);
     const isHit = (x) => x.idx >= HIT_X && x.r.inter >= HIT_ABS;
@@ -3215,14 +3253,18 @@
     const groups = (xs, f) => { const g = new Map(); xs.forEach((x) => g.set(f(x), (g.get(f(x)) || 0) + 1)); return g; };
     const mon = (x) => x.r.date.slice(0, 7), acc = (x) => x.r.account, topShare = (g, n) => Math.max(...g.values()) / n;
     const nets = [...new Set(ev.map((x) => x.r.platform))].map((net) => [net, ev.filter((x) => x.r.platform === net)]).sort((a, b) => b[1].length - a[1].length);
+    const comparisons = nets.reduce((n, [, xs]) => n + (1 + [...new Set(xs.map((x) => x.r.mt))]
+      .filter((mt) => xs.filter((x) => x.r.mt === mt).length >= HIT_MIN).length) * HIT_SLOTS.length, 0);
     const best = [];
     const panels = nets.map(([net, xs]) => {
       const all = tally(xs), manyA = groups(xs, acc).size >= 3, manyM = groups(xs, mon).size >= 3, cell = (ys, mt, s) => {
         const c = tally(ys), accs = ys.length ? groups(ys, acc) : new Map();
         if (c.n < HIT_MIN) return {n: c.n, hits: c.hits, rate: null, lift: null, sure: false, accs: accs.size};
         const broad = (!manyA || topShare(accs, c.n) <= HIT_SPREAD) && (!manyM || topShare(groups(ys, mon), c.n) <= HIT_SPREAD);
-        const out = Object.assign(c, {lift: all.rate ? c.rate / all.rate : null, accs: accs.size, sure: mt != null && broad && hitLow(c.hits, c.n) > all.rate});
-        if (out.sure) best.push({net, mt, slot: s, n: c.n, hits: c.hits, rate: c.rate, lift: out.lift, accs: accs.size});
+        const contrast = hitContrast(xs, mt, s, comparisons);
+        const out = Object.assign(c, contrast, {lift: all.rate ? c.rate / all.rate : null, accs: accs.size,
+          sure: mt != null && broad && contrast.screened});
+        if (out.sure) best.push(Object.assign({net, mt, slot: s, n: c.n, hits: c.hits, rate: c.rate, lift: out.lift, accs: accs.size}, contrast));
         return out;
       };
       const mts = [...new Set(xs.map((x) => x.r.mt))].map((mt) => [mt, xs.filter((x) => x.r.mt === mt)]).filter(([, ys]) => ys.length >= HIT_MIN).sort((a, b) => b[1].length - a[1].length);
@@ -3230,7 +3272,7 @@
       const slots = HIT_SLOTS.map((_, s) => cell(xs.filter((x) => hitSlot(x.r.hour) === s), null, s));
       return Object.assign({net, types, slots}, all);
     });
-    best.sort((a, b) => b.lift - a.lift || b.n - a.n);
+    best.sort((a, b) => b.difference - a.difference || b.n - a.n);
     return {n: ev.length, hits: hits.length, rate: ev.length ? hits.length / ev.length : null, interShare: tot ? hitI / tot : null, panels, best,
       top: [...hits].sort((a, b) => b.r.inter - a.r.inter)};
   }
@@ -3247,7 +3289,7 @@
     if (typeof window === 'undefined') return;
     const S = hitStats(m.scoped, m.base, m.dataDay), box = $('rn-hit');
     const pc = (v) => (v == null ? '—' : `${Math.round(v * 100)}`);
-    $('rn-hit-sub').textContent = `Hit je příspěvek s aspoň ${HIT_X}× obvyklým výkonem svého účtu a aspoň ${HIT_ABS} interakcemi. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období, kromě příspěvků mladších ${MIN_AGE} dnů. Čísla v matici jsou procenta hitů.`;
+    $('rn-hit-sub').textContent = `Hit je příspěvek s aspoň ${HIT_X}× obvyklým výkonem svého účtu a aspoň ${HIT_ABS} interakcemi. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období, kromě příspěvků mladších ${MIN_AGE} dnů. Čísla v matici jsou procenta hitů. Rámeček porovnává čas uvnitř stejného účtu, typu a měsíce a zohledňuje počet buněk; nejde o důkaz příčiny. Bez ověřeně organické distribuce se příspěvek nehodnotí.`;
     HIT.top = S.top;
     if (!S.n) {
       $('rn-hit-bars').innerHTML = ''; $('rn-hit-key').innerHTML = ''; $('rn-hit-best').innerHTML = ''; $('rn-hit-top').innerHTML = '';
@@ -3268,8 +3310,8 @@
       return `<div class="rn-hitpanel"><h3><i class="rn-dot" style="background:${NET_COL[P.net] || 'var(--muted)'}"></i>${esc(P.net)}<small>${pc(P.rate)} % hitů z ${nf.format(P.n)} příspěvků</small></h3><div class="rn-hit" role="group" aria-label="Podíl hitů podle typu obsahu a času, ${esc(P.net)}">${head}${rows}${foot}</div></div>`;
     }).join('') + '<div class="rn-tip" id="rn-hit-tip" hidden></div>';
     if (!keys.has(HIT.sel)) HIT.sel = '';
-    $('rn-hit-key').innerHTML = `<span>míň hitů, než je na síti běžné<i data-g></i>víc hitů</span><span><i data-s></i>rámeček: nadprůměr není náhoda ani jeden účet či měsíc</span><span><i data-e></i>méně než ${HIT_MIN} příspěvků</span>`;
-    $('rn-hit-best').innerHTML = S.best.slice(0, 5).map((b) => `<button type="button" class="rn-hitcombo" data-hit="${esc(`${b.net}|${b.mt}|${b.slot}`)}" aria-pressed="false"><span>${esc(MT[b.mt] || b.mt)} · ${hitSlotName(b.slot)} h<small>${esc(b.net)} · ${pc(b.rate)} % hitů, ${b.hits} z ${b.n}, účtů ${b.accs}</small></span><em>${fmtX(b.lift)}</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace není spolehlivě nad běžným podílem.</p>';
+    $('rn-hit-key').innerHTML = `<span>míň hitů, než je na síti běžné<i data-g></i>víc hitů</span><span><i data-s></i>rámeček: orientační rozdíl po srovnání účtu, typu a měsíce; ověřit experimentem</span><span><i data-e></i>méně než ${HIT_MIN} příspěvků</span>`;
+    $('rn-hit-best').innerHTML = S.best.slice(0, 5).map((b) => `<button type="button" class="rn-hitcombo" data-hit="${esc(`${b.net}|${b.mt}|${b.slot}`)}" aria-pressed="false"><span>${esc(MT[b.mt] || b.mt)} · ${hitSlotName(b.slot)} h<small>${esc(b.net)} · ${pc(b.rate)} % hitů, ${b.hits} z ${b.n}, účtů ${b.accs}</small></span><em>${b.adjustedLift == null ? 'nad referencí' : fmtX(b.adjustedLift)}</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace neprošla stratifikovaným screeningem.</p>';
     hitDraw();
     const tip = $('rn-hit-tip'), hide = () => { tip.hidden = true; };
     box.onpointerleave = hide;
@@ -3377,9 +3419,9 @@
       const dir = !t.sure ? '' : t.or > 1 ? 'up' : 'down', lab = `${cap(t.v)}: poměr ${pf1.format(t.or)}×, interval ${t.lo.toFixed(2).replace('.', ',')}–${t.hi.toFixed(2).replace('.', ',')}, ${t.hits} hitů a ${t.plain} běžných${t.sure ? '' : ', může být náhoda'}`;
       return `<button type="button" class="rn-torow" data-tone="${esc(`${t.k}|${t.v}`)}" aria-pressed="false" aria-label="${esc(lab)}" title="${esc(lab)}"${t.sure ? ' data-sure' : ''}><span>${esc(cap(t.v))}</span><span class="rn-totrack"${dir ? ` data-d="${dir}"` : ''}><i style="left:${x(t.lo)}%;width:${Math.max(0, x(t.hi) - x(t.lo))}%"></i><em style="left:${x(t.or)}%"></em></span><b>${pf1.format(t.or)}×</b><small>${t.hits} : ${t.plain}</small></button>`;
     }).join('')}${d.few ? `<p class="rn-sub">Dalších ${d.few} tagů má méně než ${TAG_MIN} příspěvků.</p>` : ''}</div>`).join('');
-    $('rn-tone-key').innerHTML = '<span><i data-o></i>rozdíl není náhoda</span><span><i data-h></i>může být náhoda</span><span>svislá čára = bez rozdílu, osa 0,25× až 4×, vodorovná úsečka = interval spolehlivosti, čísla vpravo = hity : běžné</span>';
+    $('rn-tone-key').innerHTML = '<span><i data-o></i>interval nezahrnuje neutrální hodnotu; orientační souvislost</span><span><i data-h></i>může být náhoda</span><span>svislá čára = bez rozdílu, osa 0,25× až 4×, vodorovná úsečka = interval spolehlivosti, čísla vpravo = hity : běžné</span>';
     $('rn-f-tone').innerHTML = segHtml('tmat', TAG_DIMS.map(([k, l]) => [k, l]), mat);
-    $('rn-tone-msub').textContent = 'Podíl hitů ve vzorku, barva proti běžnému podílu stejné stanice. Rámeček: rozdíl není náhoda. Šrafování: méně než ' + TAG_MIN + ' příspěvků. Klik ukáže příklady.';
+    $('rn-tone-msub').textContent = 'Podíl hitů ve vzorku, barva proti běžnému podílu stejné stanice. Rámeček: interval nezahrnuje neutrální hodnotu; orientační souvislost. Šrafování: méně než ' + TAG_MIN + ' příspěvků. Klik ukáže příklady.';
     const cols = M.st.length;
     $('rn-tone-mat').innerHTML = `<div class="rn-tomat" style="grid-template-columns:150px repeat(${cols}, minmax(64px, 1fr))"><span></span>${M.st.map((s) => `<span title="${esc(s.radio)}: ${s.hits} hitů z ${s.n}">${esc(s.radio)}</span>`).join('')}${M.rows.map((r) => `<span data-l>${esc(cap(r.v))}</span>${r.cells.map((c) => {
       const lab = `${cap(r.v)} · ${c.radio}: ${c.rate == null ? `málo dat, jen ${c.n} příspěvků` : `${Math.round(c.rate * 100)} % hitů, ${c.hits} z ${c.n}`}`;
@@ -3446,10 +3488,10 @@
     if (S.n < SAME_N) { clear(`Pro tento výběr je stejný obsah na obou sítích jen ${nf.format(S.n)}×, což na srovnání nestačí.`); return; }
     const fbc = NET_COL.Facebook || 'var(--pos)', igc = NET_COL.Instagram || 'var(--neg)';
     $('rn-same-sub').textContent = `${nf.format(S.n)} případů, kdy stanice dala stejný text na Facebook i Instagram do ${SAME_DAYS} dní. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Síť vede, když má aspoň ${SAME_X}× vyšší výkon proti svému obvyklému příspěvku a její nejsilnější příspěvek má aspoň ${HIT_ABS} interakcí.`;
-    const row = (t, name) => `<div class="rn-samerow"${t.sure ? ' data-sure' : ''} title="${esc(`${name}: Instagram vede ${t.ig}×, Facebook ${t.fb}×, bez jasného rozdílu ${t.even}×${t.sure ? ', převaha není náhoda' : ''}`)}"><span>${esc(name)}</span><span class="rn-samebar"><i style="flex:${t.ig || 0.001};background:${igc}"></i><i style="flex:${t.even || 0.001};background:var(--mid)"></i><i style="flex:${t.fb || 0.001};background:${fbc}"></i></span><small>IG ${pc(t.ig, t.n)} · FB ${pc(t.fb, t.n)} · ${nf.format(t.n)}</small></div>`;
+    const row = (t, name) => `<div class="rn-samerow"${t.sure ? ' data-sure' : ''} title="${esc(`${name}: Instagram vede ${t.ig}×, Facebook ${t.fb}×, bez jasného rozdílu ${t.even}×${t.sure ? ', orientační interval převahy nad 50 %' : ''}`)}"><span>${esc(name)}</span><span class="rn-samebar"><i style="flex:${t.ig || 0.001};background:${igc}"></i><i style="flex:${t.even || 0.001};background:var(--mid)"></i><i style="flex:${t.fb || 0.001};background:${fbc}"></i></span><small>IG ${pc(t.ig, t.n)} · FB ${pc(t.fb, t.n)} · ${nf.format(t.n)}</small></div>`;
     const block = (h, xs, f) => (xs.length ? `<div><h3>${h}</h3>${xs.map((t) => row(t, f(t.k))).join('')}</div>` : '');
     $('rn-same-bars').innerHTML = row(S.all, 'Vše') + block('Podle stanice', S.stations, (k) => k) + block('Podle typu obsahu', S.types, (k) => MT[k] || k);
-    $('rn-same-key').innerHTML = `<span><i data-c style="background:${igc}"></i>vede Instagram</span><span><i data-c style="background:var(--mid)"></i>bez jasného rozdílu</span><span><i data-c style="background:${fbc}"></i>vede Facebook</span><span>tučně: převaha jedné sítě není náhoda</span>`;
+    $('rn-same-key').innerHTML = `<span><i data-c style="background:${igc}"></i>vede Instagram</span><span><i data-c style="background:var(--mid)"></i>bez jasného rozdílu</span><span><i data-c style="background:${fbc}"></i>vede Facebook</span><span>tučně: interval převahy nad 50 %, nikoli důkaz příčiny</span>`;
     const same = (v) => (v >= 100 ? `${nf.format(Math.round(v))}×` : fmtX(v));
     const item = (x, top) => { const r = x[top].r; return `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(x.radio)} · ${dShort(r.date)} · ${fmtN(r.inter)} interakcí</small></span><em>IG ${same(x.ii)} · FB ${same(x.fi)}</em></button>`; };
     const none = '<p class="rn-empty">Žádný jasný rozdíl.</p>';

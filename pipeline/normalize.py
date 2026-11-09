@@ -139,7 +139,8 @@ def from_connector(rows, platform, er_basis, source):
         }
         if r.get("own"):
             posts30 = r.get("videos30") if platform == "YouTube" else r.get("posts30")
-            accounts.append({"radio": r["brand"], "status": "connected", **common, "posts30": num(posts30, True)})
+            accounts.append({"radio": r["brand"], "status": "connected", **common, "posts30": num(posts30, True),
+                             "complete": r.get("complete", True) is not False})
         else:
             competitors.append({"brand": r["brand"], **common, "postsWeek": num(r.get("postsWeek")), "complete": r.get("complete", True) is not False})
     return accounts, competitors
@@ -192,6 +193,8 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
                 raw_mt = first(block, mt.get("paths")) or first(p, mt.get("historyPaths"))
                 media = (mt.get("values") or {}).get(str(raw_mt)) if raw_mt is not None else None
                 media = media or mt.get("default")
+                paid = first(block, pm.get("paid"))
+                paid = paid if isinstance(paid, bool) else None
                 pub_ts, fetched = parse_ts(published), run_at
                 content.append({
                     "id": f"{plat.lower()}-{dig(pid, hist_map.get('nativeIdKey', 'id')) or aid}",
@@ -201,7 +204,7 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
                     "reach": metric("reach") if plat in REACH_PLATFORMS else None,
                     "views": metric("views"), "likes": metric("likes"), "comments": metric("comments"),
                     "shares": metric("shares"), "saves": metric("saves"), "linkClicks": metric("linkClicks"),
-                    "durationS": metric("durationS", False), "paid": False,
+                    "durationS": metric("durationS", False), "paid": paid,
                     **{k: metric(k) for k in REACTIONS},
                     "ageHours": round((fetched - pub_ts).total_seconds() / 3600, 1) if pub_ts else None,
                     "fetchedAt": fetched.isoformat(timespec="seconds"), "source": "ayrshare",
@@ -226,15 +229,20 @@ def from_ayrshare(raw_dir, mapa, config, run_at, problems):
 def account_rates(accounts, content, run_at):
     """U účtů z Ayrshare a archivu doplní příspěvky a míru interakce za 30 dní z příspěvků (jen se známými interakcemi)."""
     since = (run_at - timedelta(days=30)).date().isoformat()
+    until = run_at.date().isoformat()
     for a in accounts:
         if a.get("source") not in ("ayrshare", "archiv"):
             continue
-        rows = [c for c in content if c["radio"] == a["radio"] and c["platform"] == a["platform"] and (c["published"] or "") >= since]
+        rows = [c for c in content if c["radio"] == a["radio"] and c["platform"] == a["platform"]
+                and since <= (c["published"] or "") <= until]
         a["posts30"] = len(rows)
         den_key = "reach" if a["platform"] in REACH_PLATFORMS else "views"
-        rated = [c for c in rows if c.get(den_key) and any(c.get(k) is not None for k in ("likes", "comments", "shares", "saves"))]
-        den = sum(c[den_key] for c in rated)
-        inter = sum((c.get("likes") or 0) + (c.get("comments") or 0) + (c.get("shares") or 0) + (c.get("saves") or 0) for c in rated)
+        components = ("likes", "comments", "shares", "saves")
+        rated = [c for c in rows if num(c.get(den_key)) is not None and num(c.get(den_key)) > 0
+                 and any(c.get(k) is not None for k in components)
+                 and all(c.get(k) is None or (num(c[k]) is not None and num(c[k]) >= 0) for k in components)]
+        den = sum(num(c[den_key]) for c in rated)
+        inter = sum(sum(num(c.get(k)) or 0 for k in components) for c in rated)
         a["er"], a["erBasis"] = (round(inter / den, 4), den_key) if den else (None, None)
     return accounts
 
@@ -261,7 +269,8 @@ def build_weekly(csv_path, stations, weeks=52):
             k = (radio, r.get("platform"), (day - timedelta(days=day.weekday())).isoformat())
             if k not in last or last[k][0] < d:
                 last[k] = (d, fol)
-    mondays = sorted({k[2] for k in last})[-weeks:]
+    mondays = sorted({k[2] for k in last})
+    retained = set(mondays[-weeks:]) if weeks > 0 else set()
     out = []
     for radio in sorted({k[0] for k in last}):
         plats, carry = sorted({k[1] for k in last if k[0] == radio}), {}
@@ -269,7 +278,7 @@ def build_weekly(csv_path, stations, weeks=52):
             for p in plats:
                 if (radio, p, m) in last:
                     carry[p] = last[(radio, p, m)][1]
-            if carry:
+            if carry and m in retained:
                 out.append({"radio": radio, "week": m, "followers": sum(carry.values())})
     return out
 
@@ -378,21 +387,24 @@ def source_rows(groups, run_at, fresh_days):
     for sid, label, phase, covers, rows in groups:
         if rows is None:
             continue
-        stamps = [parse_ts(r.get("fetchedAt")) for r in rows if not r.get("stale")]
-        stamps = [s for s in stamps if s]
-        newest = max(stamps) if stamps else None
+        stamps = [parse_ts(r.get("fetchedAt")) for r in rows]
+        fresh = [s is not None and not r.get("stale") and timedelta(0) <= run_at - s <= timedelta(days=fresh_days)
+                 for r, s in zip(rows, stamps)]
+        complete = all(r.get("complete") is not False for r in rows)
         if not rows:
             status, note = "error", "zdroj nic nevrátil"
-        elif not newest:
-            status, note = "stale", "jen staré řádky z dřívějšího běhu"
-        elif (run_at - newest).days > fresh_days:
-            status, note = "stale", f"poslední stažení {newest.date().isoformat()}"
-        elif any(r.get("stale") or r.get("complete") is False for r in rows):
+        elif not any(fresh):
+            status, note = "stale", "žádný řádek nemá čerstvé platné měření"
+        elif not all(fresh) or not complete:
             status, note = "partial", "část účtů je stará nebo neúplná"
         else:
             status, note = "connected", None
+        # A partial/current mix does not establish a complete source snapshot.
+        last_complete = (min(stamps).date().isoformat()
+                         if stamps and all(stamps) and all(s <= run_at for s in stamps)
+                         and complete and status != "partial" else None)
         out.append({"id": sid, "label": label, "phase": phase, "status": status, "real": True,
-                    "lastComplete": newest.date().isoformat() if newest else None, "covers": covers, **({"note": note} if note else {})})
+                    "lastComplete": last_complete, "covers": covers, **({"note": note} if note else {})})
     return out
 
 
@@ -458,9 +470,12 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
         os.makedirs(os.path.join(out_dir, "dashboard"), exist_ok=True)
     written = {}
     for name in SETS:
+        path = os.path.join(out_dir, f"{name}.json")
         if sets[name]:
-            write_json_atomic(os.path.join(out_dir, f"{name}.json"), sets[name])
+            write_json_atomic(path, sets[name])
             written[name] = len(sets[name])
+        elif os.path.exists(path):
+            os.remove(path)  # an empty rerun must not retain an earlier full clean set
     for name in SETS:
         path = os.path.join(out_dir, "dashboard", f"{name}.json")
         if name in cut:

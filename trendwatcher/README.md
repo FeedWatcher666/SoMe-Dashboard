@@ -21,7 +21,7 @@ Výstupy jsou v `data/trendwatcher/` a necommitují se: databáze `radar.sqlite`
 
 ## Ruční import
 
-Šablona je `examples/import_template.csv`. Povinné sloupce: `trend`, `url`, `platform`, `market`, `creator`. Sloupec `trend` je pojmenování od redaktora; ve fázi 1 se příspěvky do trendů neshlukují samy. Prázdné metriky znamenají „neznámé“, ne nulu. Vadné řádky se vypíší a přeskočí, opakovaný import nic nezdvojí.
+Šablona je `examples/import_template.csv`. Povinné sloupce: `trend`, `url`, `platform`, `market`, `creator`. Sloupec `trend` je pojmenování od redaktora; ve fázi 1 se příspěvky do trendů neshlukují samy. Prázdné metriky znamenají „neznámé“, ne nulu. Vadné řádky se vypíší a přeskočí, opakovaný import nic nezdvojí. Výslovně vyplněná metadata opravuje, prázdnými nemaže známá data; původní a nové hodnoty ukládá do SQLite `post_corrections`. Stejný snímek může opravit jen dodané metriky bez smazání ostatních.
 
 Volitelný sloupec `origin_type` říká, jestli je příspěvek `original`, `adaptation` nebo `copy`.
 

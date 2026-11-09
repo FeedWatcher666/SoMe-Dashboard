@@ -37,7 +37,7 @@ def slug(text):
 
 
 def _conf_errors(r):
-    conf = str(r.get("market_confidence") or "").strip()
+    conf = str(r.get("market_confidence") if r.get("market_confidence") is not None else "").strip()
     if not conf:
         return []
     try:
@@ -62,6 +62,10 @@ def row_errors(r, platforms):
     if str(r.get("origin_type") or "").strip() and r["origin_type"].strip() not in ORIGINS:
         errs.append(f"neznámý původ {r['origin_type']!r}")
     errs += _conf_errors(r)
+    for f in ("sponsored", "verified"):
+        value = str(r.get(f) or "").strip().lower()
+        if value not in ("", "yes", "no", "unknown"):
+            errs.append(f"{f} musí být yes, no nebo unknown")
     return errs + [e for f in ("views", "likes", "comments", "shares", "saves") for e in [count(r.get(f))[1]] if e]
 
 
@@ -71,6 +75,9 @@ def upsert_post(conn, r, source_id, scoring, now):
     pid = hashlib.sha1(url.encode("utf-8")).hexdigest()[:16]
     if scoring:  # ruční záznam nahrazuje objevovací záznam téhož videa i s čísly z API, ta do skóre nesmí
         conn.execute("DELETE FROM posts WHERE id=? AND scoring_allowed=0", (pid,))
+    before = conn.execute("SELECT * FROM posts WHERE id=?", (pid,)).fetchone()
+    before_market = conn.execute("SELECT market_confidence FROM post_markets WHERE post_id=? AND market=? AND country=?",
+                                 (pid, r["market"].strip(), (r.get("country") or "").strip().upper())).fetchone()
     platform, name = r["platform"].strip(), str(r["creator"]).strip()
     creator = slug(name)  # stejný název na dvou sítích se počítá jako jeden autor, opatrnější varianta pro nezávislé autory
     conn.execute("INSERT OR IGNORE INTO creators (key, platform, name) VALUES (?,?,?)", (creator, platform, name))
@@ -85,15 +92,45 @@ def upsert_post(conn, r, source_id, scoring, now):
          {"yes": "yes", "no": "no"}.get(str(r.get("sponsored") or "").strip().lower(), "unknown"),
          1 if str(r.get("verified") or "").strip().lower() == "yes" else 0, db.utc(now), db.utc(now), (r.get("origin_type") or "").strip() or "unknown"))
     observed = db.utc(db.parse(r.get("observed_at")) or now)
-    conf = str(r.get("market_confidence") or "").strip()
+    conf = str(r.get("market_confidence") if r.get("market_confidence") is not None else "").strip()
     conn.execute(
         """INSERT INTO post_markets (post_id, market, country, market_confidence, first_observed_at, last_observed_at) VALUES (?,?,?,?,?,?)
            ON CONFLICT(post_id, market, country) DO UPDATE SET first_observed_at=MIN(first_observed_at, excluded.first_observed_at),
-             last_observed_at=MAX(last_observed_at, excluded.last_observed_at)""",
+             last_observed_at=MAX(last_observed_at, excluded.last_observed_at),
+             market_confidence=COALESCE(excluded.market_confidence, market_confidence)""",
         (pid, r["market"].strip(), (r.get("country") or "").strip().upper(), float(conf) if conf else None, observed, observed))
+    if scoring and before:
+        # Ruční reimport je oprava výslovně dodaných metadat. Prázdné hodnoty
+        # nepřepisují známá data; metriky zůstávají časovanými snapshots.
+        updates = {"creator_key": creator, "platform": platform}
+        if published:
+            updates["published_at"] = db.utc(published)
+        for source, target in (("title", "title"), ("hashtags", "hashtags"), ("audio_id", "audio_id")):
+            if str(r.get(source) or "").strip():
+                updates[target] = str(r[source]).strip()
+        for source, target in (("sponsored", "sponsored_status"), ("verified", "verified")):
+            value = str(r.get(source) or "").strip().lower()
+            if value in ("yes", "no"):
+                updates[target] = (1 if value == "yes" else 0) if target == "verified" else value
+        if r.get("origin_type") in ORIGINS and r["origin_type"] != "unknown":
+            updates["origin_type"] = r["origin_type"]
+        old = {k: before[k] for k, value in updates.items() if before[k] != value}
+        new = {k: updates[k] for k in old}
+        if updates:
+            conn.execute("UPDATE posts SET " + ",".join(k + "=?" for k in updates) + " WHERE id=?", (*updates.values(), pid))
+        if before_market and conf and before_market["market_confidence"] != float(conf):
+            key = "market_confidence:" + r["market"].strip() + ":" + (r.get("country") or "").strip().upper()
+            old[key], new[key] = before_market["market_confidence"], float(conf)
+        if new:
+            conn.execute("INSERT INTO post_corrections (post_id, corrected_at, before_json, after_json) VALUES (?,?,?,?)",
+                         (pid, db.utc(now), json.dumps(old, ensure_ascii=False), json.dumps(new, ensure_ascii=False)))
     vals = [count(r.get(f))[0] for f in ("views", "likes", "comments", "shares", "saves")]
     if any(v is not None for v in vals):
-        conn.execute("INSERT OR REPLACE INTO snapshots (post_id, observed_at, views, likes, comments, shares, saves, source_id) VALUES (?,?,?,?,?,?,?,?)",
+        conn.execute("""INSERT INTO snapshots (post_id, observed_at, views, likes, comments, shares, saves, source_id) VALUES (?,?,?,?,?,?,?,?)
+                        ON CONFLICT(post_id, observed_at) DO UPDATE SET
+                          views=COALESCE(excluded.views, views), likes=COALESCE(excluded.likes, likes),
+                          comments=COALESCE(excluded.comments, comments), shares=COALESCE(excluded.shares, shares),
+                          saves=COALESCE(excluded.saves, saves), source_id=excluded.source_id""",
                      (pid, observed, *vals, source_id))
     return pid
 

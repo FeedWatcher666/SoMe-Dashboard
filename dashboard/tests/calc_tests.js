@@ -2,7 +2,7 @@
 // takže volají přímo jeho čisté funkce (prep, summarize, model, insights…).
 
 let __n = 0;
-const post = (o) => Object.assign({id: 'p' + (++__n), radio: 'A', account: 'A', platform: 'Instagram', mediaType: 'photo', published: '2026-11-01', publishedAt: '2026-11-01T10:00', reach: 100, likes: 5, comments: 1, shares: 0, saves: 0}, o);
+const post = (o) => Object.assign({id: 'p' + (++__n), radio: 'A', account: 'A', platform: 'Instagram', mediaType: 'photo', paid: false, published: '2026-11-01', publishedAt: '2026-11-01T10:00', reach: 100, likes: 5, comments: 1, shares: 0, saves: 0}, o);
 const many = (n, o, f) => Array.from({length: n}, (_, i) => post(Object.assign({}, o, f ? f(i) : {})));
 const P = (o) => Object.assign({period: '7', station: '', net: '', metric: 'inter', rank: 'best'}, o);
 
@@ -15,6 +15,32 @@ test('median, addDays, dayDiff', () => {
 test('formáty: chybějící hodnota je pomlčka, ne nula', () => {
   eq(fmtN(null), '—'); eq(fmtPct(null), '—'); eq(fmtRel(null), '—'); eq(fmtX(null), '—');
   eq(rel(10, 0), null); eq(rel(null, 5), null); eq(rel(15, 10), 0.5);
+});
+test('distribuce: chybějící příznak není organický, inventář zůstává úplný', () => {
+  eq(prep(post({paid: null})).paid, null); eq(prep(post({paid: undefined})).paid, null);
+  eq(prep(post({paid: 'false'})).paid, false); eq(prep(post({paid: 'true'})).paid, true);
+  const organic = many(10, {likes: 10, comments: 0, published: '2026-10-20'});
+  const paid = post({paid: true, likes: 10000, comments: 0}), unknown = post({paid: null, likes: 20000, comments: 0});
+  const m = model(organic.concat([paid, unknown]), [], P());
+  eq(m.kpi.posts.v, 2); eq(m.kpi.inter.v, 30000, 'inventář je přiznaně smíšený');
+  eq(m.counts.paid, 1); eq(m.counts.distributionUnknown, 1); eq(m.counts.organic, 0);
+  eq(m.base.get('A|Instagram'), 10); eq(indexOf(prep(paid), m.base), null);
+  eq(indexOf(prep(unknown), m.base), null); eq(m.counts.evaluated, 0);
+  eq(baselines(many(12, {paid: null}).map(prep)).size, 0);
+});
+test('ER používá známý jmenovatel Facebooku; různé jmenovatele se nesrovnávají', () => {
+  const cur = [post({platform: 'Facebook', reach: 100, views: null, likes: 10, comments: 0})].map(prep);
+  const prev = [post({platform: 'Facebook', reach: null, views: 200, likes: 10, comments: 0})].map(prep);
+  const pair = pairTable(cur, prev, [])[0]; eq(pair.er, 0.1); eq(pair.erBasis, 'dosah'); eq(pair.erDelta, null);
+  eq(accountTable(cur, cur, prev, new Map(), '2026-11-03', 'inter')[0].er, 0.1);
+  eq(netTable(cur, prev, ['Facebook'], [], true)[0].er, 0.1);
+});
+test('detail: neznámá a placená distribuce mají vlastní vysvětlení a nejsou organické reference', () => {
+  eq(postState(null, false, null)[1], 'Distribuce neznámá');
+  eq(postState(null, false, true)[1], 'Placený obsah');
+  const rs = many(10, {likes: 10, comments: 0}).concat(post({paid: true, url: 'https://example.test/paid', likes: 10000, comments: 0})).map(prep);
+  const d = postDetail(rs, baselines(rs), '2026-11-03', 'https://example.test/paid');
+  eq(d.idx, null); eq(d.base, null); eq(d.peers, 1); eq(d.usual.inter, 10000);
 });
 
 // 2. Interakce a jmenovatele
@@ -421,7 +447,7 @@ test('ContentBrain: trendy se řadí podle verdiktu a skóre vzniku, trh se nem�
   eq(list.map((x) => x.t.key).join(), 'b,a,c'); eq(list[0].transfer.status, 'local_origin'); eq(list[1].transfer, null);
 });
 test('ContentBrain: krátká videa podle sítě, málo příspěvků a čerstvé se nepočítají', () => {
-  const day = '2026-11-03', old = '2026-10-20', rows = [], add = (platform, n, inter, mt = 'reel', date = old) => { for (let i = 0; i < n; i++) rows.push({account: platform, platform, mt, date, inter}); };
+  const day = '2026-11-03', old = '2026-10-20', rows = [], add = (platform, n, inter, mt = 'reel', date = old) => { for (let i = 0; i < n; i++) rows.push({account: platform, platform, mt, date, inter, paid: false}); };
   add('Instagram', 10, 20); add('Facebook', 12, 10); add('YouTube', 9, 90); add('Instagram', 5, 900, 'photo'); add('Instagram', 5, 900, 'reel', day);
   const m = {scoped: rows, dataDay: day, base: new Map([['Instagram|Instagram', 10], ['Facebook|Facebook', 10], ['YouTube|YouTube', 10]])};
   const p = cbPlace(m);
@@ -565,9 +591,9 @@ test('Anatomie hitu: práh, podíly, malé N, mladé příspěvky', () => {
   eq(s.n, 105); eq(s.hits, 35); eq(s.top[0].idx, 5);
   eq(Math.round(s.interShare * 100), Math.round(1150 / 1850 * 100));
   const reel = P.types.find((t) => t.mt === 'reel'), photo = P.types.find((t) => t.mt === 'photo');
-  eq(reel.cells[hitSlot(16)].rate, 1); eq(reel.cells[hitSlot(16)].sure, true);  // jediný účet i měsíc ve výběru: pravidlo rozptylu se nepoužije
+  eq(reel.cells[hitSlot(16)].rate, 1); eq(reel.cells[hitSlot(16)].sure, false);  // chybí srovnávací čas ve stejném typu média
   eq(photo.cells[hitSlot(16)].rate, null); eq(photo.cells[hitSlot(16)].n, 5);
-  eq(s.best.length, 1); eq(s.best[0].mt, 'reel');
+  eq(s.best.length, 0);
   eq(hitStats([], base, '2026-11-03').n, 0);
 });
 test('Anatomie hitu: malé číslo není hit', () => {
@@ -585,12 +611,34 @@ test('Anatomie hitu: rámeček nedostane buňka jednoho účtu ani jednoho měs�
   const oneMon = ['A', 'B', 'C'].flatMap((a) => mk(10, a, 60, '2026-08-11', '16'));
   const c2 = hitStats([...fill, ...oneMon].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)];
   eq(c2.accs, 3); eq(c2.sure, false);
-  const wide = ['A', 'B', 'C'].flatMap((a) => ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(4, a, 60, d, '16')));
+  const wide = ['A', 'B', 'C'].flatMap((a) => ['2026-08-11', '2026-09-11', '2026-10-11'].flatMap((d) => mk(10, a, 60, d, '16')));
   eq(hitStats([...fill, ...wide].map(prep), base, '2026-11-03').panels[0].types[0].cells[hitSlot(16)].sure, true);
 });
 test('Anatomie hitu: čas a spolehlivost', () => {
   eq(hitSlot(0), 0); eq(hitSlot(5), 0); eq(hitSlot(6), 1); eq(hitSlot(23), 6); eq(hitSlot(null), -1);
   eq(hitLow(0, 0), 0); eq(hitLow(30, 30) > 0.7, true); eq(hitLow(3, 10) < 0.3, true);
+});
+test('Anatomie hitu: Simpsonův paradox nevytváří doporučení času', () => {
+  const rows = [], add = (account, n, hits, hour) => {
+    for (let i = 0; i < n; i++) {
+      const day = ['2026-08-10', '2026-09-10', '2026-10-10'][i % 3];
+      rows.push(post({account, published: day, publishedAt: `${day}T${hour}:00`, likes: i < hits ? 350 : 100, comments: 0}));
+    }
+  };
+  add('A', 100, 40, '07'); add('A', 100, 40, '16');
+  add('B', 50, 0, '07'); add('B', 950, 0, '16'); add('C', 50, 0, '07'); add('C', 950, 0, '16');
+  const preparedRows = rows.map(prep), S = hitStats(preparedRows, baselines(preparedRows), '2026-11-03');
+  const cell = S.panels[0].types[0].cells[hitSlot(7)];
+  eq(cell.rate, 0.2); eq(cell.accs, 3); eq(cell.sure, false); eq(S.best.length, 0);
+  ok(cell.adjustedLift < 1.02 && cell.adjustedLift > 0.98, 'po zohlednění účtu je násobek kolem 1');
+});
+test('Anatomie hitu: bez srovnávacího času ani s neznámou distribucí není doporučení', () => {
+  const known = many(30, {likes: 100, comments: 0, published: '2026-10-10', publishedAt: '2026-10-10T07:00'}).map(prep);
+  eq(hitStats(known, new Map([['A|Instagram', 10]]), '2026-11-03').best.length, 0);
+  const unknown = known.map((r) => ({...r, paid: null}));
+  eq(hitStats(unknown, new Map([['A|Instagram', 10]]), '2026-11-03').n, 0);
+  const c = hitContrast(known.map((r) => ({r, idx: 10})), 'photo', hitSlot(7), 100);
+  eq(c.referenceN, 0); eq(c.screened, false);
 });
 
 const tagRow = (hit, tema, acc = 'A', extra = {}) => Object.assign({url: tema + hit + acc, net: 'Facebook', acc, radio: 'R', mt: 'photo', hit, tema, zab: 'humor', spou: 'zajímavost', cta: 'bez výzvy'}, extra);
@@ -626,7 +674,7 @@ test('Témata: kombinace až od 30 příspěvků', () => {
 });
 
 const sameBase = new Map(['A', 'B'].flatMap((a) => [[a + '|Facebook', 10], [a + '|Instagram', 10]]));
-const samePost = (o) => prep(Object.assign({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published: '2026-10-10', title: 'Dnes je krásný den a hrajeme vaše oblíbené písničky', likes: 10, comments: 0}, o));
+const samePost = (o) => prep(Object.assign({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', paid: false, published: '2026-10-10', title: 'Dnes je krásný den a hrajeme vaše oblíbené písničky', likes: 10, comments: 0}, o));
 test('Stejný obsah: klíč ignoruje háčky, velikost, emoji a hashtagy', () => {
   eq(sameKey('Příliš ŽLUŤOUČKÝ 😀 kůň #radio https://x.cz/a'), 'prilis zlutoucky kun');
   eq(sameKey('Ahoj\nsvete'), 'ahoj svete'); eq(sameKey(null), '');
@@ -655,7 +703,7 @@ test('Stejný obsah: jiná stanice, velký odstup, krátký text a čerstvý př
 });
 
 const kvBase = new Map([['A|Facebook', 10]]);
-const kvPost = (published, likes) => prep({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', published, title: 'X', likes, comments: 0});
+const kvPost = (published, likes) => prep({radio: 'R', account: 'A', platform: 'Facebook', mediaType: 'photo', paid: false, published, title: 'X', likes, comments: 0});
 test('Kalendář: pondělí je první den, medián dne a součty', () => {
   eq(kvDow('2026-11-02'), 0); eq(kvDow('2026-11-08'), 6);
   const s = kvStats([kvPost('2026-10-14', 10), kvPost('2026-10-14', 30), kvPost('2026-10-14', 50), kvPost('2026-10-20', 20)], kvBase, '2026-11-03');

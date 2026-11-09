@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS trend_cards (
   origin_market TEXT, last_verified_at TEXT, coverage_notes TEXT, radio_concept TEXT, radio_why TEXT, radio_complexity TEXT);
 CREATE INDEX IF NOT EXISTS ix_pm_market ON post_markets(market, first_observed_at);
 CREATE INDEX IF NOT EXISTS ix_tp_post ON trend_posts(post_id);
+CREATE TABLE IF NOT EXISTS post_corrections (
+  id INTEGER PRIMARY KEY, post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  corrected_at TEXT NOT NULL, before_json TEXT NOT NULL, after_json TEXT NOT NULL);
 """
 
 

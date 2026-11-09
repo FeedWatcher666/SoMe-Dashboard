@@ -133,7 +133,10 @@ def confidence(conn, posts, creators, as_of):
     snaps = [len(_snaps(conn, p["id"], as_of)) for p in posts]
     with_views = sum(1 for p in posts if any(x["views"] is not None for x in _snaps(conn, p["id"], as_of)))
     geo = [p["market_confidence"] for p in posts if p["market_confidence"] is not None]
-    last = max((db.parse(p["last_observed_at"]) for p in posts), default=None)
+    observations = [db.parse(x["observed_at"]) for p in posts for x in _snaps(conn, p["id"], as_of)]
+    observations += [db.parse(p["last_observed_at"]) if db.parse(p["last_observed_at"]) <= as_of
+                     else db.parse(p["first_observed_at"]) for p in posts]
+    last = max((x for x in observations if x and x <= as_of), default=None)
     age = (as_of - last).days if last else 30
     parts = {"autori": min(1, creators / 5), "pozorovani": min(1, (sum(snaps) / n) / 3), "metriky": with_views / n,
              "geografie": sum(geo) / len(geo) if geo else 0, "cerstvost": max(0, 1 - max(0, age - 7) / 23), "overeno": sum(p["verified"] for p in posts) / n}
@@ -203,7 +206,9 @@ def measure(conn, trend, market, days, as_of, cfg):
 def _component_table(rows, cfg):
     """Hodnoty 0 až 1: pořadí v kohortě trhu a okna, u malé kohorty pevná křivka. None zůstává None."""
     raw = {
-        "momentum": (lambda r: r["view_velocity"] if r["view_velocity"] is not None else r["velocity"], 1.0),
+        # Jedna jednotka pro všechny trendy i počty měření: nové příspěvky/den.
+        # Přírůstek views zůstává samostatná diagnostická metrika, ne náhradní jednotka.
+        "momentum": (lambda r: r["velocity"], 1.0),
         "acceleration": (lambda r: None if r["acceleration"] is None else max(0, r["acceleration"]), 1.0),
         "creator_diversity": (lambda r: None if r["effective_creators"] is None else r["effective_creators"] - 1, 4.0),
         "performance_outlier": (lambda r: r["outlier"], 2.0),
