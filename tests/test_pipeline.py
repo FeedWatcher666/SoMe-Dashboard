@@ -48,6 +48,19 @@ def load(d, name):
 
 
 class Schema(unittest.TestCase):
+    def test_negative_cumulative_counts_block_but_signed_growth_is_valid(self):
+        row = {"id": "bad", "radio": "A", "platform": "Instagram", "mediaType": "photo", "published": RUN,
+               "reach": -10, "likes": -1, "durationS": -2}
+        self.assertEqual({p["pole"] for p in schema.validate("content", [row])}, {"reach", "likes", "durationS"})
+        self.assertEqual(schema.validate("accounts", [{"radio": "A", "platform": "Instagram", "status": "connected",
+                                                       "followers": 0, "posts30": 0, "growth30": -0.1, "er": 0}]), [])
+        self.assertEqual(schema.validate("weekly", [{"radio": "A", "week": RUN, "followers": -1}])[0]["pole"], "followers")
+
+    def test_looping_video_ratios_are_not_arbitrarily_capped(self):
+        row = {"id": "loop", "radio": "A", "platform": "YouTube", "mediaType": "short", "published": RUN,
+               "views": 0, "durationS": 30, "avgWatchS": 45, "completion": 1.5}
+        self.assertEqual(schema.validate("content", [row]), [])
+
     def test_sample_data_matches_schema(self):
         for name in ("content", "accounts", "competitors", "weekly", "sources", "runs"):
             rows = normalize.read_json(os.path.join(ROOT, "dashboard", "ukazkova-data", name + ".json"))
@@ -69,6 +82,98 @@ class Schema(unittest.TestCase):
 
 
 class Normalize(unittest.TestCase):
+    def test_negative_counts_cannot_receive_ready_verdict_or_negative_er(self):
+        with tempfile.TemporaryDirectory() as d:
+            stamp = "2026-11-03T05:00:00Z"
+            setup_root(d, archiv={"content": [{"id": "bad", "radio": "Rádio A", "platform": "Instagram", "mediaType": "photo",
+                                               "published": "2026-11-01", "reach": -10, "likes": 5, "fetchedAt": stamp}],
+                                 "accounts": [{"radio": "Rádio A", "platform": "Instagram", "status": "connected", "source": "archiv", "fetchedAt": stamp}]})
+            rep = normalize.normalize(d, RUN, AT, CONFIG, MAPA)
+            self.assertIn("schématem", rep["verdikt"])
+            self.assertTrue(any(p.get("pole") == "reach" for p in rep["problemy"]))
+            self.assertIsNone(load(d, "accounts")[0]["er"])
+
+    def test_account_rates_exclude_future_posts_and_invalid_denominators(self):
+        base = {"radio": "Rádio A", "platform": "Instagram", "published": "2026-11-01", "likes": 5}
+        content = [{**base, "reach": 100}, {**base, "reach": -10}, {**base, "reach": 0},
+                   {**base, "reach": None}, {**base, "reach": 100, "likes": -5},
+                   {**base, "reach": 100, "published": "2026-12-01", "likes": 90}]
+        result = normalize.account_rates([{"radio": "Rádio A", "platform": "Instagram", "source": "archiv"}], content, AT)[0]
+        self.assertEqual(result["posts30"], 5)
+        self.assertEqual(result["er"], 0.05)
+
+    def test_own_connector_account_retains_incomplete_flag(self):
+        accounts, _ = normalize.from_connector([dict(YT[0], complete=False)], "YouTube", "views", "youtube")
+        self.assertIs(accounts[0]["complete"], False)
+        self.assertEqual(schema.validate("accounts", accounts), [])
+
+    def test_ayrshare_paid_requires_explicit_boolean_mapping(self):
+        with tempfile.TemporaryDirectory() as d:
+            setup_root(d, ayrshare_posts_radioa=POSTS, ayrshare_analytics_radioa=ANALYTICS)
+            raw = os.path.join(d, "data", "raw", RUN)
+            rows, _ = normalize.from_ayrshare(raw, MAPA, CONFIG, AT, [])
+            self.assertTrue(all(r["paid"] is None for r in rows))
+            sets = {name: [] for name in normalize.SETS}
+            sets["content"] = rows
+            exported = json.loads(normalize.dashboard_cut(sets, RUN, 120, 5000)[0]["content"])
+            self.assertTrue(all("paid" not in r for r in exported))
+            mapa = json.loads(json.dumps(MAPA))
+            mapa["post"]["instagram"]["paid"] = ["analytics.sponsored"]
+            for value, expected in [(True, True), (False, False), ("false", None)]:
+                analytics = json.loads(json.dumps(ANALYTICS))
+                analytics[0]["instagram"]["analytics"]["sponsored"] = value
+                normalize.write_json_atomic(os.path.join(raw, "ayrshare_analytics_radioa.json"), analytics)
+                rows, _ = normalize.from_ayrshare(raw, mapa, CONFIG, AT, [])
+                self.assertIs(next(r for r in rows if r["platform"] == "Instagram")["paid"], expected)
+
+    def test_source_freshness_requires_every_record_not_latest_only(self):
+        def source(rows):
+            return normalize.source_rows([("archiv", "Archiv", 1, "příspěvky", rows)], AT, 2)[0]
+        mixed = source([{"fetchedAt": "2026-11-03T05:00:00Z"}, {"fetchedAt": "2026-10-01T05:00:00Z"}])
+        self.assertEqual(mixed["status"], "partial")
+        self.assertIsNone(mixed["lastComplete"])
+        missing = source([{"fetchedAt": "2026-11-03T05:00:00Z"}, {}])
+        self.assertEqual(missing["status"], "partial")
+        self.assertIsNone(missing["lastComplete"])
+        complete = source([{"fetchedAt": "2026-11-03T05:00:00Z"}, {"fetchedAt": "2026-11-02T05:00:00Z"}])
+        self.assertEqual((complete["status"], complete["lastComplete"]), ("connected", "2026-11-02"))
+
+    def test_source_freshness_uses_exact_age_and_rejects_future_measurements(self):
+        def source(stamp):
+            return normalize.source_rows([("x", "X", 1, "x", [{"fetchedAt": stamp}])], AT, 2)[0]
+        self.assertEqual(source("2026-11-01T06:00:00Z")["status"], "connected")
+        self.assertEqual(source("2026-11-01T05:59:59Z")["status"], "stale")
+        future = source("2026-11-04T06:00:00Z")
+        self.assertEqual(future["status"], "stale")
+        self.assertIsNone(future["lastComplete"])
+
+    def test_weekly_retention_preserves_older_platform_baseline(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "history.csv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("datum,radio,platform,followers\n2026-10-19,Rádio A,Instagram,100\n"
+                        "2026-10-26,Rádio A,YouTube,200\n2026-11-02,Rádio A,YouTube,210\n")
+            rows = normalize.build_weekly(path, {"Rádio A"}, weeks=2)
+            self.assertEqual(rows, [{"radio": "Rádio A", "week": "2026-10-26", "followers": 300},
+                                    {"radio": "Rádio A", "week": "2026-11-02", "followers": 310}])
+
+    def test_empty_rerun_keeps_old_full_set_but_blocks_and_drops_dashboard_cut(self):
+        with tempfile.TemporaryDirectory() as d:
+            setup_root(d, youtube=YT)
+            normalize.normalize(d, RUN, AT, CONFIG, MAPA)
+            clean = os.path.join(d, "data", "clean", RUN)
+            normalize.write_json_atomic(os.path.join(clean, "custom.json"), {"preserve": True})
+            normalize.write_json_atomic(os.path.join(d, "data", "raw", RUN, "youtube.json"), [])
+            report = normalize.normalize(d, RUN, AT, CONFIG, MAPA)
+            self.assertIn("žádný čerstvý zdroj", report["verdikt"])
+            self.assertIn("opakovaný běh nedal data pro", report["verdikt"])
+            self.assertEqual(sorted(set(report["ponechano"]) & {"accounts", "competitors"}), ["accounts", "competitors"])
+            for name in ("accounts", "competitors"):
+                self.assertTrue(os.path.exists(os.path.join(clean, name + ".json")))  # výpadek zdroje nesmaže dobrá data
+                self.assertNotIn(name, report["sady"])
+                self.assertFalse(os.path.exists(os.path.join(clean, "dashboard", name + ".json")))
+            self.assertTrue(os.path.exists(os.path.join(clean, "custom.json")))
+
     def test_connectors_split_into_accounts_and_competitors(self):
         with tempfile.TemporaryDirectory() as d:
             rep = normalize.normalize(setup_root(d, youtube=YT), RUN, AT, CONFIG, MAPA)
