@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak dashboard „Rádia na sítích“ počítá každé číslo a co přesně kreslí. Popisuje aktuální stav kódu, ne historii změn. Popis souborů, agentů a provozu je v [README.md](README.md), metodika skóre TrendWatcheru v [trendwatcher/docs/METODIKA.md](trendwatcher/docs/METODIKA.md).
 
-Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`), TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
+Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`). Vizualizace Přehledu a Analytiky (mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, síť hashtagů, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, vývoj pořadí a žebříček účtů) jsou i se svými výpočty v `dashboard/rn-viz.js`, TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`. Každý soubor běží ve vlastním rozsahu: `rn.js` dá sdílené pomůcky do `globalThis.RN`, `rn-viz.js` vrátí vykreslení v `globalThis.RNVIZ` a do `RN` přidá `hitSlotName`, `hitStats`, `sameStats`, `tagScope` a `tagStats`. Dokud se `rn-viz.js` nenačte, zůstanou jeho pohledy prázdné; po načtení si vyžádá nové vykreslení. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
 
 ## 1. Cesta dat
 
@@ -278,7 +278,7 @@ Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Moment
 
 ## 12. ContentBrain
 
-`rn-cb.js` nic nového neměří. Skládá doporučení z výpočtů Rádií na sítích a z řádků TrendWatcheru. Pomůcky bere z `globalThis.RN`, které `rn.js` doplní na konci skriptu, a z `globalThis.RNTW`. `renderView()` pro něj spočítá `model()` s vybranou stanicí (`cbs`), bez sítě a účtu. Všechny podklady z vlastních dat proto berou celou historii stanice.
+`rn-cb.js` nic nového neměří. Skládá doporučení z výpočtů Rádií na sítích a z řádků TrendWatcheru. Pomůcky bere z `globalThis.RN`, které doplní `rn.js` na konci skriptu a `rn-viz.js` o výpočty hitu, stejného obsahu a hashtagů, a z `globalThis.RNTW`. `renderView()` pro něj spočítá `model()` s vybranou stanicí (`cbs`), bez sítě a účtu. Všechny podklady z vlastních dat proto berou celou historii stanice.
 
 ### 12.1 Podklady
 
