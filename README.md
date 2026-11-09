@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.38.3 z 9. 11. 2026
+- **Aktuální verze:** 0.38.4 z 9. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -44,10 +44,7 @@ SoMe Dashboard/
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
 │  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
-│  ├─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
-│  ├─ index-v07.html              předchozí stránka se záložkami (0.7), jen pro srovnání
-│  ├─ index-v12-stara.html        stará verze
-│  └─ index-urovne-zamitnuto.html zamítnutá třípatrová navigace (nepoužívat)
+│  └─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
 ├─ youtube-napojeni/              youtube_fetch.py, youtube_comments.py, config.json
 ├─ meta-napojeni/                 meta_api.py, ig_discovery.py, ad_library.py, config.json
 ├─ pipeline/                      pevný převod surových dat na sady dashboardu
@@ -322,6 +319,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.38.4 | 9. 11. 2026 | — | Úklid: odstraněné staré verze stránky (`index-v07.html`, `index-v12-stara.html`, `index-urovne-zamitnuto.html`); zůstávají v historii gitu |
 | 0.38.3 | 9. 11. 2026 | `08caac5` | Vizualizace Přehledu a Analytiky v samostatném souboru `rn-viz.js`; `rn.js` má znovu rezervu do limitu 256 kB |
 | 0.38.2 | 9. 11. 2026 | `032783f` | Neznámá distribuce se hodnotí s upozorněním, z měřítka vypadne jen prokazatelně placený obsah; časové mapy a doporučení času srovnávají uvnitř účtu, typu obsahu a měsíce; prázdný opakovaný běh nemaže dřívější vyčištěná data |
 | 0.38.1 | 9. 11. 2026 | `16832d3` | Opravy oponentury: domény a čerstvost dat, historie sledujících, rozlišení distribuce, stratifikovaný screening času, opravitelnost importu a jednotné momentum TrendWatcheru; časové hranice a regresní testy |
