@@ -37,7 +37,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 
 Důležité vlastnosti:
 
-- **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Z měřítka a výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Příspěvek s neznámou distribucí se hodnotí dál, protože archiv příznak nemá a jinak by dashboard neměl co hodnotit; stránka u hlavních čísel, detailu, reportu a ContentBrainu píše, že organika není ověřená a výkon může zahrnovat placenou podporu.
+- **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Z měřítka a výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Příznak dodá import archivu ze sloupce „Placená podpora“ nebo „Distribuce“ (`paid_of()` v `pipeline/import_archiv.py`), jinak zůstane `null`. Příspěvek s neznámou distribucí se hodnotí dál, protože bez příznaku by dashboard neměl co hodnotit; stránka u hlavních čísel, detailu, reportu a ContentBrainu píše, že organika není ověřená a výkon může zahrnovat placenou podporu.
 - **Měřítko obvyklého** se počítá z celého výřezu bez prokazatelně placených příspěvků (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
 - **Účet** je dvojice účet a síť. Stejný název na dvou sítích jsou v tabulkách dva účty.
 - **„Nad obvyklým“ a „hit“ jsou různé pojmy.** „Nad obvyklým“ znamená aspoň 1×, takže běžná úroveň je kolem 50 %. Hit znamená aspoň 3× a 20 interakcí.

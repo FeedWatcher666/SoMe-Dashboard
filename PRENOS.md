@@ -35,7 +35,7 @@ Z posledního schváleného `data/clean/<datum>/dashboard/` přenes `content.jso
 
 Archiv lze znovu importovat příkazem `python3 pipeline/import_archiv.py <archiv.xlsx>` a normalizovat `python3 pipeline/normalize.py <datum>`. Před nahráním ověř `kontrola.json`: žádné doménové chyby, čerstvost po řádcích a skutečně schválený výřez. Stav `partial` není úplné čerstvé pokrytí.
 
-Distribuce archivu bez odpovídajícího údaje zůstává neznámá. Dashboard takové příspěvky hodnotí s upozorněním, že organika není ověřená; z výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Tuto informaci nedoplňuj odhadem.
+Distribuci dodá archiv jen volitelným sloupcem „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená); bez něj zůstává neznámá. Dashboard takové příspěvky hodnotí s upozorněním, že organika není ověřená; z výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Tuto informaci nedoplňuj odhadem.
 
 ## 3. Se souhlasem založ artifact
 

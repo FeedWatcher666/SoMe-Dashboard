@@ -99,7 +99,9 @@ class TestConvert(unittest.TestCase):
     def test_rows_match_schema(self):
         content, problems, summary = self.convert()
         self.assertEqual(schema.validate("content", content), [])
-        self.assertTrue(all(r.get("paid") is None for r in content))  # archiv placený režim neobsahuje
+        self.assertTrue(all(r.get("paid") is None for r in content))  # bez sloupce placené podpory je distribuce neznámá
+        self.assertEqual(sum("sloupec „Placená podpora“ chybí" in p["problem"] for p in problems), 3)
+        self.assertEqual(summary["Facebook"]["distribuce"], {"placene": 0, "organicke": 0, "nezname": 1})
         self.assertEqual({s: v["prispevku"] for s, v in summary.items()}, {"Facebook": 1, "Instagram": 1, "YouTube": 1})
 
     def test_facebook_has_no_reach_and_keeps_missing_shares_na(self):
@@ -153,6 +155,18 @@ class TestConvert(unittest.TestCase):
         self.assertIn("záporné", text)
         self.assertIn("vyšší než celková", text)
 
+    def test_paid_column_values(self):
+        posts = [fb(Odkaz=f"https://www.facebook.com/photo.php?fbid={i}", **{"Placená podpora": v}) for i, v in
+                 enumerate(["ano", "Ne", None, "", "podpořený", True, 0, "možná"], 1)]
+        content, problems, summary = self.convert(Facebook=posts, Instagram=[ig(Distribuce="organická"), ig(Odkaz="https://www.instagram.com/p/X2/", Distribuce="Placená")])
+        paid = {r["id"]: r["paid"] for r in content}
+        self.assertEqual([paid[f"facebook-{i}"] for i in range(1, 9)], [True, False, None, None, True, True, False, None])
+        self.assertEqual((paid["instagram-AbC123"], paid["instagram-X2"]), (False, True))
+        self.assertEqual(summary["Facebook"]["distribuce"], {"placene": 3, "organicke": 2, "nezname": 3})
+        self.assertTrue(any("neznámé hodnoty placené podpory {'možná': 1}" in p["problem"] for p in problems))
+        self.assertFalse(any(p["list"] in ("Facebook", "Instagram") and "chybí" in p["problem"] for p in problems))
+        self.assertEqual(schema.validate("content", content), [])
+
     def test_changed_export_format_skips_sheet(self):
         bad = [{k: v for k, v in yt().items() if k != "Statistiky k"}]
         content, problems, summary = self.convert(YouTube=bad)
@@ -181,6 +195,19 @@ class TestNormalizeWithArchive(unittest.TestCase):
         self.assertEqual(source["status"], "partial")  # YouTube měření je o tři dny starší
         self.assertIsNone(source["lastComplete"])
         self.assertTrue(any(p.get("zdroj") == "archiv" for p in rep["problemy"]))
+
+    def test_paid_flag_reaches_dashboard_cut(self):
+        posts = {"Facebook": [fb(**{"Placená podpora": "ano"})], "Instagram": [ig(**{"Placená podpora": "ne"})], "YouTube": [yt()]}
+        content, problems, summary = import_archiv.convert(posts, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "problemy": problems, "souhrn": summary}, f)
+            normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
+            cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
+        paid = {r["platform"]: r.get("paid") for r in cut}
+        self.assertEqual(paid, {"Facebook": True, "Instagram": False, "YouTube": None})
 
     def test_dashboard_cut_keeps_recent_posts_without_nulls(self):
         old = ig(Odkaz="https://www.instagram.com/p/Old1/", Publikováno=D - 200)
