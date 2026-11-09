@@ -319,7 +319,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.38.4 | 9. 11. 2026 | — | Úklid: odstraněné staré verze stránky (`index-v07.html`, `index-v12-stara.html`, `index-urovne-zamitnuto.html`); zůstávají v historii gitu |
+| 0.38.4 | 9. 11. 2026 | `42a3ad5` | Úklid: odstraněné staré verze stránky (`index-v07.html`, `index-v12-stara.html`, `index-urovne-zamitnuto.html`); zůstávají v historii gitu |
 | 0.38.3 | 9. 11. 2026 | `08caac5` | Vizualizace Přehledu a Analytiky v samostatném souboru `rn-viz.js`; `rn.js` má znovu rezervu do limitu 256 kB |
 | 0.38.2 | 9. 11. 2026 | `032783f` | Neznámá distribuce se hodnotí s upozorněním, z měřítka vypadne jen prokazatelně placený obsah; časové mapy a doporučení času srovnávají uvnitř účtu, typu obsahu a měsíce; prázdný opakovaný běh nemaže dřívější vyčištěná data |
 | 0.38.1 | 9. 11. 2026 | `16832d3` | Opravy oponentury: domény a čerstvost dat, historie sledujících, rozlišení distribuce, stratifikovaný screening času, opravitelnost importu a jednotné momentum TrendWatcheru; časové hranice a regresní testy |
