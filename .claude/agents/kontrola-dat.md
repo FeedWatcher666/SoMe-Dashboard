@@ -24,7 +24,7 @@ Jsi kontrolor dat pro dashboard „Rádia na sítích“. Převod surových dat 
 - **Pokrytí:** metriky s nízkým podílem po síti a typu média, hlavně `goal` a `format` (štítky v `pipeline/config.json` → `stitky`).
 - **Podezřelé nuly:** nulový dosah nebo zhlédnutí a metriky nulové u celé sítě.
 - **Čerstvost:** posuzuje se každý řádek a `complete`, ne pouze nejnovější timestamp. Smíšený zdroj je `partial` bez tvrzení `lastComplete`; sleduj zdroje se stavem `stale`, `partial` nebo `error` a řádky se `"stale": true` (poslední dobrá data z dřívějšího běhu).
-- **Organika vs. placené:** `paid=false` přijmi jen z ověřeného explicitního údaje. Ayrshare ani archiv nejsou automaticky organické; chybějící pole je neznámá distribuce. Placené a neznámé příspěvky zůstávají v popisných součtech s rozlišením pokrytí, ale nesmějí do organických indexů a časových doporučení.
+- **Organika vs. placené:** `paid=false` přijmi jen z ověřeného explicitního údaje. Ayrshare ani archiv nejsou automaticky organické; chybějící pole je neznámá distribuce. Placené a neznámé příspěvky zůstávají v popisných součtech s rozlišením pokrytí. Do měřítka a výkonu proti obvyklému nesmí prokazatelně placený obsah; neznámá distribuce se hodnotí dál a dashboard u ní píše, že organika není ověřená. Podíl neznámé distribuce vždy uveď ve výsledku kontroly.
 - **Stáří příspěvku:** skript zapisuje `ageHours` v okamžiku měření. Srovnání ve stejném stáří (24 h, 7 d, 30 d) zatím není, uveď to jako omezení.
 
 ## Pravidla

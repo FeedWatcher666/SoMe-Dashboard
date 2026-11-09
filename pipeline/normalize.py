@@ -468,14 +468,18 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     os.makedirs(out_dir, exist_ok=True)
     if cut:
         os.makedirs(os.path.join(out_dir, "dashboard"), exist_ok=True)
-    written = {}
+    written, kept = {}, []
     for name in SETS:
         path = os.path.join(out_dir, f"{name}.json")
         if sets[name]:
             write_json_atomic(path, sets[name])
             written[name] = len(sets[name])
         elif os.path.exists(path):
-            os.remove(path)  # an empty rerun must not retain an earlier full clean set
+            # Prázdný opakovaný běh může být jen výpadek zdroje: dřívější soubor zůstane, ale běh není „připraveno“
+            # a výřez pro dashboard se o tuto sadu zkrátí, aby se stará data nevydávala za nová.
+            kept.append(name)
+    if kept:
+        blockers.append("opakovaný běh nedal data pro: " + ", ".join(kept) + "; v data/clean zůstaly soubory z dřívějšího běhu")
     for name in SETS:
         path = os.path.join(out_dir, "dashboard", f"{name}.json")
         if name in cut:
@@ -488,7 +492,7 @@ def normalize(root, run_date, run_at=None, config=None, mapa=None):
     report = {
         "datum": run_date, "at": run_at.isoformat(timespec="seconds"),
         "verdikt": "připraveno" if not blockers else "blokováno: " + "; ".join(blockers),
-        "sady": written, "dashboard": cut_summary, "zdroje": sets["sources"], "coverage": coverage(content),
+        "sady": written, "ponechano": kept, "dashboard": cut_summary, "zdroje": sets["sources"], "coverage": coverage(content),
         "bezJmenovatele": without_denominator(content), "podezreleNuly": suspicious_zeros(content), "nalada": mood, "problemy": problems + schema_problems,
         "ayrshareMapaOverena": bool(mapa.get("verified")),
     }

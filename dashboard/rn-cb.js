@@ -116,7 +116,7 @@
 
   function renderHow() {
     return `<div class="rn-tw-card"><h2>Co je podklad</h2><ul>
-      <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se jen ověřeně organické příspěvky starší než 2 dny. Placená a neznámá distribuce se nehodnotí.</li>
+      <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se příspěvky starší než 2 dny bez prokázané placené podpory. U neznámé distribuce není organika ověřená.</li>
       <li>Otagovaný retrospektivní vzorek s neověřenou distribucí: 2 002 příspěvků z 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
       <li>Trendy: TrendWatcher, období ${CB_DAYS} dní, vybraný trh.</li></ul></div>
       <div class="rn-tw-card"><h2>Verdikt trendu</h2><ul>
@@ -145,7 +145,7 @@
     try { res = dash.data('tagy'); } catch (e) { res = null; }
     const all = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
     const best = hitStats(m.scoped, m.base, m.dataDay).best, tags = cbTags(all, m), place = cbPlace(m), trends = cbTrends(d, market);
-    const eligibility = `<p class="rn-tw-cap">Ve výběru: organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}. Výkonová srovnání používají jen ověřeně organické příspěvky; měřítko je z celého aktuálního výřezu, ne historický stav.</p>`;
+    const eligibility = `<p class="rn-tw-cap">Ve výběru: organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}. Výkonová srovnání vynechávají jen prokazatelně placené příspěvky, u neznámé distribuce není organika ověřená; měřítko je z celého aktuálního výřezu, ne historický stav.</p>`;
     const head = (t) => `<h2 class="rn-cb-h">${esc(t)}</h2>`;
     if (view === 'trends') {
       body.innerHTML = trends.length ? trends.map((x) => trendCard(x, place, best, demo)).join('') : empty(d.meta ? 'V tomto trhu nejsou za 7 dní žádné trendy ve vzorku.' : 'Trendy zatím nejsou. Přibudou s exportem z TrendWatcheru.');

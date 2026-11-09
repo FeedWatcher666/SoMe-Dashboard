@@ -157,7 +157,7 @@ class Normalize(unittest.TestCase):
             self.assertEqual(rows, [{"radio": "Rádio A", "week": "2026-10-26", "followers": 300},
                                     {"radio": "Rádio A", "week": "2026-11-02", "followers": 310}])
 
-    def test_empty_rerun_removes_old_full_and_dashboard_outputs(self):
+    def test_empty_rerun_keeps_old_full_set_but_blocks_and_drops_dashboard_cut(self):
         with tempfile.TemporaryDirectory() as d:
             setup_root(d, youtube=YT)
             normalize.normalize(d, RUN, AT, CONFIG, MAPA)
@@ -166,8 +166,11 @@ class Normalize(unittest.TestCase):
             normalize.write_json_atomic(os.path.join(d, "data", "raw", RUN, "youtube.json"), [])
             report = normalize.normalize(d, RUN, AT, CONFIG, MAPA)
             self.assertIn("žádný čerstvý zdroj", report["verdikt"])
+            self.assertIn("opakovaný běh nedal data pro", report["verdikt"])
+            self.assertEqual(sorted(set(report["ponechano"]) & {"accounts", "competitors"}), ["accounts", "competitors"])
             for name in ("accounts", "competitors"):
-                self.assertFalse(os.path.exists(os.path.join(clean, name + ".json")))
+                self.assertTrue(os.path.exists(os.path.join(clean, name + ".json")))  # výpadek zdroje nesmaže dobrá data
+                self.assertNotIn(name, report["sady"])
                 self.assertFalse(os.path.exists(os.path.join(clean, "dashboard", name + ".json")))
             self.assertTrue(os.path.exists(os.path.join(clean, "custom.json")))
 

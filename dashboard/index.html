@@ -311,7 +311,7 @@
   .rn-hit > span[data-t] { color: var(--fg2); font-weight: 600; }
   .rn-hit > button, .rn-hit > i { display: flex; align-items: center; justify-content: center; min-height: 30px; min-width: 0; padding: 0; border: 0; border-radius: 5px; font: inherit; font-style: normal; color: var(--fg); background: var(--mid); }
   .rn-hit > button { cursor: pointer; }
-  .rn-hit > button[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rn-hit > button[data-sure], .rn-heat i[data-sure], .rn-heat24 i[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
   .rn-hit > button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-hit > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-hit > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
@@ -861,7 +861,7 @@
       <p class="rn-hitnote">Interakce se počítají ke dni publikace, ne ke dni, kdy přišly. Starší příspěvky měly víc času je nasbírat, proto je srovnání dnů férovější přes výkon proti obvyklému.</p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
-        <div><h2>Kdy publikovat</h2><p class="rn-sub">Typický výkon podle dne a času publikace za 120 dní. 1,0 = obvyklý výkon účtu.</p></div>
+        <div><h2>Kdy publikovat</h2><p class="rn-sub">Výkon podle dne a času publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce. 1,0 = čas na výkon nemá vliv. Rámeček: dny nad 1,0 převažují víc než náhodou, orientačně.</p></div>
         <div id="rn-heat"></div>
         <div class="rn-heatlegend"><span>slabší</span><i></i><span>silnější</span></div>
       </section>
@@ -909,7 +909,7 @@
         <div class="rn-types" id="rn-a-dow"></div>
       </section>
 <section data-page="analytika" data-sub="times" class="rn-card" id="rn-s-a-times">
-      <div><h2>Nejlepší časy publikace</h2><p class="rn-sub">Výkon proti obvyklému podle dne a hodiny publikace za 120 dní (medián denních mediánů). Prázdná buňka = méně než 5 příspěvků nebo 3 dny.</p></div>
+      <div><h2>Nejlepší časy publikace</h2><p class="rn-sub">Výkon podle dne a hodiny publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce (medián denních mediánů). Prázdná buňka = méně než 5 příspěvků nebo 3 dny. Rámeček: dny nad 1,0 převažují víc než náhodou, orientačně.</p></div>
       <div class="rn-times">
         <div><div id="rn-a-hours"></div><div class="rn-heatlegend" style="margin-top:8px"><span>slabší</span><i></i><span>silnější</span></div></div>
         <div><h3>Doporučené časy</h3><ol class="rn-slots" id="rn-a-slots"></ol></div>
@@ -1005,8 +1005,8 @@
       <dl>
         <dt>Interakce</dt><dd>Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.</dd>
         <dt>Běžný příspěvek</dt><dd>Medián interakcí: prostřední příspěvek období. Nepřeskočí ho jeden virální kus ani hromada malých, proto se hodí na srovnání stanic s různým objemem.</dd>
-        <dt>Výkon proti obvyklému</dt><dd>Jen ověřeně organické příspěvky: interakce ÷ medián známých interakcí stejného účtu a sítě v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
-        <dt>Nad obvyklým</dt><dd>Podíl ověřeně organických příspěvků starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.</dd>
+        <dt>Výkon proti obvyklému</dt><dd>Interakce ÷ medián známých interakcí stejného účtu a sítě, bez prokazatelně placených příspěvků; u neznámé distribuce není organika ověřená. Medián je v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
+        <dt>Nad obvyklým</dt><dd>Podíl příspěvků bez prokázané placené podpory starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.</dd>
         <dt>Aktivní účty</dt><dd>Kolik účtů ve výběru v období aspoň jednou publikovalo.</dd>
         <dt>Míra interakce</dt><dd>Podle dostupných dat: interakce ÷ dosah, jinak interakce ÷ zhlédnutí. Jmenovatele se nesčítají. Při změně typu jmenovatele mezi obdobími se změna míry neukazuje.</dd>
         <dt>Zhlédnutí</dt><dd>Instagram: zhlédnutí příspěvku. Facebook: zhlédnutí videa. YouTube: celkový počet zhlédnutí videa.</dd>
@@ -1015,7 +1015,7 @@
         <dt>Skladba interakcí</dt><dd>Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.</dd>
         <dt>Sentiment</dt><dd>(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.</dd>
         <dt>Komentáře na příspěvek</dt><dd>Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.</dd>
-        <dt>Stav příspěvku</dt><dd>Placený obsah a neznámá distribuce nemají organický index. U ověřeně organického příspěvku „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 ověřeně organických příspěvků se známými interakcemi a kladný medián.</dd>
+        <dt>Stav příspěvku</dt><dd>Prokazatelně placený obsah nemá výkon proti obvyklému. U ostatních „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 příspěvků bez prokázané placené podpory se známými interakcemi a kladný medián. Neznámá distribuce se hodnotí s upozorněním.</dd>
         <dt>Report</dt><dd>Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.</dd>
         <dt>Rozjíždí se</dt><dd>Příspěvek z posledních 3 dní, který už teď má aspoň 3× víc interakcí než obvyklý příspěvek účtu, i když ještě sbírá.</dd>
       </dl>
@@ -1206,12 +1206,12 @@
   // Medián interakcí účtu na síti za celé období dat: měřítko „obvyklého“ příspěvku
   function baselines(rows) {
     const g = new Map();
-    rows.forEach((r) => { if (r.paid !== false || r.inter == null) return; const k = r.account + '|' + r.platform; if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
+    rows.forEach((r) => { if (r.paid === true || r.inter == null) return; const k = r.account + '|' + r.platform; if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
     const out = new Map();
     g.forEach((v, k) => { const m = median(v); if (v.length >= MIN_BASE && m > 0) out.set(k, m); });
     return out;
   }
-  const indexOf = (r, base) => { const b = base.get(r.account + '|' + r.platform); return r.paid === false && b && r.inter != null ? r.inter / b : null; };
+  const indexOf = (r, base) => { const b = base.get(r.account + '|' + r.platform); return r.paid !== true && b && r.inter != null ? r.inter / b : null; };
   const erOf = (s) => s.erReach != null ? {v: s.erReach, basis: 'dosah'} : {v: s.erViews, basis: 'zhlédnutí'};
 
   // Řada za každou hodnotu pole (výchozí síť, pro srovnání stanic „radio“)
@@ -1383,22 +1383,35 @@
     });
   }
 
-  // Den × hodina (7 × 24): medián denních mediánů výkonu, stejná pravidla jako heatGrid
-  function hourGrid(rows, base) {
-    const cells = Array.from({length: 7}, () => Array.from({length: 24}, () => new Map()));
+  // Čas se srovnává uvnitř stejného účtu, sítě, typu obsahu a měsíce: výkon ÷ medián výkonu vrstvy (aspoň TIME_MIN příspěvků).
+  // Bez toho by čas vyhrál jen skladbou toho, kdo a co v něm publikuje.
+  const TIME_MIN = 5, TIME_Z = 2.58;
+  function timeIndex(rows, base) {
+    const g = new Map(), out = new Map();
+    rows.forEach((r) => { const i = indexOf(r, base); if (i == null) return; const k = [r.account, r.platform, r.mt, r.date.slice(0, 7)].join('|'); if (!g.has(k)) g.set(k, []); g.get(k).push([r, i]); });
+    g.forEach((xs) => { const m = median(xs.map((x) => x[1])); if (xs.length >= TIME_MIN && m > 0) xs.forEach(([r, i]) => out.set(r, i / m)); });
+    return out;
+  }
+  // Buňka = medián denních mediánů, aby jedna mimořádná noc nepřebila ostatní dny. sure = dny nad 1× převažují
+  // víc než náhodou (znaménkový test po dnech, z = TIME_Z); počet buněk test nezohledňuje, proto je jen orientační.
+  function timeGrid(rows, base, cols, colOf) {
+    const rel = timeIndex(rows, base), cells = Array.from({length: 7}, () => Array.from({length: cols}, () => new Map()));
     rows.forEach((r) => {
-      const i = indexOf(r, base); if (i == null || r.hour == null || r.dow == null) return;
-      const c = cells[r.dow][r.hour]; if (!c.has(r.date)) c.set(r.date, []); c.get(r.date).push(i);
+      const i = rel.get(r); if (i == null || r.hour == null || r.dow == null) return;
+      const c = cells[r.dow][colOf(r.hour)]; if (!c.has(r.date)) c.set(r.date, []); c.get(r.date).push(i);
     });
     return cells.map((row) => row.map((days) => {
-      const n = sum([...days.values()].map((v) => v.length));
-      return {n, days: days.size, med: n >= HEAT_MIN && days.size >= HEAT_DAYS ? median([...days.values()].map(median)) : null};
+      const dm = [...days.values()].map(median), n = sum([...days.values()].map((v) => v.length)), up = dm.filter((x) => x > 1).length, k = up + dm.filter((x) => x < 1).length;
+      const med = n >= HEAT_MIN && days.size >= HEAT_DAYS ? median(dm) : null;
+      return {n, days: days.size, med, up, sure: med != null && k > 0 && (up - k / 2 - 0.5) / Math.sqrt(k / 4) > TIME_Z};
     }));
   }
-  // Doporučené časy: nejsilnější hodiny s aspoň 10 příspěvky v 5 dnech, nejvýš jedna za den v týdnu
+  // Den × hodina (7 × 24)
+  const hourGrid = (rows, base) => timeGrid(rows, base, 24, (h) => h);
+  // Doporučené časy: hodiny s aspoň 10 příspěvky v 5 dnech a převahou dnů nad 1×, nejvýš jedna za den v týdnu
   function bestSlots(grid, k) {
     const all = [];
-    grid.forEach((row, d) => row.forEach((c, h) => { if (c.med != null && c.n >= 10 && c.days >= 5) all.push({dow: d, hour: h, med: c.med, n: c.n}); }));
+    grid.forEach((row, d) => row.forEach((c, h) => { if (c.sure && c.n >= 10 && c.days >= 5) all.push({dow: d, hour: h, med: c.med, n: c.n, up: c.up, days: c.days}); }));
     all.sort((a, b) => b.med - a.med || b.n - a.n);
     const out = [];
     all.forEach((x) => { if (out.length < k && !out.some((o) => o.dow === x.dow)) out.push(x); });
@@ -1520,12 +1533,12 @@
   function postDetail(all, base, dataDay, key) {
     const r = key ? all.find((x) => x.key === key) : null;
     if (!r) return null;
-    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform && x.paid === r.paid);
+    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform && (x.paid === true) === (r.paid === true));
     const usual = {};
     ['inter', 'reach', 'views', 'clicks', 'completion', 'watchS'].concat(PARTS.map(([k]) => k)).forEach((k) => { usual[k] = median(peers.map((x) => x[k])); });
     const ranked = peers.filter((x) => x.inter != null).sort((a, b) => b.inter - a.inter);
     const er = r.inter == null ? null : r.reach ? r.inter / r.reach : r.views ? r.inter / r.views : null;
-    return {r, idx: indexOf(r, base), base: r.paid === false ? base.get(r.account + '|' + r.platform) || null : null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
+    return {r, idx: indexOf(r, base), base: r.paid !== true ? base.get(r.account + '|' + r.platform) || null : null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
       usual, peers: peers.length, rank: r.inter == null ? null : ranked.indexOf(r) + 1, ranked: ranked.length,
       er, erBasis: r.inter == null ? null : r.reach ? 'dosah' : r.views ? 'zhlédnutí' : null,
       more: peers.filter((x) => x !== r).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 5)
@@ -1553,7 +1566,7 @@
   // Doporučení pravidly z čísel období; každé má v datech oporu
   function recommendations(m) {
     const out = [], an = m.an, s = an.slots[0], t = m.bestType;
-    if (s && s.med >= 1.2) out.push(`Plánovat důležité příspěvky na <b>${DOW_LONG[s.dow]} ${s.hour}:00–${s.hour + 1}:00</b>: za 120 dní tam vychází medián ${fmtX(s.med)} obvyklého výkonu (${s.n} příspěvků).`);
+    if (s && s.med >= 1.2) out.push(`Plánovat důležité příspěvky na <b>${DOW_LONG[s.dow]} ${s.hour}:00–${s.hour + 1}:00</b>: za 120 dní tam vychází medián ${fmtX(s.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce (${s.n} příspěvků, nad 1× v ${s.up} z ${s.days} dnů). Ověřit pokusem.`);
     if (t && t.med >= 1.15) out.push(`Přidat <b>${esc((MT[t.mt] || t.mt).toLowerCase())} na síti ${esc(t.platform)}</b>: v období vycházejí na ${fmtX(t.med)} obvyklého výkonu (${t.n} příspěvků).`);
     const days = an.dow.filter((d) => d.idx != null).sort((a, b) => b.idx - a.idx), lo = days[days.length - 1];
     if (days.length >= 3 && days[0].idx >= 1.15 && lo.idx <= 0.9) out.push(`Nejsilnější den období je <b>${DOW_LONG[days[0].dow]}</b> (${fmtX(days[0].idx)}), nejslabší ${DOW_LONG[lo.dow]} (${fmtX(lo.idx)}).`);
@@ -1625,19 +1638,8 @@
     return top.map((x) => Object.assign(x, {share: total ? x[by] / total : null}));
   }
 
-  // Buňka = medián denních mediánů, aby jedna mimořádná noc (sdílená akce na všech stránkách) nepřebila ostatní dny
-  function heatGrid(rows, base) {
-    const cells = Array.from({length: 7}, () => Array.from({length: 8}, () => new Map()));
-    rows.forEach((r) => {
-      const i = indexOf(r, base); if (i == null || r.hour == null || r.dow == null) return;
-      const c = cells[r.dow][Math.min(7, Math.floor(r.hour / 3))];
-      if (!c.has(r.date)) c.set(r.date, []); c.get(r.date).push(i);
-    });
-    return cells.map((row) => row.map((days) => {
-      const n = sum([...days.values()].map((v) => v.length));
-      return {n, days: days.size, med: n >= HEAT_MIN && days.size >= HEAT_DAYS ? median([...days.values()].map(median)) : null};
-    }));
-  }
+  // Den × tříhodinový blok (7 × 8)
+  const heatGrid = (rows, base) => timeGrid(rows, base, 8, (h) => Math.min(7, Math.floor(h / 3)));
 
   // ---------- celý model jednoho pohledu (čisté výpočty, testují se) ----------
   function model(content, accounts, p) {
@@ -1753,8 +1755,8 @@
     if (typ && typ.med >= 1.15) out.push({tone: 'up', ic: '◆', html: `Nejlépe fungují <b>${esc((MT[typ.mt] || typ.mt).toLowerCase())} na síti ${esc(typ.platform)}</b>: medián ${fmtX(typ.med)} obvyklého výkonu (${typ.n} příspěvků).`});
     // Nejsilnější čas publikace z heatmapy
     let slot = null;
-    m.heat.forEach((row, d) => row.forEach((c, h) => { if (c.med != null && c.n >= 10 && c.days >= 5 && (!slot || c.med > slot.med)) slot = {d, h, med: c.med, n: c.n}; }));
-    if (slot && slot.med >= 1.2) out.push({tone: '', ic: '◷', html: `Nejsilnější čas publikace: <b>${DOW[slot.d]} ${slot.h * 3}–${slot.h * 3 + 3} h</b>, medián ${fmtX(slot.med)} obvyklého výkonu (${slot.n} příspěvků za 120 dní).`});
+    m.heat.forEach((row, d) => row.forEach((c, h) => { if (c.sure && c.n >= 10 && c.days >= 5 && (!slot || c.med > slot.med)) slot = {d, h, med: c.med, n: c.n, up: c.up, days: c.days}; }));
+    if (slot && slot.med >= 1.2) out.push({tone: '', ic: '◷', html: `Nejsilnější čas publikace: <b>${DOW[slot.d]} ${slot.h * 3}–${slot.h * 3 + 3} h</b>, medián ${fmtX(slot.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce (${slot.n} příspěvků, nad 1× v ${slot.up} z ${slot.days} dnů). Orientační, ne důkaz příčiny.`});
     if (m.counts.cur && m.counts.noDen / m.counts.cur > 0.3) out.push({tone: '', ic: 'i', html: `U ${nf.format(m.counts.noDen)} z ${nf.format(m.counts.cur)} příspěvků chybí dosah i zhlédnutí (Facebook je v archivu nemá), proto přehled stojí hlavně na interakcích.`});
     const headline = k.posts.v
       ? `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)}) ${m.account ? `účet <b>${esc(m.account)}</b>` : m.station ? `stanice <b>${esc(m.station)}</b>` : `${m.stations.length} stanice skupiny`}${m.net ? ` na síti <b>${esc(m.net)}</b>` : ''} ${m.account ? 'publikoval' : 'publikovaly'} <b>${nf.format(k.posts.v)} příspěvků</b>${dChg(k.posts.d)} a ${m.account ? 'získal' : 'získaly'} <b>${fmtN(k.inter.v)} interakcí</b>${dChg(k.inter.d)}. Běžný příspěvek měl <b>${fmtN(k.med.v)} interakcí</b>${dChg(k.med.d)}.${m.hasPrev ? ` Změny jsou ${m.period.vs}.` : ''}`
@@ -1811,7 +1813,7 @@
       ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp), `${nf.format(m.counts.evaluated)} hodnocených příspěvků`),
       ringTile('Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', `${k.active.v}/${k.active.of}`, `${k.active.v} <small>z ${k.active.of}</small>`, '', 'publikovaly v období'),
       tile('Sledující', fmtN(k.followers.v), null, folNote, ''),
-    ].join('') + `<p class="rn-na" style="grid-column:1/-1">Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Organické žebříčky a doporučení používají jen ověřeně organické příspěvky. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p>`;
+    ].join('') + `<p class="rn-na" style="grid-column:1/-1">Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p>`;
   }
 
   function renderNets(m) {
@@ -2150,7 +2152,7 @@
     m.heat.forEach((row, d) => {
       h += `<span>${DOW[d]}</span>` + row.map((c, i) => c.med == null
         ? `<i data-empty title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: málo dat (${c.n} příspěvků, ${c.days} dní)"></i>`
-        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: medián ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech">${pf1.format(c.med)}</i>`).join('');
+        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" ${c.sure ? ' data-sure' : ''} title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: medián ${fmtX(c.med)} proti stejnému účtu, typu a měsíci, ${c.n} příspěvků, nad 1× v ${c.up} z ${c.days} dnů">${pf1.format(c.med)}</i>`).join('');
     });
     $('rn-heat').innerHTML = `<div class="rn-heat" role="img" aria-label="Výkon podle dne a času publikace">${h}</div>`;
   }
@@ -2246,12 +2248,12 @@
     m.an.hours.forEach((row, d) => {
       h += `<span>${DOW[d]}</span>` + row.map((c, i) => (c.med == null
         ? `<i data-empty title="${DOW[d]} ${i}–${i + 1} h: málo dat (${c.n} příspěvků)"></i>`
-        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" title="${DOW[d]} ${i}–${i + 1} h: ${fmtX(c.med)} obvyklého, ${c.n} příspěvků ve ${c.days} dnech"></i>`)).join('');
+        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" ${c.sure ? ' data-sure' : ''} title="${DOW[d]} ${i}–${i + 1} h: ${fmtX(c.med)} proti stejnému účtu, typu a měsíci, ${c.n} příspěvků, nad 1× v ${c.up} z ${c.days} dnů"></i>`)).join('');
     });
     $('rn-a-hours').innerHTML = `<div class="rn-heat24" role="img" aria-label="Výkon podle dne a hodiny publikace">${h}</div>`;
     $('rn-a-slots').innerHTML = m.an.slots.length
-      ? m.an.slots.map((x, i) => `<li><i>${i + 1}</i><span><b>${cap(DOW_LONG[x.dow])} ${x.hour}:00–${x.hour + 1}:00</b><small>${nf.format(x.n)} příspěvků za 120 dní</small></span><span class="rn-pill-x">${fmtX(x.med)}</span></li>`).join('')
-      : '<li class="rn-empty">Na doporučení je málo dat (hodina potřebuje aspoň 10 příspěvků v 5 dnech).</li>';
+      ? m.an.slots.map((x, i) => `<li><i>${i + 1}</i><span><b>${cap(DOW_LONG[x.dow])} ${x.hour}:00–${x.hour + 1}:00</b><small>${nf.format(x.n)} příspěvků, nad 1× v ${x.up} z ${x.days} dnů</small></span><span class="rn-pill-x">${fmtX(x.med)}</span></li>`).join('')
+      : '<li class="rn-empty">Žádná hodina spolehlivě nevyčnívá. Po srovnání se stejným účtem, typem obsahu a měsícem potřebuje aspoň 10 příspěvků v 5 dnech a převahu dnů nad 1×.</li>';
   }
 
   const RADAR = [['inter', 'Interakce', fmtN], ['posts', 'Příspěvky', (v) => nf.format(v)], ['med', 'Běžný příspěvek', fmtN], ['hit', 'Nad obvyklým', pctR], ['er', 'Míra interakce IG', fmtPct], ['views', 'Zhlédnutí', fmtN]];
@@ -2469,7 +2471,7 @@
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l6 6-6 6M20 11H9a5 5 0 0 0-5 5v3"/></svg>',
   };
   const avatar = (pl, cls) => `<span class="rn-av${cls || ''}" style="background:${NET_COL[pl] || '#888'}">${esc(NET_SHORT[pl] || String(pl).slice(0, 2))}</span>`;
-  const postState = (idx, fresh, paid = false) => (paid !== false ? ['', paid === true ? 'Placený obsah' : 'Distribuce neznámá'] : fresh ? ['mid', 'Zatím sbírá'] : idx == null ? ['', 'Bez organického měřítka'] : idx >= 1 ? ['up', 'Nad obvyklým'] : ['down', 'Pod obvyklým']);
+  const postState = (idx, fresh, paid = false) => (paid === true ? ['', 'Placený obsah'] : fresh ? ['mid', 'Zatím sbírá'] : idx == null ? ['', 'Bez měřítka'] : idx >= 1 ? ['up', 'Nad obvyklým'] : ['down', 'Pod obvyklým']);
   function crow({r, idx, fresh}, cur) {
     const [cls, txt] = postState(idx, fresh, r.paid);
     return `<li><button type="button" class="rn-crow" data-set="post" data-v="${esc(r.key)}"${r.key === cur ? ' aria-current="true"' : ''}>
@@ -2484,10 +2486,9 @@
     if (nl) nl.hidden = !d;
     if (!d) { $('rn-c-detail').innerHTML = ''; return; }
     const r = d.r, u = d.usual, [cls, txt] = postState(d.idx, d.fresh, d.r.paid);
-    const reason = r.paid === true ? 'Placený obsah se neporovnává s organickým měřítkem.'
-      : r.paid == null ? 'Distribuce není ověřená; příspěvek nemá organický index.'
-      : d.base ? `Medián účtu na síti ${esc(r.platform)} je ${fmtN(d.base)} interakcí v aktuálním výřezu. Nejde o historický ani stejně starý snímek.`
-      : `Měřítko vyžaduje aspoň ${MIN_BASE} ověřeně organických příspěvků se známými interakcemi a kladný medián.`;
+    const reason = r.paid === true ? 'Placený obsah se neporovnává s měřítkem účtu.'
+      : d.base ? `Medián účtu na síti ${esc(r.platform)} je ${fmtN(d.base)} interakcí v aktuálním výřezu. Nejde o historický ani stejně starý snímek.${r.paid == null ? ' Distribuce příspěvku není ověřená, výkon může zahrnovat placenou podporu.' : ''}`
+      : `Měřítko vyžaduje aspoň ${MIN_BASE} příspěvků bez prokázané placené podpory se známými interakcemi a kladný medián.`;
     const max = Math.max(1e-9, r.inter || 0, d.base || 0);
     const bar = (label, v, color) => `<div><span>${label}</span><i><b style="width:${Math.round(100 * (v || 0) / max)}%;background:${color}"></b></i><span>${fmtN(v)}</span></div>`;
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
@@ -2497,7 +2498,7 @@
         <div class="rn-cdet-text">${avatar(r.platform)}<div><p>${esc(r.title)}</p>
           ${r.tags.length ? `<div class="rn-tagrow">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
           <small class="rn-sub">Text je ve výřezu dat zkrácený na 70 znaků.${r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Otevřít příspěvek na síti ↗</a>` : ''}</small></div></div>
-        <div class="rn-cdet-perf"><span class="rn-cstat ${cls}">${txt}</span><big>${fmtX(d.idx)}</big><span class="rn-sub">mediánu ověřeně organických příspěvků v aktuálním výřezu</span>
+        <div class="rn-cdet-perf"><span class="rn-cstat ${cls}">${txt}</span><big>${fmtX(d.idx)}</big><span class="rn-sub">mediánu příspěvků účtu bez prokázané placené podpory</span>
           <p>${reason}${d.rank ? ` V rámci stejné distribuce podle interakcí ${d.rank}. z ${nf.format(d.ranked)}.` : ''}</p>
           <div class="rn-vs">${bar('tento příspěvek', r.inter, 'var(--accent)')}${d.base ? bar('obvyklý', d.base, 'var(--muted)') : ''}</div></div>
       </div>
@@ -2619,10 +2620,10 @@
     } else if (id === 'audit') {
       const types = tbl(['Typ', 'Příspěvky', 'Podíl', 'Medián interakcí', 'Výkon proti obvyklému'], m.typePerf.map((t) => [esc(MT[t.mt] || t.mt), nf.format(t.n), pctR(t.share), fmtN(t.med), fmtX(t.idx)]));
       const dow = bars(m.an.dow.map((d) => ({label: cap(DOW_LONG[d.dow]), v: d.idx, color: '#22b8cf', txt: `${fmtX(d.idx)} · ${d.posts} přísp.`})));
-      const slots = list(m.an.slots.map((s) => `<b>${cap(DOW_LONG[s.dow])} ${s.hour}:00–${s.hour + 1}:00</b>: ${fmtX(s.med)} obvyklého (${s.n} příspěvků za 120 dní)`));
+      const slots = list(m.an.slots.map((s) => `<b>${cap(DOW_LONG[s.dow])} ${s.hour}:00–${s.hour + 1}:00</b>: ${fmtX(s.med)} proti stejnému účtu, typu a měsíci (${s.n} příspěvků, nad 1× v ${s.up} z ${s.days} dnů)`));
       const tags = tbl(['Hashtag', 'Použito', 'Medián interakcí', 'Výkon'], m.an.tags.slice(0, 10).map((t) => [`#${esc(t.tag)}`, `${t.n}×`, fmtN(t.med), fmtX(t.idx)]));
       body = sec('Hlavní čísla', main) + sec('Typy obsahu', types) + sec('Dny v týdnu', dow, 'Medián výkonu proti obvyklému podle dne publikace.')
-        + sec('Nejlepší časy publikace', slots || '<p class="rp-note">Na doporučení je málo dat.</p>') + sec('Hashtagy', tags, `Hashtag má ${pctR(m.counts.cur ? m.an.tagged / m.counts.cur : null)} příspěvků období.`)
+        + sec('Nejlepší časy publikace', slots || '<p class="rp-note">Žádná hodina po srovnání se stejným účtem, typem obsahu a měsícem spolehlivě nevyčnívá.</p>') + sec('Hashtagy', tags, `Hashtag má ${pctR(m.counts.cur ? m.an.tagged / m.counts.cur : null)} příspěvků období.`)
         + sec('Nejlepší příspěvky', posts(m.top), best) + sec('Nejslabší příspěvky', posts(m.worst), best) + sec('Doporučení', recs);
     } else {
       body = sec('Hlavní čísla', main) + sec('Co se stalo', story) + (G.length > 1 ? sec('Podíl stanic na interakcích', shareBars) : '')
@@ -2631,7 +2632,7 @@
     const when = m.period.kind === 'month' ? `${cap(m.period.label)} (${dShort(m.from)} – ${dLong(m.to)})` : `${dShort(m.from)} – ${dLong(m.to)} (${m.days} dní)`;
     const head = `<header class="rp-head"><div><small>Report · ${rep.kind}</small><h2>${rep.title}</h2><p>${esc(cap(scopeTxt(m)))} · ${esc(when)}${m.hasPrev ? ' · změny ' + esc(m.period.vs) : ''}</p></div>${inPage
       ? `<div class="rp-actions"><button type="button" class="rn-btn" data-export="report">${DL_ICON}Stáhnout report</button><button type="button" class="rn-btn rn-btn-ghost" data-set="rep" data-v="">Zavřít</button></div>` : ''}</header>`;
-    const foot = `<p class="rp-foot">Rádia na sítích · data k ${dLong(m.dataDay)} · archiv příspěvků. Interakce = reakce a lajky + komentáře + sdílení + uložení. Výkon používá jen ověřeně organické příspěvky a medián celého aktuálního výřezu, ne historický ani stejně starý snímek. Součty zahrnují všechny distribuce; organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}.${inPage ? ' Stažený report je stránka HTML; do PDF ji uložíte tiskem z prohlížeče.' : ' Do PDF: Soubor → Tisk → Uložit jako PDF.'}</p>`;
+    const foot = `<p class="rp-foot">Rádia na sítích · data k ${dLong(m.dataDay)} · archiv příspěvků. Interakce = reakce a lajky + komentáře + sdílení + uložení. Výkon vynechává prokazatelně placené příspěvky, u neznámé distribuce není organika ověřená; měřítko je medián celého aktuálního výřezu, ne historický ani stejně starý snímek. Součty zahrnují všechny distribuce; organických ${m.counts.organic}, placených ${m.counts.paid}, distribuce neznámá ${m.counts.distributionUnknown}.${inPage ? ' Stažený report je stránka HTML; do PDF ji uložíte tiskem z prohlížeče.' : ' Do PDF: Soubor → Tisk → Uložit jako PDF.'}</p>`;
     return `<article class="rp">${head}${body}${foot}</article>`;
   }
   function reportDoc(rep) {
@@ -3289,7 +3290,7 @@
     if (typeof window === 'undefined') return;
     const S = hitStats(m.scoped, m.base, m.dataDay), box = $('rn-hit');
     const pc = (v) => (v == null ? '—' : `${Math.round(v * 100)}`);
-    $('rn-hit-sub').textContent = `Hit je příspěvek s aspoň ${HIT_X}× obvyklým výkonem svého účtu a aspoň ${HIT_ABS} interakcemi. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období, kromě příspěvků mladších ${MIN_AGE} dnů. Čísla v matici jsou procenta hitů. Rámeček porovnává čas uvnitř stejného účtu, typu a měsíce a zohledňuje počet buněk; nejde o důkaz příčiny. Bez ověřeně organické distribuce se příspěvek nehodnotí.`;
+    $('rn-hit-sub').textContent = `Hit je příspěvek s aspoň ${HIT_X}× obvyklým výkonem svého účtu a aspoň ${HIT_ABS} interakcemi. Bere se vše od ${dShort(m.firstDay)}, bez ohledu na zvolené období, kromě příspěvků mladších ${MIN_AGE} dnů. Čísla v matici jsou procenta hitů. Rámeček porovnává čas uvnitř stejného účtu, typu a měsíce a zohledňuje počet buněk; nejde o důkaz příčiny. Prokazatelně placené příspěvky se nehodnotí; u neznámé distribuce není organika ověřená.`;
     HIT.top = S.top;
     if (!S.n) {
       $('rn-hit-bars').innerHTML = ''; $('rn-hit-key').innerHTML = ''; $('rn-hit-best').innerHTML = ''; $('rn-hit-top').innerHTML = '';

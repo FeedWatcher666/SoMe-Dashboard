@@ -16,17 +16,17 @@ test('formáty: chybějící hodnota je pomlčka, ne nula', () => {
   eq(fmtN(null), '—'); eq(fmtPct(null), '—'); eq(fmtRel(null), '—'); eq(fmtX(null), '—');
   eq(rel(10, 0), null); eq(rel(null, 5), null); eq(rel(15, 10), 0.5);
 });
-test('distribuce: chybějící příznak není organický, inventář zůstává úplný', () => {
+test('distribuce: z měřítka vypadne jen prokazatelně placený obsah, neznámá se hodnotí', () => {
   eq(prep(post({paid: null})).paid, null); eq(prep(post({paid: undefined})).paid, null);
   eq(prep(post({paid: 'false'})).paid, false); eq(prep(post({paid: 'true'})).paid, true);
   const organic = many(10, {likes: 10, comments: 0, published: '2026-10-20'});
-  const paid = post({paid: true, likes: 10000, comments: 0}), unknown = post({paid: null, likes: 20000, comments: 0});
+  const paid = post({paid: true, likes: 10000, comments: 0}), unknown = post({paid: null, likes: 20000, comments: 0, published: '2026-10-28', publishedAt: '2026-10-28T10:00'});
   const m = model(organic.concat([paid, unknown]), [], P());
   eq(m.kpi.posts.v, 2); eq(m.kpi.inter.v, 30000, 'inventář je přiznaně smíšený');
   eq(m.counts.paid, 1); eq(m.counts.distributionUnknown, 1); eq(m.counts.organic, 0);
   eq(m.base.get('A|Instagram'), 10); eq(indexOf(prep(paid), m.base), null);
-  eq(indexOf(prep(unknown), m.base), null); eq(m.counts.evaluated, 0);
-  eq(baselines(many(12, {paid: null}).map(prep)).size, 0);
+  eq(indexOf(prep(unknown), m.base), 2000); eq(m.counts.evaluated, 1);
+  eq(baselines(many(12, {paid: null}).map(prep)).size, 1); eq(baselines(many(12, {paid: true}).map(prep)).size, 0);
 });
 test('ER používá známý jmenovatel Facebooku; různé jmenovatele se nesrovnávají', () => {
   const cur = [post({platform: 'Facebook', reach: 100, views: null, likes: 10, comments: 0})].map(prep);
@@ -35,12 +35,15 @@ test('ER používá známý jmenovatel Facebooku; různé jmenovatele se nesrovn
   eq(accountTable(cur, cur, prev, new Map(), '2026-11-03', 'inter')[0].er, 0.1);
   eq(netTable(cur, prev, ['Facebook'], [], true)[0].er, 0.1);
 });
-test('detail: neznámá a placená distribuce mají vlastní vysvětlení a nejsou organické reference', () => {
-  eq(postState(null, false, null)[1], 'Distribuce neznámá');
+test('detail: placený obsah nemá výkon ani měřítko, neznámá distribuce se hodnotí', () => {
+  eq(postState(null, false, null)[1], 'Bez měřítka'); eq(postState(2, false, null)[1], 'Nad obvyklým');
   eq(postState(null, false, true)[1], 'Placený obsah');
   const rs = many(10, {likes: 10, comments: 0}).concat(post({paid: true, url: 'https://example.test/paid', likes: 10000, comments: 0})).map(prep);
   const d = postDetail(rs, baselines(rs), '2026-11-03', 'https://example.test/paid');
   eq(d.idx, null); eq(d.base, null); eq(d.peers, 1); eq(d.usual.inter, 10000);
+  const un = many(10, {likes: 10, comments: 0, paid: null}).concat(post({paid: null, url: 'https://example.test/un', likes: 30, comments: 0})).map(prep);
+  const u = postDetail(un, baselines(un), '2026-11-03', 'https://example.test/un');
+  eq(u.idx, 3); eq(u.base, 10); eq(u.peers, 11);
 });
 
 // 2. Interakce a jmenovatele
@@ -331,16 +334,28 @@ test('partWeeks: součty složek po týdnech, bez hodnot null', () => {
   const w = partWeeks(rs, '2026-11-01'), last = w[WEEKS - 1];
   eq(last.likes, 10); eq(last.comments, 2); eq(last.shares, 1); eq(last.saves, null); eq(w[0].likes, null);
 });
-test('hourGrid a bestSlots: hodina potřebuje 10 příspěvků v 5 dnech, nejvýš jeden čas za den', () => {
-  const days = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02'];
-  const base = many(12, {likes: 10, comments: 0, published: '2026-10-01', publishedAt: '2026-10-01T09:00'});
+test('hourGrid a bestSlots: hodina potřebuje 10 příspěvků v 5 dnech a převahu dnů, nejvýš jeden čas za den', () => {
+  const days = ['2026-03-02', '2026-03-09', '2026-03-16', '2026-03-23', '2026-03-30', '2026-04-06', '2026-04-13', '2026-04-20', '2026-04-27', '2026-05-04'];
+  const base = ['2026-03-03', '2026-04-07', '2026-05-05'].flatMap((d) => many(12, {likes: 10, comments: 0, published: d, publishedAt: d + 'T09:00'}));
   const strong = days.flatMap((d) => many(2, {likes: 30, comments: 0, published: d, publishedAt: d + 'T19:30'}));
   const strong2 = days.flatMap((d) => many(2, {likes: 20, comments: 0, published: d, publishedAt: d + 'T20:10'}));
   const rs = base.concat(strong, strong2).map(prep), b = baselines(rs);
   const g = hourGrid(rs, b);
-  eq(g.length, 7); eq(g[0].length, 24); eq(g[0][19].n, 10); ok(g[0][19].med > 1);
+  eq(g.length, 7); eq(g[0].length, 24); eq(g[0][19].n, 20); eq(g[0][19].up, 10); ok(g[0][19].med > 1); eq(g[0][19].sure, true);
+  eq(g[0][20].sure, false, 'převaha jen v jednom dni');
   const sl = bestSlots(g, 3);
-  eq(sl.length, 1, 'pondělí jen jednou'); eq(sl[0].hour, 19); eq(sl[0].dow, 0);
+  eq(sl.length, 1, 'pondělí jen jednou'); eq(sl[0].hour, 19); eq(sl[0].dow, 0); eq(sl[0].days, 10);
+  const few = hourGrid(base.concat(strong.slice(0, 10)).map(prep), b);
+  ok(few[0][19].med > 1); eq(few[0][19].sure, false, 'pět dnů na převahu nestačí'); eq(bestSlots(few, 3).length, 0);
+});
+test('časová mapa: čas nevyhraje jen skladbou typů obsahu', () => {
+  const days = ['2026-03-02', '2026-03-09', '2026-03-16', '2026-03-23', '2026-03-30'];
+  const at = (d, h, mt, likes, n) => many(n, {mediaType: mt, likes, comments: 0, published: d, publishedAt: `${d}T${h}:00`});
+  const rs = days.flatMap((d) => [...at(d, '07', 'reel', 30, 2), ...at(d, '19', 'reel', 30, 1), ...at(d, '19', 'photo', 10, 2), ...at(d, '07', 'photo', 10, 1)]).map(prep), b = baselines(rs);
+  eq(median(rs.filter((r) => r.hour === 7).map((r) => indexOf(r, b))), 1.5, 'proti účtu by ráno vyšlo lépe');
+  const g = hourGrid(rs, b), h = heatGrid(rs, b);
+  eq(g[0][7].med, 1); eq(g[0][19].med, 1); eq(h[0][2].med, 1); eq(g[0][7].sure, false); eq(bestSlots(g, 3).length, 0);
+  eq(timeIndex(many(4, {likes: 10, comments: 0}).map(prep), new Map([['A|Instagram', 10]])).size, 0, 'malá vrstva se nehodnotí');
 });
 test('tagTable: aspoň dvakrát použité, trend proti minulému období', () => {
   const cur = many(3, {title: '#rock #nove'}).concat(many(1, {title: '#jednou'})).map(prep);
@@ -632,11 +647,11 @@ test('Anatomie hitu: Simpsonův paradox nevytváří doporučení času', () => 
   eq(cell.rate, 0.2); eq(cell.accs, 3); eq(cell.sure, false); eq(S.best.length, 0);
   ok(cell.adjustedLift < 1.02 && cell.adjustedLift > 0.98, 'po zohlednění účtu je násobek kolem 1');
 });
-test('Anatomie hitu: bez srovnávacího času ani s neznámou distribucí není doporučení', () => {
+test('Anatomie hitu: bez srovnávacího času není doporučení, placený obsah se nehodnotí', () => {
   const known = many(30, {likes: 100, comments: 0, published: '2026-10-10', publishedAt: '2026-10-10T07:00'}).map(prep);
   eq(hitStats(known, new Map([['A|Instagram', 10]]), '2026-11-03').best.length, 0);
-  const unknown = known.map((r) => ({...r, paid: null}));
-  eq(hitStats(unknown, new Map([['A|Instagram', 10]]), '2026-11-03').n, 0);
+  eq(hitStats(known.map((r) => ({...r, paid: null})), new Map([['A|Instagram', 10]]), '2026-11-03').n, 30);
+  eq(hitStats(known.map((r) => ({...r, paid: true})), new Map([['A|Instagram', 10]]), '2026-11-03').n, 0);
   const c = hitContrast(known.map((r) => ({r, idx: 10})), 'photo', hitSlot(7), 100);
   eq(c.referenceN, 0); eq(c.screened, false);
 });

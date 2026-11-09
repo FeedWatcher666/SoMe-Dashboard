@@ -28,7 +28,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 | Zhlédnutí | `views` | součet známých zhlédnutí | N/A |
 | Míra interakce podle dosahu | `erReach` | součet interakcí ÷ součet dosahu, jen příspěvky se známým dosahem nad 0 | N/A |
 | Míra interakce podle zhlédnutí | `erViews` | součet interakcí ÷ součet zhlédnutí, jen příspěvky bez dosahu a se zhlédnutími nad 0 | N/A |
-| Obvyklý příspěvek účtu | `baselines()` | medián interakcí ověřeně organických příspěvků účtu na dané síti | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
+| Obvyklý příspěvek účtu | `baselines()` | medián interakcí příspěvků účtu na dané síti bez prokazatelně placených | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
 | Výkon proti obvyklému | `indexOf()`, `idx` | interakce příspěvku ÷ obvyklý příspěvek účtu | N/A bez měřítka nebo interakcí |
 | Nad obvyklým | `hitRate()` | podíl hodnocených příspěvků s výkonem aspoň 1× | N/A bez hodnocených příspěvků |
 | Hit | `hitStats()` | výkon aspoň 3× a zároveň aspoň 20 interakcí | příspěvek bez výkonu se nehodnotí |
@@ -37,8 +37,8 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 
 Důležité vlastnosti:
 
-- **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Baseline a index vznikají jen pro `paid=false`; neznámá distribuce se nezmění na organickou. Archiv bez metadat proto nemá organické indexy.
-- **Měřítko obvyklého** se počítá z ověřeně organické části celého výřezu (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
+- **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Z měřítka a výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Příspěvek s neznámou distribucí se hodnotí dál, protože archiv příznak nemá a jinak by dashboard neměl co hodnotit; stránka u hlavních čísel, detailu, reportu a ContentBrainu píše, že organika není ověřená a výkon může zahrnovat placenou podporu.
+- **Měřítko obvyklého** se počítá z celého výřezu bez prokazatelně placených příspěvků (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
 - **Účet** je dvojice účet a síť. Stejný název na dvou sítích jsou v tabulkách dva účty.
 - **„Nad obvyklým“ a „hit“ jsou různé pojmy.** „Nad obvyklým“ znamená aspoň 1×, takže běžná úroveň je kolem 50 %. Hit znamená aspoň 3× a 20 interakcí.
 - **Míra interakce účtu a dvojice stanice × síť:** použije se známý dosah, jinak známá zhlédnutí; chybějící míra se nevynucuje podle názvu sítě. Změna míry se neukáže, pokud se mezi obdobími změnil jmenovatel. V radaru stanic a hlavních číslech Analytiky je jen míra podle dosahu.
@@ -82,6 +82,8 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `MIN_AGE` | 2 dny | mladší příspěvek se nehodnotí, ukazuje se jako „zatím“ |
 | `MIN_BASE` | 10 | příspěvků účtu na síti potřebných pro měřítko |
 | `HEAT_MIN`, `HEAT_DAYS` | 5, 3 | příspěvků a dnů v buňce časové mapy |
+| `TIME_MIN` | 5 | příspěvků ve vrstvě účet × síť × typ × měsíc pro srovnání času |
+| `TIME_Z` | 2,58 | znaménkový test převahy dnů v buňce časové mapy |
 | `RISE_DAYS`, `RISE_X` | 3 dny, 3× | Rozjíždí se |
 | `FEED_STEP` | 30 | příspěvků na jedno načtení výpisu |
 | `HIT_X`, `HIT_ABS` | 3×, 20 | definice hitu |
@@ -121,7 +123,7 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | Témata a zabarvení | `tagOdds()`, `tagStats()`, `tagMatrix()`, `renderTone()` | viz 6.2 |
 | Stejný obsah | `sameKey()`, `sameStats()`, `renderSame()` | viz 6.3 |
 | Kalendář výkonu | `kvStats()`, `renderKv()` | den = medián výkonu z aspoň 3 hodnocených příspěvků, nebo součet interakcí, nebo počet příspěvků; interakce patří ke dni publikace; týden začíná pondělím |
-| Kdy publikovat | `heatGrid()`, `renderHeat()` | den × tříhodinový blok; buňka je medián denních mediánů výkonu, aby jedna mimořádná noc nepřebila ostatní dny; bere všech 120 dní výběru a potřebuje 5 příspěvků ze 3 dnů |
+| Kdy publikovat | `heatGrid()`, `timeGrid()`, `renderHeat()` | den × tříhodinový blok, viz 6.6; bere všech 120 dní výběru a potřebuje 5 příspěvků ze 3 dnů |
 | Upozornění | `alerts()`, `cadence()` | viz 6.4 |
 | Co se stalo | `insights()`, `renderRecap()` | viz 6.5 |
 | Stanice a účty | `pairTable()`, `accountTable()` | řádek za dvojici stanice × síť, nebo účet; změna mediánu účtu vyžaduje aspoň 3 příspěvky v obou obdobích |
@@ -129,13 +131,13 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 
 ### 6.1 Anatomie hitu
 
-Bere celou ověřeně organickou historii výběru, ne zvolené období. Pro každou síť vznikne matice typ obsahu × čas (bloky 0–6, 6–9, 9–12, 12–15, 15–18, 18–21 a 21–24 h). Typ obsahu musí mít na síti aspoň 20 hodnocených příspěvků.
+Bere celou historii výběru bez prokazatelně placených příspěvků, ne zvolené období. Pro každou síť vznikne matice typ obsahu × čas (bloky 0–6, 6–9, 9–12, 12–15, 15–18, 18–21 a 21–24 h). Typ obsahu musí mít na síti aspoň 20 hodnocených příspěvků.
 
 - **Buňka:** podíl hitů z aspoň 20 příspěvků, jinak šrafování.
 - **Barva:** podíl buňky ÷ běžný podíl hitů na síti, logaritmicky od 0,5× do 2×.
 - **Rámeček:** `hitContrast()` porovnává zvolený čas s ostatními známými časy uvnitř strat účet × typ média × měsíc. Stratum musí mít příspěvky v obou skupinách. CMH skóre s korekcí kontinuity používá konzervativní práh `sqrt(2*log(2*M/0.01))`, kde M zahrnuje všechny prohlížené časové buňky. Obě skupiny vyžadují aspoň 20 příspěvků, očekávané hity i nehity aspoň 5. Zůstává i kontrola nejvýš 60 % jednoho účtu/měsíce, pokud má síť alespoň tři. Jde o observační screening s předpoklady nezávislosti, nikoli důkaz příčiny nebo záruku výhry.
 - **Upravený rozdíl:** očekávané hity se skládají ze sazeb referenčního času v jednotlivých stratech. `adjustedLift` je pozorovaný počet hitů proti tomuto očekávání, není to hrubý podíl buňky proti celé síti. Skládání účtů bez vnitřního časového rozdílu nedostane doporučení.
-- **Nejlepší kombinace:** rámečkované buňky seřazené podle upraveného rozdílu podílu, ukazuje se 5. Bez ověřené organické distribuce a vhodné reference rámeček nevznikne.
+- **Nejlepší kombinace:** rámečkované buňky seřazené podle upraveného rozdílu podílu, ukazuje se 5. Bez vhodné reference rámeček nevznikne.
 
 ### 6.2 Témata a zabarvení
 
@@ -180,10 +182,21 @@ Karta ukazuje 3 položky a odkaz na zbytek. Méně příspěvků a Slabší výk
 | Největší stanice, největší změna | celá skupina; změna aspoň 10 % u stanice s aspoň 5 příspěvky |
 | Nejlepší příspěvek | výkon aspoň 2× |
 | Nejlepší typ obsahu | medián výkonu aspoň 1,15× z aspoň 5 příspěvků |
-| Nejsilnější čas | buňka časové mapy s aspoň 10 příspěvky z 5 dnů a mediánem aspoň 1,2× |
+| Nejsilnější čas | buňka časové mapy s aspoň 10 příspěvky z 5 dnů, převahou dnů nad 1× (viz 6.6) a mediánem aspoň 1,2× |
 | Chybějící dosah | víc než 30 % příspěvků období nemá dosah ani zhlédnutí |
 
 `renderRecap()` ukáže stav Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky.
+
+### 6.6 Časové mapy (`timeIndex()`, `timeGrid()`)
+
+Kdy publikovat i Nejlepší časy srovnávají čas uvnitř stejného účtu, sítě, typu obsahu a měsíce. Bez toho by čas vyhrál jen tím, kdo a co v něm publikuje.
+
+1. Každý hodnocený příspěvek dostane poměr: výkon proti obvyklému ÷ medián výkonu své vrstvy (účet × síť × typ obsahu × měsíc). Vrstva pod 5 příspěvků se nehodnotí.
+2. Buňka je medián denních mediánů tohoto poměru, aby jedna mimořádná noc nepřebila ostatní dny. Hodnota 1,0 znamená, že čas na výkon nemá vliv.
+3. Rámeček (`sure`) má buňka, kde dny nad 1,0 převažují nad dny pod 1,0 víc než náhodou: znaménkový test po dnech s korekcí kontinuity, z nad 2,58. Při samých dnech nad 1,0 to znamená aspoň 9 dnů.
+4. Doporučení (Doporučené časy, postřeh Nejsilnější čas, Plánovat na čas v reportu) vznikne jen z buňky s rámečkem.
+
+Test nezohledňuje počet buněk mapy. Za 120 dní má den × hodina nejvýš 17 výskytů, takže přísnější práh by nesplnila žádná buňka. Doporučení času je proto orientační a stránka to píše. Srovnání neodstraní vliv opakovaného formátu, který vychází vždy ve stejný čas.
 
 ## 7. Analytika
 
@@ -194,7 +207,7 @@ Karta ukazuje 3 položky a odkaz na zbytek. Méně příspěvků a Slabší výk
 | Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky |
 | Typy obsahu po sítích | `typeNet()` | medián interakcí z aspoň 3 příspěvků v buňce |
 | Dny v týdnu | `dowTable()` | medián interakcí a počet příspěvků; medián výkonu z aspoň 5 hodnocených |
-| Nejlepší časy | `hourGrid()`, `bestSlots()` | den × hodina se stejnými pravidly jako Kdy publikovat; doporučené časy mají aspoň 10 příspěvků z 5 dnů a nejvýš jeden čas na den, ukazují se 3 |
+| Nejlepší časy | `hourGrid()`, `bestSlots()` | den × hodina se stejnými pravidly jako Kdy publikovat (viz 6.6); doporučené časy mají aspoň 10 příspěvků z 5 dnů, převahu dnů nad 1× a nejvýš jeden čas na den, ukazují se 3 |
 | Srovnání stanic | `renderARadar()` | šest os: interakce, příspěvky, běžný příspěvek, Nad obvyklým, míra interakce IG, zhlédnutí; každá je poměr k nejlepší stanici; vyžaduje aspoň 2 stanice; tabulka přidává příspěvky týdně a změnu interakcí |
 | Hashtagy | `tagTable()` | hashtagy použité aspoň 2× v období, nejvýš 30; trend: nový, roste od +20 %, klesá od −20 %, jinak beze změny |
 | Síť hashtagů | `tagGraph()`, `renderTagNet()` | hrana = dvojice ve stejném příspěvku aspoň 2×; tvary s diakritikou a bez ní jsou jeden uzel; režim Bez názvů stanic skryje značky stanic a účtů; 40 nejčastějších uzlů; barva je stanice s nejvíc příspěvky |
@@ -237,7 +250,7 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 
 | Doporučení | Podmínka |
 |---|---|
-| Plánovat na čas | nejlepší čas s mediánem aspoň 1,2× |
+| Plánovat na čas | nejlepší doporučený čas (viz 6.6) s mediánem aspoň 1,2× |
 | Přidat typ obsahu | nejlepší typ s mediánem aspoň 1,15× z aspoň 5 příspěvků |
 | Nejsilnější a nejslabší den | aspoň 3 dny s hodnotou, nejlepší aspoň 1,15×, nejslabší nejvýš 0,9× |
 | Hashtag | použitý aspoň 3× s mediánem výkonu aspoň 1,2× |
