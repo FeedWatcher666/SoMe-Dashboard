@@ -15,7 +15,7 @@ V kořeni checkoutu vytvoř novou dočasnou složku a zkopíruj zdroje, které `
 
 ```bash
 BALIK=$(mktemp -d)
-cp dashboard/index.html dashboard/rn-tw.js dashboard/rn-cb.js dashboard/anime.js "$BALIK/"
+cp dashboard/index.html dashboard/rn-viz.js dashboard/rn-tw.js dashboard/rn-cb.js dashboard/anime.js "$BALIK/"
 ```
 
 Spusť balení v této složce (cesta ke skriptu se odvodí z kořene checkoutu):
@@ -27,7 +27,7 @@ subprocess.run([sys.executable, str(pathlib.Path('dashboard/pack.py').resolve())
 PY2
 ```
 
-Vznikne **šest** dokumentů: `index.json`, `rn.css.json`, `rn.js.json`, `rn-tw.js.json`, `rn-cb.js.json` a `anime.json`. Každý musí být pod 256 kB. Pouhá kopie `index.html` nestačí. `d3-force.js` je jen pro lokální náhled; hostovaný Dashboard poskytuje d3 v7 sám.
+Vznikne **sedm** dokumentů: `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json` a `anime.json`. Každý musí být pod 256 kB. Pouhá kopie `index.html` nestačí. `d3-force.js` je jen pro lokální náhled; hostovaný Dashboard poskytuje d3 v7 sám.
 
 ## 2. Připrav skutečná data
 
@@ -41,8 +41,8 @@ Distribuce archivu bez odpovídajícího údaje zůstává neznámá. Dashboard 
 
 1. Vytvoř nový artifact typu Dashboard.
 2. Schválené datové soubory nahraj jako assets a pro každý vytvoř `datasets/<id>` se zdrojem souboru a datem aktualizace. Rozsahy dat a demo/real status přiznej.
-3. Hodnotu `text` z každého zabaleného dokumentu zapiš do příslušného souboru: `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/anime.js`. Při změnách existujících dokumentů používej aktuální `if_version`.
-4. Zachovej pořadí skriptů v zabaleném HTML: Anime.js, hlavní skript, TrendWatcher, ContentBrain.
+3. Hodnotu `text` z každého zabaleného dokumentu zapiš do příslušného souboru: `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/anime.js`. Při změnách existujících dokumentů používej aktuální `if_version`.
+4. Zachovej pořadí skriptů v zabaleném HTML: Anime.js, hlavní skript, vizualizace (`rn-viz.js`), TrendWatcher, ContentBrain.
 
 ## 4. Ověř skutečný běh
 

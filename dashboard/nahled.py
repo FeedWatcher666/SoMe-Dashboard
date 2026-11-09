@@ -22,6 +22,8 @@ anime=open(here+'/anime.js',encoding='utf-8').read().replace('</script','<\\/scr
 # V dashboardu je d3 v7 globálně; náhled si přidá jen potřebné moduly
 force=open(here+'/d3-force.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="anime.js"></script>','<script>'+force+'</script><script>'+anime+'</script>')
+vz=open(here+'/rn-viz.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="rn-viz.js"></script>','<script>'+vz+'</script>')
 tw=open(here+'/rn-tw.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="rn-tw.js"></script>','<script>'+tw+'</script>')
 cb=open(here+'/rn-cb.js',encoding='utf-8').read().replace('</script','<\\/script')
