@@ -322,7 +322,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.38.3 | 9. 11. 2026 | — | Vizualizace Přehledu a Analytiky v samostatném souboru `rn-viz.js`; `rn.js` má znovu rezervu do limitu 256 kB |
+| 0.38.3 | 9. 11. 2026 | `08caac5` | Vizualizace Přehledu a Analytiky v samostatném souboru `rn-viz.js`; `rn.js` má znovu rezervu do limitu 256 kB |
 | 0.38.2 | 9. 11. 2026 | `032783f` | Neznámá distribuce se hodnotí s upozorněním, z měřítka vypadne jen prokazatelně placený obsah; časové mapy a doporučení času srovnávají uvnitř účtu, typu obsahu a měsíce; prázdný opakovaný běh nemaže dřívější vyčištěná data |
 | 0.38.1 | 9. 11. 2026 | `16832d3` | Opravy oponentury: domény a čerstvost dat, historie sledujících, rozlišení distribuce, stratifikovaný screening času, opravitelnost importu a jednotné momentum TrendWatcheru; časové hranice a regresní testy |
 | 0.38 | 7. 11. 2026 | `4d1c20c` | ContentBrain: třetí nástroj s doporučeními obsahu z vlastních dat a trendů (recept, verdikty trendů, mezery); horní menu se vejde na mobil |
