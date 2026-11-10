@@ -2,9 +2,10 @@
 """TrendWatcher. Příkazy:
   doctor                                   stav konfigurace, databáze a zdrojů
   sources                                  stav zdrojů
-  import SOUBOR                            ruční import CSV nebo JSON
-  watchlist SOUBOR                         autoři sledovaní v trhu, CSV nebo JSON
-  cards SOUBOR                             kreativní rozbor a nápady pro rádia k trendům, CSV nebo JSON
+  sablona SOUBOR.xlsx                      prázdná vyplňovací tabulka pro redaktory
+  import SOUBOR                            ruční import CSV, JSON nebo tabulky .xlsx (list Příspěvky)
+  watchlist SOUBOR                         autoři sledovaní v trhu, CSV, JSON nebo .xlsx (list Sledovaní autoři)
+  cards SOUBOR                             kreativní rozbor a nápady pro rádia, CSV, JSON nebo .xlsx (list Karty trendů)
   collect --market WORLD|CZ|SK             YouTube: jen objevování, potřebuje YOUTUBE_API_KEY
   detect --market WORLD|CZ|SK [--window 7] výpočet trendů trhu
   transfers                                přenos WORLD → CZ a SK
@@ -21,12 +22,12 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from radar import db, demo, importer, report, scoring, youtube  # noqa: E402
+from radar import db, demo, importer, report, sablona, scoring, youtube  # noqa: E402
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("doctor", "sources", "import", "watchlist", "cards", "collect", "detect", "transfers", "report", "export", "demo"))
+    ap.add_argument("cmd", choices=("doctor", "sources", "sablona", "import", "watchlist", "cards", "collect", "detect", "transfers", "report", "export", "demo"))
     ap.add_argument("file", nargs="?")
     ap.add_argument("--market", choices=db.MARKETS)
     ap.add_argument("--window", type=int, default=7)
@@ -34,6 +35,11 @@ def main(argv=None):
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--root", default=db.ROOT)
     a = ap.parse_args(argv)
+    if a.cmd == "sablona":
+        if not a.file or not a.file.lower().endswith(".xlsx"):
+            ap.error("sablona potřebuje cestu k souboru .xlsx")
+        print(sablona.write(a.file))
+        return 0
     now = datetime.now(timezone.utc)
     is_demo = a.demo or a.cmd == "demo"
     path = db.db_path(a.root, is_demo)
@@ -48,7 +54,7 @@ def main(argv=None):
     elif a.cmd in ("import", "watchlist", "cards"):
         if not a.file:
             ap.error(f"{a.cmd} potřebuje soubor")
-        data = importer.read_file(a.file)
+        data = importer.read_file(a.file, a.cmd)
         res = importer.import_cards(conn, data) if a.cmd == "cards" else (importer.import_rows if a.cmd == "import" else importer.import_watchlist)(conn, data, now, mk["platforms"])
         print(f"Přidáno {res['pridano']}, vadných {len(res['chyby'])}")
         for e in res["chyby"]:

@@ -11,7 +11,9 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "trendwatcher"))
 
-from radar import db, importer, report, scoring, youtube  # noqa: E402
+from radar import db, importer, report, sablona, scoring, youtube  # noqa: E402
+import zipfile  # noqa: E402
+from xml.sax.saxutils import escape  # noqa: E402
 
 NOW = datetime(2026, 11, 4, 12, tzinfo=timezone.utc)
 CFG = db.config("scoring")
@@ -377,6 +379,100 @@ class Faze2(Base):
             conn = db.connect(path)
             self.assertIn("origin_type", [c["name"] for c in conn.execute("PRAGMA table_info(posts)")])
             conn.close()
+
+
+def filled_xlsx(path, sheet, rows):
+    """Vyplněná tabulka jako z Excelu: {číslo řádku: [hodnoty]}; text jako sdílený řetězec, čísla jako čísla."""
+    strings, body = [], []
+    for n, vals in sorted(rows.items()):
+        cells = []
+        for i, v in enumerate(vals):
+            if v is None:
+                continue
+            ref = chr(65 + i) + str(n)
+            if isinstance(v, str):
+                strings.append(v)
+                cells.append(f'<c r="{ref}" t="s"><v>{len(strings) - 1}</v></c>')
+            else:
+                cells.append(f'<c r="{ref}"><v>{v}</v></c>')
+        body.append(f'<row r="{n}">{"".join(cells)}</row>')
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("xl/workbook.xml", f'<workbook {ns} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+                                      f'<sheet name="{sheet}" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                                                 '<Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+        z.writestr("xl/sharedStrings.xml", f'<sst {ns}>' + "".join(f"<si><t>{escape(t)}</t></si>" for t in strings) + "</sst>")
+        z.writestr("xl/worksheets/sheet1.xml", f'<worksheet {ns}><sheetData>{"".join(body)}</sheetData></worksheet>')
+
+
+class Tabulka(unittest.TestCase):
+    """Vyplňovací tabulka pro redaktory: generátor a import listů s českými sloupci."""
+
+    def test_sablona_ma_listy_a_hlavicky(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+        from xlsx import read_sheets
+        with tempfile.TemporaryDirectory() as tmp:
+            path = sablona.write(os.path.join(tmp, "t.xlsx"))
+            with zipfile.ZipFile(path) as z:
+                wb = z.read("xl/workbook.xml").decode()
+                posts = z.read("xl/worksheets/sheet3.xml").decode()
+            sheets = read_sheets(path)
+        self.assertEqual(list(sheets), ["Návod", "Sloupce", "Příspěvky", "Karty trendů", "Sledovaní autoři", "Seznamy"])
+        self.assertIn('name="Seznamy" sheetId="6" r:id="rId6" state="hidden"', wb)
+        self.assertIn("Seznamy!$B$2:$B$6", posts)  # nabídka sítí
+        self.assertEqual(sheets["Příspěvky"], [])
+        self.assertEqual(len(sheets["Sloupce"]), sum(len(cols) for _, cols in sablona.SHEETS.values()))
+        self.assertEqual({f for _, f, req, _, _ in sablona.POSTS if req}, set(importer.COLUMNS))
+
+    def test_import_prispevku_z_tabulky(self):
+        head = [h + (" *" if req else "") for h, _, req, _, _ in sablona.POSTS]
+        idx = {f: i for i, (_, f, *_) in enumerate(sablona.POSTS)}
+
+        def line(**kw):
+            out = [None] * len(head)
+            for k, v in kw.items():
+                out[idx[k]] = v
+            return out
+        good = line(trend="Studiový duet", trend_kind="Formát videa", url="https://example.com/v/1", platform="TikTok", market="CZ", country="CZ",
+                    market_confidence="0,8", creator="autor", published_at=46327, observed_at=46329.375, views=12000, likes=None, sponsored="Ne",
+                    verified="Ano", origin_type="Adaptace")
+        bad = line(trend="Studiový duet", url="neni-adresa", platform="TikTok", market="CZ")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "vyplneno.xlsx")
+            filled_xlsx(path, "Příspěvky", {1: head, 2: good, 5: bad})
+            rows = importer.read_file(path, "import")
+            r = rows[0]
+            self.assertEqual((r["trend_kind"], r["sponsored"], r["verified"], r["origin_type"], r["market_confidence"]),
+                             ("video_format", "no", "yes", "adaptation", "0.8"))
+            self.assertEqual((r["published_at"], r["observed_at"], r["views"], r["likes"]), ("2026-11-01", "2026-11-03T09:00:00+01:00", "12000", ""))
+            c = db.connect(":memory:")
+            res = importer.import_rows(c, rows, NOW, PLATFORMS)
+        self.assertEqual(res["pridano"], 1)
+        self.assertEqual([e["radek"] for e in res["chyby"]], [5])  # skutečný řádek v Excelu, i za prázdnými řádky
+        self.assertIn("chybí creator", res["chyby"][0]["chyby"])
+        snap = c.execute("SELECT observed_at, views, likes FROM snapshots").fetchone()
+        self.assertEqual((snap["observed_at"], snap["views"], snap["likes"]), ("2026-11-03T08:00:00+00:00", 12000, None))
+
+    def test_karty_z_tabulky(self):
+        c = db.connect(":memory:")
+        importer.import_rows(c, [row("Studiový duet", 1, "CZ")], NOW, PLATFORMS)
+        head = [h for h, *_ in sablona.CARDS]
+        vals = ["Studiový duet", "Háček", None, None, None, None, "WORLD", 46329, None, "Moderátor v duetu", "Krátké", "Nízká"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "karty.xlsx")
+            filled_xlsx(path, "Karty trendů", {1: head, 2: vals})
+            res = importer.import_cards(c, importer.read_file(path, "cards"))
+        self.assertEqual(res, {"pridano": 1, "chyby": []})
+        card = c.execute("SELECT radio_concept, radio_complexity, origin_market FROM trend_cards").fetchone()
+        self.assertEqual(tuple(card), ("Moderátor v duetu", "low", "WORLD"))
+
+    def test_chybejici_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "jiny.xlsx")
+            filled_xlsx(path, "List1", {1: ["a"], 2: ["b"]})
+            with self.assertRaisesRegex(ValueError, "Příspěvky"):
+                importer.read_file(path, "import")
 
 
 if __name__ == "__main__":

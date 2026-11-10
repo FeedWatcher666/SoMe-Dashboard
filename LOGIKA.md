@@ -274,7 +274,9 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 | YouTube: objevování | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
 | Zdroje a pokrytí | stav zdrojů a počet příspěvků po trzích |
 
-Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Momentum je vždy počet nových příspěvků za den; views/den je samostatná diagnostika, nikdy alternativní jednotka pro stejné pořadí. Ruční reimport opravuje výslovně vyplněná metadata, prázdnými nemaže známé údaje; změny eviduje SQLite `post_corrections`. Metriky stejného snímku zachovají nedodané známé složky. Historické pokrytí, běhy zdrojů a watchlist nečtou budoucí pozorování. Sada má teď modelová data se štítkem SYNTHETIC DEMO.
+Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Momentum je vždy počet nových příspěvků za den; views/den je samostatná diagnostika, nikdy alternativní jednotka pro stejné pořadí. Ruční reimport opravuje výslovně vyplněná metadata, prázdnými nemaže známé údaje; změny eviduje SQLite `post_corrections`. Metriky stejného snímku zachovají nedodané známé složky. Historické pokrytí, běhy zdrojů a watchlist nečtou budoucí pozorování. Sada má teď modelová data se štítkem SYNTHETIC DEMO; ostrá databáze je prázdná, dokud redakce nevyplní tabulku `trendwatcher/examples/sber_trendu.xlsx`.
+
+Import tabulky (`read_file()` v `radar/importer.py`) čte list podle příkazu: `import` list Příspěvky, `cards` list Karty trendů, `watchlist` list Sledovaní autoři. `rows_from_sheet()` v `radar/sablona.py` přiřadí české hlavičky k polím importu (hvězdička povinného sloupce se ignoruje) a převede hodnoty: položky nabídek na kódy (Ano → yes, Adaptace → adaptation, Formát videa → video_format), excelové datum u Zveřejněno a Ověřeno dne na den, u Zjištěno na pražský čas, desetinnou čárku u jistoty trhu na tečku. Prázdná buňka zůstane prázdná, tedy neznámá, ne nula. Chyba se hlásí s číslem řádku v Excelu, i když nad ním jsou prázdné řádky.
 
 ## 12. ContentBrain
 

@@ -6,7 +6,8 @@ Radar vznikajících kreativních trendů, odděleně pro WORLD, CZ a SK. Běž�
 
 ```bash
 python3 trendwatcher/cli.py doctor                    # stav databáze a zdrojů
-python3 trendwatcher/cli.py import soubor.csv         # ruční import CSV nebo JSON
+python3 trendwatcher/cli.py sablona tabulka.xlsx      # prázdná vyplňovací tabulka pro redaktory
+python3 trendwatcher/cli.py import tabulka.xlsx       # ruční import .xlsx, CSV nebo JSON
 python3 trendwatcher/cli.py watchlist autori.csv      # autoři sledovaní v trhu
 python3 trendwatcher/cli.py cards karty.csv           # kreativní rozbor a nápady pro rádia
 python3 trendwatcher/cli.py collect --market WORLD    # YouTube, jen objevování, potřebuje YOUTUBE_API_KEY
@@ -21,7 +22,9 @@ Výstupy jsou v `data/trendwatcher/` a necommitují se: databáze `radar.sqlite`
 
 ## Ruční import
 
-Šablona je `examples/import_template.csv`. Povinné sloupce: `trend`, `url`, `platform`, `market`, `creator`. Sloupec `trend` je pojmenování od redaktora; ve fázi 1 se příspěvky do trendů neshlukují samy. Prázdné metriky znamenají „neznámé“, ne nulu. Vadné řádky se vypíší a přeskočí, opakovaný import nic nezdvojí. Výslovně vyplněná metadata opravuje, prázdnými nemaže známá data; původní a nové hodnoty ukládá do SQLite `post_corrections`. Stejný snímek může opravit jen dodané metriky bez smazání ostatních.
+Redaktoři vyplňují tabulku `examples/sber_trendu.xlsx` (znovu ji vyrobí `cli.py sablona`). Má list Návod, popis sloupců a tři vyplňovací listy: Příspěvky, Karty trendů a Sledovaní autoři. Hlavičky jsou česky, povinné mají hvězdičku. Trh, síť, typ trendu, placenost, ověření, původ a náročnost se vybírají z nabídky. Příkazy `import`, `cards` a `watchlist` čtou z tabulky každý svůj list a české hodnoty převedou na kódy importu. Datum a čas z tabulky se berou jako pražský čas. Chyby hlásí se skutečným číslem řádku v Excelu. Popis sloupců je v `radar/sablona.py` a sdílí ho generátor i import.
+
+Pro CSV je šablona `examples/import_template.csv`. Povinné sloupce: `trend`, `url`, `platform`, `market`, `creator`. Sloupec `trend` je pojmenování od redaktora; ve fázi 1 se příspěvky do trendů neshlukují samy. Prázdné metriky znamenají „neznámé“, ne nulu. Vadné řádky se vypíší a přeskočí, opakovaný import nic nezdvojí. Výslovně vyplněná metadata opravuje, prázdnými nemaže známá data; původní a nové hodnoty ukládá do SQLite `post_corrections`. Stejný snímek může opravit jen dodané metriky bez smazání ostatních.
 
 Volitelný sloupec `origin_type` říká, jestli je příspěvek `original`, `adaptation` nebo `copy`.
 
