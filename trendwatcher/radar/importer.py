@@ -2,10 +2,12 @@
 import csv
 import hashlib
 import json
+import os
 import re
+import sys
 from urllib.parse import urlsplit, urlunsplit
 
-from . import db
+from . import db, sablona
 
 COLUMNS = ("trend", "url", "platform", "market", "creator")
 KINDS = ("video_format", "narrative_mechanic", "hook_type", "audio_pattern", "editing_pattern", "visual_template", "meme",
@@ -140,6 +142,7 @@ def import_rows(conn, rows, now, platforms):
     done, bad = 0, []
     with conn:
         for i, r in enumerate(rows, 2):
+            i = r.get("_radek") or i  # z tabulky .xlsx skutečné číslo řádku
             errs = row_errors(r, platforms)
             if errs:
                 bad.append({"radek": i, "chyby": errs})
@@ -162,6 +165,7 @@ def import_watchlist(conn, rows, now, platforms):
     done, bad = 0, []
     with conn:
         for i, r in enumerate(rows, 2):
+            i = r.get("_radek") or i  # z tabulky .xlsx skutečné číslo řádku
             errs = [f"chybí {c}" for c in ("creator", "market", "platform") if not str(r.get(c) or "").strip()]
             market, platform, url = str(r.get("market") or "").strip(), str(r.get("platform") or "").strip(), str(r.get("profile_url") or "").strip()
             if market and market not in db.MARKETS:
@@ -192,6 +196,7 @@ def import_cards(conn, rows):
     done, bad = 0, []
     with conn:
         for i, r in enumerate(rows, 2):
+            i = r.get("_radek") or i  # z tabulky .xlsx skutečné číslo řádku
             errs = []
             name = str(r.get("trend") or "").strip()
             t = conn.execute("SELECT id FROM trends WHERE key=?", (slug(name),)).fetchone() if name else None
@@ -214,7 +219,16 @@ def import_cards(conn, rows):
     return {"pridano": done, "chyby": bad}
 
 
-def read_file(path):
+def read_file(path, kind="import"):
+    """Řádky ze souboru CSV, JSON nebo z vyplňovací tabulky .xlsx (list podle druhu: import, cards, watchlist)."""
+    if path.lower().endswith(".xlsx"):
+        sys.path.insert(0, os.path.join(db.ROOT, "pipeline"))
+        from xlsx import read_sheets  # noqa: E402
+        title = sablona.SHEETS[kind][0]
+        sheets = read_sheets(path, row_key="_radek")
+        if title not in sheets:
+            raise ValueError(f"tabulka nemá list {title!r}")
+        return sablona.rows_from_sheet(sheets[title], kind)
     if path.lower().endswith(".json"):
         with open(path, encoding="utf-8") as f:
             return json.load(f)

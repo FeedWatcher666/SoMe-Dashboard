@@ -32,7 +32,7 @@ def _col(ref):
     return n - 1
 
 
-def _cells(z, shared, part):
+def _cells(z, shared, part, numbered=False):
     for _, el in ET.iterparse(z.open(part)):
         if el.tag != NS + "row":
             continue
@@ -53,12 +53,14 @@ def _cells(z, shared, part):
                 f = float(v.text)
                 val = int(f) if f.is_integer() else f
             out[_col(c.get("r"))] = val
+        n = int(el.get("r") or 0)
         el.clear()
-        yield [out.get(i) for i in range(max(out) + 1)] if out else []
+        cells = [out.get(i) for i in range(max(out) + 1)] if out else []
+        yield (n, cells) if numbered else cells
 
 
-def read_sheets(path):
-    """{název listu: [řádek jako slovník]}; prázdné řádky se vynechají."""
+def read_sheets(path, row_key=None):
+    """{název listu: [řádek jako slovník]}; prázdné řádky se vynechají. S row_key dostane každý řádek pod tímto klíčem číslo řádku v Excelu."""
     with zipfile.ZipFile(path) as z:
         shared = []
         if "xl/sharedStrings.xml" in z.namelist():
@@ -70,7 +72,13 @@ def read_sheets(path):
         out = {}
         for s in ET.parse(z.open("xl/workbook.xml")).getroot().iter(NS + "sheet"):
             target = rels[s.get(RNS + "id")].lstrip("/")
-            rows = _cells(z, shared, target if target.startswith("xl/") else "xl/" + target)
-            header = next(rows, [])
-            out[s.get("name")] = [dict(zip(header, r)) for r in rows if any(x not in (None, "") for x in r)]
+            part = target if target.startswith("xl/") else "xl/" + target
+            if row_key is None:
+                rows = _cells(z, shared, part)
+                header = next(rows, [])
+                out[s.get("name")] = [dict(zip(header, r)) for r in rows if any(x not in (None, "") for x in r)]
+                continue
+            rows = _cells(z, shared, part, True)
+            header = next(rows, (0, []))[1]
+            out[s.get("name")] = [{**dict(zip(header, r)), row_key: n} for n, r in rows if any(x not in (None, "") for x in r)]
         return out
