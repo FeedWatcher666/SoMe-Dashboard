@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.38.4 z 9. 11. 2026
+- **Aktuální verze:** 0.39 z 9. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -262,7 +262,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Do `data/clean/<datum>/dashboard/` jde výřez k nahrání: příspěvky publikované za posledních `dashboardDni` dní (`pipeline/config.json`, výchozí 120), bez prázdných polí a bez polí, která stránka nečte (`id`, `fetchedAt`, `ageDays`, `source`), název zkrácený na 70 znaků. Zůstává účet (`account`), odkaz na příspěvek (`url`) a čas publikace (`publishedAt`, kvůli mapě času). Plné sady zůstávají o úroveň výš. Sada větší než `dashboardMaxKB` (výchozí 5000) zablokuje verdikt. Agent `publikace-dashboardu` nahrává jen tento výřez.
 - Verdikt „připraveno“ vyžaduje sady bez problémů se schématem včetně nezáporných kumulativních počtů, dob, nákladů a sazeb, aspoň jeden čerstvý zdroj a u dat z Ayrshare ověřené mapování polí. Podepsaný přírůstek `growth30` může být záporný. Účtové míry vyžadují kladný jmenovatel; příspěvky po datu běhu se do 30denního okna nezapočítají.
 - Čerstvost se posuzuje po řádcích: směs starých, neúplných a čerstvých dat je `partial` bez `lastComplete`. U úplného čerstvého zdroje je poslední úplný stav nejstarším datem měření. Vlastní účty zachovávají `complete`.
-- Ayrshare má `paid` neznámé, dokud výslovně ověřené mapování pole nevrátí boolean. Archiv bez této informace zůstává neznámý; dashboard takové příspěvky hodnotí dál s upozorněním, že organika není ověřená.
+- Ayrshare má `paid` neznámé, dokud výslovně ověřené mapování pole nevrátí boolean. Archiv ji dodá jen volitelným sloupcem „Placená podpora“ (viz Import archivu); bez něj zůstává neznámá a dashboard takové příspěvky hodnotí dál s upozorněním, že organika není ověřená.
 - Mapování Ayrshare je v `pipeline/ayrshare_mapa.json` a zatím **není ověřené**: dokumentace Ayrshare názvy polí v odpovědích neuvádí. Po prvním skutečném stažení se cesty porovnají s odpovědí, odpověď se přidá jako testovací vzorek a teprve pak se nastaví `"verified": true`.
 - Testy: `python3 tests/test_pipeline.py` (mimo jiné ověřují, že ukázková data odpovídají schématu).
 
@@ -274,6 +274,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Facebook: dosah v archivu není, takže chybí i míra interakce. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
+- Placená podpora: volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) v kterémkoli listu. Příspěvek s aspoň částí dosahu placenou (podpořený, sponzorovaný, kombinovaný) je placený (`paid=true`), „ne“ nebo „organická“ dá `paid=false`. Prázdná buňka nebo chybějící sloupec nechá distribuci neznámou (`paid=null`); nic se neodhaduje. Chybějící sloupec a neznámé hodnoty hlásí import mezi problémy, počty placených, organických a neznámých jsou v `souhrn` → `distribuce` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
 - Co v archivu nesedí, jde do `problemy` v `kontrola.json`. Chybí-li listu očekávaný sloupec, list se vynechá (změněný formát exportu).
 - Archiv ani výstup se necommitují (`data/` je v `.gitignore`); testy používají vymyšlený vzorek: `python3 tests/test_archiv.py`.
 - Agenti zvenku jen čtou: nic nepublikují, neodpovídají a nespouštějí reklamy.
@@ -319,6 +320,7 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.39 | 9. 11. 2026 | `29fb24e` | Import archivu čte volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) a plní z něj `paid`; bez sloupce zůstává distribuce neznámá a import to hlásí |
 | 0.38.4 | 9. 11. 2026 | `42a3ad5` | Úklid: odstraněné staré verze stránky (`index-v07.html`, `index-v12-stara.html`, `index-urovne-zamitnuto.html`); zůstávají v historii gitu |
 | 0.38.3 | 9. 11. 2026 | `08caac5` | Vizualizace Přehledu a Analytiky v samostatném souboru `rn-viz.js`; `rn.js` má znovu rezervu do limitu 256 kB |
 | 0.38.2 | 9. 11. 2026 | `032783f` | Neznámá distribuce se hodnotí s upozorněním, z měřítka vypadne jen prokazatelně placený obsah; časové mapy a doporučení času srovnávají uvnitř účtu, typu obsahu a měsíce; prázdný opakovaný běh nemaže dřívější vyčištěná data |

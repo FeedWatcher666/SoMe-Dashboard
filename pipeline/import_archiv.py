@@ -20,6 +20,11 @@ Převod (co archiv neobsahuje, zůstává null):
   YouTube   views/likes/comments jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru
             (zhlédnutí, sdílení, imprese) se nepoužívají, mají u každého videa jiné okno; použije se
             jen dokoukanost a průměrná doba sledování, které jsou poměrem. Videa bez metadat se vynechají.
+
+Placená podpora (volitelný sloupec v kterémkoli listu): „Placená podpora“ s hodnotou ano/ne, nebo „Distribuce“
+s hodnotou organická/placená. Příspěvek, který měl aspoň část dosahu placenou (podpořený, sponzorovaný,
+kombinovaný), je placený. Prázdná buňka nebo chybějící sloupec = distribuce neznámá (paid null), nic se neodhaduje.
+Neznámé hodnoty zůstanou null a import je vypíše mezi problémy.
 """
 import json
 import os
@@ -44,6 +49,29 @@ YT_TYPE = {"short": "short", "video": "long", "klip": "long"}
 FB_LINK = re.compile(r"facebook\.com/(?:(?P<page>[^/?]+)/(?:posts|videos)/|reel/|events/|photo\.php\?fbid=)(?P<id>[^/?&]+)")
 IG_LINK = re.compile(r"instagram\.com/(?:p|reel)/(?P<id>[^/?]+)")
 YT_LINK = re.compile(r"[?&]v=(?P<id>[\w-]+)")
+PAID_COLS = ("Placená podpora", "Distribuce")
+PAID_YES = {"ano", "a", "true", "1", "placená", "placený", "placené", "podpořený", "podpořená", "podpořené", "sponzorovaný",
+            "sponzorovaná", "sponzorované", "kombinovaná", "smíšená", "paid", "boosted", "yes"}
+PAID_NO = {"ne", "n", "false", "0", "organická", "organický", "organické", "organic", "no"}
+
+
+def _paid_raw(r):
+    for c in PAID_COLS:
+        v = r.get(c)
+        if v is not None and str(v).strip() != "":
+            return v
+    return None
+
+
+def paid_of(r):
+    """Hodnota sloupce placené podpory → True/False; prázdná nebo neznámá hodnota → None."""
+    v = _paid_raw(r)
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return True if v == 1 else False if v == 0 else None
+    t = str(v).strip().lower() if v is not None else ""
+    return True if t in PAID_YES else False if t in PAID_NO else None
 
 
 def _text(v, limit=200):
@@ -57,7 +85,7 @@ def _common(r, station, account, platform, pid, labels):
     return {"id": f"{platform.lower()}-{pid}", "radio": station, "account": account, "platform": platform,
             "goal": tags_of(title, labels.get("goal")), "format": tags_of(title, labels.get("format")),
             "published": excel_date(r.get("Publikováno")), "publishedAt": at.strftime("%Y-%m-%dT%H:%M") if at else None,
-            "title": title, "url": _text(r.get("Odkaz"), 300), "source": "archiv"}
+            "title": title, "url": _text(r.get("Odkaz"), 300), "paid": paid_of(r), "source": "archiv"}
 
 
 def _age(published, measured):
@@ -198,10 +226,19 @@ def convert(sheets, config=None):
             problems.append({"list": name, "problem": f"chybí sloupce {missing}, list vynechán (změnil se formát exportu?)"})
             continue
         out = fn(rows, labels, problems)
+        has_col = bool(rows) and any(c in rows[0] for c in PAID_COLS)
+        if not has_col:
+            problems.append({"list": name, "problem": "sloupec „Placená podpora“ chybí, distribuce příspěvků zůstává neznámá"})
+        else:
+            odd = Counter(str(_paid_raw(r)) for r in rows if _paid_raw(r) is not None and paid_of(r) is None)
+            if odd:
+                problems.append({"list": name, "problem": f"neznámé hodnoty placené podpory {dict(odd)}, distribuce ponechána neznámá"})
         summary[name] = {"radku": len(rows), "prispevku": len(out),
                          "publikovano": [min((r["published"] for r in out if r["published"]), default=None),
                                          max((r["published"] for r in out if r["published"]), default=None)],
-                         "stanice": dict(sorted(Counter(r["radio"] for r in out).items()))}
+                         "stanice": dict(sorted(Counter(r["radio"] for r in out).items())),
+                         "distribuce": {"placene": sum(r["paid"] is True for r in out), "organicke": sum(r["paid"] is False for r in out),
+                                        "nezname": sum(r["paid"] is None for r in out)}}
         content += out
     content.sort(key=lambda r: (r["published"] or "", r["id"]))
     return content, problems, summary
@@ -226,6 +263,8 @@ def main():
     print(f"Archiv {os.path.basename(files[0])} → data/raw/{run_date}/archiv.json")
     for name, s in summary.items():
         print(f"  {name:<10} {s['prispevku']:>6} příspěvků z {s['radku']} řádků, publikováno {s['publikovano'][0]} až {s['publikovano'][1]}")
+        d = s["distribuce"]
+        print(f"  {'':<10} distribuce: placené {d['placene']}, organické {d['organicke']}, neznámá {d['nezname']}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")
