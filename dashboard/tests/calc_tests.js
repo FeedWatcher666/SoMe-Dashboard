@@ -601,6 +601,27 @@ test('TrendWatcher: okna, neobvyklá videa, karta a odstup mezi Českem a Sloven
   eq(twSize(null), 'velikost neznámá');
   eq(twOrigins({original: 2, unknown: 5}), '<p>Původ příkladů: originál 2.</p>');
 });
+test('TrendWatcher: fáze, mapa trendů, bodové grafy a přenos', () => {
+  const list = [{name: 'A', stage: 'emerging', emergence: 70, confidence: 60, creators: 4}, {name: 'B', stage: 'emerging', emergence: 20, confidence: 30, creators: 1},
+    {name: 'C', stage: 'unverified', emergence: null, confidence: 10, creators: 1}, {name: 'D', stage: 'breakout', emergence: 90, confidence: 80, creators: 9}];
+  const c = twStageCounts(list);
+  eq(c.map((x) => `${x.s}:${x.n}`).join(), 'emerging:2,breakout:1,unverified:1', 'pořadí cyklu, neověřené na konci, prázdné fáze vynechané');
+  const bar = twStageBar(c, 'emerging');
+  ok(bar.indexOf('data-v="" aria-pressed="true"') > 0, 'zvolená fáze se druhým klikem zruší'); eq(twStageBar([], ''), '');
+  const map = twMapSvg(list, 800);
+  eq(map.split('class="rn-tw-pt"').length - 1, 3, 'trend bez skóre se nekreslí'); ok(map.indexOf('data-card="3"') > 0, 'bod odkazuje na kartu podle pořadí v seznamu');
+  eq(twMapSvg([{name: 'X', emergence: null, confidence: null}], 800), '');
+  ok(twMapSvg([{name: '<i>', stage: 'seed', emergence: 99, confidence: 99, creators: 1}], 800).indexOf('<i>') < 0, 'název se escapuje');
+  const op = twOutlierPts([{ratio: 3, ageDays: 2, views: 100, platform: 'TikTok', title: 'a'}, {ratio: 0, ageDays: 1}, {ratio: 5, ageDays: null}]);
+  eq(op.length, 1); eq(op[0].col, '#199e70', 'barva podle sítě');
+  const cp = twCreatorPts([{name: 'a', followers: 1000, bestRatio: 4, posts: 3}, {name: 'b', followers: null, bestRatio: 4}, {name: 'c', followers: 5, bestRatio: null}]);
+  eq(cp.length, 1); eq(cp[0].i, 0);
+  const svg = twScatterSvg(cp.concat([{i: 1, x: 2000000, y: 30, r: 1, col: 'red', label: 'b', tip: 'b'}]), {xLog: true, xLab: 'x', yLab: 'y', xFmt: String, yFmt: String, yGuide: 2, aria: 'a'}, 800);
+  ok(svg.indexOf('NaN') < 0, 'logaritmické osy bez NaN'); eq(twScatterSvg([], {}, 800), '');
+  ok(twScatterSvg(op, {xMax: 7, xLab: 'x', yLab: 'y', xFmt: String, yFmt: String, aria: 'a'}, 320).indexOf('NaN') < 0, 'jediný bod bez NaN');
+  const f = twFlow({transfers: [{key: 'a', name: 'A', market: 'SK', status: 'potential_transfer', worldFirst: '2026-10-20T10:00:00Z', localFirst: null}]});
+  eq(f[0].SK.first, null); ok(twFlowSvg(f, '2026-11-04', 800).indexOf('rn-cbf-wait') > 0);
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {

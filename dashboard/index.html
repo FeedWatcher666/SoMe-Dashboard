@@ -42,6 +42,35 @@
   .rn-tw-more dl { margin: 8px 0 0; display: grid; grid-template-columns: minmax(96px, 150px) 1fr; gap: 4px 12px; font-size: 13px; }
   .rn-tw-more dt { color: var(--muted); }
   .rn-tw-more dd { margin: 0; color: var(--fg2); }
+  .rn-tw-more[open] { display: grid; gap: 8px; }
+  .rn-tw-more ul { margin: 0; }
+  .rn-tw-note { margin: 0; font-size: 12px; color: var(--muted); max-width: 72ch; }
+  .rn-tw-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: 10px; }
+  .rn-tw-sum div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+  .rn-tw-sum b { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .rn-tw-sum span { font-size: 12px; color: var(--muted); }
+  .rn-tw-stages { display: grid; gap: 8px; }
+  .rn-tw-stbar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
+  .rn-tw-stbar i { display: block; min-width: 4px; }
+  .rn-tw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rn-tw-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; color: var(--fg2); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .rn-tw-chip b { font-family: var(--mono); font-weight: 600; color: var(--fg); }
+  .rn-tw-chip:hover { border-color: var(--fg2); }
+  .rn-tw-chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--fg); }
+  .rn-tw-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rn-tw-stage { --c: var(--muted); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--fg2); white-space: nowrap; }
+  .rn-tw-stage::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .rn-tw-tc { align-content: start; scroll-margin: 80px; transition: border-color .3s; }
+  .rn-tw-hl { border-color: var(--accent); }
+  .rn-tw-pt { cursor: pointer; outline: none; }
+  .rn-tw-pt circle { fill-opacity: .85; stroke: var(--panel); stroke-width: 2; }
+  .rn-tw-pt:hover circle, .rn-tw-pt:focus-visible circle { fill-opacity: 1; stroke: var(--fg); }
+  .rn-tw-guide { stroke: var(--muted); stroke-dasharray: 4 4; stroke-opacity: .6; }
+  .rn-tw-gl { fill: var(--muted) !important; }
+  .rn-tw-lab { pointer-events: none; }
+  .rn-cbf-m { outline: none; }
+  .rn-cbf-m:focus-visible { stroke-width: 3; }
+  .rn-dot-o { background: transparent !important; border: 2px solid; box-sizing: border-box; }
   .rn-cb-h { margin: 10px 0 0; font-size: 14px; color: var(--fg2); display: flex; gap: 8px; align-items: baseline; }
   .rn-cb-h span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .rn-cb-recipe { border-color: var(--accent); }
@@ -1867,7 +1896,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;

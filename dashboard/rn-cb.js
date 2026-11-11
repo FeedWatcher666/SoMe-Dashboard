@@ -1,7 +1,7 @@
 // ContentBrain: porovná vlastní data s trendy a skládá doporučení obsahu. Běží po rn.js, rn-viz.js a rn-tw.js, pomůcky má z globalThis.RN a RNTW.
 (function () {
   const {$, MIN_AGE, MT, dShort, dayDiff, esc, fmtX, hitSlotName, hitStats, indexOf, median, nf, pf1, sameStats, segHtml, sideNav, tagOdds, tagScope, tagStats} = globalThis.RN;
-  const {twData, twTrends} = globalThis.RNTW;
+  const {twData, twTrends, twFlow: cbFlow, twFlowSvg: cbFlowSvg, twHover: cbHover, TW_TRANSFER_NOTE: CB_TRANSFER} = globalThis.RNTW;
   const CB_MARKETS = [['CZ', 'Česko'], ['SK', 'Slovensko'], ['WORLD', 'Svět']];
   const CB_VIEWS = [['plan', 'Doporučení'], ['trends', 'Trendy'], ['links', 'Souvislosti'], ['gaps', 'Mezery a rezervy'], ['how', 'Jak to počítá']];
   const CB_ICON = {plan: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', trends: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
@@ -20,7 +20,6 @@
   const CB_DIM4 = {tema: 'téma', zab: 'zabarvení', spou: 'spouštěč', cta: 'výzvu'};
   const CB_VERDICT = {go: [0, 'Zapojit teď'], prep: [1, 'Připravit nápad'], watch: [2, 'Sledovat'], wait: [3, 'Málo dat'], skip: [4, 'Nechat být']};
   const CB_STAGE = {unverified: 'neověřeno', seed: 'zárodek', emerging: 'vznikající', breakout: 'průlom', mainstream: 'mainstream', saturated: 'nasycený', declining: 'klesající'};
-  const CB_TRANSFER = {potential_transfer: 'Ve vzorku tohoto trhu zatím není.', early_local_adoption: 'První místní příklady.', confirmed_local_spread: 'Doložené místní šíření.', local_origin: 'Vznikl tady.'};
   const pc = (v) => `${Math.round(v * 100)} %`;
   const ci = (v) => v.toFixed(2).replace('.', ',');
   const accWord = (n) => (n === 1 ? 'účet' : n < 5 ? 'účty' : 'účtů');
@@ -175,49 +174,6 @@
     return {svg: `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Síť tagů: které téma, zabarvení, spouštěč a výzva se objevují ve stejném příspěvku">${edges}${dots}</svg>`, shown: links.length};
   }
 
-  // Přenos mezi trhy: řádek na trend, první výskyt ve světě, v Česku a na Slovensku podle řádků transfer
-  function cbFlow(d) {
-    const by = new Map();
-    d.transfers.forEach((x) => {
-      const f = by.get(x.key) || {key: x.key, name: x.name || x.key, world: null, CZ: null, SK: null};
-      if (x.worldFirst) f.world = String(x.worldFirst).slice(0, 10);
-      if (x.market === 'CZ' || x.market === 'SK') f[x.market] = {status: x.status, first: x.localFirst ? String(x.localFirst).slice(0, 10) : null, lag: x.lagDays == null ? null : +x.lagDays};
-      by.set(x.key, f);
-    });
-    const first = (f) => [f.world, f.CZ && f.CZ.first, f.SK && f.SK.first].filter(Boolean).sort()[0] || '9999';
-    return [...by.values()].sort((a, b) => (first(a) < first(b) ? -1 : first(a) > first(b) ? 1 : 0));
-  }
-  const CB_FLOW_COL = {WORLD: 'var(--fg2)', CZ: '#ff7a1a', SK: '#22b8cf'};
-  function cbFlowSvg(flows, today, W) {
-    const days = flows.flatMap((f) => [f.world, f.CZ && f.CZ.first, f.SK && f.SK.first]).filter(Boolean).concat(today ? [today] : []).sort();
-    if (!flows.length || !days.length) return '';
-    const small = W < 600, L = small ? 120 : 210, Rp = 56, row = 30, top = 28, H = top + flows.length * row + 10;
-    const t0 = Date.parse(days[0]), t1 = Math.max(t0 + 864e5, Date.parse(days[days.length - 1]));
-    const x = (iso) => L + (W - L - Rp) * (Date.parse(iso) - t0) / (t1 - t0), end = W - Rp + 14;
-    const ticks = [days[0], days[Math.floor(days.length / 2)], days[days.length - 1]].filter((v, i, a) => a.indexOf(v) === i)
-      .map((v) => `<text class="rn-cbf-ax" x="${x(v).toFixed(1)}" y="14" text-anchor="middle">${esc(dShort(v))}</text><line class="rn-cbf-grid" x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="20" y2="${H - 6}"/>`).join('');
-    const mark = (cxv, cyv, mk, f, filled, note) => `<circle class="rn-cbf-m" cx="${cxv.toFixed(1)}" cy="${cyv}" r="6" fill="${filled ? CB_FLOW_COL[mk] : 'var(--panel)'}" stroke="${CB_FLOW_COL[mk]}" stroke-width="2" data-tip="${esc(`<b>${esc(f.name)}</b><div>${esc(note)}</div>`)}"/>`;
-    const name = {CZ: 'Česko', SK: 'Slovensko'};
-    const rows = flows.map((f, i) => {
-      const y = top + i * row + row / 2, parts = [`<text class="rn-cbf-lab" x="${L - 12}" y="${y + 4}" text-anchor="end">${esc(small && f.name.length > 15 ? `${f.name.slice(0, 14)}…` : f.name)}</text>`];
-      if (f.world) parts.push(mark(x(f.world), y, 'WORLD', f, true, `Svět: první výskyt ${dShort(f.world)}`));
-      ['CZ', 'SK'].forEach((mk, j) => {
-        const s = f[mk];
-        if (!s) return;
-        const yy = y + (j ? 5 : -5);
-        if (s.first) {
-          if (f.world) parts.unshift(`<line class="rn-cbf-l" x1="${x(f.world).toFixed(1)}" y1="${y}" x2="${x(s.first).toFixed(1)}" y2="${yy}" stroke="${CB_FLOW_COL[mk]}"/>`);
-          parts.push(mark(x(s.first), yy, mk, f, true, `${name[mk]}: ${CB_TRANSFER[s.status] || s.status} První výskyt ${dShort(s.first)}${s.lag != null ? `, ${pf1.format(s.lag)} dne po světě` : ''}.`));
-        } else if (f.world) {
-          parts.unshift(`<line class="rn-cbf-l rn-cbf-wait" x1="${x(f.world).toFixed(1)}" y1="${y}" x2="${end}" y2="${yy}" stroke="${CB_FLOW_COL[mk]}"/>`);
-          parts.push(mark(end, yy, mk, f, false, `${name[mk]}: ${CB_TRANSFER[s.status] || s.status}`));
-        }
-      });
-      return parts.join('');
-    }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Přenos trendů mezi trhy: první výskyt ve světě, v Česku a na Slovensku">${ticks}${rows}</svg>`;
-  }
-
   // Životní cyklus: fáze × skóre vzniku, velikost podle autorů, barva podle verdiktu
   const CB_LIFE = ['seed', 'emerging', 'breakout', 'mainstream', 'saturated', 'declining'];
   function cbLife(trends) {
@@ -273,36 +229,6 @@
     const left = g.creators.map((c) => `<g class="rn-cba-n" tabindex="0" data-hl="${esc(`c:${c.name}`)}" data-key="${esc(`c:${c.name}`)}" data-tip="${esc(`<b>${esc(c.name)}</b><div>${nf.format(c.n)} neobvyklých videí, ${nf.format(c.trends)} ${c.trends === 1 ? 'trend' : c.trends < 5 ? 'trendy' : 'trendů'}</div>`)}"><circle cx="${lx}" cy="${yc.get(c.name).toFixed(1)}" r="6"/><text x="${lx - 12}" y="${(yc.get(c.name) + 4).toFixed(1)}" text-anchor="end">${esc(cut(c.name))}</text></g>`).join('');
     const right = g.trends.map((t) => `<g class="rn-cba-n rn-cba-t" data-single="${t.single}" tabindex="0" data-hl="${esc(`t:${t.name}`)}" data-key="${esc(`t:${t.name}`)}" data-tip="${esc(`<b>${esc(t.name)}</b><div>${nf.format(t.n)} neobvyklých videí od ${nf.format(t.authors)} ${t.authors === 1 ? 'autora' : 'autorů'}</div>${t.single ? '<div>TrendWatcher: táhne to jeden autor</div>' : ''}`)}"><rect x="${rx - 6}" y="${(yt.get(t.name) - 6).toFixed(1)}" width="12" height="12" rx="3"/><text x="${rx + 12}" y="${(yt.get(t.name) + 4).toFixed(1)}">${esc(cut(t.name))}${t.single ? ' !' : ''}</text></g>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Trendy a autoři neobvyklých videí">${head}${edges}${left}${right}</svg>`;
-  }
-
-  // Společný popisek a zvýraznění sousedů: prvek s data-key zvýrazní prvky, jejichž data-hl (klíče oddělené „|“) ho obsahuje
-  function cbHover(box) {
-    if (!box || !box.querySelector) return;
-    const tip = box.querySelector('.rn-tip'), svg = box.querySelector('svg');
-    if (!tip || !svg) return;
-    // Najetí na uzel zvýrazní jeho hrany a sousední uzly, najetí na hranu jen ji a její dva uzly
-    const els = [...box.querySelectorAll('[data-hl]')], toks = (el) => el.dataset.hl.split('|'), isEdge = (el) => /^e\d+$/.test(el.dataset.key || '');
-    const focus = (key) => {
-      svg.classList.toggle('rn-cb-focus', Boolean(key));
-      if (!key) { els.forEach((el) => el.classList.remove('rn-cb-on')); return; }
-      const one = els.filter((el) => toks(el).includes(key)), near = new Set(one.flatMap(toks));
-      els.forEach((el) => el.classList.toggle('rn-cb-on', one.includes(el) || (!isEdge(el) && toks(el).some((t) => near.has(t)))));
-    };
-    const show = (el, cx, cy) => {
-      tip.innerHTML = el.dataset.tip; tip.hidden = false;
-      const b = box.getBoundingClientRect();
-      tip.style.left = `${Math.max(4, Math.min(cx - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
-      tip.style.top = `${Math.max(4, Math.min(cy - b.top + 14, b.height - tip.offsetHeight - 4))}px`;
-    };
-    box.onpointerleave = () => { tip.hidden = true; focus(''); };
-    box.onpointermove = (e) => {
-      const el = e.target.closest('[data-tip]');
-      if (!el) { tip.hidden = true; focus(''); return; }
-      show(el, e.clientX, e.clientY);
-      focus(el.dataset.key || '');
-    };
-    box.onfocusin = (e) => { const el = e.target.closest('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); show(el, r.right, r.top); focus(el.dataset.key || ''); };
-    box.onfocusout = () => { tip.hidden = true; focus(''); };
   }
 
   // ---------- Vykreslení ----------
