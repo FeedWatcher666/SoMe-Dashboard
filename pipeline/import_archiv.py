@@ -39,6 +39,10 @@ Retence videí (volitelné sloupce, hodnoty z Instagram Insights a Meta Business
 
 Náhled (volitelný sloupec „Náhled“ v listech Facebook a Instagram): odkaz http(s) na obrázek příspěvku. YouTube náhled
 je veřejný obrázek videa (i.ytimg.com). Obrázky stáhne a zmenší pipeline/nahledy.py, dashboard je jinde nenačítá.
+
+Doplňková tabulka (--doplnky soubor.xlsx, vzniká přes pipeline/doplnky.py): listy Facebook a Instagram se sloupcem
+„Odkaz“ a sloupci výše. Hodnota se použije jen tam, kde je buňka archivu prázdná; rozdílnou hodnotu import nepřepíše
+a vypíše. Řádek, jehož odkaz v archivu není, se nepoužije a import ho spočítá.
 """
 import json
 import os
@@ -76,6 +80,7 @@ WATCH_COL = "Průměrná doba sledování (s)"
 SKIP_COL = "Míra přeskočení (%)"
 THUMB_COL = "Náhled"
 RET_COLS = {"Facebook": (DUR_COL,), "Instagram": (DUR_COL, WATCH_COL, SKIP_COL)}
+EXTRA_COLS = {"Facebook": (DUR_COL, THUMB_COL), "Instagram": (DUR_COL, WATCH_COL, SKIP_COL, THUMB_COL)}  # z doplňkové tabulky
 GOAL_VALUES = {"objevování": "discovery", "objevovani": "discovery", "pozornost": "attention", "návštěvnost": "traffic",
                "navstevnost": "traffic", "registrace": "registration", "komunita": "community", "věrnost": "loyalty",
                "vernost": "loyalty", **{g: g for g in ("discovery", "attention", "traffic", "registration", "community", "loyalty")}}
@@ -299,6 +304,49 @@ def youtube(rows, labels, problems):
 CONVERT = {"Facebook": facebook, "Instagram": instagram, "YouTube": youtube}
 
 
+def _blank(v):
+    return v is None or (isinstance(v, str) and v.strip() == "")
+
+
+def merge_extra(sheets, extra):
+    """Přimíchá doplňkovou tabulku k listům archivu podle „Odkaz“. Vrací (listy, přehled, problémy); vstup nemění.
+    Prázdnou buňku archivu doplní, vyplněnou nechá (rozpor spočítá); odkazy mimo archiv spočítá a nepoužije."""
+    out, report, problems = dict(sheets), {}, []
+    for name, cols in EXTRA_COLS.items():
+        rows, add = sheets.get(name), (extra or {}).get(name)
+        if not rows or not add:
+            continue
+        by_url = {}
+        for r in add:
+            key = str(r.get("Odkaz") or "").strip()
+            vals = {c: r.get(c) for c in cols if c in r and not _blank(r.get(c))}
+            if key and vals:
+                by_url[key] = vals
+        merged, used, filled, conflicts = [], set(), 0, 0
+        for r in rows:
+            r2 = dict(r)
+            for c in cols:
+                r2.setdefault(c, None)
+            vals = by_url.get(str(r.get("Odkaz") or "").strip())
+            if vals:
+                used.add(str(r.get("Odkaz")).strip())
+                for c, v in vals.items():
+                    if _blank(r2.get(c)):
+                        r2[c] = v
+                        filled += 1
+                    elif str(r2[c]).strip() != str(v).strip():
+                        conflicts += 1
+            merged.append(r2)
+        out[name] = merged
+        outside = len(set(by_url) - used)
+        report[name] = {"radku": len(by_url), "doplnenoBunek": filled, "rozporu": conflicts, "mimoArchiv": outside}
+        if conflicts:
+            problems.append({"list": name, "problem": f"doplňková tabulka: {conflicts} buněk se liší od archivu, platí archiv"})
+        if outside:
+            problems.append({"list": name, "problem": f"doplňková tabulka: {outside} řádků má odkaz, který v archivu není, nepoužito"})
+    return out, report, problems
+
+
 def accounts(sheets, content):
     """Účty stanic podle sítí, na kterých mají příspěvky; sledující jen z Instagramu (poslední stav každého účtu)."""
     latest = {}  # (stanice, účet) -> (měřeno, sledující)
@@ -363,19 +411,24 @@ def convert(sheets, config=None):
 def main():
     args = sys.argv[1:]
     opt = lambda k: args[args.index(k) + 1] if k in args else None
-    files = [a for a in args if a.endswith(".xlsx")]
+    files = [a for a in args if a.endswith(".xlsx") and a != opt("--doplnky")]
     if not files:
         sys.exit(__doc__)
     root = opt("--root") or os.path.dirname(HERE)
     config = read_json(os.path.join(HERE, "config.json"), {}) or {}
     sheets = read_sheets(files[0])
+    extra_report, extra_problems = {}, []
+    if opt("--doplnky"):
+        sheets, extra_report, extra_problems = merge_extra(sheets, read_sheets(opt("--doplnky")))
     content, problems, summary = convert(sheets, config)
+    problems = extra_problems + problems
     acc = accounts(sheets, content)
     run_date = opt("--datum") or max((r["fetchedAt"] for r in content if r.get("fetchedAt")), default=date.today().isoformat())
     out_dir = os.path.join(root, "data", "raw", run_date)
     os.makedirs(out_dir, exist_ok=True)
     write_json_atomic(os.path.join(out_dir, "archiv.json"),
-                      {"soubor": os.path.basename(files[0]), "content": content, "accounts": acc, "problemy": problems, "souhrn": summary})
+                      {"soubor": os.path.basename(files[0]), "content": content, "accounts": acc, "problemy": problems, "souhrn": summary,
+                       "doplnky": {"soubor": os.path.basename(opt("--doplnky")), **extra_report} if opt("--doplnky") else None})
     print(f"Archiv {os.path.basename(files[0])} → data/raw/{run_date}/archiv.json")
     for name, s in summary.items():
         print(f"  {name:<10} {s['prispevku']:>6} příspěvků z {s['radku']} řádků, publikováno {s['publikovano'][0]} až {s['publikovano'][1]}")
@@ -383,6 +436,8 @@ def main():
         print(f"  {'':<10} distribuce: placené {d['placene']}, organické {d['organicke']}, neznámá {d['nezname']}")
         print(f"  {'':<10} cíle: {', '.join(f'{k} {v}' for k, v in s['cile'].items())}; s dosahem {s['sDosahem']}")
         print(f"  {'':<10} videa {s['videi']}, s délkou a dobou sledování {s['sRetenci']}, s mírou přeskočení {s['sPreskocenim']}; s náhledem {s['sNahledem']}")
+    for name, d in extra_report.items():
+        print(f"  doplňky   {name}: {d['radku']} vyplněných řádků, doplněno {d['doplnenoBunek']} buněk, rozpor {d['rozporu']}, mimo archiv {d['mimoArchiv']}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")
