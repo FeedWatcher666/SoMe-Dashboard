@@ -287,6 +287,8 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 | YouTube: objevování | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
 | Zdroje a pokrytí | stav zdrojů a počet příspěvků po trzích |
 
+Pohledy a trh jsou v levém panelu stejně jako v Rádiích na sítích (`sideNav()`), období a řazení zůstávají nad seznamem. Stav dat v panelu ukazuje datum trendů, zda jde o modelová data, a velikost vzorku vybraného trhu.
+
 Skóre, důvěru, fáze i poměr nad normálem počítá `trendwatcher/`. Momentum je vždy počet nových příspěvků za den; views/den je samostatná diagnostika, nikdy alternativní jednotka pro stejné pořadí. Ruční reimport opravuje výslovně vyplněná metadata, prázdnými nemaže známé údaje; změny eviduje SQLite `post_corrections`. Metriky stejného snímku zachovají nedodané známé složky. Historické pokrytí, běhy zdrojů a watchlist nečtou budoucí pozorování. Sada má teď modelová data se štítkem SYNTHETIC DEMO; ostrá databáze je prázdná, dokud redakce nevyplní tabulku `trendwatcher/examples/sber_trendu.xlsx`.
 
 Import tabulky (`read_file()` v `radar/importer.py`) čte list podle příkazu: `import` list Příspěvky, `cards` list Karty trendů, `watchlist` list Sledovaní autoři. `rows_from_sheet()` v `radar/sablona.py` přiřadí české hlavičky k polím importu (hvězdička povinného sloupce se ignoruje) a převede hodnoty: položky nabídek na kódy (Ano → yes, Adaptace → adaptation, Formát videa → video_format), excelové datum u Zveřejněno a Ověřeno dne na den, u Zjištěno na pražský čas, desetinnou čárku u jistoty trhu na tečku. Prázdná buňka zůstane prázdná, tedy neznámá, ne nula. Chyba se hlásí s číslem řádku v Excelu, i když nad ním jsou prázdné řádky.
@@ -362,7 +364,7 @@ Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šan
 | Mezery a rezervy | málo využité spolehlivé tagy, často používané tagy s poměrem pod 1, trendy s Připravit nápad |
 | Jak to počítá | podklady, pravidla verdiktu, souvislosti a limity |
 
-Přepínač trhu je jen v pohledech Trendy a Souvislosti; Doporučení a Mezery a rezervy používají naposledy vybraný trh a uvádějí ho v nadpisu. Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje ContentBrain jen v pohledech Trendy a Souvislosti, s upozorněním nahoře a štítkem na každé kartě a grafu trendů. Síť tagů je ze skutečných dat a štítek nemá. Doporučení a Mezery a rezervy modelové trendy vynechají a místo nich napíšou, že ostré trendy přijdou z tabulky redakce. Recept a karty z vlastních dat se tím nemění.
+Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích (`sideNav()`); dole je Stav dat s datem vlastních příspěvků, datem trendů a velikostí otagovaného vzorku. Výběr trhu je jen v pohledech Trendy a Souvislosti; Doporučení a Mezery a rezervy používají naposledy vybraný trh a uvádějí ho v nadpisu. Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje ContentBrain jen v pohledech Trendy a Souvislosti, s upozorněním nahoře a štítkem na každé kartě a grafu trendů. Síť tagů je ze skutečných dat a štítek nemá. Doporučení a Mezery a rezervy modelové trendy vynechají a místo nich napíšou, že ostré trendy přijdou z tabulky redakce. Recept a karty z vlastních dat se tím nemění.
 
 ## 13. Vykreslování
 

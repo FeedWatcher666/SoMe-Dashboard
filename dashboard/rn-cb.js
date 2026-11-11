@@ -1,9 +1,12 @@
 // ContentBrain: porovná vlastní data s trendy a skládá doporučení obsahu. Běží po rn.js, rn-viz.js a rn-tw.js, pomůcky má z globalThis.RN a RNTW.
 (function () {
-  const {$, MIN_AGE, MT, dShort, dayDiff, esc, fmtX, hitSlotName, hitStats, indexOf, median, nf, pf1, sameStats, segHtml, tagOdds, tagScope, tagStats} = globalThis.RN;
+  const {$, MIN_AGE, MT, dShort, dayDiff, esc, fmtX, hitSlotName, hitStats, indexOf, median, nf, pf1, sameStats, segHtml, sideNav, tagOdds, tagScope, tagStats} = globalThis.RN;
   const {twData, twTrends} = globalThis.RNTW;
   const CB_MARKETS = [['CZ', 'Česko'], ['SK', 'Slovensko'], ['WORLD', 'Svět']];
   const CB_VIEWS = [['plan', 'Doporučení'], ['trends', 'Trendy'], ['links', 'Souvislosti'], ['gaps', 'Mezery a rezervy'], ['how', 'Jak to počítá']];
+  const CB_ICON = {plan: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', trends: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    links: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7.5l8-1M7 8.8l4 7.4M17 7.8l-4 8.4"/>', gaps: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    how: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'};
   // Pohledy, které ukazují trendy, mají přepínač trhu; ostatní trh jen uvedou u nadpisu
   const CB_MARKET_VIEWS = ['trends', 'links'];
   const CB_DAYS = 7, CB_CONF = 50, CB_MIN = 10, CB_TAG_MIN = 20, CB_SMALL = 500;
@@ -383,16 +386,18 @@
     const d = twData(), market = CB_MARKETS.some(([k]) => k === p.cbm) ? p.cbm : 'CZ', view = CB_VIEWS.some(([k]) => k === p.cbv) ? p.cbv : 'plan';
     const body = $('rn-cb-body'), demo = Boolean(d.meta && d.meta.demo), mk = CB_MARKETS.find(([k]) => k === market)[1];
     $('rn-cb-demo').hidden = !demo || !CB_MARKET_VIEWS.includes(view);
-    $('rn-cb-views').innerHTML = segHtml('cbv', CB_VIEWS, view);
-    $('rn-cb-markets').innerHTML = CB_MARKET_VIEWS.includes(view) ? segHtml('cbm', CB_MARKETS, market) : '';
-    $('rn-cb-markets').hidden = !CB_MARKET_VIEWS.includes(view);
-    if (!m) { $('rn-cb-sub').textContent = 'Načítám data…'; $('rn-cb-stations').innerHTML = ''; body.innerHTML = ''; return; }
-    $('rn-cb-stations').innerHTML = segHtml('cbs', [['', 'Celá skupina']].concat(m.stations.map((s) => [s, s])), m.station);
-    $('rn-cb-sub').textContent = `${m.station || 'Celá skupina'}: vlastní příspěvky do ${dShort(m.dataDay)}, trendy ${d.meta ? `k ${dShort(String(d.meta.at).slice(0, 10))}` : 'zatím nejsou'}`;
-    if (view === 'how') { body.innerHTML = renderHow(); return; }
+    $('rn-cb-views').innerHTML = sideNav('cbv', CB_VIEWS, view, CB_ICON);
+    $('rn-cb-markets').innerHTML = CB_MARKET_VIEWS.includes(view) ? sideNav('cbm', CB_MARKETS, market) : '';
+    $('rn-cb-mbox').hidden = !CB_MARKET_VIEWS.includes(view);
     let res = null;
     try { res = dash.data('tagy'); } catch (e) { res = null; }
     const all = res && res.status === 'ok' && Array.isArray(res.data) ? res.data : [];
+    $('rn-cb-databox').innerHTML = `<b>Stav dat</b><span>${m ? `Vlastní příspěvky do ${dShort(m.dataDay)}` : 'Načítám data…'}</span><span>${d.meta ? `Trendy k ${dShort(String(d.meta.at).slice(0, 10))}${demo ? ', modelová data' : ''}` : 'Trendy zatím nejsou'}</span>`
+      + (all.length ? `<span>Otagovaný vzorek</span><big>${nf.format(all.length)}</big><span>příspěvků</span>` : '');
+    if (!m) { $('rn-cb-sub').textContent = 'Načítám data…'; $('rn-cb-stations').innerHTML = ''; body.innerHTML = ''; return; }
+    $('rn-cb-stations').innerHTML = sideNav('cbs', [['', 'Celá skupina']].concat(m.stations.map((s) => [s, s])), m.station);
+    $('rn-cb-sub').textContent = `${m.station || 'Celá skupina'}: vlastní příspěvky do ${dShort(m.dataDay)}, trendy ${d.meta ? `k ${dShort(String(d.meta.at).slice(0, 10))}` : 'zatím nejsou'}`;
+    if (view === 'how') { body.innerHTML = renderHow(); return; }
     if (view === 'links') {
       const r = renderLinks(m, p, d, demo, all, market);
       body.innerHTML = r.html;

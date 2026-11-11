@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.46 z 11. 11. 2026
+- **Aktuální verze:** 0.47 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -123,7 +123,7 @@ Měřítko z aktuálního výřezu není tehdejší historický stav a měření
 Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
-- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry.
+- **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry. Všechny tři nástroje mají stejný levý panel: logo nástroje, Pohledy s ikonami, výběr (stanice, trh) a Stav dat; na mobilu se panel složí do vodorovných pruhů. TrendWatcher a ContentBrain ho skládají přes `sideNav()`.
 - **TrendWatcher:** radar vznikajících kreativních trendů, odděleně pro svět, Česko a Slovensko (parametr `twm`), se záložkami Trendy, Neobvyklá videa, Sledovaní autoři, Přenos mezi trhy, Nápady pro rádia, YouTube: objevování a Zdroje a pokrytí (parametr `twv`, `renderTW()`). Trendy a neobvyklá videa se přepínají po 3, 7, 30 a 90 dnech (parametr `twd`). Karta trendu má graf nových příspěvků a kreativní rozbor; rozbor, nápady i watchlisty zadává redaktor přes import, nejlépe vyplňovací tabulkou `trendwatcher/examples/sber_trendu.xlsx` (návod, české sloupce, nabídky hodnot), kterou `cli.py import`, `cards` a `watchlist` čtou přímo. Čte datovou sadu `trendwatcher`, teď s modelovými daty se štítkem SYNTHETIC DEMO z `cli.py demo`; ostrý export je nahradí. Bez sady ukazuje prázdný stav. Skóre vzniká jen z ručního importu, YouTube pravidla API dovolují jen pro objevování. Spuštění a metodika jsou v `trendwatcher/README.md` a `trendwatcher/docs/METODIKA.md`.
 - **ContentBrain:** porovná vlastní příspěvky s trendy a skládá doporučení obsahu pro celou skupinu, nebo stanici (parametr `cbs`) a trh trendů (`cbm`). Pohledy (`cbv`): Doporučení (recept jako štítky, mřížka karet s hlavním číslem a „Proč“, trendy k zapojení; společné výhrady v „Jak číst doporučení“), Trendy (graf životního cyklu a trendy seskupené podle verdiktu), Souvislosti (síť tagů ze skutečných dat s přepínačem `cbn`, přenos trendů mezi trhy, životní cyklus, autoři a trendy), Mezery a rezervy, Jak to počítá. Přepínač trhu je jen u Trendů a Souvislostí. Doporučení z vlastních dat stojí na Anatomii hitu, Tématech a zabarvení a Stejném obsahu; trendy jsou zatím SYNTHETIC DEMO, proto je ukazují jen Trendy a Souvislosti se štítkem a do Doporučení ani do Mezer a rezerv se nepočítají. Logika je v `LOGIKA.md`.
 - **Podstanice** (regionální a DAB+ verze stanice): podstanice je účet bez sítě, typ určuje tabulka `SUB_KIND` (hlavní, DAB+, ostatní, jinak regionální), `ACC_ALIAS` spojí názvy lišící se velikostí písmen. Vybraná podstanice má všechny pohledy jen za sebe. Sledující zůstávají za celou stanici.
@@ -340,6 +340,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.47 | 11. 11. 2026 | — | TrendWatcher a ContentBrain mají stejný levý panel jako Rádia na sítích: Pohledy s ikonami, výběr trhu a stanice, Stav dat; období a řazení zůstávají nad seznamem |
 | 0.46 | 11. 11. 2026 | `cec4794` | ContentBrain přehledněji: karty doporučení s hlavním číslem, výhrady jednou nahoře, trendy podle verdiktu, trh jen u trendů; nový pohled Souvislosti se sítí tagů z hitů, přenosem trendů mezi trhy, životním cyklem a autory trendů |
 | 0.45.1 | 11. 11. 2026 | `ccd2799` | Oprava po zkoušce doplňkové tabulky: texty retence, náhledu a karty formátu zmiňují doplňkovou tabulku a netvrdí, že archiv údaj nemá; nápověda u reelu jen při chybějícím údaji; menší náhledy, vlastní limit `nahledyMaxKB` a karta řekne, že se náhled nevešel |
 | 0.45 | 11. 11. 2026 | `5e6bc68` | Doplňková tabulka k archivu: `pipeline/doplnky.py` vypíše videa Facebooku a Instagramu se sloupci Délka, Průměrná doba sledování, Míra přeskočení a Náhled k ručnímu vyplnění, import ji přimíchá přes `--doplnky` (archiv má přednost); zápis .xlsx v `pipeline/xlsx.py` |

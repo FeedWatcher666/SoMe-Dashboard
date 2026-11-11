@@ -698,19 +698,34 @@
   <button type="button" data-set="tool" data-v="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>TrendWatcher</button>
   <button type="button" data-set="tool" data-v="cb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>ContentBrain</button>
 </nav>
-<section class="rn-tw" id="rn-cb" hidden>
-  <div><h1>ContentBrain</h1><p class="rn-sub" id="rn-cb-sub"></p></div>
-  <div class="rn-tw-bar rn-cb-tabs"><span class="rn-seg" id="rn-cb-views"></span></div>
-  <div class="rn-tw-bar"><span class="rn-seg" id="rn-cb-stations"></span><span class="rn-seg" id="rn-cb-markets"></span></div>
-  <div class="rn-tw-demo" id="rn-cb-demo" hidden>SYNTHETIC DEMO: trendy jsou zatím vymyšlené a ukazují se jen v pohledech Trendy a Souvislosti jako ukázka. Do Doporučení ani do Mezer a rezerv se nepočítají. Síť tagů je ze skutečných dat.</div>
-  <div class="rn-tw-list" id="rn-cb-body"></div>
-</section>
-<section class="rn-tw" id="rn-tw" hidden>
-  <div><h1>TrendWatcher</h1><p class="rn-sub" id="rn-tw-sub"></p></div>
-  <div class="rn-tw-demo" id="rn-tw-demo" hidden>SYNTHETIC DEMO: vymyšlená data, nejde o skutečné trendy.</div>
-  <div class="rn-tw-bar"><span class="rn-seg" id="rn-tw-markets"></span><span class="rn-seg" id="rn-tw-views"></span><span class="rn-seg" id="rn-tw-wins"></span><span class="rn-seg" id="rn-tw-sort"></span></div>
-  <div class="rn-tw-list" id="rn-tw-body"></div>
-</section>
+<div class="rn-app" id="rn-cb" hidden>
+  <aside class="rn-side">
+    <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><div><b>CONTENTBRAIN</b><small>Doporučení obsahu</small></div></div>
+    <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-cb-views" aria-label="Pohledy ContentBrainu"></nav></div>
+    <div class="rn-onpage"><span class="rn-side-lab">Stanice</span><nav class="rn-nav" id="rn-cb-stations" aria-label="Stanice"></nav></div>
+    <div class="rn-onpage" id="rn-cb-mbox"><span class="rn-side-lab">Trh trendů</span><nav class="rn-nav" id="rn-cb-markets" aria-label="Trh trendů"></nav></div>
+    <div class="rn-databox" id="rn-cb-databox"></div>
+  </aside>
+  <main class="rn-main rn-tw">
+    <div><h1>ContentBrain</h1><p class="rn-sub" id="rn-cb-sub"></p></div>
+    <div class="rn-tw-demo" id="rn-cb-demo" hidden>SYNTHETIC DEMO: trendy jsou zatím vymyšlené a ukazují se jen v pohledech Trendy a Souvislosti jako ukázka. Do Doporučení ani do Mezer a rezerv se nepočítají. Síť tagů je ze skutečných dat.</div>
+    <div class="rn-tw-list" id="rn-cb-body"></div>
+  </main>
+</div>
+<div class="rn-app" id="rn-tw" hidden>
+  <aside class="rn-side">
+    <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><div><b>TRENDWATCHER</b><small>Kreativní trendy</small></div></div>
+    <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-tw-views" aria-label="Pohledy TrendWatcheru"></nav></div>
+    <div class="rn-onpage"><span class="rn-side-lab">Trh</span><nav class="rn-nav" id="rn-tw-markets" aria-label="Trh"></nav></div>
+    <div class="rn-databox" id="rn-tw-databox"></div>
+  </aside>
+  <main class="rn-main rn-tw">
+    <div><h1>TrendWatcher</h1><p class="rn-sub" id="rn-tw-sub"></p></div>
+    <div class="rn-tw-demo" id="rn-tw-demo" hidden>SYNTHETIC DEMO: vymyšlená data, nejde o skutečné trendy.</div>
+    <div class="rn-tw-bar"><span class="rn-seg" id="rn-tw-wins"></span><span class="rn-seg" id="rn-tw-sort"></span></div>
+    <div class="rn-tw-list" id="rn-tw-body"></div>
+  </main>
+</div>
 <div class="rn-app" id="rn-app">
   <aside class="rn-side">
     <div class="rn-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><div><b>RÁDIA NA SÍTÍCH</b><small id="rn-side-sub">Social 360</small></div></div>
@@ -1856,6 +1871,8 @@
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
+  // Postranní menu nástrojů: stejné tlačítko jako pohledy Rádií na sítích (aria-current), ikona je volitelná
+  const sideNav = (key, items, cur, icons) => items.map(([v, label]) => `<button type="button" data-set="${key}" data-v="${esc(v)}"${String(cur) === String(v) ? ' aria-current="page"' : ''}>${icons && icons[v] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[v]}</svg>` : ''}${esc(label)}</button>`).join('');
   const segHtml = (key, items, cur) => items.map(([v, label, color]) => `<button type="button" data-set="${key}" data-v="${esc(v)}" aria-pressed="${String(String(cur) === String(v))}">${color ? `<i class="rn-dot" style="background:${color}"></i>` : ''}${esc(label)}</button>`).join('');
 
   function spark(points, key, color) {
@@ -2938,7 +2955,7 @@
 
   let lastM = null, lastRep = null, shownPage = '';
   // TrendWatcher je v rn-tw.js: každý soubor dashboardu běží ve vlastním rozsahu, proto sdílené pomůcky jdou přes globalThis.RN
-  globalThis.RN = {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, render: () => render()};
+  globalThis.RN = {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, sideNav, render: () => render()};
   let shownTool = null;
   function renderTool(tool) {
     const t = tool === 'tw' || tool === 'cb' ? tool : 'rn';
