@@ -42,7 +42,7 @@ def build_bundle():
         + (DASH / "rn-tw.js").read_text(encoding="utf-8")
         + "\n;\n"
         + (DASH / "rn-cb.js").read_text(encoding="utf-8")
-        + "\n;const {hitContrast, hitLow, hitSlot, hitSlotName, hitStats, kvDow, kvStats, rankStats, sameKey, sameStats, tagGraph, tagMatrix, tagOdds, tagScope, tagStats} = globalThis.RNVIZ;\nconst {cbVerdict, cbPlace, cbTrends, cbTags, cbActions, cbRecipe} = globalThis.RNCB;\nconst {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins} = globalThis.RNTW;\n"
+        + "\n;const {hitContrast, hitLow, hitSlot, hitSlotName, hitStats, kvDow, kvStats, rankStats, sameKey, sameStats, tagGraph, tagMatrix, tagOdds, tagScope, tagStats} = globalThis.RNVIZ;\nconst {cbVerdict, cbPlace, cbTrends, cbTags, cbActions, cbRecipe, cbTagNet, cbTagNetSvg, cbFlow, cbFlowSvg, cbLife, cbLifeSvg, cbAuthors, cbAuthorsSvg} = globalThis.RNCB;\nconst {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins} = globalThis.RNTW;\n"
         + tests
         + "\n})(dash, d3, document, requestAnimationFrame);\n"
         + "__finish();\n"
