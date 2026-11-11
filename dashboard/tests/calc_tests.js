@@ -507,9 +507,45 @@ test('ContentBrain: recept bez soutěže, doporučení s upozorněním', () => {
   eq(a.length, 5); ok(a[1].why.indexOf('podmínkou') > 0, 'soutěž má upozornění'); ok(a[4].title.indexOf('Instagram') > 0, 'vede Instagram');
   eq(cbRecipe([], {plus: [], minus: []}).length, 0); eq(cbActions([], {plus: [], minus: []}, null).length, 0);
 });
+test('ContentBrain: karty doporučení mají hlavní číslo a soutěž upozornění', () => {
+  const b = {mt: 'reel', net: 'Instagram', slot: 5, rate: 0.2, hits: 10, n: 50, accs: 3, comparisonN: 50, referenceN: 200};
+  const a = cbActions([b], {plus: [{k: 'spou', v: 'soutěž, výhra', or: 2, lo: 1.5, hi: 2.5, share: 0.04, rare: true, group: false, small: false}], minus: []}, null);
+  eq(a[0].num, '20 %'); eq(a[0].numLab, 'hitů (10 z 50)'); eq(a[1].num, '2,0×'); ok(a[1].flag.indexOf('soutěže') > 0, 'soutěž má upozornění na kartě');
+});
+test('ContentBrain: síť tagů jen z dvojic ve stejném příspěvku, bez chybějící výzvy', () => {
+  const rows = [], add = (n, hit, tema, zab, cta = 'bez výzvy', acc = 'A') => { for (let i = 0; i < n; i++) rows.push({acc, net: 'Facebook', mt: 'photo', hit, tema, zab, spou: 'x', cta}); };
+  add(60, 1, 'hudba', 'nostalgie'); add(15, 0, 'hudba', 'nostalgie'); add(20, 1, 'hudba', 'humor'); add(80, 0, 'region', 'humor'); add(25, 0, 'region', 'věcné', 'otázka');
+  const g = cbTagNet(rows);
+  ok(!g.nodes.some((n) => n.v === 'bez výzvy'), 'bez výzvy není uzel'); ok(g.nodes.some((n) => n.v === 'otázka'), 'otázka je uzel');
+  const hn = g.links.find((l) => l.a === 'tema:hudba' && l.b === 'zab:nostalgie');
+  eq(hn.n, 75); eq(hn.hits, 60); ok(hn.or > 1, 'hudba + nostalgie u hitů častější');
+  ok(!g.links.some((l) => l.a.split(':')[0] === l.b.split(':')[0]), 'hrana jen mezi různými dimenzemi');
+  ok(!g.links.some((l) => l.n < 30), 'dvojice pod 30 příspěvků se nekreslí');
+  const svg = cbTagNetSvg(g, 'top', 800);
+  ok(svg.svg.indexOf('<svg') === 0 && svg.shown === g.links.slice(0, 40).length, 'SVG s hranami');
+  eq(cbTagNetSvg(g, 'sure', 800).shown, g.links.filter((l) => l.sure).length);
+});
+test('ContentBrain: přenos, životní cyklus a autoři jen z řádků TrendWatcheru', () => {
+  const d = {meta: {at: '2026-11-04T10:00:00Z'}, cards: [], trends: [
+      {key: 'a', name: 'A', market: 'CZ', days: 7, status: 'scored', stage: 'emerging', emergence: 60, confidence: 80, creators: 5, flags: []},
+      {key: 'b', name: 'B', market: 'CZ', days: 7, status: 'scored', stage: 'unverified', emergence: null, confidence: 80, creators: 1, flags: ['jeden_autor']}],
+    transfers: [{key: 'a', name: 'A', market: 'CZ', status: 'early_local_adoption', worldFirst: '2026-10-20T10:00:00Z', localFirst: '2026-10-25T10:00:00Z', lagDays: 5},
+      {key: 'a', name: 'A', market: 'SK', status: 'potential_transfer', worldFirst: '2026-10-20T10:00:00Z', localFirst: null, lagDays: null},
+      {key: 'c', name: 'C', market: 'CZ', status: 'local_origin', worldFirst: null, localFirst: '2026-10-28T10:00:00Z', lagDays: null}],
+    outliers: [{market: 'CZ', creator: 'X', trend: 'A'}, {market: 'CZ', creator: 'X', trend: 'B'}, {market: 'CZ', creator: 'Y', trend: 'A'}, {market: 'SK', creator: 'Z', trend: 'A'}, {market: 'CZ', creator: null, trend: 'A'}]};
+  const f = cbFlow(d);
+  eq(f.map((x) => x.key).join(), 'a,c'); eq(f[0].world, '2026-10-20'); eq(f[0].CZ.lag, 5); eq(f[0].SK.first, null); eq(f[1].world, null);
+  const svg = cbFlowSvg(f, '2026-11-04', 800);
+  ok(svg.indexOf('rn-cbf-wait') > 0, 'čárkovaně k trhu, kde trend není'); eq(cbFlowSvg([], null, 800), '');
+  const life = cbLife(cbTrends(d, 'CZ'));
+  eq(life.pts.length, 1); eq(life.out, 1); ok(cbLifeSvg(life, 800).indexOf('data-v="go"') < 0 && cbLifeSvg(life, 800).indexOf('data-v="prep"') > 0, 'barva podle verdiktu');
+  const g = cbAuthors(d, 'CZ');
+  eq(g.creators.map((c) => c.name).join(), 'X,Y'); eq(g.trends[0].name, 'A'); eq(g.trends[0].authors, 2); eq(g.trends[1].single, true); eq(g.links.length, 3);
+  ok(cbAuthorsSvg(g, 800).indexOf('data-single="true"') > 0, 'jeden autor vyznačený'); eq(cbAuthorsSvg({creators: [], trends: [], links: []}, 800), '');
+});
 test('ContentBrain: stránka se vykreslí s trendy, bez nich i ve všech pohledech', () => {
   eq(renderTool('cb'), 'cb');
-  ['plan', 'trends', 'gaps', 'how'].forEach((v) => ['CZ', 'WORLD'].forEach((k) => { dash.setParams({tool: 'cb', cbv: v, cbm: k}); render(); }));
+  ['plan', 'trends', 'links', 'gaps', 'how'].forEach((v) => ['CZ', 'WORLD'].forEach((k) => { dash.setParams({tool: 'cb', cbv: v, cbm: k}); render(); }));
   dash.setParams({tool: 'rn', cbv: 'plan', cbm: 'CZ'}); render();
 });
 test('TrendWatcher: vnořené hodnoty jako JSON text nezastaví stránku', () => {

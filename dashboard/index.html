@@ -42,9 +42,54 @@
   .rn-tw-more dl { margin: 8px 0 0; display: grid; grid-template-columns: minmax(96px, 150px) 1fr; gap: 4px 12px; font-size: 13px; }
   .rn-tw-more dt { color: var(--muted); }
   .rn-tw-more dd { margin: 0; color: var(--fg2); }
-  .rn-cb-h { margin: 8px 0 0; font-size: 14px; color: var(--fg2); }
+  .rn-cb-h { margin: 10px 0 0; font-size: 14px; color: var(--fg2); display: flex; gap: 8px; align-items: baseline; }
+  .rn-cb-h span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .rn-cb-recipe { border-color: var(--accent); }
-  .rn-cb-recipe p:first-of-type { color: var(--fg); font-size: 15px; font-weight: 600; }
+  .rn-cb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rn-cb-chips span { background: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--fg); }
+  .rn-cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+  .rn-cb-act { align-content: start; }
+  .rn-cb-act h3 { margin: 0; font-size: 15px; }
+  .rn-cb-kind { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rn-cb-tip { font-size: 11px; color: var(--warn); }
+  .rn-cb-num { display: flex; gap: 8px; align-items: baseline; }
+  .rn-cb-num b { font-family: var(--mono); font-size: 24px; color: var(--fg); }
+  .rn-cb-num span { font-size: 12px; color: var(--muted); }
+  .rn-cb-meta { font-size: 12px !important; color: var(--muted) !important; }
+  .rn-cb-note p { margin-top: 6px; }
+  .rn-cb-seg { font-size: 12px; }
+  .rn-cb-viz { position: relative; }
+  .rn-cb-viz svg { display: block; width: 100%; }
+  .rn-cb-viz text { font-size: 11px; fill: var(--fg2); }
+  @media (max-width: 600px) { .rn-cb-viz text { font-size: 10px; } }
+  .rn-cb-tables { display: grid; gap: 12px; overflow-x: auto; min-width: 0; }
+  .rn-cb-tables .rn-table { min-width: 520px; }
+  .rn-cb-wide, .rn-cb-viz { min-width: 0; }
+  .rn-cbn-e { fill: none; stroke: var(--muted); stroke-opacity: .35; }
+  .rn-cbn-e[data-tone="up"] { stroke: var(--ok); stroke-opacity: .6; }
+  .rn-cbn-e[data-tone="down"] { stroke: var(--bad); stroke-opacity: .6; }
+  .rn-cbn-n, .rn-cba-n, .rn-cbl-p { cursor: default; outline: none; }
+  .rn-cbn-n circle:not(.rn-cbn-hit) { stroke: var(--panel); stroke-width: 2; }
+  .rn-cbn-n:focus-visible circle:not(.rn-cbn-hit), .rn-cbl-p:focus-visible circle, .rn-cba-n:focus-visible circle, .rn-cba-n:focus-visible rect { stroke: var(--fg); stroke-width: 2; }
+  .rn-cbn-hit { fill: transparent; }
+  .rn-cbn-n text, .rn-cba-n text, .rn-cbl-lab, .rn-cbf-lab { fill: var(--fg) !important; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+  .rn-cb-focus .rn-cbn-n:not(.rn-cb-on), .rn-cb-focus .rn-cbn-e:not(.rn-cb-on), .rn-cb-focus .rn-cba-n:not(.rn-cb-on), .rn-cb-focus .rn-cba-e:not(.rn-cb-on) { opacity: .15; }
+  .rn-cb-focus .rn-cbn-e.rn-cb-on { stroke-opacity: .95; }
+  .rn-cbf-grid { stroke: var(--grid); }
+  .rn-cbf-ax, .rn-cbl-ax { fill: var(--muted) !important; font-family: var(--mono); font-size: 10px !important; }
+  .rn-cbf-l { stroke-width: 2; stroke-opacity: .7; }
+  .rn-cbf-wait { stroke-dasharray: 3 4; stroke-opacity: .45; }
+  .rn-cbl-live { fill: var(--ok); fill-opacity: .07; }
+  .rn-cbl-note { fill: var(--ok) !important; font-size: 10px !important; }
+  .rn-cbl-p circle { fill: var(--muted); fill-opacity: .8; stroke: var(--panel); stroke-width: 2; }
+  .rn-cbl-p[data-v="go"] circle { fill: var(--ok); }
+  .rn-cbl-p[data-v="prep"] circle { fill: var(--warn); }
+  .rn-cbl-p[data-v="watch"] circle { fill: var(--info); }
+  .rn-cba-e { fill: none; stroke: var(--accent); stroke-opacity: .45; }
+  .rn-cb-focus .rn-cba-e.rn-cb-on { stroke-opacity: .95; }
+  .rn-cba-n circle { fill: var(--cyan); }
+  .rn-cba-n rect { fill: var(--accent); }
+  .rn-cba-t[data-single="true"] rect { fill: var(--bad); }
   .rn-cb-v { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--raised); color: var(--fg2); }
   .rn-cb-v[data-v="go"] { background: var(--ok); color: var(--deep); }
   .rn-cb-v[data-v="prep"] { background: var(--warn); color: var(--deep); }
@@ -655,8 +700,9 @@
 </nav>
 <section class="rn-tw" id="rn-cb" hidden>
   <div><h1>ContentBrain</h1><p class="rn-sub" id="rn-cb-sub"></p></div>
-  <div class="rn-tw-demo" id="rn-cb-demo" hidden>SYNTHETIC DEMO: trendy jsou zatím vymyšlené a ukazují se jen tady jako ukázka. Do Doporučení ani do Mezer a rezerv se nepočítají.</div>
-  <div class="rn-tw-bar"><span class="rn-seg" id="rn-cb-stations"></span><span class="rn-seg" id="rn-cb-views"></span><span class="rn-seg" id="rn-cb-markets"></span></div>
+  <div class="rn-tw-bar rn-cb-tabs"><span class="rn-seg" id="rn-cb-views"></span></div>
+  <div class="rn-tw-bar"><span class="rn-seg" id="rn-cb-stations"></span><span class="rn-seg" id="rn-cb-markets"></span></div>
+  <div class="rn-tw-demo" id="rn-cb-demo" hidden>SYNTHETIC DEMO: trendy jsou zatím vymyšlené a ukazují se jen v pohledech Trendy a Souvislosti jako ukázka. Do Doporučení ani do Mezer a rezerv se nepočítají. Síť tagů je ze skutečných dat.</div>
   <div class="rn-tw-list" id="rn-cb-body"></div>
 </section>
 <section class="rn-tw" id="rn-tw" hidden>
@@ -1806,7 +1852,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;

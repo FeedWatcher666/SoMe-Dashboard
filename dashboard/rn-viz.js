@@ -855,7 +855,7 @@
   }
 
   globalThis.RNVIZ = {renderMap, renderFreq, renderDist, renderStruct, renderTagNet, renderHit, renderTone, renderSame, renderKv, renderRank, renderRace, hitContrast, hitLow, hitSlot, hitSlotName, hitStats, kvDow, kvStats, rankStats, sameKey, sameStats, tagGraph, tagMatrix, tagOdds, tagScope, tagStats};
-  Object.assign(globalThis.RN, {hitSlotName, hitStats, sameStats, tagScope, tagStats});
+  Object.assign(globalThis.RN, {hitSlotName, hitStats, sameStats, tagOdds, tagScope, tagStats});
   // Hlavní stránka se mohla vykreslit dřív, než se tento soubor načetl
   const tool = dash.params().tool;
   if (tool !== 'tw' && tool !== 'cb') globalThis.RN.render();

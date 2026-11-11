@@ -304,6 +304,8 @@ Import tabulky (`read_file()` v `radar/importer.py`) čte list podle příkazu: 
 | Stejný obsah | `sameStats(m.scoped)` | spolehlivá převaha Facebooku, nebo Instagramu u stejného textu |
 | Krátká videa | `cbPlace()` | medián výkonu reels a shorts po sítích z aspoň 10 hodnocených příspěvků |
 | Trendy | `cbTrends()` | trendy vybraného trhu za 7 dní s kartou a přenosem |
+| Souvislosti tagů | `cbTagNet()` nad `tagScope()` | dvojice hodnot tagů ve stejném příspěvku a jejich poměr šancí (`tagOdds()`) |
+| Přenos, cyklus, autoři | `cbFlow()`, `cbLife()`, `cbAuthors()` | řádky `transfer`, `trend` a `outlier` z TrendWatcheru, nic se nedopočítává |
 
 ### 12.2 Tagy (`cbTags()`)
 
@@ -313,6 +315,8 @@ Import tabulky (`read_file()` v `radar/importer.py`) čte list podle příkazu: 
 - Výběr pod 500 otagovaných příspěvků je označený jako tip, pod 20 se nehodnotí.
 
 ### 12.3 Doporučení (`cbActions()`, `cbRecipe()`)
+
+Každá karta má hlavní číslo (podíl hitů, poměr šancí, nebo kolikrát vedla síť), krátký řádek s intervalem nebo počty a pod „Proč“ celé zdůvodnění. Společné výhrady (distribuce, observační screening, retrospektivní vzorek) jsou jednou nahoře v rozbalovacím „Jak číst doporučení“. Karta z výběru pod 500 otagovaných příspěvků je označená „tip, malý vzorek“, tag se soutěží má upozornění přímo na kartě.
 
 | Karta | Počet | Podmínka |
 |---|---|---|
@@ -337,16 +341,28 @@ Pravidla platí v tomto pořadí, první splněné rozhoduje:
 
 Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného trendu ukáže síť, kde mají krátká videa stanice nejvyšší medián výkonu, a čas, kdy tam mají krátká videa nejvíc hitů, pokud ho Anatomie hitu spolehlivě ukazuje.
 
-### 12.5 Pohledy
+### 12.5 Souvislosti
+
+| Graf | Data | Jak se kreslí |
+|---|---|---|
+| Co se v našich příspěvcích spojuje (`cbTagNet()`, `cbTagNetSvg()`) | otagovaný vzorek výběru stanice; pod 200 příspěvky celá skupina, pod 200 ani tam se nekreslí | uzel je hodnota tématu, zabarvení, spouštěče nebo výzvy s aspoň 20 příspěvky („bez výzvy“ je chybějící hodnota a uzel nemá), hrana dvojice hodnot z různých dimenzí ve stejném příspěvku s aspoň 30 příspěvky. Uzly jsou na kruhu po dimenzích, velikost podle počtu příspěvků. Poměr šancí hrany je `tagOdds()` uvnitř účtu, sítě a typu obsahu; zelená nad 1 a červená pod 1 jen tam, kde interval neobsahuje 1, jinak šedá. Přepínač (parametr `cbn`): Spolehlivá spojení ukáže jen zelené a červené hrany, Nejčastější spojení 40 nejčastějších dvojic. Pod grafem tabulky 6 nejsilnějších dvojic nad 1 a 4 pod 1 |
+| Jak trendy přecházejí mezi trhy (`cbFlow()`, `cbFlowSvg()`) | řádky `transfer` všech trhů | řádek na trend, seřazené podle nejdřívějšího výskytu. Kolečko je první výskyt ve světě, v Česku a na Slovensku na časové ose, čára vede od světa k místnímu trhu. Trh se stavem „možný přenos“ (bez místního výskytu) má čárkovanou čáru k prázdnému kolečku u data dat TrendWatcheru. Místní vznik nemá světový bod |
+| Kde jsou trendy v životním cyklu (`cbLife()`, `cbLifeSvg()`) | trendy vybraného trhu za 7 dní s verdiktem | sloupec podle fáze (zárodek až klesající), výška podle skóre vzniku 0–100, velikost podle počtu autorů, barva podle verdiktu. Pásmo vznikající a průlom je „okno pro zapojení“. Trend bez fáze (neověřeno) nebo bez skóre se nekreslí a počet se uvede |
+| Kdo trendy táhne (`cbAuthors()`, `cbAuthorsSvg()`) | řádky `outlier` vybraného trhu s autorem i trendem | autoři vlevo, trendy vpravo, seřazené podle počtu neobvyklých videí; tloušťka čáry je počet videí autora v trendu. Trend s varováním `jeden_autor` je červený s vykřičníkem |
+
+Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku.
+
+### 12.6 Pohledy
 
 | Pohled | Obsah |
 |---|---|
-| Doporučení | recept, karty z vlastních dat, nejvýš 3 trendy se Zapojit teď |
-| Trendy × naše data | všechny trendy trhu za 7 dní s verdiktem, čísly, nápadem a umístěním |
+| Doporučení | Jak číst doporučení, recept jako štítky, mřížka karet z vlastních dat, nejvýš 3 trendy se Zapojit teď |
+| Trendy | graf životního cyklu a trendy trhu za 7 dní seskupené podle verdiktu s počtem v nadpisu |
+| Souvislosti | síť tagů, přenos mezi trhy, životní cyklus, autoři a trendy |
 | Mezery a rezervy | málo využité spolehlivé tagy, často používané tagy s poměrem pod 1, trendy s Připravit nápad |
-| Jak to počítá | podklady, pravidla verdiktu a limity |
+| Jak to počítá | podklady, pravidla verdiktu, souvislosti a limity |
 
-Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje ContentBrain jen v pohledu Trendy × naše data, s upozorněním nahoře a štítkem na každé kartě. Doporučení a Mezery a rezervy je vynechají a místo trendů napíšou, že ostré trendy přijdou z tabulky redakce. Recept a karty z vlastních dat se tím nemění.
+Přepínač trhu je jen v pohledech Trendy a Souvislosti; Doporučení a Mezery a rezervy používají naposledy vybraný trh a uvádějí ho v nadpisu. Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje ContentBrain jen v pohledech Trendy a Souvislosti, s upozorněním nahoře a štítkem na každé kartě a grafu trendů. Síť tagů je ze skutečných dat a štítek nemá. Doporučení a Mezery a rezervy modelové trendy vynechají a místo nich napíšou, že ostré trendy přijdou z tabulky redakce. Recept a karty z vlastních dat se tím nemění.
 
 ## 13. Vykreslování
 
@@ -373,6 +389,7 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 - **Cílové skupiny stanic** v datech nejsou, proto dashboard rozdíly mezi stanicemi nevysvětluje.
 - **Tagy** ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti.
 - **ContentBrain** porovnává trendy s vlastními daty jen přes krátká videa, protože trendy jsou kreativní postupy bez tématu. Výkon krátkých videí je proti ostatním příspěvkům účtu na téže síti, ne počet diváků.
+- **Souvislosti v ContentBrainu:** síť tagů stojí na vzorku, kde je polovina hitů, takže počty hitů u dvojic neodpovídají běžné produkci; spolehlivost ukazuje jen poměr šancí. Dvojice tagů nejsou kombinace ověřené experimentem. Grafy přenosu, cyklu a autorů mají zatím jen modelová data TrendWatcheru; s ostrými daty z ručního vzorku ukážou jen to, co redakce zachytila. Barvy dimenzí sítě nebyly ověřené nástrojem na barvoslepost, rozlišení proto nese i popisek a pořadí na kruhu.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
 
 ## 15. Kontrola
