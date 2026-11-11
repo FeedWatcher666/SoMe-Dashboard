@@ -584,6 +584,15 @@
   .rn-tagrow span { font-size: 12px; color: var(--cyan); background: rgba(34,184,207,.1); border-radius: 999px; padding: 2px 9px; }
   .rn-kpis.rn-cmetrics { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .rn-cblock { display: grid; gap: 8px; }
+  .rn-ret-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rn-ret-head h3 { margin: 0; }
+  .rn-ret-badge { font-family: var(--mono); font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor; color: var(--warn); white-space: nowrap; }
+  .rn-ret svg { display: block; width: 100%; height: auto; }
+  .rn-ret text { font-size: 11px; fill: var(--muted); font-family: var(--mono); }
+  .rn-ret-vals { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--fg2); }
+  .rn-ret-vals b { color: var(--fg); font-weight: 600; }
+  .rn-ret-notes { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 12px; color: var(--fg2); }
+  .rn-ret-none { margin: 0; font-size: 13px; color: var(--fg2); }
   .rn-stackbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--deep); }
   .rn-stackbar i { display: block; height: 100%; }
   .rn-rtpls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -1140,7 +1149,7 @@
       inter: parts.some((x) => x != null) ? sum(parts) : null,
       views: num(r.views), reach: num(r.reach), title: r.title || '(bez textu)', url: r.url || null,
       at: at || date, clicks: num(r.linkClicks), completion: num(r.completion),
-      likes: num(r.likes), comments: num(r.comments), shares: num(r.shares), saves: num(r.saves), watchS: num(r.avgWatchS),
+      likes: num(r.likes), comments: num(r.comments), shares: num(r.shares), saves: num(r.saves), watchS: num(r.avgWatchS), durS: num(r.durationS),
       cPos: num(r.cPos), cNeu: num(r.cNeu), cNeg: num(r.cNeg), quotes: jsonList(r.quotes),
       rLove: num(r.rLove), rCare: num(r.rCare), rHaha: num(r.rHaha), rWow: num(r.rWow), rSad: num(r.rSad), rAngry: num(r.rAngry),
       tags: Array.isArray(tags) ? tags.map((x) => String(x).toLowerCase()) : tagsOf(r.title),
@@ -2505,6 +2514,7 @@
     const bar = (label, v, color) => `<div><span>${label}</span><i><b style="width:${Math.round(100 * (v || 0) / max)}%;background:${color}"></b></i><span>${fmtN(v)}</span></div>`;
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
     const parts = PARTS.filter(([k]) => r[k] != null && r[k] > 0), tot = sum(parts.map(([k]) => r[k]));
+    const ret = retHtml(r);
     $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p></div><button type="button" class="rn-more" data-set="post" data-v="">Zavřít ✕</button></div>
       <div class="rn-cdet">
         <div class="rn-cdet-text">${avatar(r.platform)}<div><p>${esc(r.title)}</p>
@@ -2520,7 +2530,45 @@
         tile('Prokliky', r.clicks, fmtN, u.clicks), tile('Dokoukanost', r.completion, fmtPct, u.completion), tile('Doba sledování', r.watchS, fmtSec, u.watchS)].join('')}</div>
       ${tot ? `<div class="rn-cblock"><h3>Skladba interakcí</h3><div class="rn-stackbar">${parts.map(([k, l, c]) => `<i style="width:${(100 * r[k] / tot).toFixed(1)}%;background:${c}" title="${l}: ${fmtN(r[k])}"></i>`).join('')}</div>
         <div class="rn-legend">${parts.map(([k, l, c]) => `<span><i class="rn-dot" style="background:${c}"></i>${l} ${pf1.format(100 * r[k] / tot)} % (${fmtN(r[k])})</span>`).join('')}</div></div>` : ''}
+      ${ret}
       ${d.more.length ? `<div class="rn-cblock"><h3>Další příspěvky účtu</h3><ol class="rn-clist">${d.more.map((x) => crow(x, r.key)).join('')}</ol></div>` : ''}`;
+  }
+
+  // Retence videa: model z délky L a průměrné doby sledování A, ne měření (average_only_model z návrhu retence).
+  // R(t) = exp(−λt); λ ≥ 0 hledá bisekce tak, aby plocha pod křivkou na 0…L byla A, tedy průměrná doba sledování.
+  const RET_MIN_S = 3;
+  function retModel(r) {
+    if (!VIDEO.includes(r.mt)) return null;
+    const L = r.durS, A = r.watchS, miss = [];
+    if (L == null || L <= 0) miss.push('délku videa');
+    if (A == null || A <= 0) miss.push('průměrnou dobu sledování');
+    if (miss.length) return {status: 'none', why: `Archiv nemá u tohoto videa ${miss.join(' ani ')}, křivka retence proto nevznikne.`};
+    if (L <= RET_MIN_S) return {status: 'none', why: `Video do ${RET_MIN_S} s se nemodeluje.`};
+    if (A >= L) return {status: 'none', why: `Průměrná doba sledování (${fmtSec(A)}) je delší než video (${fmtSec(L)}), nejspíš kvůli opakovanému přehrávání. Model by byl zavádějící, proto se nekreslí.`};
+    const area = (k) => (k < 1e-12 ? L : (1 - Math.exp(-k * L)) / k);
+    let lo = 0, hi = 1;
+    while (area(hi) > A) hi *= 2;
+    for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (area(mid) > A) lo = mid; else hi = mid; }
+    const k = (lo + hi) / 2, at = (t) => Math.exp(-k * t);
+    return {status: 'model', k, L, A, at, end: at(L)};
+  }
+  function retHtml(r) {
+    const md = retModel(r);
+    if (!md) return '';
+    const head = (badge) => `<div class="rn-ret-head"><h3>Retence videa</h3>${badge ? '<span class="rn-ret-badge">MODELOVANÁ</span>' : ''}</div>`;
+    if (md.status !== 'model') return `<div class="rn-cblock rn-ret">${head(false)}<p class="rn-ret-none">${esc(md.why)}</p></div>`;
+    const W = 640, H = 220, X0 = 44, X1 = 16, Y0 = 12, Y1 = 28, x = (t) => X0 + (W - X0 - X1) * t / md.L, y = (v) => Y0 + (H - Y0 - Y1) * (1 - v);
+    const path = Array.from({length: 61}, (_, i) => { const t = md.L * i / 60; return `${i ? 'L' : 'M'}${x(t).toFixed(1)},${y(md.at(t)).toFixed(1)}`; }).join('');
+    const grid = [0, 0.25, 0.5, 0.75, 1].map((v) => `<line x1="${X0}" x2="${W - X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${X0 - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`).join('');
+    const marks = [0.25, 0.5, 0.75, 1].map((f) => ({f, t: md.L * f, v: md.at(md.L * f)}));
+    const ticks = [0].concat(marks.map((q) => q.t)).map((t, i) => `<text x="${x(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}">${i ? esc(fmtSec(t)) : '0 s'}</text>`).join('');
+    const dots = marks.map((q) => `<circle cx="${x(q.t)}" cy="${y(q.v)}" r="5" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"><title>${fmtSec(q.t)} (${Math.round(q.f * 100)} % délky): podle modelu sleduje ${pf1.format(100 * q.v)} % diváků</title></circle>`).join('');
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Modelovaná křivka retence: na konci videa podle modelu sleduje ${pf1.format(100 * md.end)} % diváků">${grid}<line x1="${X0}" x2="${X0}" y1="${Y0}" y2="${H - Y1}" stroke="var(--axis)"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>${dots}${ticks}</svg>`;
+    return `<div class="rn-cblock rn-ret">${head(true)}${svg}
+      <div class="rn-ret-vals">${marks.map((q) => `<span>${q.f === 1 ? 'Konec' : `${Math.round(q.f * 100)} % délky`}: <b>${pf1.format(100 * q.v)} %</b></span>`).join('')}</div>
+      <ul class="rn-ret-notes"><li>Odhad z délky videa (${esc(fmtSec(md.L))}) a průměrné doby sledování (${esc(fmtSec(md.A))}) z archivu, nejde o měření.</li>
+      <li>Tvar je předpoklad: diváci odcházejí stále stejným tempem. Model neukáže, kde přesně odcházejí, ani větší odpad v prvních sekundách.</li>
+      ${r.platform === 'YouTube' ? '<li>Skutečnou křivku každého videa dodá YouTube Analytics API, zatím není napojené.</li>' : ''}</ul></div>`;
   }
 
   function renderContent(m, p) {

@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.42 z 11. 11. 2026
+- **Aktuální verze:** 0.43 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -101,7 +101,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - pro Analytiku: `partWeeks()` složky interakcí po týdnech, `netTable()` srovnání sítí, `typeNet()` typy obsahu po sítích, `dowTable()` dny v týdnu, `hourGrid()` a `bestSlots()` mapa den × hodina a nejlepší časy (srovnání uvnitř účtu, typu obsahu a měsíce přes `timeGrid()`, aspoň 10 příspěvků z 5 dnů, převaha dnů nad 1×, nejvýš jeden čas na den), `tagTable()` hashtagy použité aspoň dvakrát s trendem proti minulému období, `videoStats()` videa;
   - pro sentiment: `moodOf()` a `reactOf()` skóre z hodnocených komentářů a druhů reakcí (pod 20 položek jen počty), `mood()` týdenní podíly, rozpady, ukázky a příspěvky s nejhorší náladou;
   - pro Listening: `talk()` komentáře za období, na příspěvek, podíl příspěvků s komentářem, sdílení, týdenní vývoj, rozdělení po stanicích nebo účtech a nejdiskutovanější příspěvky;
-  - pro Obsah: `contentList()` příspěvky období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením, `postDetail()` detail jednoho příspěvku proti obvyklému příspěvku účtu (medián každé metriky, pořadí, další příspěvky účtu). Příspěvek se pozná podle klíče `key` z `prep()`: odkaz, bez odkazu účet, síť, čas a začátek textu;
+  - pro Obsah: `contentList()` příspěvky období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením, `postDetail()` detail jednoho příspěvku proti obvyklému příspěvku účtu (medián každé metriky, pořadí, další příspěvky účtu), `retModel()` a `retHtml()` modelovaná křivka retence videa z délky a průměrné doby sledování. Příspěvek se pozná podle klíče `key` z `prep()`: odkaz, bez odkazu účet, síť, čas a začátek textu;
   - pro Reporty: `reportData()` sestaví model pro období šablony (`reportPeriod()`: měsíc = vybraný nebo poslední celý, týden = 7 dní, jinak zvolené období), `recommendations()` doporučení pevnými pravidly, `typePerf()` a `bestType()` výkon typů obsahu, `exportFile()` soubory CSV (středník, desetinná čárka, BOM) a report jako samostatná stránka HTML (`reportDoc()`).
 - **Období:** posledních 7, 28 nebo 56 dní do nejnovějšího dne publikace v datech, nebo kalendářní měsíc. Nabízí se měsíce, které data pokrývají od prvního dne, a rozběhnutý měsíc. Dny se srovnávají se stejně dlouhým obdobím těsně předtím, celý měsíc s předchozím měsícem, rozběhnutý měsíc se stejnými dny minulého měsíce. Srovnání se ukáže, jen když data celé předchozí období pokrývají.
 
@@ -202,7 +202,7 @@ Podle stránky Content šablony. Archiv má jen zveřejněné příspěvky, prot
 | Část | Co ukazuje |
 |---|---|
 | Příspěvky | seznam příspěvků období po 30 se záložkami typu (Vše, Videa, Fotky, Carousely, Odkazy, Text, jen neprázdné, s počty), hledáním v textu, účtu i hashtagu a řazením (nejnovější, nejlepší, nejvíc interakcí, nejvíc komentářů); u řádku stav (nad obvyklým, pod obvyklým, zatím sbírá, bez měřítka), síť, reakce, komentáře, sdílení a výkon |
-| Detail příspěvku | otevře se kliknutím: text, hashtagy a odkaz; výkon proti obvyklému příspěvku účtu s pruhy a pořadím mezi příspěvky účtu; dlaždice všech známých metrik s hodnotou „obvykle“; skladba interakcí; 5 dalších příspěvků účtu |
+| Detail příspěvku | otevře se kliknutím: text, hashtagy a odkaz; výkon proti obvyklému příspěvku účtu s pruhy a pořadím mezi příspěvky účtu; dlaždice všech známých metrik s hodnotou „obvykle“; skladba interakcí; u videa retence: modelovaná křivka (štítek „MODELOVANÁ“) z délky a průměrné doby sledování s podílem diváků ve čtvrtinách délky, jinak důvod, proč chybí (prakticky jen YouTube); 5 dalších příspěvků účtu |
 
 ### Reporty
 
@@ -323,7 +323,8 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 - Redakce vyplní tabulku `trendwatcher/examples/sber_trendu.xlsx`. Pak přijde první import a ostrý export místo modelových dat v sadě `trendwatcher`.
 
 **Čeká na živá napojení**
-- Cílové publikum a retenční křivka. Archiv je neobsahuje.
+- Cílové publikum. Archiv ho neobsahuje.
+- Měřená křivka retence videí. Detail videa zatím ukazuje jen model; skutečnou křivku dodá YouTube Analytics API s přihlášením vlastníka kanálu.
 
 **Rozhodnutí**
 - Má denní běh nahrávat do dashboardu bez potvrzení? Zatím platí, že ne.
@@ -332,6 +333,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.43 | 11. 11. 2026 | | Retence videa v detailu příspěvku: modelovaná křivka z délky a průměrné doby sledování (jedna fáze, plocha pod křivkou = průměrná doba sledování), označená jako model; bez dat nebo u smyček důvod místo grafu |
 | 0.42 | 11. 11. 2026 | `3239fa6` | Dosah na Facebooku: import archivu čte volitelný sloupec „Dosah“, Facebook s ním dostane míru interakce na dosah; texty o dosahu se řídí daty |
 | 0.41 | 11. 11. 2026 | `1aef8be` | Cíle příspěvků: import archivu čte volitelný sloupec „Cíl“, dashboard má filtr cílů a výkon proti obvyklému srovnává jen příspěvky stejného cíle |
 | 0.40.3 | 11. 11. 2026 | `e452684` | Úklid ukázkových dat: smazáno 22 sad, které nic nečte; zůstávají sady pro testy a zkrácený generátor `gen_v2.py` se stejným výstupem |

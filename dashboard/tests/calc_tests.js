@@ -777,3 +777,18 @@ test('Vývoj pořadí: stejný název účtu na dvou sítích jsou dva účty', 
   const rows = [...rkWeek('A', now, 5), ...[1, 2, 3].map(() => rkPost('A', now, 9, 'Instagram'))];
   eq(rankStats(rows, day, 'inter').ranked, 2);
 });
+
+test('retence: model z délky a průměrné doby, plocha pod křivkou je průměrná doba', () => {
+  const yt = (o) => prep(post(Object.assign({platform: 'YouTube', mediaType: 'long', views: 100}, o)));
+  const m = retModel(yt({durationS: 300, avgWatchS: 120}));
+  eq(m.status, 'model');
+  let s = 0; const n = 20000; for (let i = 0; i < n; i++) s += m.at((i + 0.5) * 300 / n) * 300 / n;
+  eq(Math.abs(s - 120) < 0.01, true, 'plocha ' + s);
+  eq(m.at(0), 1); eq(m.end > 0 && m.end < 1, true);
+  eq(retModel(prep(post({mediaType: 'photo'}))), null, 'fotka nemá retenci');
+  eq(retModel(yt({avgWatchS: 120})).status, 'none', 'bez délky');
+  eq(retModel(yt({durationS: 300})).status, 'none', 'bez průměrné doby');
+  eq(retModel(yt({durationS: 3, avgWatchS: 1})).status, 'none', 'video do 3 s');
+  eq(retModel(yt({durationS: 20, avgWatchS: 25})).status, 'none', 'smyčky: průměr delší než video');
+  eq(retModel(yt({durationS: 20, avgWatchS: 19.99})).status, 'model');
+});
