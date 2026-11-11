@@ -4,10 +4,10 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.47 z 11. 11. 2026
+- **Aktuální verze:** 0.47.1 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
-- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
+- **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
 
 > Tento soubor je projektová dokumentace aktuální verze. Aktualizuje se po každé schválené změně (viz [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)).
 
@@ -20,7 +20,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 5. [Agenti a denní běh](#agenti-a-denní-běh)
 6. [Jak upravit a nahrát stránku](#jak-upravit-a-nahrát-stránku)
 7. [Pravidla metrik](#pravidla-metrik)
-8. [Co chybí ke skutečnému provozu](#co-chybí-ke-skutečnému-provozu)
+8. [Napojení API a dat](#napojení-api-a-dat)
 9. [Historie verzí](#historie-verzí)
 10. [Jak se dokumentace aktualizuje](#jak-se-dokumentace-aktualizuje)
 
@@ -310,7 +310,9 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 - míry se srovnávají v procentních bodech;
 - žádné univerzální skóre.
 
-## Co chybí ke skutečnému provozu
+## Napojení API a dat
+
+Napojení a data, která dashboard umí použít, ale rádia je zatím nemají. Až přijdou, navážou se na připravené importy.
 
 Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přicházejí z exportovaného archivu příspěvků (`pipeline/import_archiv.py`) a z YouTube. Napojení na Ayrshare a Metu v kódu zůstávají, provoz s nimi ale nepočítá.
 
@@ -340,6 +342,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.47.1 | 11. 11. 2026 | | Sekce „Co chybí ke skutečnému provozu“ se jmenuje „Napojení API a dat“ |
 | 0.47 | 11. 11. 2026 | `91248f8` | TrendWatcher a ContentBrain mají stejný levý panel jako Rádia na sítích: Pohledy s ikonami, výběr trhu a stanice, Stav dat; období a řazení zůstávají nad seznamem |
 | 0.46 | 11. 11. 2026 | `cec4794` | ContentBrain přehledněji: karty doporučení s hlavním číslem, výhrady jednou nahoře, trendy podle verdiktu, trh jen u trendů; nový pohled Souvislosti se sítí tagů z hitů, přenosem trendů mezi trhy, životním cyklem a autory trendů |
 | 0.45.1 | 11. 11. 2026 | `ccd2799` | Oprava po zkoušce doplňkové tabulky: texty retence, náhledu a karty formátu zmiňují doplňkovou tabulku a netvrdí, že archiv údaj nemá; nápověda u reelu jen při chybějícím údaji; menší náhledy, vlastní limit `nahledyMaxKB` a karta řekne, že se náhled nevešel |
