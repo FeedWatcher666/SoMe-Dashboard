@@ -94,36 +94,6 @@ while d <= END:
             rows.append({k: v for k, v in r.items() if v is not None or k in ('show', 'moderator')})
     d += timedelta(days=1)
 json.dump(rows, open('content.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-# stories (last 60 days)
-st = []; n = 0; d = END - timedelta(days=59)
-while d <= END:
-    for radio, (size, q, _) in STATIONS.items():
-        if random.random() < (.9 if size > 1 else .55):
-            n += 1; frames = random.randint(3, 8); first = int(ln(9000 * size * q, .3)); last = int(first * min(.95, max(.2, random.gauss(.62 - frames * .03, .08))))
-            fv = int((first + last) / 2 * frames); s = {'id': f's{n:04d}', 'radio': radio, 'date': d.isoformat(), 'frames': frames, 'firstReach': first, 'lastReach': last,
-                 'frameViews': fv, 'exits': int(fv * random.uniform(.05, .12)), 'forward': int(fv * random.uniform(.3, .55)), 'back': int(fv * random.uniform(.02, .06)),
-                 'replies': int(first * random.uniform(.002, .01)), 'reactions': int(first * random.uniform(.005, .02))}
-            if random.random() < .35: s['pollReach'] = first; s['pollVotes'] = int(first * random.uniform(.04, .14))
-            if random.random() < .3: s['linkClicks'] = int(first * random.uniform(.008, .03))
-            st.append(s)
-    d += timedelta(days=1)
-json.dump(st, open('stories.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-lv = []; n = 0
-for i in range(46):
-    n += 1; radio = random.choice(list(STATIONS)); size = STATIONS[radio][0]; plat = random.choice(['Facebook', 'YouTube', 'Instagram', 'TikTok'])
-    dur = random.choice([30, 45, 60, 90, 120]); avg = int(ln(260 * size, .4)); peak = int(avg * random.uniform(1.6, 3.2)); vm = int(avg * dur * random.uniform(.9, 1.1))
-    l = {'id': f'l{n:03d}', 'radio': radio, 'platform': plat, 'date': (START + timedelta(days=random.randint(0, 119))).isoformat(), 'title': random.choice(['Živě z koncertu', 'Ranní show živě', 'Sportovní přenos s komentářem', 'Otázky posluchačů', 'Zákulisí festivalu']),
-         'durationMin': dur, 'avgConcurrent': avg, 'peakConcurrent': peak, 'viewerMinutes': vm, 'chatMessages': int(vm * random.uniform(.02, .09)), 'uniqueChatters': int(avg * random.uniform(.15, .5))}
-    if plat in ('YouTube', 'TikTok'): l['giftsCzk'] = int(random.choice([0, 0, 200, 800, 1500, 5200]))
-    lv.append(l)
-json.dump(sorted(lv, key=lambda x: x['date']), open('lives.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-pr = []; w = START - timedelta(days=START.weekday())
-while w <= END:
-    for radio, (size, q, ppd) in STATIONS.items():
-        planned = int(ppd * 7 * random.uniform(.95, 1.1)); sug = int(random.uniform(8, 30) * size)
-        pr.append({'week': w.isoformat(), 'radio': radio, 'planned': planned, 'publishedOnPlan': int(planned * min(1, random.gauss(.86 * q, .06))), 'aiSuggested': sug, 'aiAccepted': int(sug * random.uniform(.35, .7))})
-    w += timedelta(days=7)
-json.dump(pr, open('production.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 src = [
  {'id': 'ayrshare', 'label': 'Ayrshare: vlastní účty', 'phase': 1, 'status': 'connected', 'lastComplete': '2026-11-01', 'covers': 'dosah, views, interakce, sledující, Stories, Live'},
  {'id': 'ytanalytics', 'label': 'YouTube Analytics', 'phase': 1, 'status': 'connected', 'lastComplete': '2026-10-30', 'covers': 'doba sledování, retence, Stayed to watch, vracející se diváci (zpoždění 48–72 h)'},
@@ -135,7 +105,7 @@ src = [
  {'id': 'listening', 'label': 'Social listening', 'phase': 3, 'status': 'planned', 'lastComplete': None, 'covers': 'zmínky, share of voice, sentiment mimo vlastní účty'}]
 json.dump(src, open('sources.json', 'w'), ensure_ascii=False, indent=1)
 import os
-for f in ['content.json', 'stories.json', 'lives.json', 'production.json', 'sources.json']: print(f, os.path.getsize(f))
+for f in ['content.json', 'sources.json']: print(f, os.path.getsize(f))
 print(len(rows), 'posts')
 from collections import Counter
 c = Counter((r['radio'], r['platform'], r['mediaType'], r['goal']) for r in rows if r['published'] >= '2026-08-03')

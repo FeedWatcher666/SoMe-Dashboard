@@ -362,4 +362,4 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 
 ## 15. Kontrola
 
-Regresní testy jsou v `dashboard/tests/`, spouští je `python3 dashboard/tests/run_calc_tests.py`. Volají přímo výpočty i vykreslení nad ukázkovými daty. Lokální náhled `dashboard/nahled.py` dává data ve stejném tvaru jako runtime.
+Regresní testy jsou v `dashboard/tests/`, spouští je `python3 dashboard/tests/run_calc_tests.py`. Volají přímo výpočty i vykreslení nad ukázkovými daty z `dashboard/ukazkova-data/`: sady `content`, `accounts`, `sources` a `runs` čtou výpočty, `competitors` a `weekly` jen kontrola schématu v `tests/test_pipeline.py`. Modelové příspěvky a zdroje vyrábí `gen_v2.py`. Lokální náhled `dashboard/nahled.py` dává data ve stejném tvaru jako runtime.
