@@ -28,7 +28,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 | Zhlédnutí | `views` | součet známých zhlédnutí | N/A |
 | Míra interakce podle dosahu | `erReach` | součet interakcí ÷ součet dosahu, jen příspěvky se známým dosahem nad 0 | N/A |
 | Míra interakce podle zhlédnutí | `erViews` | součet interakcí ÷ součet zhlédnutí, jen příspěvky bez dosahu a se zhlédnutími nad 0 | N/A |
-| Obvyklý příspěvek účtu | `baselines()` | medián interakcí příspěvků účtu na dané síti bez prokazatelně placených | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
+| Obvyklý příspěvek účtu | `baselines()`, `baseKey()` | medián interakcí příspěvků účtu na dané síti a se stejným cílem bez prokazatelně placených; příspěvky bez cíle mají vlastní skupinu | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
 | Výkon proti obvyklému | `indexOf()`, `idx` | interakce příspěvku ÷ obvyklý příspěvek účtu | N/A bez měřítka nebo interakcí |
 | Nad obvyklým | `hitRate()` | podíl hodnocených příspěvků s výkonem aspoň 1× | N/A bez hodnocených příspěvků |
 | Hit | `hitStats()` | výkon aspoň 3× a zároveň aspoň 20 interakcí | příspěvek bez výkonu se nehodnotí |
@@ -38,7 +38,8 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 Důležité vlastnosti:
 
 - **Distribuce:** `prep()` zachovává `paid=true/false/null`. Součty jsou popisné pro všechny řádky a hlásí počty podle distribuce. Z měřítka a výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Příznak dodá import archivu ze sloupce „Placená podpora“ nebo „Distribuce“ (`paid_of()` v `pipeline/import_archiv.py`), jinak zůstane `null`. Příspěvek s neznámou distribucí se hodnotí dál, protože bez příznaku by dashboard neměl co hodnotit; stránka u hlavních čísel, detailu, reportu a ContentBrainu píše, že organika není ověřená a výkon může zahrnovat placenou podporu.
-- **Měřítko obvyklého** se počítá z celého výřezu bez prokazatelně placených příspěvků (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám.
+- **Měřítko obvyklého** se počítá z celého výřezu bez prokazatelně placených příspěvků (`baselines(all)`), bez ohledu na výběr stanice, sítě, období i stáří příspěvku. Příspěvek je ve svém měřítku započítaný sám. Klíč je účet a síť, u příspěvku s cílem navíc cíl (`baseKey()`): příspěvek s cílem se srovnává jen se stejným cílem a bez dost příspěvků cíle měřítko nemá, nepůjčuje si ho od jiného cíle. Detail příspěvku bere za srovnatelné příspěvky stejný účet, síť, cíl a distribuci.
+- **Cíl:** `prep()` převezme `goal` jen ze známých kódů (`GOAL`: discovery, attention, traffic, registration, community, loyalty), jinak `null`. Cíl dodá import archivu ze sloupce „Cíl“ (`goal_of()` v `pipeline/import_archiv.py`), při prázdné buňce ze štítku cíle v textu (`stitky.goal`). Filtr cíle (parametr `goal`) zúží v `model()` všechny výběry včetně `all`; den dat, první den, stanice a sítě se berou z celých dat (`every`), aby se období a menu výběrem cíle neposouvaly. Nabídka ukazuje jen cíle s aspoň jedním příspěvkem a jejich počty; bez cílů v datech je místo ní text „Cíle příspěvků v datech nejsou“. Popisky rozsahu (`scopeTxt()`, řádek pod nadpisem) vybraný cíl uvádějí. ContentBrain filtr cíle nepoužívá.
 - **Účet** je dvojice účet a síť. Stejný název na dvou sítích jsou v tabulkách dva účty.
 - **„Nad obvyklým“ a „hit“ jsou různé pojmy.** „Nad obvyklým“ znamená aspoň 1×, takže běžná úroveň je kolem 50 %. Hit znamená aspoň 3× a 20 interakcí.
 - **Míra interakce účtu a dvojice stanice × síť:** použije se známý dosah, jinak známá zhlédnutí; chybějící míra se nevynucuje podle názvu sítě. Změna míry se neukáže, pokud se mezi obdobími změnil jmenovatel. V radaru stanic a hlavních číslech Analytiky je jen míra podle dosahu.
@@ -65,7 +66,8 @@ Týdenní řady nepoužívají kalendářní týdny. Každý týden je 7 dní do
 
 | Výběr | Stanice | Síť | Účet | Období | Kde se používá |
 |---|---|---|---|---|---|
-| `all` | ne | ne | ne | ne | měřítko obvyklého, menu, detail příspěvku |
+| `every` | ne | ne | ne | ne | den dat, první den, stanice, sítě, nabídka cílů |
+| `all` | ne | ne | ne | ne | měřítko obvyklého, menu, detail příspěvku; jen tento výběr a další pod ním zužuje filtr cíle |
 | `netAll` | ne | ano | ne | ne | karty stanic (Stanice ve skupině), podstanice |
 | `wide` | ano | ano | ne | ne | rytmus publikace účtů |
 | `scoped` | ano | ano | ano | ne | Anatomie hitu, Stejný obsah, Kalendář výkonu, Vývoj pořadí, Kdy publikovat, Nejlepší časy, týdenní grafy |
@@ -355,7 +357,8 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 - **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
 - **Křivka udržení videa** v datech není, čeká na napojení.
 - **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
-- **Cíle příspěvků a cílové skupiny stanic** v datech nejsou, proto dashboard cíle nehodnotí a rozdíly mezi stanicemi nevysvětluje.
+- **Cíle příspěvků** dodá jen sloupec „Cíl“ v archivu nebo štítek v textu; skutečný archiv zatím nemá ani jedno, takže filtr cíle se nezobrazí. I s cíli se hodnotí stejnými interakcemi jako ostatní příspěvky, protože hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá.
+- **Cílové skupiny stanic** v datech nejsou, proto dashboard rozdíly mezi stanicemi nevysvětluje.
 - **Tagy** ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti.
 - **ContentBrain** porovnává trendy s vlastními daty jen přes krátká videa, protože trendy jsou kreativní postupy bez tématu. Výkon krátkých videí je proti ostatním příspěvkům účtu na téže síti, ne počet diváků.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.

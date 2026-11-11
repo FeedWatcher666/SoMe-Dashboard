@@ -25,6 +25,10 @@ Placená podpora (volitelný sloupec v kterémkoli listu): „Placená podpora�
 s hodnotou organická/placená. Příspěvek, který měl aspoň část dosahu placenou (podpořený, sponzorovaný,
 kombinovaný), je placený. Prázdná buňka nebo chybějící sloupec = distribuce neznámá (paid null), nic se neodhaduje.
 Neznámé hodnoty zůstanou null a import je vypíše mezi problémy.
+
+Cíl příspěvku (volitelný sloupec „Cíl“ v kterémkoli listu): Objevování, Pozornost, Návštěvnost, Registrace, Komunita
+nebo Věrnost (i bez diakritiky nebo jako kód discovery, attention…). Vyplněný sloupec má přednost před štítkem cíle
+v textu (stitky.goal v config.json). Prázdná buňka = cíl ze štítku, jinak neznámý. Neznámé hodnoty import vypíše.
 """
 import json
 import os
@@ -55,6 +59,25 @@ PAID_YES = {"ano", "a", "true", "1", "placená", "placený", "placené", "podpo�
 PAID_NO = {"ne", "n", "false", "0", "organická", "organický", "organické", "organic", "no"}
 
 
+GOAL_COL = "Cíl"
+GOAL_VALUES = {"objevování": "discovery", "objevovani": "discovery", "pozornost": "attention", "návštěvnost": "traffic",
+               "navstevnost": "traffic", "registrace": "registration", "komunita": "community", "věrnost": "loyalty",
+               "vernost": "loyalty", **{g: g for g in ("discovery", "attention", "traffic", "registration", "community", "loyalty")}}
+
+
+def _goal_raw(r):
+    v = r.get(GOAL_COL)
+    return v if v is not None and str(v).strip() != "" else None
+
+
+def goal_of(r, title, labels):
+    """Cíl ze sloupce „Cíl“, jinak ze štítku v textu; neznámá hodnota ve sloupci → None."""
+    v = _goal_raw(r)
+    if v is None:
+        return tags_of(title, labels.get("goal"))
+    return GOAL_VALUES.get(str(v).strip().lower())
+
+
 def _paid_raw(r):
     for c in PAID_COLS:
         v = r.get(c)
@@ -83,7 +106,7 @@ def _common(r, station, account, platform, pid, labels):
     title = _text(r.get("Text (prvních 300 znaků)") or r.get("Název videa"))
     at = excel_datetime(r.get("Publikováno"))
     return {"id": f"{platform.lower()}-{pid}", "radio": station, "account": account, "platform": platform,
-            "goal": tags_of(title, labels.get("goal")), "format": tags_of(title, labels.get("format")),
+            "goal": goal_of(r, title, labels), "format": tags_of(title, labels.get("format")),
             "published": excel_date(r.get("Publikováno")), "publishedAt": at.strftime("%Y-%m-%dT%H:%M") if at else None,
             "title": title, "url": _text(r.get("Odkaz"), 300), "paid": paid_of(r), "source": "archiv"}
 
@@ -233,12 +256,19 @@ def convert(sheets, config=None):
             odd = Counter(str(_paid_raw(r)) for r in rows if _paid_raw(r) is not None and paid_of(r) is None)
             if odd:
                 problems.append({"list": name, "problem": f"neznámé hodnoty placené podpory {dict(odd)}, distribuce ponechána neznámá"})
+        if not (rows and GOAL_COL in rows[0]):
+            problems.append({"list": name, "problem": "sloupec „Cíl“ chybí, cíl příspěvku jen ze štítků v textu"})
+        else:
+            odd = Counter(str(_goal_raw(r)) for r in rows if _goal_raw(r) is not None and str(_goal_raw(r)).strip().lower() not in GOAL_VALUES)
+            if odd:
+                problems.append({"list": name, "problem": f"neznámé hodnoty cíle {dict(odd)}, cíl ponechán neznámý"})
         summary[name] = {"radku": len(rows), "prispevku": len(out),
                          "publikovano": [min((r["published"] for r in out if r["published"]), default=None),
                                          max((r["published"] for r in out if r["published"]), default=None)],
                          "stanice": dict(sorted(Counter(r["radio"] for r in out).items())),
                          "distribuce": {"placene": sum(r["paid"] is True for r in out), "organicke": sum(r["paid"] is False for r in out),
-                                        "nezname": sum(r["paid"] is None for r in out)}}
+                                        "nezname": sum(r["paid"] is None for r in out)},
+                         "cile": dict(sorted(Counter(r["goal"] or "neznámý" for r in out).items()))}
         content += out
     content.sort(key=lambda r: (r["published"] or "", r["id"]))
     return content, problems, summary
@@ -265,6 +295,7 @@ def main():
         print(f"  {name:<10} {s['prispevku']:>6} příspěvků z {s['radku']} řádků, publikováno {s['publikovano'][0]} až {s['publikovano'][1]}")
         d = s["distribuce"]
         print(f"  {'':<10} distribuce: placené {d['placene']}, organické {d['organicke']}, neznámá {d['nezname']}")
+        print(f"  {'':<10} cíle: {', '.join(f'{k} {v}' for k, v in s['cile'].items())}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")

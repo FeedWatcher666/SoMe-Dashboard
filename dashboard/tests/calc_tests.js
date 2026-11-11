@@ -108,6 +108,23 @@ test('baselines: aspoň 10 příspěvků účtu na síti, jinak bez měřítka',
   const b = baselines(rs);
   eq(b.get('A|Instagram'), 4); eq(b.has('X|Instagram'), false);
 });
+test('cíle: neznámý kód je null, měřítko zvlášť pro každý cíl a pro příspěvky bez cíle', () => {
+  eq(prep(post({goal: 'community'})).goal, 'community'); eq(prep(post({goal: 'propagace'})).goal, null); eq(prep(post({})).goal, null);
+  const rs = many(10, {likes: 4, comments: 0}).concat(many(10, {goal: 'community', likes: 20, comments: 0}), many(9, {goal: 'discovery', likes: 50, comments: 0})).map(prep);
+  const b = baselines(rs);
+  eq(b.get('A|Instagram'), 4, 'bez cíle zůstává klíč účet a síť'); eq(b.get('A|Instagram|community'), 20); eq(b.has('A|Instagram|discovery'), false, 'málo příspěvků cíle');
+  eq(indexOf(prep(post({goal: 'community', likes: 40, comments: 0})), b), 2); eq(indexOf(prep(post({likes: 40, comments: 0})), b), 10);
+  eq(indexOf(prep(post({goal: 'discovery', likes: 40, comments: 0})), b), null, 'bez měřítka cíle se nesrovnává s jiným cílem');
+});
+test('cíle: filtr zúží čísla, nabídka jen z cílů v datech, neznámý filtr se ignoruje', () => {
+  const rows = many(4, {published: '2026-10-30'}).concat(many(3, {goal: 'community', published: '2026-10-30'}), many(2, {goal: 'loyalty', published: '2026-10-29', radio: 'B', account: 'B'}));
+  const all = model(rows, [], P());
+  eq(all.goals.map((x) => `${x.k}:${x.n}`).join(','), 'community:3,loyalty:2'); eq(all.goalLess, 4); eq(all.goal, ''); eq(all.kpi.posts.v, 9);
+  const c = model(rows, [], P({goal: 'community'}));
+  eq(c.goal, 'community'); eq(c.kpi.posts.v, 3); eq(c.stations.join(','), 'A,B', 'stanice zůstávají z celých dat'); eq(c.dataDay, all.dataDay);
+  eq(model(rows, [], P({goal: 'xyz'})).kpi.posts.v, 9);
+  eq(model(many(3, {}), [], P()).goals.length, 0);
+});
 test('rankPosts: nejlepší i nejslabší, mladší než 2 dny se nehodnotí', () => {
   const c = many(10, {published: '2026-10-20', likes: 10, comments: 0}, (i) => ({likes: 10 + i}))
     .concat([post({published: '2026-11-03', likes: 999, comments: 0, title: 'čerstvý'})]).map(prep);
