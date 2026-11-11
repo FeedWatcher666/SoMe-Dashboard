@@ -31,6 +31,7 @@ SCHEMAS = {
             "likes": N("int"), "comments": N("int"), "shares": N("int"), "saves": N("int"),
             "profileVisits": N("int"), "follows": N("int"), "linkClicks": N("int"), "nonfollowerViews": N("int"),
             "durationS": N(), "avgWatchS": N(), "stayedToWatch": N(), "returningShare": N(), "completion": N(),
+            "skipRate": N(), "thumbUrl": ("str", False, None),  # míra přeskočení do 3 s (podíl), odkaz na náhled pro nahledy.py
             "cPos": N("int"), "cNeu": N("int"), "cNeg": N("int"), "quotes": ("list", False, None),  # nálada komentářů (historie známek)
             "rLove": N("int"), "rCare": N("int"), "rHaha": N("int"), "rWow": N("int"), "rSad": N("int"), "rAngry": N("int"),  # druhy reakcí, jen Facebook
             "ret3": N(), "ret30": N(), "reactionMin": N(), "prodMinutes": N(), "corrections": N("int"),

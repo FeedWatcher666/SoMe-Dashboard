@@ -28,6 +28,7 @@ Historie se ukládá jen z našich vlastních běhů, protože API většinou zp
 
 - Do `data/historie/sledujici.csv` připiš za každý účet řádek `datum,radio,platform,followers` (i u konkurence, `radio` = název konkurenta). Řádek za stejné datum a účet přepiš, nezdvojuj.
 - Znovu spusť `python3 pipeline/normalize.py <datum>`, ať `weekly.json` obsahuje i dnešní snímek (převod je pevný, opakované spuštění dá stejný výsledek). Ručně `weekly` nesestavuj.
+- Pak spusť `python3 pipeline/nahledy.py <datum>`. Stáhne a zmenší náhledy příspěvků z výřezu (YouTube vždy, Facebook a Instagram jen ze sloupce „Náhled“) do sady `dashboard/nahledy.json`; už stažené obrázky drží v `data/nahledy/`. Chyby stažení jen vypiš, běh nezastavují.
 - Pak zkopíruj `data/clean/<datum>/` do `data/historie/<datum>/`. Z těchto snímků se později postaví historie i pro komentáře, zmínky, konkurenci a kampaně.
 
 ## Krok 4: nahrání

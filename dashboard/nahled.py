@@ -3,7 +3,7 @@
 import json,os,sys
 data,out=sys.argv[1],sys.argv[2]
 here=os.path.dirname(os.path.abspath(__file__))
-sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs','tagy','trendwatcher'] if os.path.exists(f'{data}/{k}.json')}
+sets={k:json.load(open(f'{data}/{k}.json',encoding='utf-8')) for k in ['content','accounts','sources','runs','tagy','trendwatcher','nahledy'] if os.path.exists(f'{data}/{k}.json')}
 # Stejně jako runtime: řádky mají všechny sloupce a vnořené hodnoty přicházejí jako JSON text
 def cells(rows):
     cols=list(dict.fromkeys(k for r in rows for k in r))

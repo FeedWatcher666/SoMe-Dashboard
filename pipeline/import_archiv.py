@@ -30,6 +30,15 @@ Neznámé hodnoty zůstanou null a import je vypíše mezi problémy.
 Cíl příspěvku (volitelný sloupec „Cíl“ v kterémkoli listu): Objevování, Pozornost, Návštěvnost, Registrace, Komunita
 nebo Věrnost (i bez diakritiky nebo jako kód discovery, attention…). Vyplněný sloupec má přednost před štítkem cíle
 v textu (stitky.goal v config.json). Prázdná buňka = cíl ze štítku, jinak neznámý. Neznámé hodnoty import vypíše.
+
+Retence videí (volitelné sloupce, hodnoty z Instagram Insights a Meta Business Suite, jen u videí):
+  Facebook  „Délka (s)“.
+  Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“ (podíl přehrání přeskočených do 3 s).
+  YouTube má délku a průměrnou dobu sledování v archivu vždy. Prázdná, nečíselná nebo nekladná hodnota zůstane null,
+  míra přeskočení musí být 0–100. Z těchto čísel dashboard kreslí modelovanou křivku retence.
+
+Náhled (volitelný sloupec „Náhled“ v listech Facebook a Instagram): odkaz http(s) na obrázek příspěvku. YouTube náhled
+je veřejný obrázek videa (i.ytimg.com). Obrázky stáhne a zmenší pipeline/nahledy.py, dashboard je jinde nenačítá.
 """
 import json
 import os
@@ -51,6 +60,7 @@ REQUIRED = {
 FB_TYPE = {"foto": "photo", "video": "reel", "odkaz": "link", "status": "text", "created_event": "link"}
 IG_TYPE = {"IMAGE": "photo", "CAROUSEL_ALBUM": "carousel", "VIDEO": "reel"}
 YT_TYPE = {"short": "short", "video": "long", "klip": "long"}
+VIDEO_TYPES = ("reel", "short", "long")
 FB_LINK = re.compile(r"facebook\.com/(?:(?P<page>[^/?]+)/(?:posts|videos)/|reel/|events/|photo\.php\?fbid=)(?P<id>[^/?&]+)")
 IG_LINK = re.compile(r"instagram\.com/(?:p|reel)/(?P<id>[^/?]+)")
 YT_LINK = re.compile(r"[?&]v=(?P<id>[\w-]+)")
@@ -61,6 +71,11 @@ PAID_NO = {"ne", "n", "false", "0", "organická", "organický", "organické", "o
 
 
 GOAL_COL = "Cíl"
+DUR_COL = "Délka (s)"
+WATCH_COL = "Průměrná doba sledování (s)"
+SKIP_COL = "Míra přeskočení (%)"
+THUMB_COL = "Náhled"
+RET_COLS = {"Facebook": (DUR_COL,), "Instagram": (DUR_COL, WATCH_COL, SKIP_COL)}
 GOAL_VALUES = {"objevování": "discovery", "objevovani": "discovery", "pozornost": "attention", "návštěvnost": "traffic",
                "navstevnost": "traffic", "registrace": "registration", "komunita": "community", "věrnost": "loyalty",
                "vernost": "loyalty", **{g: g for g in ("discovery", "attention", "traffic", "registration", "community", "loyalty")}}
@@ -112,6 +127,50 @@ def _common(r, station, account, platform, pid, labels):
             "title": title, "url": _text(r.get("Odkaz"), 300), "paid": paid_of(r), "source": "archiv"}
 
 
+def _cz(v):
+    """Číslo zapsané jako text s desetinnou čárkou („45,5“) převede na tečku; ostatní hodnoty nechá."""
+    return v.strip().replace(",", ".") if isinstance(v, str) else v
+
+
+def _pos(v):
+    """Kladné číslo (délka, doba); prázdná, nečíselná nebo nekladná hodnota je null."""
+    x = num(_cz(v))
+    return x if x is not None and x > 0 else None
+
+
+def _skip(v):
+    """Míra přeskočení v procentech → podíl 0–1; mimo rozsah nebo nečíselná hodnota je null."""
+    x = num(_cz(v))
+    return round(x / 100, 4) if x is not None and 0 <= x <= 100 else None
+
+
+def _thumb(v):
+    s = str(v).strip() if v is not None else ""
+    return s[:500] if re.match(r"https?://", s) else None
+
+
+def _bad(rows, col, fn, only=None):
+    """Kolik vyplněných buněk sloupce nejde převést."""
+    return sum(1 for r in rows if (only is None or only(r)) and r.get(col) not in (None, "") and fn(r.get(col)) is None)
+
+
+def _ret_problems(name, rows, video, problems):
+    missing = [c for c in RET_COLS[name] if rows and c not in rows[0]]
+    if missing:
+        problems.append({"list": name, "problem": f"{'sloupec' if len(missing) == 1 else 'sloupce'} {', '.join('„' + c + '“' for c in missing)} chybí, u videí nevznikne křivka retence"})
+    for col, fn in ((DUR_COL, _pos), (WATCH_COL, _pos), (SKIP_COL, _skip)):
+        if col in RET_COLS[name]:
+            bad = _bad(rows, col, fn, video)
+            if bad:
+                problems.append({"list": name, "problem": f"{bad} videí má ve sloupci „{col}“ neplatnou hodnotu, ponechána jako N/A"})
+    if rows and THUMB_COL not in rows[0]:
+        problems.append({"list": name, "problem": "sloupec „Náhled“ chybí, karty příspěvků budou bez obrázku"})
+    else:
+        bad = _bad(rows, THUMB_COL, _thumb)
+        if bad:
+            problems.append({"list": name, "problem": f"{bad} náhledů není odkaz http(s), vynecháno"})
+
+
 def _age(published, measured):
     if not published or not measured:
         return None
@@ -158,6 +217,7 @@ def facebook(rows, labels, problems):
         views = num(r.get("Zhlédnutí videa (za život)"), True) if mt == "reel" else None
         watch = num(r.get("Čas sledování (s)"))
         row.update({"mediaType": mt, "reach": _reach(r.get(FB_REACH_COL)), "views": views,
+                    "durationS": _pos(r.get(DUR_COL)) if mt == "reel" else None, "thumbUrl": _thumb(r.get(THUMB_COL)),
                     "likes": num(r.get("Reakce celkem"), True), "comments": num(r.get("Komentáře"), True),
                     "shares": num(r.get("Sdílení"), True), "linkClicks": num(r.get("Prokliky"), True),
                     "avgWatchS": round(watch / views, 1) if watch is not None and views else None,
@@ -166,6 +226,7 @@ def facebook(rows, labels, problems):
     unknown = Counter(r.get("Typ obsahu") for r, _ in by_id.values() if r.get("Typ obsahu") not in FB_TYPE)
     if unknown:
         problems.append({"list": "Facebook", "problem": f"neznámé typy obsahu {dict(unknown)}, mediaType chybí"})
+    _ret_problems("Facebook", [r for r, _ in by_id.values()], lambda r: FB_TYPE.get(r.get("Typ obsahu")) == "reel", problems)
     bad_reach = sum(1 for r, _ in by_id.values() if r.get(FB_REACH_COL) not in (None, "") and _reach(r.get(FB_REACH_COL)) is None)
     if bad_reach:
         problems.append({"list": "Facebook", "problem": f"{bad_reach} příspěvků má nečíselný nebo záporný dosah, ponechán jako N/A"})
@@ -185,12 +246,17 @@ def instagram(rows, labels, problems):
         measured = excel_date(r.get("Měřeno k"))
         row = _common(r, r["Stanice"], r["Účet"], "Instagram", m.group("id"), labels)
         counts = {k: num(r.get(c), True) for k, c in (("likes", "To se mi líbí"), ("comments", "Komentáře"), ("saves", "Uložení"), ("shares", "Sdílení"))}
-        row.update({"mediaType": IG_TYPE.get(r.get("Typ média")), "reach": num(r.get("Dosah"), True), "views": num(r.get("Zhlédnutí"), True),
+        mt = IG_TYPE.get(r.get("Typ média"))
+        video = mt == "reel"
+        row.update({"mediaType": mt, "reach": num(r.get("Dosah"), True), "views": num(r.get("Zhlédnutí"), True),
+                    "durationS": _pos(r.get(DUR_COL)) if video else None, "avgWatchS": _pos(r.get(WATCH_COL)) if video else None,
+                    "skipRate": _skip(r.get(SKIP_COL)) if video else None, "thumbUrl": _thumb(r.get(THUMB_COL)),
                     **counts, "ageDays": _age(row["published"], measured), "fetchedAt": measured})
         total = num(r.get("Interakce"), True)
         if total is not None and None not in counts.values() and total != sum(counts.values()):
             mismatch += 1
         out.append(row)
+    _ret_problems("Instagram", rows, lambda r: IG_TYPE.get(r.get("Typ média")) == "reel", problems)
     if mismatch:
         problems.append({"list": "Instagram", "problem": f"u {mismatch} příspěvků je „Interakce“ v archivu vyšší než lajky + komentáře + uložení + sdílení; dashboard počítá ze složek"})
     return out
@@ -216,7 +282,7 @@ def youtube(rows, labels, problems):
         row = _common(r, r["Stanice"], r["Kanál"], "YouTube", m.group("id"), labels)
         row.update({"mediaType": YT_TYPE.get(r.get("Typ obsahu")), "reach": None, "views": lifetime,
                     "likes": num(r.get("To se mi líbí celkem"), True), "comments": num(r.get("Komentáře celkem"), True),
-                    "durationS": num(r.get("Délka (s)")),
+                    "durationS": num(r.get("Délka (s)")), "thumbUrl": f"https://i.ytimg.com/vi/{m.group('id')}/mqdefault.jpg",
                     "avgWatchS": round(minutes * 60 / window, 1) if minutes is not None and window else None,
                     "completion": round(done / 100, 4) if done is not None else None,
                     "ageDays": _age(row["published"], measured), "fetchedAt": measured})
@@ -284,7 +350,11 @@ def convert(sheets, config=None):
                          "distribuce": {"placene": sum(r["paid"] is True for r in out), "organicke": sum(r["paid"] is False for r in out),
                                         "nezname": sum(r["paid"] is None for r in out)},
                          "cile": dict(sorted(Counter(r["goal"] or "neznámý" for r in out).items())),
-                         "sDosahem": sum(r.get("reach") is not None for r in out)}
+                         "sDosahem": sum(r.get("reach") is not None for r in out),
+                         "videi": sum(r["mediaType"] in VIDEO_TYPES for r in out),
+                         "sRetenci": sum(r["mediaType"] in VIDEO_TYPES and r.get("durationS") is not None and r.get("avgWatchS") is not None for r in out),
+                         "sPreskocenim": sum(r.get("skipRate") is not None for r in out),
+                         "sNahledem": sum(r.get("thumbUrl") is not None for r in out)}
         content += out
     content.sort(key=lambda r: (r["published"] or "", r["id"]))
     return content, problems, summary
@@ -312,6 +382,7 @@ def main():
         d = s["distribuce"]
         print(f"  {'':<10} distribuce: placené {d['placene']}, organické {d['organicke']}, neznámá {d['nezname']}")
         print(f"  {'':<10} cíle: {', '.join(f'{k} {v}' for k, v in s['cile'].items())}; s dosahem {s['sDosahem']}")
+        print(f"  {'':<10} videa {s['videi']}, s délkou a dobou sledování {s['sRetenci']}, s mírou přeskočení {s['sPreskocenim']}; s náhledem {s['sNahledem']}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")

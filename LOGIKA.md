@@ -13,7 +13,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 ```
 
 1. **Normalizace:** `pipeline/normalize.py` sjednotí zdroje a vytvoří výřez. Výřez obsahuje příspěvky za posledních 120 dní (`dashboardDni`), počítané od data běhu. Titulek se zkrátí na 70 znaků, hashtagy se předtím vytáhnou z celého textu. Ukázky komentářů (`quotes`) zůstávají jen u příspěvků za 30 dní. Pole s hodnotou null se ze souboru vypouští.
-2. **Načtení:** stránka čte sady `content`, `accounts`, `runs`, `sources`, `tagy` a `trendwatcher`. Runtime dashboardu dává do řádků všechny sloupce sady a vnořené pole nebo objekt předává jako JSON text. `jsonCell()` a `jsonList()` proto přijímají obě podoby.
+2. **Načtení:** stránka čte sady `content`, `accounts`, `runs`, `sources`, `tagy`, `trendwatcher` a `nahledy`. Sadu `nahledy` (zmenšené náhledy příspěvků jako data URI, klíč je odkaz příspěvku) připraví `pipeline/nahledy.py` z výřezu; dashboard na claude.ai obrázky z cizích serverů načíst nesmí. Runtime dashboardu dává do řádků všechny sloupce sady a vnořené pole nebo objekt předává jako JSON text. `jsonCell()` a `jsonList()` proto přijímají obě podoby.
 3. **Příprava:** `prep()` převede příspěvek na řádek, `prepared()` výsledek drží v mezipaměti podle pole dat a zahodí řádky bez data nebo sítě.
 4. **Model:** `model()` z řádků, účtů a parametrů stránky spočítá vše pro jeden výběr. Je to čistá funkce bez práce se stránkou, proto jde testovat.
 5. **Vykreslení:** `render()` zavolá `motionBefore()`, `renderView()` a `motionAfter()`. Kreslí se jen viditelný pohled a náročné stránky Přehledu jen tehdy, když jsou otevřené.
@@ -105,6 +105,7 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `TN_MAX` | 40 | uzlů v Síti hashtagů |
 | `MOOD_MIN` | 20 | položek potřebných pro skóre nálady |
 | `RET_MIN_S` | 3 s | video do této délky nemá modelovanou retenci |
+| `RET_SKIP_S` | 3 s | hranice míry přeskočení v modelu s přeskočením |
 
 ## 6. Přehled
 
@@ -237,8 +238,16 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 ## 9. Obsah
 
 - **Příspěvky (`contentList()`):** záložky typu se ukážou jen neprázdné, hledání prochází text, účet a hashtag, úvodní `#` se ignoruje. Stav řádku vychází z výkonu proti obvyklému a stáří příspěvku.
-- **Detail (`postDetail()`):** příspěvek se najde podle klíče `key` (odkaz, jinak účet, síť, čas a začátek textu). Pole „obvykle“ je medián dané metriky přes všechny příspěvky účtu na síti. Pořadí je mezi příspěvky účtu podle interakcí. Míra interakce používá dosah, jinak zhlédnutí. Dole je 5 nejnovějších dalších příspěvků účtu.
-- **Retence videa (`retModel()`, `retHtml()`):** jen u videí (reel, short, dlouhé video). Archiv měřenou křivku nemá, proto detail kreslí model označený „MODELOVANÁ“ a čárkovanou čarou. Model má jednu fázi, R(t) = e^(−λt), R(0) = 100 %. Parametr λ ≥ 0 se hledá bisekcí tak, aby plocha pod křivkou na intervalu 0…L byla rovná průměrné době sledování A, protože průměrná doba sledování je právě plocha pod křivkou retence. L je „Délka (s)“, A je `avgWatchS` (u YouTube minuty sledování × 60 / zhlédnutí v okně). Pod grafem je podíl diváků ve 25, 50 a 75 % délky a na konci. Křivka nevznikne, když chybí L nebo A, když video trvá nejvýš `RET_MIN_S`, nebo když A ≥ L (opakované přehrávání); detail pak napíše důvod. Prakticky jde jen o YouTube: Facebook nemá v archivu délku videa a Instagram ani délku, ani dobu sledování.
+- **Detail (`postDetail()`):** příspěvek se najde podle klíče `key` (odkaz, jinak účet, síť, čas a začátek textu). Pole „obvykle“ u základních metrik je medián dané metriky přes všechny příspěvky účtu na síti. Pořadí je mezi příspěvky účtu podle interakcí. Míra interakce používá dosah, jinak zhlédnutí. Dole je 5 nejnovějších dalších příspěvků účtu.
+- **Náhled (`previewHtml()`):** obrázek z datové sady `nahledy` podle odkazu příspěvku. Stránka přijme jen obrázek jako data URI (`THUMB_RE`), jiný obsah zahodí. Bez náhledu ukáže síť, formát a důvod (u Facebooku a Instagramu chybí sloupec „Náhled“, u YouTube se obrázek nepodařilo stáhnout).
+- **Poměry formátu (`fmtCard()`, tabulky `RATIO` a `FMT_CARD`):** každá kombinace sítě a formátu má svůj výběr poměrů, například u fotky a carouselu na Instagramu interakce, uložení a sdílení na dosah a zhlédnutí na zasaženého, u odkazu na Facebooku prokliky na dosah a podíl prokliků ze všech akcí (prokliky / (prokliky + interakce)), u videa průměrně zhlédnutou část (průměrná doba sledování / délka), u YouTube lajky a komentáře na 1 000 zhlédnutí. Poměr se počítá jen ze známých čísel s kladným jmenovatelem, jinak se dlaždice nevykreslí. „Obvykle“ je medián téhož poměru přes ostatní příspěvky účtu na stejné síti ve stejném formátu bez prokázané placené podpory. Pod dlaždicemi je, co archiv u formátu neměří.
+- **Retence videa (`retModel()`, `retHtml()`):** jen u videí (reel, short, dlouhé video). Žádná síť z dat dashboardu nedává měřenou křivku, proto detail vždy kreslí model označený „MODELOVANÁ“ a čárkovanou čarou. Vstupy jsou délka L („Délka (s)“), průměrná doba sledování A (`avgWatchS`; u YouTube minuty sledování × 60 / zhlédnutí v okně, u Facebooku čas sledování / zhlédnutí, u Instagramu volitelný sloupec) a u Instagramu míra přeskočení s (podíl přehrání opuštěných do 3 s). Průměrná doba sledování je plocha pod křivkou retence, proto obě třídy modelu hledají parametr λ ≥ 0 bisekcí tak, aby plocha na 0…L byla A:
+  - **Model s přeskočením** (`basic`, potřebuje L, A, s): do 3 s R(t) = e^(−αt), α = −ln(1 − s)/3, takže R(3) = 1 − s; od 3 s R(t) = (1 − s)·e^(−λ(t − 3)). Referenční vstup 30 s, 35 %, 12 s dává λ = 0,0507 a R(30) = 16,55 %.
+  - **Model z průměru** (`avg`, potřebuje L a A): R(t) = e^(−λt).
+  - **Bez dat** (`none`): chybí L nebo A, video trvá nejvýš `RET_MIN_S`, nebo je míra přeskočení 100 %. Detail napíše, co chybí a který sloupec archivu doplnit.
+  - **Nesedí čísla** (`odd`): A ≥ L (opakované přehrávání), nebo A nejde dosáhnout žádnou klesající křivkou s danou mírou přeskočení (A je kratší než plocha prvních 3 s, nebo delší než nejvyšší možná plocha). Křivka se nekreslí.
+  Pod grafem je podíl diváků ve 3. s (jen model s přeskočením), ve 25, 50 a 75 % délky a na konci, a poznámka, co síť sama měří (`RET_NET`).
+- **Rozřazení videí (`retSummary()`):** na záložce Videa v seznamu Obsahu je tabulka síť × formát s počty videí v každé třídě retence a s tím, co síť měří a co doplnit. Přepínač tříd (parametr `cret`) filtruje seznam. U každého videa v seznamu je třída retence v popisku.
 
 ## 10. Reporty a export
 
@@ -357,7 +366,8 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
 - **Facebook** v archivu nemá dosah a neodliší reels od běžných videí. Dosah přinese jen volitelný sloupec „Dosah“ v listu Facebook (import ho čte, záporná nebo nečíselná hodnota zůstane N/A); s ním dostanou příspěvky, dvojice stanice × síť i účty Facebooku míru interakce na dosah. Dosah z exportu stránky může zahrnovat placený zásah, pokud distribuce není známá.
 - **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
-- **Křivka retence videa** v datech není. Detail videa ukazuje jen model z délky a průměrné doby sledování: ten zachová průměr, ale tvar (stálé tempo odchodů) je předpoklad, takže neukáže odpad v prvních sekundách ani místa, kde diváci odcházejí. Měřenou křivku dodá až YouTube Analytics API s přihlášením vlastníka kanálu. U Facebooku a Instagramu model nevznikne.
+- **Křivka retence videa** v datech není u žádné sítě. Detail videa ukazuje jen model z agregovaných čísel: zachová průměrnou dobu sledování (a u Instagramu míru přeskočení), ale tvar je předpoklad, takže neukáže místa, kde diváci odcházejí. Míra přeskočení není přesně podíl diváků ve 3. sekundě. Průměrná doba sledování u Facebooku a Instagramu může zahrnovat opakované přehrání. Měřenou křivku YouTube dodá až YouTube Analytics API s přihlášením vlastníka kanálu; Instagram a Meta Business Suite ji ukazují jen v aplikaci. Facebook potřebuje sloupec „Délka (s)“, Instagram sloupce „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“; archiv je zatím nemá.
+- **Náhledy** má zatím jen YouTube (veřejný obrázek videa). Facebook a Instagram je dostanou jen z volitelného sloupce „Náhled“ v archivu; odkazy na obrázky z Meta často po čase přestanou fungovat, proto je pipeline stahuje hned. Když sada náhledů přeroste limit, vypadnou nejstarší.
 - **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
 - **Cíle příspěvků** dodá jen sloupec „Cíl“ v archivu nebo štítek v textu; skutečný archiv zatím nemá ani jedno, takže filtr cíle se nezobrazí. I s cíli se hodnotí stejnými interakcemi jako ostatní příspěvky, protože hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá.
 - **Cílové skupiny stanic** v datech nejsou, proto dashboard rozdíly mezi stanicemi nevysvětluje.

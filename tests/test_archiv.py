@@ -194,6 +194,38 @@ class TestConvert(unittest.TestCase):
         _, without, _ = self.convert(Facebook=[fb()])
         self.assertTrue(any(p["list"] == "Facebook" and "sloupec „Dosah“ chybí" in p["problem"] for p in without))
 
+    def test_retention_columns(self):
+        reels = [ig(**{"Typ média": "VIDEO", "Odkaz": f"https://www.instagram.com/reel/R{i}/", "Délka (s)": d, "Průměrná doba sledování (s)": w, "Míra přeskočení (%)": sk})
+                 for i, (d, w, sk) in enumerate([(30, 12, 35), ("45,5", None, None), (0, -3, 140), (None, "x", "")], 1)]
+        photo = ig(**{"Odkaz": "https://www.instagram.com/p/F1/", "Délka (s)": 30, "Průměrná doba sledování (s)": 9, "Míra přeskočení (%)": 10})
+        fbv = [fb(**{"Typ obsahu": "video", "Odkaz": "https://www.facebook.com/reel/7/", "Zhlédnutí videa (za život)": 100, "Čas sledování (s)": 800, "Délka (s)": 20}),
+               fb(**{"Odkaz": "https://www.facebook.com/photo.php?fbid=8", "Délka (s)": 20})]
+        content, problems, summary = self.convert(Instagram=reels + [photo], Facebook=fbv)
+        by = {r["id"]: r for r in content}
+        self.assertEqual([(by[f"instagram-R{i}"].get("durationS"), by[f"instagram-R{i}"].get("avgWatchS"), by[f"instagram-R{i}"].get("skipRate")) for i in range(1, 5)],
+                         [(30, 12, 0.35), (45.5, None, None), (None, None, None), (None, None, None)])
+        self.assertEqual((by["instagram-F1"].get("durationS"), by["instagram-F1"].get("skipRate")), (None, None), "fotka nemá retenci")
+        self.assertEqual((by["facebook-7"]["durationS"], by["facebook-7"]["avgWatchS"], by["facebook-8"].get("durationS")), (20, 8.0, None))
+        self.assertEqual((summary["Instagram"]["videi"], summary["Instagram"]["sRetenci"], summary["Instagram"]["sPreskocenim"]), (4, 1, 1))
+        self.assertEqual(summary["Facebook"]["sRetenci"], 1)
+        self.assertTrue(any("1 videí má ve sloupci „Délka (s)“ neplatnou" in p["problem"] for p in problems))
+        self.assertTrue(any("2 videí má ve sloupci „Průměrná doba sledování (s)“ neplatnou" in p["problem"] for p in problems))
+        self.assertTrue(any("1 videí má ve sloupci „Míra přeskočení (%)“ neplatnou" in p["problem"] for p in problems))
+        self.assertFalse(any("křivka retence" in p["problem"] and "chybí" in p["problem"] for p in problems))
+        self.assertEqual(schema.validate("content", content), [])
+        _, without, _ = self.convert()
+        self.assertTrue(any(p["list"] == "Instagram" and "sloupce „Délka (s)“, „Průměrná doba sledování (s)“, „Míra přeskočení (%)“ chybí" in p["problem"] for p in without))
+        self.assertTrue(any(p["list"] == "Facebook" and "sloupec „Délka (s)“ chybí" in p["problem"] for p in without))
+
+    def test_thumbnail_column_and_youtube_thumbnail(self):
+        content, problems, summary = self.convert(Instagram=[ig(**{"Náhled": "https://cdn.example/a.jpg"}), ig(**{"Odkaz": "https://www.instagram.com/p/B2/", "Náhled": "javascript:x"})])
+        by = {r["id"]: r for r in content}
+        self.assertEqual((by["instagram-AbC123"]["thumbUrl"], by["instagram-B2"].get("thumbUrl")), ("https://cdn.example/a.jpg", None))
+        self.assertEqual(by["youtube-vid_1"]["thumbUrl"], "https://i.ytimg.com/vi/vid_1/mqdefault.jpg")
+        self.assertTrue(any(p["list"] == "Instagram" and "1 náhledů není odkaz" in p["problem"] for p in problems))
+        self.assertTrue(any(p["list"] == "Facebook" and "sloupec „Náhled“ chybí" in p["problem"] for p in problems))
+        self.assertEqual((summary["Instagram"]["sNahledem"], summary["YouTube"]["sNahledem"]), (1, 1))
+
     def test_changed_export_format_skips_sheet(self):
         bad = [{k: v for k, v in yt().items() if k != "Statistiky k"}]
         content, problems, summary = self.convert(YouTube=bad)
@@ -235,6 +267,23 @@ class TestNormalizeWithArchive(unittest.TestCase):
             cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
         paid = {r["platform"]: r.get("paid") for r in cut}
         self.assertEqual(paid, {"Facebook": True, "Instagram": False, "YouTube": None})
+
+    def test_retention_reaches_cut_thumbnails_do_not(self):
+        posts = {"Facebook": [fb()], "Instagram": [ig(**{"Typ média": "VIDEO", "Délka (s)": 30, "Průměrná doba sledování (s)": 12, "Míra přeskočení (%)": 35, "Náhled": "https://cdn.example/a.jpg"})], "YouTube": [yt()]}
+        content, problems, summary = import_archiv.convert(posts, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "problemy": problems, "souhrn": summary}, f)
+            normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
+            clean = os.path.join(d, "data", "clean", "2026-11-03")
+            cut = normalize.read_json(os.path.join(clean, "dashboard", "content.json"))
+            full = normalize.read_json(os.path.join(clean, "content.json"))
+        r = next(x for x in cut if x["platform"] == "Instagram")
+        self.assertEqual((r["durationS"], r["avgWatchS"], r["skipRate"]), (30, 12, 0.35))
+        self.assertFalse(any("thumbUrl" in x for x in cut), "odkaz na náhled do výřezu nejde")
+        self.assertEqual(sum(x.get("thumbUrl") is not None for x in full), 2)
 
     def test_goal_reaches_dashboard_cut(self):
         posts = {"Facebook": [fb(**{"Cíl": "Komunita"})], "Instagram": [ig()], "YouTube": [yt()]}
