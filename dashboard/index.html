@@ -1727,6 +1727,7 @@
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
       !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
     m.mood = mood(cur, prev, scoped, dataDay, !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
+    m.reachNets = nets.filter((n) => all.some((r) => r.platform === n && r.reach != null));
     m.cur = cur; m.base = base; m.scoped = scoped;
     m.worst = rankPosts(cur, base, dataDay, 'worst').slice(0, 5);
     m.typePerf = typePerf(cur, base);
@@ -1768,7 +1769,7 @@
     let slot = null;
     m.heat.forEach((row, d) => row.forEach((c, h) => { if (c.sure && c.n >= 10 && c.days >= 5 && (!slot || c.med > slot.med)) slot = {d, h, med: c.med, n: c.n, up: c.up, days: c.days}; }));
     if (slot && slot.med >= 1.2) out.push({tone: '', ic: '◷', html: `Nejsilnější čas publikace: <b>${DOW[slot.d]} ${slot.h * 3}–${slot.h * 3 + 3} h</b>, medián ${fmtX(slot.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce (${slot.n} příspěvků, nad 1× v ${slot.up} z ${slot.days} dnů). Orientační, ne důkaz příčiny.`});
-    if (m.counts.cur && m.counts.noDen / m.counts.cur > 0.3) out.push({tone: '', ic: 'i', html: `U ${nf.format(m.counts.noDen)} z ${nf.format(m.counts.cur)} příspěvků chybí dosah i zhlédnutí (Facebook je v archivu nemá), proto přehled stojí hlavně na interakcích.`});
+    if (m.counts.cur && m.counts.noDen / m.counts.cur > 0.3) out.push({tone: '', ic: 'i', html: `U ${nf.format(m.counts.noDen)} z ${nf.format(m.counts.cur)} příspěvků chybí dosah i zhlédnutí (hlavně Facebook, archiv dosah nemá, pokud nemá sloupec „Dosah“), proto přehled stojí hlavně na interakcích.`});
     const headline = k.posts.v
       ? `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)}) ${m.account ? `účet <b>${esc(m.account)}</b>` : m.station ? `stanice <b>${esc(m.station)}</b>` : `${m.stations.length} stanice skupiny`}${m.net ? ` na síti <b>${esc(m.net)}</b>` : ''} ${m.account ? 'publikoval' : 'publikovaly'} <b>${nf.format(k.posts.v)} příspěvků</b>${dChg(k.posts.d)} a ${m.account ? 'získal' : 'získaly'} <b>${fmtN(k.inter.v)} interakcí</b>${dChg(k.inter.d)}. Běžný příspěvek měl <b>${fmtN(k.med.v)} interakcí</b>${dChg(k.med.d)}.${m.hasPrev ? ` Změny jsou ${m.period.vs}.` : ''}`
       : `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)}) nejsou ve výběru žádné příspěvky.`;
@@ -2001,7 +2002,7 @@
     const dCell = (d, fmt) => `<span class="rn-d ${tone(d)}">${fmt(d)}</span>`;
     const rows = m.table.map((t) => {
       const cur = m.station === t.radio && m.net === t.platform;
-      const er = t.er == null ? `<span class="rn-na" title="${t.platform === 'Facebook' ? 'Facebook v archivu nevrací dosah' : 'chybí jmenovatel'}">—</span>` : `${fmtPct(t.er)} <small class="rn-na">${t.erBasis}</small>`;
+      const er = t.er == null ? `<span class="rn-na" title="${t.platform === 'Facebook' ? 'Facebook nemá v archivu dosah ani zhlédnutí' : 'chybí jmenovatel'}">—</span>` : `${fmtPct(t.er)} <small class="rn-na">${t.erBasis}</small>`;
       return `<tr class="rn-row" tabindex="0" data-pick="${esc(t.radio)}|${esc(t.platform)}" aria-current="${cur}">
         <td><span class="rn-who"><i class="rn-dot" style="background:${NET_COL[t.platform] || '#888'}"></i>${esc(t.radio)} <small>${esc(t.platform)}</small></span></td>
         <td>${nf.format(t.posts)}</td><td>${m.hasPrev ? dCell(rel(t.posts, t.postsPrev), fmtRel) : '<span class="rn-na">—</span>'}</td>
@@ -2218,7 +2219,7 @@
 
   function renderANets(m, metric) {
     $('rn-f-anet').innerHTML = segHtml('anet', Object.entries(ANET), metric);
-    $('rn-a-nets-sub').textContent = `${cap(m.period.span)}${m.hasPrev && metric === 'inter' ? `, změna ${m.period.vs}` : ''}. ${metric === 'reach' ? 'Dosah vrací jen Instagram.' : metric === 'views' ? 'Zhlédnutí: Instagram příspěvky, Facebook videa, YouTube celkem za video.' : ''}`;
+    $('rn-a-nets-sub').textContent = `${cap(m.period.span)}${m.hasPrev && metric === 'inter' ? `, změna ${m.period.vs}` : ''}. ${metric === 'reach' ? `Dosah má ${m.reachNets.length ? m.reachNets.join(' a ') : 'žádná síť'}.` : metric === 'views' ? 'Zhlédnutí: Instagram příspěvky, Facebook videa, YouTube celkem za video.' : ''}`;
     const list = m.an.nets.filter((n) => n[metric] != null && n[metric] > 0).sort((a, b) => b[metric] - a[metric]);
     if (!list.length) { $('rn-a-nets').innerHTML = '<p class="rn-empty">Pro tuto metriku nejsou data.</p>'; return; }
     const max = Math.max(1, ...list.map((n) => n[metric]));
@@ -2699,7 +2700,7 @@
   function renderGaps(m, content) {
     const g = [];
     const fb = prepared(content).filter((r) => r.platform === 'Facebook');
-    if (fb.length && fb.every((r) => r.reach == null)) g.push('Facebook: archiv nemá dosah příspěvků, proto u Facebooku chybí míra interakce na dosah.');
+    if (fb.length && fb.every((r) => r.reach == null)) g.push('Facebook: archiv nemá dosah příspěvků (sloupec „Dosah“), proto u Facebooku chybí míra interakce na dosah.');
     if (m.kpi.followers.nets.length && m.kpi.followers.nets.length < m.nets.length) g.push(`Sledující jsou jen u sítě ${m.kpi.followers.nets.join(', ')} a jen jako jeden snímek; vývoj sledujících přibude s denním během.`);
     g.push('YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty videa k datu měření.');
     g.push('Příspěvky jsou změřené k různým dnům; nejnovější příspěvky ještě sbírají interakce, proto poslední dny období vycházejí slabší.');

@@ -182,6 +182,18 @@ class TestConvert(unittest.TestCase):
         self.assertFalse(any(p["list"] == "Facebook" and "sloupec „Cíl“ chybí" in p["problem"] for p in problems))
         self.assertEqual(schema.validate("content", content), [])
 
+    def test_facebook_reach_column(self):
+        posts = [fb(Odkaz=f"https://www.facebook.com/photo.php?fbid={i}", Dosah=v) for i, v in enumerate([1200, "350", None, "", -5, "hodně", 0], 1)]
+        content, problems, summary = self.convert(Facebook=posts)
+        reach = {r["id"]: r["reach"] for r in content}
+        self.assertEqual([reach[f"facebook-{i}"] for i in range(1, 8)], [1200, 350, None, None, None, None, 0])
+        self.assertEqual(summary["Facebook"]["sDosahem"], 3)
+        self.assertTrue(any("2 příspěvků má nečíselný nebo záporný dosah" in p["problem"] for p in problems))
+        self.assertFalse(any("sloupec „Dosah“ chybí" in p["problem"] for p in problems))
+        self.assertEqual(schema.validate("content", content), [])
+        _, without, _ = self.convert(Facebook=[fb()])
+        self.assertTrue(any(p["list"] == "Facebook" and "sloupec „Dosah“ chybí" in p["problem"] for p in without))
+
     def test_changed_export_format_skips_sheet(self):
         bad = [{k: v for k, v in yt().items() if k != "Statistiky k"}]
         content, problems, summary = self.convert(YouTube=bad)
@@ -235,6 +247,21 @@ class TestNormalizeWithArchive(unittest.TestCase):
             normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
             cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
         self.assertEqual({r["platform"]: r.get("goal") for r in cut}, {"Facebook": "community", "Instagram": None, "YouTube": None})
+
+    def test_facebook_reach_gives_account_rate(self):
+        posts = {"Facebook": [fb(Dosah=120)], "Instagram": [ig()], "YouTube": [yt()]}
+        content, problems, summary = import_archiv.convert(posts, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "accounts": import_archiv.accounts({"Instagram": [ig()]}, content), "problemy": problems, "souhrn": summary}, f)
+            normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
+            cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
+            acc = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "accounts.json"))
+        self.assertEqual([r.get("reach") for r in cut if r["platform"] == "Facebook"], [120])
+        fba = [a for a in acc if a["platform"] == "Facebook"]
+        self.assertEqual((fba[0]["er"], fba[0]["erBasis"]), (0.1, "reach"))  # 12 reakcí ÷ 120
 
     def test_dashboard_cut_keeps_recent_posts_without_nulls(self):
         old = ig(Odkaz="https://www.instagram.com/p/Old1/", Publikováno=D - 200)

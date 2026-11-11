@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.41 z 11. 11. 2026
+- **Aktuální verze:** 0.42 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -269,9 +269,9 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 **Import archivu** (`pipeline/import_archiv.py`):
 - `python3 pipeline/import_archiv.py <archiv.xlsx>` převede export s listy Facebook, Instagram a YouTube do `data/raw/<datum>/archiv.json`; datum je nejnovější den měření v archivu. Pak `python3 pipeline/normalize.py <datum>`.
 - U každého příspěvku zůstává stanice (`radio`), účet (`account`), odkaz (`url`), čas publikace (`publishedAt`), datum měření (`fetchedAt`) a stáří ve dnech při měření (`ageDays`).
-- Účty (`accounts`): jeden řádek na stanici a síť s příspěvky v archivu. Sledující jen u Instagramu (součet posledního stavu účtů stanice), Facebook a YouTube je v archivu nemají. Příspěvky a míru interakce za 30 dní dopočítá `normalize.py` z příspěvků; u Facebooku míra chybí (není dosah).
+- Účty (`accounts`): jeden řádek na stanici a síť s příspěvky v archivu. Sledující jen u Instagramu (součet posledního stavu účtů stanice), Facebook a YouTube je v archivu nemají. Příspěvky a míru interakce za 30 dní dopočítá `normalize.py` z příspěvků; u Facebooku míra chybí, dokud archiv nemá sloupec „Dosah“.
 - Řádky `sources` z `normalize.py` mají `real: true`; podle toho stránka přepne hlášku „Ukázková data“ na výčet skutečných zdrojů.
-- Facebook: dosah v archivu není, takže chybí i míra interakce. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
+- Facebook: dosah dodá jen volitelný sloupec „Dosah“ v listu Facebook (nezáporné číslo, jinak N/A); bez něj chybí i míra interakce a import to hlásí, počet příspěvků s dosahem je v `souhrn` → `sDosahem`. Dosavadní archiv z 3. 11. sloupec nemá. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
 - Placená podpora: volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) v kterémkoli listu. Příspěvek s aspoň částí dosahu placenou (podpořený, sponzorovaný, kombinovaný) je placený (`paid=true`), „ne“ nebo „organická“ dá `paid=false`. Prázdná buňka nebo chybějící sloupec nechá distribuci neznámou (`paid=null`); nic se neodhaduje. Chybějící sloupec a neznámé hodnoty hlásí import mezi problémy, počty placených, organických a neznámých jsou v `souhrn` → `distribuce` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
@@ -312,7 +312,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 **Archiv příspěvků**
 - Pravidelný nový export archivu a jeho import. Dashboard je jen tak čerstvý jako poslední export.
 - Sloupec „Placená podpora“ nebo „Distribuce“. Import ho už čte, archiv ho zatím nemá, takže organika není ověřená.
-- Dosah příspěvků na Facebooku. Archiv ho neobsahuje, a proto u Facebooku chybí míra interakce.
+- Sloupec „Dosah“ v listu Facebook. Import ho čte, archiv ho zatím nemá, a proto u Facebooku chybí míra interakce.
 - Sloupec „Cíl“. Import ho čte a dashboard má filtr cílů, archiv ho ale zatím nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže filtr se neukáže. Hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá, cíle se proto hodnotí interakcemi.
 
 **YouTube**
@@ -332,6 +332,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.42 | 11. 11. 2026 | | Dosah na Facebooku: import archivu čte volitelný sloupec „Dosah“, Facebook s ním dostane míru interakce na dosah; texty o dosahu se řídí daty |
 | 0.41 | 11. 11. 2026 | `1aef8be` | Cíle příspěvků: import archivu čte volitelný sloupec „Cíl“, dashboard má filtr cílů a výkon proti obvyklému srovnává jen příspěvky stejného cíle |
 | 0.40.3 | 11. 11. 2026 | `e452684` | Úklid ukázkových dat: smazáno 22 sad, které nic nečte; zůstávají sady pro testy a zkrácený generátor `gen_v2.py` se stejným výstupem |
 | 0.40.2 | 11. 11. 2026 | `c6324d1` | ContentBrain: modelové trendy (SYNTHETIC DEMO) jen v pohledu Trendy × naše data; Doporučení a Mezery a rezervy je vynechají a odkážou na tabulku redakce |
