@@ -834,6 +834,10 @@ test('karta formátu: poměry jen ze známých čísel, obvykle ze stejného for
   const f = fmtCard(fb, [fb]);
   eq(f.tiles.includes('Prokliky na dosah'), false, 'bez dosahu se poměr na dosah nevykreslí');
   eq(f.tiles.includes('Prokliky ze všech akcí'), true);
+  const reel = (o) => prep(post(Object.assign({mediaType: 'reel'}, o)));
+  eq(fmtCard(reel({}), []).miss.includes('doplňková tabulka'), true, 'bez doby sledování nápověda');
+  eq(fmtCard(reel({avgWatchS: 9, skipRate: 0.2, durationS: 20}), []).miss, '', 'vyplněná data nápovědu nepotřebují');
+  eq(fmtCard(reel({platform: 'Facebook', durationS: 20}), []).miss, '');
 });
 
 test('náhledy: jen obrázky jako data URI, jinak karta bez obrázku', () => {
@@ -842,6 +846,12 @@ test('náhledy: jen obrázky jako data URI, jinak karta bez obrázku', () => {
   eq(previewHtml(prep(post({url: 'https://y/2'}))).includes('<img'), false);
   eq(previewHtml(prep(post({url: 'https://y/3'}))).includes('<img'), false);
   eq(previewHtml(prep(post({url: 'https://y/9', platform: 'Instagram'}))).includes('Náhled'), true);
+  eq(previewHtml(prep(post({url: 'https://y/9', platform: 'Instagram'}))).includes('doplňková tabulka'), true);
+  setThumbs({status: 'ok', data: [{url: '#', vypadlo: 3, od: '2026-10-20'}, {url: 'https://y/1', img: 'data:image/jpeg;base64,AAAA'}]});
+  eq(previewHtml(prep(post({url: 'https://y/8', published: '2026-10-01'}))).includes('nevešel'), true, 'starší než zkrácená sada');
+  eq(previewHtml(prep(post({url: 'https://y/8', published: '2026-10-25'}))).includes('nevešel'), false);
+  eq(previewHtml(prep(post({url: 'https://y/1'}))).includes('<img'), true, 'řádek „#“ nevadí');
   setThumbs(null);
   eq(previewHtml(prep(post({url: 'https://y/1'}))).includes('<img'), false);
+  eq(previewHtml(prep(post({url: 'https://y/8', published: '2026-10-01'}))).includes('nevešel'), false);
 });

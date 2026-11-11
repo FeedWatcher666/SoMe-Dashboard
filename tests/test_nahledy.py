@@ -36,8 +36,9 @@ class TestNahledy(unittest.TestCase):
             if r.get("thumbUrl"):
                 self.cache(r["thumbUrl"])
         rows, s = nahledy.build(full, cut, self.d, fetch=False)
-        self.assertEqual([r["url"] for r in rows], ["u2", "u1"])
-        self.assertTrue(all(r["img"].startswith("data:image/jpeg;base64,") for r in rows))
+        self.assertEqual(rows[0], {"url": "#", "vypadlo": 0})  # bez zkrácení nemá řádek datum „od“
+        self.assertEqual([r["url"] for r in rows[1:]], ["u2", "u1"])
+        self.assertTrue(all(r["img"].startswith("data:image/jpeg;base64,") for r in rows[1:]))
         self.assertEqual((s["vyrez"], s["sOdkazem"], s["nahledu"], s["chyby"]), (3, 2, 2, 0))
 
     def test_missing_image_without_download_is_error_not_guess(self):
@@ -48,10 +49,11 @@ class TestNahledy(unittest.TestCase):
         full = [{"url": f"u{i}", "thumbUrl": f"https://i.ytimg.com/vi/{i}/mqdefault.jpg", "published": f"2026-11-0{i}"} for i in range(1, 4)]
         for r in full:
             self.cache(r["thumbUrl"])
-        one = len(json.dumps(nahledy.build(full[:1], [{"url": "u1"}], self.d, fetch=False)[0][0], separators=(",", ":")))
-        rows, s = nahledy.build(full, [{"url": r["url"]} for r in full], self.d, fetch=False, max_kb=(2 * one + 10) / 1024)
-        self.assertEqual([r["url"] for r in rows], ["u3", "u2"])
-        self.assertEqual(s["vypadloPresLimit"], 1)
+        one = len(json.dumps(nahledy.build(full[:1], [{"url": "u1"}], self.d, fetch=False)[0][1], separators=(",", ":")))
+        rows, s = nahledy.build(full, [{"url": r["url"]} for r in full], self.d, fetch=False, max_kb=(64 + 2 * (one + 1) + 5) / 1024)
+        self.assertEqual([r["url"] for r in rows[1:]], ["u3", "u2"])
+        self.assertEqual(rows[0], {"url": "#", "vypadlo": 1, "od": "2026-11-02"})
+        self.assertEqual((s["vypadloPresLimit"], s["od"]), (1, "2026-11-02"))
 
     def test_download_rejects_non_http(self):
         self.assertEqual(nahledy.download("file:///etc/passwd", os.path.join(self.d, "x")), "není odkaz http(s)")
