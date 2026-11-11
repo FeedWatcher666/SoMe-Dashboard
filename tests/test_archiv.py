@@ -18,6 +18,7 @@ import import_archiv  # noqa: E402
 import normalize  # noqa: E402
 import schema  # noqa: E402
 import xlsx  # noqa: E402
+import doplnky  # noqa: E402
 
 D = 46329  # 2026-11-03 jako excelové pořadové číslo dne
 LABELS = {"stitky": {"goal": {"#objevovani": "discovery"}}}
@@ -225,6 +226,46 @@ class TestConvert(unittest.TestCase):
         self.assertTrue(any(p["list"] == "Instagram" and "1 náhledů není odkaz" in p["problem"] for p in problems))
         self.assertTrue(any(p["list"] == "Facebook" and "sloupec „Náhled“ chybí" in p["problem"] for p in problems))
         self.assertEqual((summary["Instagram"]["sNahledem"], summary["YouTube"]["sNahledem"]), (1, 1))
+
+    def test_extra_sheet_fills_blank_cells_only(self):
+        reel = lambda i, **o: ig(**{"Typ média": "VIDEO", "Odkaz": f"https://www.instagram.com/reel/R{i}/", **o})
+        sheets = {"Facebook": [fb()], "Instagram": [reel(1), reel(2, **{"Délka (s)": 40}), reel(3)], "YouTube": [yt()]}
+        extra = {"Instagram": [
+            {"Odkaz": "https://www.instagram.com/reel/R1/ ", "Délka (s)": 30, "Průměrná doba sledování (s)": "12,5", "Míra přeskočení (%)": 35, "Náhled": "https://cdn.example/r1.jpg"},
+            {"Odkaz": "https://www.instagram.com/reel/R2/", "Délka (s)": 45, "Průměrná doba sledování (s)": 10},
+            {"Odkaz": "https://www.instagram.com/reel/R9/", "Délka (s)": 20},
+            {"Odkaz": "https://www.instagram.com/reel/R3/", "Délka (s)": None}]}
+        merged, report, extra_problems = import_archiv.merge_extra(sheets, extra)
+        self.assertNotIn("Délka (s)", sheets["Instagram"][0], "vstup se nemění")
+        content, problems, _ = import_archiv.convert(merged, LABELS)
+        by = {r["id"]: r for r in content}
+        r1, r2, r3 = by["instagram-R1"], by["instagram-R2"], by["instagram-R3"]
+        self.assertEqual((r1["durationS"], r1["avgWatchS"], r1["skipRate"], r1["thumbUrl"]), (30, 12.5, 0.35, "https://cdn.example/r1.jpg"))
+        self.assertEqual((r2["durationS"], r2["avgWatchS"]), (40, 10), "archiv má přednost, prázdné doplní")
+        self.assertEqual(r3.get("durationS"), None)
+        self.assertEqual(report["Instagram"], {"radku": 3, "doplnenoBunek": 5, "rozporu": 1, "mimoArchiv": 1})
+        self.assertTrue(any("1 buněk se liší od archivu" in p["problem"] for p in extra_problems))
+        self.assertTrue(any("1 řádků má odkaz, který v archivu není" in p["problem"] for p in extra_problems))
+        self.assertFalse(any(p["list"] == "Instagram" and "chybí, u videí nevznikne" in p["problem"] for p in problems), "sloupce z doplňků se počítají jako přítomné")
+        self.assertEqual(schema.validate("content", content), [])
+
+    def test_extra_sheet_round_trip(self):
+        content = [{"platform": "Instagram", "mediaType": "reel", "url": "https://www.instagram.com/reel/A/", "account": "A", "publishedAt": "2026-11-02T10:00", "title": "x", "skipRate": 0.35},
+                   {"platform": "Instagram", "mediaType": "photo", "url": "https://www.instagram.com/p/B/", "account": "A", "publishedAt": "2026-11-02T11:00"},
+                   {"platform": "Facebook", "mediaType": "reel", "url": "https://www.facebook.com/reel/7/", "account": "A", "publishedAt": "2026-11-01T10:00"},
+                   {"platform": "Facebook", "mediaType": "reel", "url": "https://www.facebook.com/reel/8/", "account": "A", "publishedAt": "2026-06-01T10:00"}]
+        cut = [{"url": r["url"]} for r in content[:3]]
+        sheets, counts = doplnky.build(content, cut)
+        self.assertEqual(counts, {"Instagram": 1, "Facebook": 1}, "jen videa z výřezu")
+        _, all_counts = doplnky.build(content, cut, everything=True)
+        self.assertEqual(all_counts["Instagram"], 2)
+        with tempfile.TemporaryDirectory() as d:
+            path = xlsx.write_sheets(os.path.join(d, "dopl.xlsx"), sheets)
+            back = xlsx.read_sheets(path)
+        self.assertEqual(back["Instagram"][0]["Odkaz"], "https://www.instagram.com/reel/A/")
+        self.assertEqual(back["Instagram"][0]["Míra přeskočení (%)"], 35, "známá hodnota předvyplněná v procentech")
+        fb_head = next(h for name, h, *_ in sheets if name == "Facebook")
+        self.assertEqual(fb_head[-2:], ["Délka (s)", "Náhled"], "prázdné sloupce k vyplnění jsou v hlavičce")
 
     def test_changed_export_format_skips_sheet(self):
         bad = [{k: v for k, v in yt().items() if k != "Statistiky k"}]

@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.44 z 11. 11. 2026
+- **Aktuální verze:** 0.45 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -51,7 +51,8 @@ SoMe Dashboard/
 │  ├─ normalize.py                data/raw/<datum>/ → data/clean/<datum>/ + kontrola.json
 │  ├─ import_archiv.py            archiv příspěvků .xlsx → data/raw/<datum>/archiv.json
 │  ├─ nahledy.py                  stáhne a zmenší náhledy příspěvků z výřezu → dashboard/nahledy.json
-│  ├─ xlsx.py                     čtení .xlsx jen se standardní knihovnou
+│  ├─ doplnky.py                  doplňková tabulka k archivu: videa FB a IG se sloupci k ručnímu vyplnění
+│  ├─ xlsx.py                     čtení a jednoduchý zápis .xlsx jen se standardní knihovnou
 │  ├─ komentare.py                příprava komentářů k hodnocení a známky nálady do historie
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
@@ -276,6 +277,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
 - Retence videí (volitelné sloupce, jen u videí): Facebook „Délka (s)“, Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“ (0–100). Hodnoty se opisují z přehledu Reelu a Meta Business Suite; desetinná čárka je v pořádku, neplatná hodnota zůstane N/A a import ji hlásí. Počty jsou v `souhrn` → `videi`, `sRetenci`, `sPreskocenim`.
 - Náhledy: volitelný sloupec „Náhled“ (odkaz http(s) na obrázek) ve Facebooku a Instagramu, u YouTube veřejný náhled videa. Pak `python3 pipeline/nahledy.py <datum>` obrázky stáhne do `data/nahledy/`, zmenší (`sips`) a uloží sadu `nahledy` do výřezu; odkaz `thumbUrl` do výřezu nejde. Testy: `python3 tests/test_nahledy.py`.
+- Doplňková tabulka: archiv sloupce pro retenci a náhledy nemá, proto `python3 pipeline/doplnky.py <datum> doplnky.xlsx` vypíše videa Facebooku a Instagramu z výřezu (nejnovější nahoře, `--vse` všechny příspěvky) s podbarvenými sloupci k vyplnění; známé hodnoty jsou předvyplněné. `python3 pipeline/import_archiv.py archiv.xlsx --doplnky doplnky.xlsx` ji spáruje podle „Odkaz“: prázdnou buňku archivu doplní, vyplněnou nepřepíše a rozpor vypíše, řádky mimo archiv spočítá. Přehled je v `archiv.json` → `doplnky`.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
 - Placená podpora: volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) v kterémkoli listu. Příspěvek s aspoň částí dosahu placenou (podpořený, sponzorovaný, kombinovaný) je placený (`paid=true`), „ne“ nebo „organická“ dá `paid=false`. Prázdná buňka nebo chybějící sloupec nechá distribuci neznámou (`paid=null`); nic se neodhaduje. Chybějící sloupec a neznámé hodnoty hlásí import mezi problémy, počty placených, organických a neznámých jsou v `souhrn` → `distribuce` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
 - Cíl příspěvku: volitelný sloupec „Cíl“ v kterémkoli listu s hodnotou Objevování, Pozornost, Návštěvnost, Registrace, Komunita nebo Věrnost (i bez diakritiky nebo jako kód `discovery`…). Vyplněná buňka má přednost před štítkem cíle v textu (`stitky.goal`), prázdná nechá cíl ze štítku. Chybějící sloupec a neznámé hodnoty import hlásí, počty podle cílů jsou v `souhrn` → `cile` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
@@ -316,7 +318,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 - Pravidelný nový export archivu a jeho import. Dashboard je jen tak čerstvý jako poslední export.
 - Sloupec „Placená podpora“ nebo „Distribuce“. Import ho už čte, archiv ho zatím nemá, takže organika není ověřená.
 - Sloupec „Dosah“ v listu Facebook. Import ho čte, archiv ho zatím nemá, a proto u Facebooku chybí míra interakce.
-- Sloupce pro retenci videí: Facebook „Délka (s)“, Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“. Bez nich videa Facebooku a Instagramu nemají křivku retence.
+- Sloupce pro retenci videí: Facebook „Délka (s)“, Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“. Bez nich videa Facebooku a Instagramu nemají křivku retence. Ručně je jde doplnit přes doplňkovou tabulku (`pipeline/doplnky.py`).
 - Sloupec „Náhled“ ve Facebooku a Instagramu. Bez něj mají jejich karty příspěvků jen text; náhledy má zatím jen YouTube.
 - Sloupec „Cíl“. Import ho čte a dashboard má filtr cílů, archiv ho ale zatím nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže filtr se neukáže. Hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá, cíle se proto hodnotí interakcemi.
 
@@ -338,6 +340,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.45 | 11. 11. 2026 | `5e6bc68` | Doplňková tabulka k archivu: `pipeline/doplnky.py` vypíše videa Facebooku a Instagramu se sloupci Délka, Průměrná doba sledování, Míra přeskočení a Náhled k ručnímu vyplnění, import ji přimíchá přes `--doplnky` (archiv má přednost); zápis .xlsx v `pipeline/xlsx.py` |
 | 0.44 | 11. 11. 2026 | `fab6d2d` | Retence všech videí podle sítě: třídy Model s přeskočením (Instagram, dvoufázový model), Model z průměru, Bez dat a Nesedí čísla, tabulka a filtr na záložce Videa; karta příspěvku s poměry formátu a náhledem; import čte sloupce Délka, Průměrná doba sledování, Míra přeskočení a Náhled; `pipeline/nahledy.py` a sada `nahledy` |
 | 0.43 | 11. 11. 2026 | `658c121` | Retence videa v detailu příspěvku: modelovaná křivka z délky a průměrné doby sledování (jedna fáze, plocha pod křivkou = průměrná doba sledování), označená jako model; bez dat nebo u smyček důvod místo grafu |
 | 0.42 | 11. 11. 2026 | `3239fa6` | Dosah na Facebooku: import archivu čte volitelný sloupec „Dosah“, Facebook s ním dostane míru interakce na dosah; texty o dosahu se řídí daty |

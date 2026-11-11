@@ -67,9 +67,11 @@ def shrink(path):
             r = subprocess.run(["sips", "-Z", str(NAHLED_PX), "-s", "format", "jpeg", "-s", "formatOptions", str(KVALITA), path, "--out", out],
                                capture_output=True)
             if r.returncode == 0 and os.path.exists(out):
-                return open(out, "rb").read()
+                with open(out, "rb") as f:
+                    return f.read()
             return None
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     return data if len(data) <= MAX_RAW else None
 
 
