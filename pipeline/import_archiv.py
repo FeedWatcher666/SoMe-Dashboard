@@ -13,7 +13,8 @@ Datum běhu je nejnovější den měření v archivu, pokud není zadané. Řád
 (součet posledního stavu „Sledujících účtu“ za účty stanice); Facebook a YouTube je v archivu nemají.
 
 Převod (co archiv neobsahuje, zůstává null):
-  Facebook  dosah v archivu není. likes = všechny reakce, views jen u videí, linkClicks = prokliky.
+  Facebook  dosah jen z volitelného sloupce „Dosah“ (export ho zatím nemá), jinak null. likes = všechny reakce,
+            views jen u videí, linkClicks = prokliky.
             Typ „video“ nemá délku, proto se bere jako reel. Příspěvek sdílený na dvou stránkách
             se počítá jen u stránky, které patří podle odkazu.
   Instagram likes/comments/saves/shares podle sloupců; „Interakce“ z archivu se nepoužívá (obsahuje i další akce).
@@ -117,7 +118,18 @@ def _age(published, measured):
     return (date.fromisoformat(measured) - date.fromisoformat(published)).days
 
 
+FB_REACH_COL = "Dosah"
+
+
+def _reach(v):
+    """Dosah jako nezáporné celé číslo; prázdná, nečíselná nebo záporná hodnota je null."""
+    x = num(v, True)
+    return x if x is not None and x >= 0 else None
+
+
 def facebook(rows, labels, problems):
+    if rows and FB_REACH_COL not in rows[0]:
+        problems.append({"list": "Facebook", "problem": "sloupec „Dosah“ chybí, u Facebooku chybí míra interakce na dosah"})
     parsed = []
     for i, r in enumerate(rows):
         m = FB_LINK.search(str(r.get("Odkaz") or ""))
@@ -145,7 +157,7 @@ def facebook(rows, labels, problems):
         row = _common(r, r["Stanice"], r["Stránka"], "Facebook", pid, labels)
         views = num(r.get("Zhlédnutí videa (za život)"), True) if mt == "reel" else None
         watch = num(r.get("Čas sledování (s)"))
-        row.update({"mediaType": mt, "reach": None, "views": views,
+        row.update({"mediaType": mt, "reach": _reach(r.get(FB_REACH_COL)), "views": views,
                     "likes": num(r.get("Reakce celkem"), True), "comments": num(r.get("Komentáře"), True),
                     "shares": num(r.get("Sdílení"), True), "linkClicks": num(r.get("Prokliky"), True),
                     "avgWatchS": round(watch / views, 1) if watch is not None and views else None,
@@ -154,6 +166,9 @@ def facebook(rows, labels, problems):
     unknown = Counter(r.get("Typ obsahu") for r, _ in by_id.values() if r.get("Typ obsahu") not in FB_TYPE)
     if unknown:
         problems.append({"list": "Facebook", "problem": f"neznámé typy obsahu {dict(unknown)}, mediaType chybí"})
+    bad_reach = sum(1 for r, _ in by_id.values() if r.get(FB_REACH_COL) not in (None, "") and _reach(r.get(FB_REACH_COL)) is None)
+    if bad_reach:
+        problems.append({"list": "Facebook", "problem": f"{bad_reach} příspěvků má nečíselný nebo záporný dosah, ponechán jako N/A"})
     no_shares = sum(1 for r in out if r["shares"] is None)
     if no_shares:
         problems.append({"list": "Facebook", "problem": f"{no_shares} příspěvků bez sdílení (Meta pole vynechává, když je nulové); ponecháno jako N/A"})
@@ -268,7 +283,8 @@ def convert(sheets, config=None):
                          "stanice": dict(sorted(Counter(r["radio"] for r in out).items())),
                          "distribuce": {"placene": sum(r["paid"] is True for r in out), "organicke": sum(r["paid"] is False for r in out),
                                         "nezname": sum(r["paid"] is None for r in out)},
-                         "cile": dict(sorted(Counter(r["goal"] or "neznámý" for r in out).items()))}
+                         "cile": dict(sorted(Counter(r["goal"] or "neznámý" for r in out).items())),
+                         "sDosahem": sum(r.get("reach") is not None for r in out)}
         content += out
     content.sort(key=lambda r: (r["published"] or "", r["id"]))
     return content, problems, summary
@@ -295,7 +311,7 @@ def main():
         print(f"  {name:<10} {s['prispevku']:>6} příspěvků z {s['radku']} řádků, publikováno {s['publikovano'][0]} až {s['publikovano'][1]}")
         d = s["distribuce"]
         print(f"  {'':<10} distribuce: placené {d['placene']}, organické {d['organicke']}, neznámá {d['nezname']}")
-        print(f"  {'':<10} cíle: {', '.join(f'{k} {v}' for k, v in s['cile'].items())}")
+        print(f"  {'':<10} cíle: {', '.join(f'{k} {v}' for k, v in s['cile'].items())}; s dosahem {s['sDosahem']}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")

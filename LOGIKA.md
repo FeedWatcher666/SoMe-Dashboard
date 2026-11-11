@@ -206,7 +206,7 @@ Test nezohledňuje počet buněk mapy. Za 120 dní má den × hodina nejvýš 17
 |---|---|---|
 | Hlavní čísla | `avgOf()`, `renderAKpis()` | průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech |
 | Skladba interakcí | `partWeeks()` | součet reakcí, komentářů, sdílení a uložení po 16 týdnech |
-| Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky |
+| Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky; u dosahu popisek vyjmenuje sítě, které mají v datech aspoň jeden dosah (`m.reachNets`) |
 | Typy obsahu po sítích | `typeNet()` | medián interakcí z aspoň 3 příspěvků v buňce |
 | Dny v týdnu | `dowTable()` | medián interakcí a počet příspěvků; medián výkonu z aspoň 5 hodnocených |
 | Nejlepší časy | `hourGrid()`, `bestSlots()` | den × hodina se stejnými pravidly jako Kdy publikovat (viz 6.6); doporučené časy mají aspoň 10 příspěvků z 5 dnů, převahu dnů nad 1× a nejvýš jeden čas na den, ukazují se 3 |
@@ -353,7 +353,7 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 - **Historie metadat TrendWatcheru:** audit oprav neznamená automatickou rekonstrukci všech tehdejších metadat; přepočet používá aktuální opravený popis. Časové filtry omezují dostupné příspěvky, snímky a běhy, nikoli všechny historické změny redakčních karet.
 - **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší.
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
-- **Facebook** v archivu nemá dosah a neodliší reels od běžných videí.
+- **Facebook** v archivu nemá dosah a neodliší reels od běžných videí. Dosah přinese jen volitelný sloupec „Dosah“ v listu Facebook (import ho čte, záporná nebo nečíselná hodnota zůstane N/A); s ním dostanou příspěvky, dvojice stanice × síť i účty Facebooku míru interakce na dosah. Dosah z exportu stránky může zahrnovat placený zásah, pokud distribuce není známá.
 - **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
 - **Křivka udržení videa** v datech není, čeká na napojení.
 - **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
