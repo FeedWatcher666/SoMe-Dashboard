@@ -104,6 +104,7 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `PM_MAX` | 4 000 | teček v Mapě příspěvků |
 | `TN_MAX` | 40 | uzlů v Síti hashtagů |
 | `MOOD_MIN` | 20 | položek potřebných pro skóre nálady |
+| `RET_MIN_S` | 3 s | video do této délky nemá modelovanou retenci |
 
 ## 6. Přehled
 
@@ -237,6 +238,7 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 
 - **Příspěvky (`contentList()`):** záložky typu se ukážou jen neprázdné, hledání prochází text, účet a hashtag, úvodní `#` se ignoruje. Stav řádku vychází z výkonu proti obvyklému a stáří příspěvku.
 - **Detail (`postDetail()`):** příspěvek se najde podle klíče `key` (odkaz, jinak účet, síť, čas a začátek textu). Pole „obvykle“ je medián dané metriky přes všechny příspěvky účtu na síti. Pořadí je mezi příspěvky účtu podle interakcí. Míra interakce používá dosah, jinak zhlédnutí. Dole je 5 nejnovějších dalších příspěvků účtu.
+- **Retence videa (`retModel()`, `retHtml()`):** jen u videí (reel, short, dlouhé video). Archiv měřenou křivku nemá, proto detail kreslí model označený „MODELOVANÁ“ a čárkovanou čarou. Model má jednu fázi, R(t) = e^(−λt), R(0) = 100 %. Parametr λ ≥ 0 se hledá bisekcí tak, aby plocha pod křivkou na intervalu 0…L byla rovná průměrné době sledování A, protože průměrná doba sledování je právě plocha pod křivkou retence. L je „Délka (s)“, A je `avgWatchS` (u YouTube minuty sledování × 60 / zhlédnutí v okně). Pod grafem je podíl diváků ve 25, 50 a 75 % délky a na konci. Křivka nevznikne, když chybí L nebo A, když video trvá nejvýš `RET_MIN_S`, nebo když A ≥ L (opakované přehrávání); detail pak napíše důvod. Prakticky jde jen o YouTube: Facebook nemá v archivu délku videa a Instagram ani délku, ani dobu sledování.
 
 ## 10. Reporty a export
 
@@ -355,7 +357,7 @@ Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje Cont
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
 - **Facebook** v archivu nemá dosah a neodliší reels od běžných videí. Dosah přinese jen volitelný sloupec „Dosah“ v listu Facebook (import ho čte, záporná nebo nečíselná hodnota zůstane N/A); s ním dostanou příspěvky, dvojice stanice × síť i účty Facebooku míru interakce na dosah. Dosah z exportu stránky může zahrnovat placený zásah, pokud distribuce není známá.
 - **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
-- **Křivka udržení videa** v datech není, čeká na napojení.
+- **Křivka retence videa** v datech není. Detail videa ukazuje jen model z délky a průměrné doby sledování: ten zachová průměr, ale tvar (stálé tempo odchodů) je předpoklad, takže neukáže odpad v prvních sekundách ani místa, kde diváci odcházejí. Měřenou křivku dodá až YouTube Analytics API s přihlášením vlastníka kanálu. U Facebooku a Instagramu model nevznikne.
 - **Sledující** jsou jediný snímek bez historie, jen za stanici a síť.
 - **Cíle příspěvků** dodá jen sloupec „Cíl“ v archivu nebo štítek v textu; skutečný archiv zatím nemá ani jedno, takže filtr cíle se nezobrazí. I s cíli se hodnotí stejnými interakcemi jako ostatní příspěvky, protože hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá.
 - **Cílové skupiny stanic** v datech nejsou, proto dashboard rozdíly mezi stanicemi nevysvětluje.
