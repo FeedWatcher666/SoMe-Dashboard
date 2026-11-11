@@ -331,7 +331,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.40.2 | 11. 11. 2026 | | ContentBrain: modelové trendy (SYNTHETIC DEMO) jen v pohledu Trendy × naše data; Doporučení a Mezery a rezervy je vynechají a odkážou na tabulku redakce |
+| 0.40.2 | 11. 11. 2026 | `c6324d1` | ContentBrain: modelové trendy (SYNTHETIC DEMO) jen v pohledu Trendy × naše data; Doporučení a Mezery a rezervy je vynechají a odkážou na tabulku redakce |
 | 0.40.1 | 11. 11. 2026 | `3b79293` | Seznam „Co chybí ke skutečnému provozu“ podle skutečných zdrojů: archiv, YouTube a tabulka trendů; Ayrshare a Meta už nejsou podmínkou provozu |
 | 0.40 | 10. 11. 2026 | `d3088b0` | Vyplňovací tabulka pro redaktory `sber_trendu.xlsx` (návod, české sloupce, nabídky); import TrendWatcheru čte .xlsx, převádí české hodnoty a hlásí skutečná čísla řádků |
 | 0.39 | 9. 11. 2026 | `29fb24e` | Import archivu čte volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) a plní z něj `paid`; bez sloupce zůstává distribuce neznámá a import to hlásí |
