@@ -1,9 +1,13 @@
 // TrendWatcher: samostatný soubor, aby se rn.js vešel do limitu 256 kB na soubor. Běží po rn.js, pomůcky má z globalThis.RN.
 (function () {
-  const {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml} = globalThis.RN;
+  const {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, sideNav} = globalThis.RN;
   // ---------- TrendWatcher: jediná sada `trendwatcher`, řádky rozlišuje pole t (meta, trend, transfer, source, discovery) ----------
   const TW_MARKETS = [['WORLD', 'Svět'], ['CZ', 'Česko'], ['SK', 'Slovensko']];
   const TW_VIEWS = [['trends', 'Trendy'], ['outliers', 'Neobvyklá videa'], ['creators', 'Sledovaní autoři'], ['transfer', 'Přenos mezi trhy'], ['ideas', 'Nápady pro rádia'], ['youtube', 'YouTube: objevování'], ['sources', 'Zdroje a pokrytí']];
+  // Ikony pohledů v postranním menu, stejný styl jako pohledy Rádií na sítích
+  const TW_ICON = {trends: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', outliers: '<path d="M13 3L4 14h7l-1 7 9-11h-7z"/>', creators: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    transfer: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', ideas: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
+    youtube: '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>', sources: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'};
   const TW_WINDOWS = [['3', '3 dny'], ['7', '7 dní'], ['30', '30 dní'], ['90', '90 dní']];
   const TW_SORT = [['ratio', 'Nad normálem'], ['vph', 'Za hodinu'], ['new', 'Nejnovější']];
   const TW_CONF = {low: 'nízká', medium: 'střední', high: 'vysoká'};
@@ -81,8 +85,10 @@
     const cov = d.meta && d.meta.coverage.find((c) => c.market === market), cards = Object.fromEntries(d.cards.map((c) => [c.key, c]));
     const useWin = view === 'trends' || view === 'outliers';
     $('rn-tw-demo').hidden = !(d.meta && d.meta.demo);
-    $('rn-tw-markets').innerHTML = segHtml('twm', TW_MARKETS, market);
-    $('rn-tw-views').innerHTML = segHtml('twv', TW_VIEWS, view);
+    $('rn-tw-markets').innerHTML = sideNav('twm', TW_MARKETS, market);
+    $('rn-tw-views').innerHTML = sideNav('twv', TW_VIEWS, view, TW_ICON);
+    $('rn-tw-databox').innerHTML = `<b>Stav dat</b><span>${d.meta ? `Trendy k ${twDate(d.meta.at)}` : 'Trendy zatím nejsou'}</span><span>${d.meta && d.meta.demo ? 'Modelová data (SYNTHETIC DEMO)' : d.meta ? 'Ruční vzorek redakce' : 'Čeká na import z tabulky redakce'}</span>`
+      + (cov ? `<span>Vzorek trhu ${esc(TW_MARKET_NAME[market])}</span><big>${nf.format(cov.posts)}</big><span>příspěvků</span>` : '');
     $('rn-tw-wins').hidden = !useWin;
     $('rn-tw-wins').innerHTML = useWin ? segHtml('twd', TW_WINDOWS, win) : '';
     $('rn-tw-sort').hidden = view !== 'outliers';
