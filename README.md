@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.40.3 z 11. 11. 2026
+- **Aktuální verze:** 0.41 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -112,7 +112,7 @@ Měřítko z aktuálního výřezu není tehdejší historický stav a měření
 - **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; všechny grafy (plochy, čáry, sloupce, radar, prstence, mapa) jsou ruční SVG, bez d3, s popiskem a osovým křížem při najetí myší.
 - **Animace:** `render()` obaluje vykreslení funkcemi `motionBefore()` a `motionAfter()`. Stránka se vždy vykreslí celá a hotová, Anime.js jen přehraje změnu: čísla doběhnou z předchozí hodnoty, čáry grafu se vykreslí nebo přejdou na nové hodnoty, karty stanic se přesunou, heatmapy se rozsvítí od nejsilnějšího času. Přehrává se jen při změně období, výběru, metriky nebo stránky (`moSig()`), ne při změně velikosti okna nebo hledání. Přerušená animace po sobě uklidí styly (`Mo.touched`). Bez knihovny, při omezeném pohybu v systému a na skryté stránce zůstává vzhled statický.
 - **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`). Každý pohled má v panelu tlačítka svých stránek (blok Stránky, tabulka `SUBS`, parametr `sub`, u „Jak číst čísla“ `about`): stránka ukazuje jen své sekce (`data-page` a `data-sub`, ostatní dostanou `hidden`) a začíná nahoře. Vykresluje se vybraný pohled. `subOf()` vrací platnou stránku; Detail příspěvku a Report se otevřou kliknutím na příspěvek nebo „Sestavit“ a bez nich vedou na první stránku pohledu. Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere a rozbalí její podstanice a sítě (`subTable()`, `stationNets()`), klik na podstanici vybere celý její dashboard (parametr `account`) a rozbalí její sítě, klik na síť menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby. Stejné období vznikne tažením přes týdny nebo kliknutím na týden v grafu Vývoj; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
-- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `goal` (cíl příspěvku; prázdný = všechny cíle), `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
 - **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
 - **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
@@ -126,7 +126,7 @@ Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, st
 - **ContentBrain:** porovná vlastní příspěvky s trendy a skládá doporučení obsahu pro celou skupinu, nebo stanici (parametr `cbs`) a trh trendů (`cbm`). Pohledy (`cbv`): Doporučení (recept na příští příspěvek, kroky z vlastních dat, trendy k zapojení), Trendy × naše data (verdikt každého trendu a kam ho dát), Mezery a rezervy, Jak to počítá. Doporučení z vlastních dat stojí na Anatomii hitu, Tématech a zabarvení a Stejném obsahu; trendy jsou zatím SYNTHETIC DEMO, proto je ukazuje jen pohled Trendy × naše data s upozorněním a do Doporučení ani do Mezer a rezerv se nepočítají. Logika je v `LOGIKA.md`.
 - **Podstanice** (regionální a DAB+ verze stanice): podstanice je účet bez sítě, typ určuje tabulka `SUB_KIND` (hlavní, DAB+, ostatní, jinak regionální), `ACC_ALIAS` spojí názvy lišící se velikostí písmen. Vybraná podstanice má všechny pohledy jen za sebe. Sledující zůstávají za celou stanici.
 - **Stanice** (položka v menu, pod ní její podstanice a sítě): totéž jen za danou stanici a její pořadí mezi ostatními.
-- **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Boční panel ukazuje pod pohledy tlačítka stránek vybraného pohledu; každé načte jen svou stránku.
+- **Přehled / Analytika / Listening / Obsah / Reporty:** pět pohledů na stejná data; období a síť platí ve všech. Pod nadpisem je filtr cíle s počty příspěvků, když data cíle obsahují, jinak text „Cíle příspěvků v datech nejsou“; vybraný cíl zúží všechna čísla a výkon proti obvyklému se počítá zvlášť pro každý cíl. Boční panel ukazuje pod pohledy tlačítka stránek vybraného pohledu; každé načte jen svou stránku.
 
 ### Přehled
 
@@ -275,6 +275,7 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
 - Placená podpora: volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) v kterémkoli listu. Příspěvek s aspoň částí dosahu placenou (podpořený, sponzorovaný, kombinovaný) je placený (`paid=true`), „ne“ nebo „organická“ dá `paid=false`. Prázdná buňka nebo chybějící sloupec nechá distribuci neznámou (`paid=null`); nic se neodhaduje. Chybějící sloupec a neznámé hodnoty hlásí import mezi problémy, počty placených, organických a neznámých jsou v `souhrn` → `distribuce` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
+- Cíl příspěvku: volitelný sloupec „Cíl“ v kterémkoli listu s hodnotou Objevování, Pozornost, Návštěvnost, Registrace, Komunita nebo Věrnost (i bez diakritiky nebo jako kód `discovery`…). Vyplněná buňka má přednost před štítkem cíle v textu (`stitky.goal`), prázdná nechá cíl ze štítku. Chybějící sloupec a neznámé hodnoty import hlásí, počty podle cílů jsou v `souhrn` → `cile` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
 - Co v archivu nesedí, jde do `problemy` v `kontrola.json`. Chybí-li listu očekávaný sloupec, list se vynechá (změněný formát exportu).
 - Archiv ani výstup se necommitují (`data/` je v `.gitignore`); testy používají vymyšlený vzorek: `python3 tests/test_archiv.py`.
 - Agenti zvenku jen čtou: nic nepublikují, neodpovídají a nespouštějí reklamy.
@@ -312,7 +313,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 - Pravidelný nový export archivu a jeho import. Dashboard je jen tak čerstvý jako poslední export.
 - Sloupec „Placená podpora“ nebo „Distribuce“. Import ho už čte, archiv ho zatím nemá, takže organika není ověřená.
 - Dosah příspěvků na Facebooku. Archiv ho neobsahuje, a proto u Facebooku chybí míra interakce.
-- Cíl příspěvku. Archiv ho nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
+- Sloupec „Cíl“. Import ho čte a dashboard má filtr cílů, archiv ho ale zatím nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže filtr se neukáže. Hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá, cíle se proto hodnotí interakcemi.
 
 **YouTube**
 - `YOUTUBE_API_KEY` a seznam kanálů v `youtube-napojeni/config.json`. Klíč odemkne data vlastních kanálů, konkurenci na YouTube, komentáře pod vlastními videi a objevování v TrendWatcheru.
@@ -331,6 +332,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.41 | 11. 11. 2026 | `1aef8be` | Cíle příspěvků: import archivu čte volitelný sloupec „Cíl“, dashboard má filtr cílů a výkon proti obvyklému srovnává jen příspěvky stejného cíle |
 | 0.40.3 | 11. 11. 2026 | `e452684` | Úklid ukázkových dat: smazáno 22 sad, které nic nečte; zůstávají sady pro testy a zkrácený generátor `gen_v2.py` se stejným výstupem |
 | 0.40.2 | 11. 11. 2026 | `c6324d1` | ContentBrain: modelové trendy (SYNTHETIC DEMO) jen v pohledu Trendy × naše data; Doporučení a Mezery a rezervy je vynechají a odkážou na tabulku redakce |
 | 0.40.1 | 11. 11. 2026 | `3b79293` | Seznam „Co chybí ke skutečnému provozu“ podle skutečných zdrojů: archiv, YouTube a tabulka trendů; Ayrshare a Meta už nejsou podmínkou provozu |

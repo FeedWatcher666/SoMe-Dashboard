@@ -708,6 +708,7 @@
         </div>
         <p class="rn-meta" id="rn-meta">Načítám data…</p>
         <div id="rn-f-account"></div>
+        <div id="rn-f-goal"></div>
       </div>
       <p class="rn-stale" id="rn-stale" role="status" hidden></p>
     </header>
@@ -1005,7 +1006,7 @@
       <dl>
         <dt>Interakce</dt><dd>Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.</dd>
         <dt>Běžný příspěvek</dt><dd>Medián interakcí: prostřední příspěvek období. Nepřeskočí ho jeden virální kus ani hromada malých, proto se hodí na srovnání stanic s různým objemem.</dd>
-        <dt>Výkon proti obvyklému</dt><dd>Interakce ÷ medián známých interakcí stejného účtu a sítě, bez prokazatelně placených příspěvků; u neznámé distribuce není organika ověřená. Medián je v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
+        <dt>Výkon proti obvyklému</dt><dd>Interakce ÷ medián známých interakcí stejného účtu a sítě, bez prokazatelně placených příspěvků. Příspěvek s vyplněným cílem se srovnává jen s příspěvky stejného cíle, příspěvek bez cíle s ostatními bez cíle; u neznámé distribuce není organika ověřená. Medián je v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
         <dt>Nad obvyklým</dt><dd>Podíl příspěvků bez prokázané placené podpory starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.</dd>
         <dt>Aktivní účty</dt><dd>Kolik účtů ve výběru v období aspoň jednou publikovalo.</dd>
         <dt>Míra interakce</dt><dd>Podle dostupných dat: interakce ÷ dosah, jinak interakce ÷ zhlédnutí. Jmenovatele se nesčítají. Při změně typu jmenovatele mezi obdobími se změna míry neukazuje.</dd>
@@ -1015,6 +1016,7 @@
         <dt>Skladba interakcí</dt><dd>Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.</dd>
         <dt>Sentiment</dt><dd>(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.</dd>
         <dt>Komentáře na příspěvek</dt><dd>Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.</dd>
+        <dt>Filtr cíle</dt><dd>Cíl dodá import archivu ze sloupce „Cíl“, jinak štítek cíle v textu příspěvku. Vybraný cíl zúží všechna čísla na jeho příspěvky. Když cíle v datech nejsou, filtr se nezobrazí. Archiv nemá hlavní výsledky cílů (dosah mimo sledující, dobu sledování, vracející se diváky), proto se cíle hodnotí stejnými interakcemi jako ostatní příspěvky.</dd>
         <dt>Stav příspěvku</dt><dd>Prokazatelně placený obsah nemá výkon proti obvyklému. U ostatních „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 příspěvků bez prokázané placené podpory se známými interakcemi a kladný medián. Neznámá distribuce se hodnotí s upozorněním.</dd>
         <dt>Report</dt><dd>Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.</dd>
         <dt>Rozjíždí se</dt><dd>Příspěvek z posledních 3 dní, který už teď má aspoň 3× víc interakcí než obvyklý příspěvek účtu, i když ještě sbírá.</dd>
@@ -1036,6 +1038,8 @@
   const SUB_ORDER = ['Hlavní', 'Regionální', 'DAB+', 'Ostatní'];
   const subKind = (name) => SUB_KIND[name] || 'Regionální';
   const NET_COL = {Facebook: '#3987e5', Instagram: '#d8482e', TikTok: '#199e70', YouTube: '#c08800', X: '#d55181', Threads: '#9085e9'};
+  // Cíle příspěvku z importu archivu (sloupec „Cíl“ nebo štítek v textu)
+  const GOAL = {discovery: 'Objevování', attention: 'Pozornost', traffic: 'Návštěvnost', registration: 'Registrace', community: 'Komunita', loyalty: 'Věrnost'};
   const MT = {photo: 'Fotka', carousel: 'Carousel', story: 'Stories', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
   const PERIODS = [7, 28, 56];
@@ -1129,6 +1133,7 @@
     const at = r.publishedAt ? String(r.publishedAt) : null;
     return {
       radio: r.radio, account: ACC_ALIAS[r.account] || r.account || r.radio, platform: r.platform, mt: r.mediaType, date,
+      goal: GOAL[r.goal] ? r.goal : null,
       paid: r.paid === true || r.paid === 'true' ? true : r.paid === false || r.paid === 'false' ? false : null,
       hour: at && at.length >= 13 ? Number(at.slice(11, 13)) : null,
       dow: date ? (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7 : null, time: at ? at.slice(11, 16) : null,
@@ -1203,15 +1208,17 @@
     return Object.fromEntries(stations.map((st) => [st, nets.filter((n) => has.has(st + '|' + n))]));
   }
 
-  // Medián interakcí účtu na síti za celé období dat: měřítko „obvyklého“ příspěvku
+  // Medián interakcí účtu na síti za celé období dat: měřítko „obvyklého“ příspěvku.
+  // Příspěvek s cílem se srovnává jen s příspěvky stejného účtu, sítě a cíle; bez cíle s ostatními bez cíle.
+  const baseKey = (r) => r.account + '|' + r.platform + (r.goal ? '|' + r.goal : '');
   function baselines(rows) {
     const g = new Map();
-    rows.forEach((r) => { if (r.paid === true || r.inter == null) return; const k = r.account + '|' + r.platform; if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
+    rows.forEach((r) => { if (r.paid === true || r.inter == null) return; const k = baseKey(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r.inter); });
     const out = new Map();
     g.forEach((v, k) => { const m = median(v); if (v.length >= MIN_BASE && m > 0) out.set(k, m); });
     return out;
   }
-  const indexOf = (r, base) => { const b = base.get(r.account + '|' + r.platform); return r.paid !== true && b && r.inter != null ? r.inter / b : null; };
+  const indexOf = (r, base) => { const b = base.get(baseKey(r)); return r.paid !== true && b && r.inter != null ? r.inter / b : null; };
   const erOf = (s) => s.erReach != null ? {v: s.erReach, basis: 'dosah'} : {v: s.erViews, basis: 'zhlédnutí'};
 
   // Řada za každou hodnotu pole (výchozí síť, pro srovnání stanic „radio“)
@@ -1533,12 +1540,12 @@
   function postDetail(all, base, dataDay, key) {
     const r = key ? all.find((x) => x.key === key) : null;
     if (!r) return null;
-    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform && (x.paid === true) === (r.paid === true));
+    const peers = all.filter((x) => x.account === r.account && x.platform === r.platform && x.goal === r.goal && (x.paid === true) === (r.paid === true));
     const usual = {};
     ['inter', 'reach', 'views', 'clicks', 'completion', 'watchS'].concat(PARTS.map(([k]) => k)).forEach((k) => { usual[k] = median(peers.map((x) => x[k])); });
     const ranked = peers.filter((x) => x.inter != null).sort((a, b) => b.inter - a.inter);
     const er = r.inter == null ? null : r.reach ? r.inter / r.reach : r.views ? r.inter / r.views : null;
-    return {r, idx: indexOf(r, base), base: r.paid !== true ? base.get(r.account + '|' + r.platform) || null : null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
+    return {r, idx: indexOf(r, base), base: r.paid !== true ? base.get(baseKey(r)) || null : null, fresh: dayDiff(dataDay, r.date) < MIN_AGE, age: dayDiff(dataDay, r.date),
       usual, peers: peers.length, rank: r.inter == null ? null : ranked.indexOf(r) + 1, ranked: ranked.length,
       er, erBasis: r.inter == null ? null : r.reach ? 'dosah' : r.views ? 'zhlédnutí' : null,
       more: peers.filter((x) => x !== r).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 5)
@@ -1643,14 +1650,18 @@
 
   // ---------- celý model jednoho pohledu (čisté výpočty, testují se) ----------
   function model(content, accounts, p) {
-    const all = prepared(content);
-    if (!all.length) return null;
-    const dataDay = all.reduce((m, r) => (r.date > m ? r.date : m), '');
-    const firstDay = all.reduce((m, r) => (r.date < m ? r.date : m), dataDay);
+    const every = prepared(content);
+    if (!every.length) return null;
+    const dataDay = every.reduce((m, r) => (r.date > m ? r.date : m), '');
+    const firstDay = every.reduce((m, r) => (r.date < m ? r.date : m), dataDay);
+    // Filtr cíle zužuje všechna čísla; den dat, stanice a sítě zůstávají z celých dat
+    const goals = Object.keys(GOAL).map((k) => ({k, n: every.filter((r) => r.goal === k).length})).filter((x) => x.n);
+    const goal = goals.some((x) => x.k === p.goal) ? p.goal : '';
+    const all = goal ? every.filter((r) => r.goal === goal) : every;
     const period = periodRange(p.period, dataDay), {days, from, to, prevFrom, prevTo} = period;
     const hasPrev = prevFrom >= addDays(firstDay, -1);
-    const stations = [...new Set(all.map((r) => r.radio).concat(accounts.map((a) => a.radio)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'cs'));
-    const nets = NETS.filter((n) => all.some((r) => r.platform === n));
+    const stations = [...new Set(every.map((r) => r.radio).concat(accounts.map((a) => a.radio)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'cs'));
+    const nets = NETS.filter((n) => every.some((r) => r.platform === n));
     const station = stations.includes(p.station) ? p.station : '', net = nets.includes(p.net) ? p.net : '';
     const wide = all.filter((r) => (!station || r.radio === station) && (!net || r.platform === net));
     const account = p.account && wide.some((r) => r.account === p.account) ? p.account : '';
@@ -1670,7 +1681,7 @@
     const netAll = net ? all.filter((r) => r.platform === net) : all, [gCur, gPrev] = span(netAll);
     const subs = subTable(all, stations, nets), ofStation = (r) => r.radio === station;
     const m = {
-      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, stations, nets, station, net, account, period, split,
+      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, stations, nets, station, net, account, period, split, goal, goals, goalLess: every.length - sum(goals.map((x) => x.n)),
       periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets), subs, accountCount: new Set(all.map((r) => r.account + '|' + r.platform)).size,
       group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev),
       subGroup: station && subs[station].length > 1 ? stationTable(netAll.filter(ofStation), gCur.filter(ofStation), gPrev.filter(ofStation), base, dataDay, subs[station].map((x) => x.name), shownNets, hasPrev, 'account') : [],
@@ -2174,7 +2185,7 @@
   const fmtSec = (v) => (v == null ? '—' : v >= 60 ? `${Math.floor(v / 60)} min ${Math.round(v % 60)} s` : `${pf1.format(v)} s`);
   const pctR = (v) => (v == null ? '—' : Math.round(v * 100) + ' %');
   const stDot = (m, st) => `<i class="rn-dot" style="background:${stCol(m, st)}"></i>`;
-  const scopeTxt = (m) => (m.account ? `účet ${m.account}` : m.station ? m.station : 'celá skupina') + (m.net ? ` · ${m.net}` : '');
+  const scopeTxt = (m) => (m.account ? `účet ${m.account}` : m.station ? m.station : 'celá skupina') + (m.net ? ` · ${m.net}` : '') + (m.goal ? ` · cíl ${GOAL[m.goal]}` : '');
   const gridY = (top, step, y, L, R, W) => { let g = ''; for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`; return g; };
 
   function renderAKpis(m) {
@@ -2720,7 +2731,7 @@
   const moAll = (sel) => Array.from(document.querySelectorAll(sel)).filter((e) => !e.closest('[hidden]'));
   const moClear = (els) => els.forEach((e) => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
   function moKeyOf(el) { return el.dataset.scope || el.dataset.v || ''; }
-  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.metric, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.anet, p.page, p.sub].join('|'); };
+  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.goal, p.metric, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.anet, p.page, p.sub].join('|'); };
   function motionBefore() {
     Mo.changed = moOn() && moSig() !== Mo.sig;
     if (!Mo.changed) return;
@@ -2840,7 +2851,7 @@
     if (tool === 'cb') {
       if (!globalThis.RNCB) return;
       const data = dash.data('content'), acc = dash.data('accounts'), cp = params();
-      const cm = data.status === 'ok' ? model(data.data, acc.status === 'ok' ? acc.data : [], {...cp, station: cp.cbs, net: '', account: '', post: '', period: '7'}) : null;
+      const cm = data.status === 'ok' ? model(data.data, acc.status === 'ok' ? acc.data : [], {...cp, station: cp.cbs, net: '', account: '', goal: '', post: '', period: '7'}) : null;
       globalThis.RNCB.renderCB(cm, cp);
       return;
     }
@@ -2859,6 +2870,9 @@
     $('rn-f-rank').innerHTML = segHtml('rank', RANKS, rank);
     $('rn-f-view').innerHTML = segHtml('view', [['pairs', 'Stanice a sítě'], ['accounts', `Účty (${m.accts.length})`]], view);
     $('rn-f-account').innerHTML = m.account ? `<span class="rn-chip">${esc(m.account)}<button type="button" data-set="account" data-v="" aria-label="Zrušit výběr účtu">✕</button></span>` : '';
+    $('rn-f-goal').innerHTML = m.goals.length
+      ? `<span class="rn-seg" title="Bez cíle: ${nf.format(m.goalLess)} příspěvků">${segHtml('goal', [['', 'Všechny cíle']].concat(m.goals.map((x) => [x.k, `${GOAL[x.k]} (${nf.format(x.n)})`])), m.goal)}</span>`
+      : '<span class="rn-meta">Cíle příspěvků v datech nejsou</span>';
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
@@ -2867,7 +2881,7 @@
     $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
-    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
+    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}${m.goal ? ' · cíl ' + GOAL[m.goal] : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
     const place = m.page + '/' + sub, moved = shownPage && shownPage !== place;
     if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);

@@ -164,7 +164,22 @@ class TestConvert(unittest.TestCase):
         self.assertEqual((paid["instagram-AbC123"], paid["instagram-X2"]), (False, True))
         self.assertEqual(summary["Facebook"]["distribuce"], {"placene": 3, "organicke": 2, "nezname": 3})
         self.assertTrue(any("neznámé hodnoty placené podpory {'možná': 1}" in p["problem"] for p in problems))
-        self.assertFalse(any(p["list"] in ("Facebook", "Instagram") and "chybí" in p["problem"] for p in problems))
+        self.assertFalse(any(p["list"] in ("Facebook", "Instagram") and "Placená podpora“ chybí" in p["problem"] for p in problems))
+        self.assertEqual(schema.validate("content", content), [])
+
+    def test_goal_column_values(self):
+        posts = [fb(Odkaz=f"https://www.facebook.com/photo.php?fbid={i}", **{"Cíl": v}) for i, v in
+                 enumerate(["Objevování", "komunita", "VERNOST", "loyalty", None, "", "propagace"], 1)]
+        posts.append(fb(Odkaz="https://www.facebook.com/photo.php?fbid=8", **{"Cíl": "Pozornost", "Text (prvních 300 znaků)": "#objevovani"}))
+        posts.append(fb(Odkaz="https://www.facebook.com/photo.php?fbid=9", **{"Cíl": None, "Text (prvních 300 znaků)": "Ahoj #objevovani"}))
+        content, problems, summary = self.convert(Facebook=posts)
+        goal = {r["id"]: r["goal"] for r in content}
+        self.assertEqual([goal[f"facebook-{i}"] for i in range(1, 10)],
+                         ["discovery", "community", "loyalty", "loyalty", "discovery", "discovery", None, "attention", "discovery"])  # prázdná buňka = štítek v textu
+        self.assertEqual(summary["Facebook"]["cile"], {"attention": 1, "community": 1, "discovery": 4, "loyalty": 2, "neznámý": 1})
+        self.assertTrue(any("neznámé hodnoty cíle {'propagace': 1}" in p["problem"] for p in problems))
+        self.assertTrue(any(p["list"] == "Instagram" and "sloupec „Cíl“ chybí" in p["problem"] for p in problems))
+        self.assertFalse(any(p["list"] == "Facebook" and "sloupec „Cíl“ chybí" in p["problem"] for p in problems))
         self.assertEqual(schema.validate("content", content), [])
 
     def test_changed_export_format_skips_sheet(self):
@@ -208,6 +223,18 @@ class TestNormalizeWithArchive(unittest.TestCase):
             cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
         paid = {r["platform"]: r.get("paid") for r in cut}
         self.assertEqual(paid, {"Facebook": True, "Instagram": False, "YouTube": None})
+
+    def test_goal_reaches_dashboard_cut(self):
+        posts = {"Facebook": [fb(**{"Cíl": "Komunita"})], "Instagram": [ig()], "YouTube": [yt()]}
+        content, problems, summary = import_archiv.convert(posts, LABELS)
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "data", "raw", "2026-11-03")
+            os.makedirs(raw)
+            with open(os.path.join(raw, "archiv.json"), "w", encoding="utf-8") as f:
+                json.dump({"content": content, "problemy": problems, "souhrn": summary}, f)
+            normalize.normalize(d, "2026-11-03", config={"dashboardDni": 120}, mapa={})
+            cut = normalize.read_json(os.path.join(d, "data", "clean", "2026-11-03", "dashboard", "content.json"))
+        self.assertEqual({r["platform"]: r.get("goal") for r in cut}, {"Facebook": "community", "Instagram": None, "YouTube": None})
 
     def test_dashboard_cut_keeps_recent_posts_without_nulls(self):
         old = ig(Odkaz="https://www.instagram.com/p/Old1/", Publikováno=D - 200)
