@@ -2567,9 +2567,9 @@
     YouTube: {src: 'YouTube Studio a YouTube Analytics API měří skutečnou křivku po 1 % délky videa (u Shorts může přesáhnout 100 % kvůli opakování). Archiv dává délku, průměrnou dobu sledování a dokoukanost.',
       fix: 'Archiv u tohoto videa délku nebo dobu sledování nemá; doplní je další export z YouTube.', api: 'Skutečnou křivku dodá YouTube Analytics API, zatím není napojené.'},
     Instagram: {src: 'Instagram ukazuje graf retence a míru přeskočení (podíl přehrání opuštěných do 3 s) jen v aplikaci v přehledu Reelu; export ani API bez Mety je nedají.',
-      fix: 'Doplňte do listu Instagram sloupce „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“ z přehledu Reelu.'},
-    Facebook: {src: 'Meta Business Suite ukazuje retenci videa jen v aplikaci. Archiv dává zhlédnutí a čas sledování, ne délku videa.',
-      fix: 'Doplňte do listu Facebook sloupec „Délka (s)“.'},
+      fix: 'Doplňte „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“ z přehledu Reelu do listu Instagram v archivu, nebo do doplňkové tabulky (pipeline/doplnky.py).'},
+    Facebook: {src: 'Meta Business Suite ukazuje retenci videa jen v aplikaci; export ani API bez Mety ji nedají. Archiv dává zhlédnutí a čas sledování, délku videa jen volitelný sloupec „Délka (s)“.',
+      fix: 'Doplňte „Délka (s)“ do listu Facebook v archivu, nebo do doplňkové tabulky (pipeline/doplnky.py).'},
   };
   function bisect(f, target) { // f klesá v k ≥ 0; najde k, kde f(k) = target
     let lo = 0, hi = 1;
@@ -2584,7 +2584,7 @@
     const net = RET_NET[r.platform] || {fix: ''};
     if (L == null || L <= 0) miss.push('délku videa');
     if (A == null || A <= 0) miss.push('průměrnou dobu sledování');
-    if (miss.length) return {cls: 'none', why: `Archiv nemá u tohoto videa ${miss.join(' ani ')}, křivka retence proto nevznikne.`, fix: net.fix};
+    if (miss.length) return {cls: 'none', why: `Data u tohoto videa nemají ${miss.join(' ani ')}, křivka retence proto nevznikne.`, fix: net.fix};
     if (L <= RET_MIN_S) return {cls: 'none', why: `Video do ${RET_MIN_S} s se nemodeluje.`};
     if (A >= L) return {cls: 'odd', why: `Průměrná doba sledování (${fmtSec(A)}) je delší než video (${fmtSec(L)}), nejspíš kvůli opakovanému přehrávání. Model by byl zavádějící, proto se nekreslí.`};
     if (s != null && s < 1) {
@@ -2632,7 +2632,7 @@
       : 'Tvar je předpoklad: diváci odcházejí stále stejným tempem. Model neukáže, kde přesně odcházejí, ani větší odpad v prvních sekundách.';
     return `<div class="rn-cblock rn-ret">${head}${svg}
       <div class="rn-ret-vals">${marks.map((q) => `<span>${q.lab ? q.lab : q.f === 1 ? 'Konec' : `${Math.round(q.f * 100)} % délky`}: <b>${pf1.format(100 * q.v)} %</b></span>`).join('')}</div>
-      <ul class="rn-ret-notes"><li>Odhad z ${inputs} z archivu, nejde o měření.</li><li>${shape}</li>${srcNote}${net.api ? `<li>${esc(net.api)}</li>` : ''}</ul></div>`;
+      <ul class="rn-ret-notes"><li>Odhad z ${inputs} z importovaných dat (archiv, doplňková tabulka), nejde o měření.</li><li>${shape}</li>${srcNote}${net.api ? `<li>${esc(net.api)}</li>` : ''}</ul></div>`;
   }
 
   // Karta formátu: náhled a poměry, které u daného formátu dávají smysl, proti obvyklému příspěvku účtu stejného formátu.
@@ -2654,22 +2654,25 @@
   const FMT_CARD = {
     'Instagram|photo': [['er', 'saveR', 'shareR', 'comShare', 'vpr'], 'Archiv nemá návštěvy profilu, nové sledující ani dosah mimo sledující.'],
     'Instagram|carousel': [['er', 'saveR', 'shareR', 'vpr', 'comShare'], 'Archiv nemá, kolik lidí prolistovalo snímky; zhlédnutí na zasaženého ukazuje jen opakované zobrazení.'],
-    'Instagram|reel': [['er', 'shareR', 'saveR', 'vpr', 'watchShare'], 'Dobu sledování a přeskočení dodají jen volitelné sloupce archivu.'],
+    'Instagram|reel': [['er', 'shareR', 'saveR', 'vpr', 'watchShare'], 'Dobu sledování a přeskočení dodají jen volitelné sloupce archivu nebo doplňková tabulka.', (r) => r.watchS == null || r.skip == null],
     'Facebook|photo': [['er', 'comShare', 'shareShare', 'clickShare'], 'Bez sloupce „Dosah“ archiv nedává poměry na dosah.'],
     'Facebook|link': [['clickR', 'clickShare', 'er', 'comShare'], 'Bez sloupce „Dosah“ archiv nedává míru prokliku na dosah.'],
     'Facebook|text': [['er', 'comShare', 'shareShare'], 'Bez sloupce „Dosah“ archiv nedává poměry na dosah.'],
-    'Facebook|reel': [['erV', 'watchShare', 'comShare', 'shareShare'], 'Délku videa dodá jen volitelný sloupec „Délka (s)“.'],
+    'Facebook|reel': [['erV', 'watchShare', 'comShare', 'shareShare'], 'Délku videa dodá jen volitelný sloupec „Délka (s)“ v archivu nebo doplňková tabulka.', (r) => r.durS == null],
     'YouTube|short': [['watchShare', 'erV', 'likeV', 'comV'], 'Archiv nemá míru přeskočení ani zdroje zhlédnutí.'],
     'YouTube|long': [['watchShare', 'erV', 'likeV', 'comV'], 'Archiv nemá křivku retence ani zdroje zhlédnutí.'],
   };
   const fmtRatio = (v, kind) => (v == null ? '–' : kind === 'pct' ? fmtPct(v) : kind === 'x' ? `${pf1.format(v)}×` : pf1.format(v));
   const THUMB_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-  let THUMBS = new Map(), thumbSrc = null;
+  let THUMBS = new Map(), THUMB_FROM = null, thumbSrc = null;
   function setThumbs(set) {
     const rows = set && set.status === 'ok' ? set.data : null;
     if (rows === thumbSrc) return;
     thumbSrc = rows;
     THUMBS = new Map((rows || []).filter((x) => x && x.url && THUMB_RE.test(String(x.img || ''))).map((x) => [x.url, x.img]));
+    // První řádek sady („#“) říká, od kterého data publikace náhledy jsou, když se sada kvůli limitu zkrátila
+    const meta = (rows || []).find((x) => x && x.url === '#');
+    THUMB_FROM = meta && /^\d{4}-\d{2}-\d{2}$/.test(String(meta.od || '')) ? String(meta.od) : null;
   }
   function fmtCard(r, all) {
     const spec = FMT_CARD[r.platform + '|' + r.mt];
@@ -2680,12 +2683,14 @@
       const u = median(peers.map(f).filter((x) => x != null));
       return kpiTile(label, fmtRatio(v, kind), null, null, u != null ? `obvykle ${fmtRatio(u, kind)}` : '');
     }).join('');
-    return {tiles, miss: spec ? spec[1] : '', peers: peers.length};
+    // Třetí položka: nápověda jen u příspěvku, kterému údaj chybí
+    return {tiles, miss: spec && (!spec[2] || spec[2](r)) ? spec[1] : '', peers: peers.length};
   }
   function previewHtml(r) {
     const img = r.url ? THUMBS.get(r.url) : null, fmt = MT[r.mt] || r.mt || 'Příspěvek';
     if (img) return `<figure class="rn-prev rn-prev-${r.platform === 'YouTube' ? 'wide' : 'sq'}"><img src="${esc(img)}" alt="Náhled: ${esc(r.title || fmt)}" loading="lazy"></figure>`;
-    const why = r.platform === 'YouTube' ? 'Náhled videa se nepodařilo stáhnout.' : 'Náhled chybí: archiv nemá sloupec „Náhled“.';
+    const why = THUMB_FROM && r.date < THUMB_FROM ? `Náhled se do dat nevešel: kvůli velikosti jsou jen u příspěvků od ${dShort(THUMB_FROM)}.`
+      : r.platform === 'YouTube' ? 'Náhled videa se nepodařilo stáhnout.' : 'Náhled chybí: archiv ani doplňková tabulka nemají odkaz na obrázek.';
     return `<figure class="rn-prev rn-prev-none" title="${esc(why)}"><span>${esc(r.platform)}</span><b>${esc(fmt)}</b><small>${esc(why)}</small></figure>`;
   }
 

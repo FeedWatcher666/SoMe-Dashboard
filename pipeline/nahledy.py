@@ -9,10 +9,13 @@ Dashboard běží na claude.ai a obrázky z cizích serverů načíst nesmí, pr
 Zdroj obrázku je pole `thumbUrl` v plné sadě data/clean/<datum>/content.json: u YouTube veřejný náhled videa,
 u Facebooku a Instagramu jen volitelný sloupec „Náhled“ v archivu. Nic jiného se nestahuje a nic se neodhaduje.
 
-Výstup: data/clean/<datum>/dashboard/nahledy.json = [{"url": odkaz příspěvku, "img": "data:image/jpeg;base64,…"}],
-jen pro příspěvky ve výřezu (dashboard/content.json). Stažené obrázky se ukládají do data/nahledy/ a znovu se nestahují.
+Výstup: data/clean/<datum>/dashboard/nahledy.json = [{"url": "#", "od": datum, "vypadlo": n}, {"url": odkaz příspěvku,
+"img": "data:image/jpeg;base64,…"}, …], jen pro příspěvky ve výřezu (dashboard/content.json). První řádek říká, od kterého
+data publikace sada náhledy drží, když se kvůli limitu musela zkrátit (jinak "od" chybí); dashboard podle něj u staršího
+příspěvku napíše, že se náhled nevešel. Stažené obrázky se ukládají do data/nahledy/ a znovu se nestahují.
 Zmenšení dělá `sips` (macOS) na NAHLED_PX px delší strany; bez něj se použije původní obrázek, pokud není větší než MAX_RAW.
-Když sada přeroste dashboardMaxKB z config.json, vypadnou nejstarší příspěvky.
+Limit sady je nahledyMaxKB z config.json (jinak dashboardMaxKB); když ho sada přeroste, vypadnou nejstarší příspěvky.
+Vejde se zhruba 1 800 náhledů na 5 000 kB.
 """
 import base64
 import hashlib
@@ -27,9 +30,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from normalize import DASHBOARD_MAX_KB, read_json, write_json_atomic  # noqa: E402
+from normalize import DASHBOARD_MAX_KB, read_json  # noqa: E402
 
-NAHLED_PX, KVALITA = 144, 45
+NAHLED_PX, KVALITA = 120, 40
 MAX_DOWNLOAD, MAX_RAW = 3_000_000, 20_000
 UA = "Mozilla/5.0 (compatible; radia-dashboard-nahledy)"
 
@@ -102,17 +105,21 @@ def build(full, cut, cache_dir, fetch=True, max_kb=DASHBOARD_MAX_KB):
         imgs = dict(ex.map(get, todo.items()))
     rows = [{"url": u, "img": "data:image/jpeg;base64," + base64.b64encode(b).decode("ascii")}
             for u, b in sorted(((u, b) for u, b in imgs.items() if b), key=lambda x: todo[x[0]][1], reverse=True)]
-    size, kept = 2, []
+    size, kept = 64, []  # rezerva na první řádek s datem
     for row in rows:
         n = len(json.dumps(row, separators=(",", ":"))) + 1
         if size + n > max_kb * 1024:
             break
         kept.append(row)
         size += n
+    dropped = len(rows) - len(kept)
+    meta = {"url": "#", "vypadlo": dropped}
+    if dropped and kept:
+        meta["od"] = todo[kept[-1]["url"]][1][:10]
     summary = {"vyrez": len(in_cut), "sOdkazem": len(todo), "nahledu": len(kept), "chyby": len(errors),
-               "vypadloPresLimit": len(rows) - len(kept), "kB": round(size / 1024),
+               "vypadloPresLimit": dropped, "od": meta.get("od"), "kB": round(size / 1024),
                "ukazkaChyb": dict(list(errors.items())[:5])}
-    return kept, summary
+    return ([meta] + kept if kept else []), summary
 
 
 def main():
@@ -128,15 +135,19 @@ def main():
     cut = read_json(os.path.join(clean, "dashboard", "content.json"))
     if full is None or cut is None:
         sys.exit(f"Chybí {clean}/content.json nebo dashboard/content.json, nejdřív spusť normalize.py {dates[0]}.")
-    rows, s = build(full, cut, os.path.join(root, "data", "nahledy"), "--bez-stahovani" not in args, config.get("dashboardMaxKB", DASHBOARD_MAX_KB))
+    limit = config.get("nahledyMaxKB", config.get("dashboardMaxKB", DASHBOARD_MAX_KB))
+    rows, s = build(full, cut, os.path.join(root, "data", "nahledy"), "--bez-stahovani" not in args, limit)
     out = os.path.join(clean, "dashboard", "nahledy.json")
     if rows:
-        write_json_atomic(out, rows)
+        tmp = f"{out}.tmp-{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))  # zhuštěně jako ostatní výřez
+        os.replace(tmp, out)
     elif os.path.exists(out):
         os.remove(out)
     print(f"Náhledy {dates[0]}: {s['nahledu']} z {s['sOdkazem']} příspěvků s odkazem na obrázek (výřez má {s['vyrez']}), {s['kB']} kB")
     if s["vypadloPresLimit"]:
-        print(f"  ! {s['vypadloPresLimit']} nejstarších náhledů vypadlo kvůli limitu {config.get('dashboardMaxKB', DASHBOARD_MAX_KB)} kB")
+        print(f"  ! {s['vypadloPresLimit']} nejstarších náhledů vypadlo kvůli limitu {limit} kB; sada drží náhledy příspěvků od {s['od']}")
     if s["chyby"]:
         print(f"  ! {s['chyby']} náhledů se nepodařilo získat, např.:")
         for u, e in s["ukazkaChyb"].items():
