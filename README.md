@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.40.2 z 11. 11. 2026
+- **Aktuální verze:** 0.40.3 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -43,7 +43,7 @@ SoMe Dashboard/
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
-│  ├─ ukazkova-data/              ukázkové datové sady (JSON) + generátor gen_v2.py
+│  ├─ ukazkova-data/              ukázkové sady pro testy (content, accounts, sources, runs, competitors, weekly) + generátor gen_v2.py
 │  └─ tests/                      regresní testy výpočtů stránky (run_calc_tests.py)
 ├─ youtube-napojeni/              youtube_fetch.py, youtube_comments.py, config.json
 ├─ meta-napojeni/                 meta_api.py, ig_discovery.py, ad_library.py, config.json
@@ -331,6 +331,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.40.3 | 11. 11. 2026 | | Úklid ukázkových dat: smazáno 22 sad, které nic nečte; zůstávají sady pro testy a zkrácený generátor `gen_v2.py` se stejným výstupem |
 | 0.40.2 | 11. 11. 2026 | `c6324d1` | ContentBrain: modelové trendy (SYNTHETIC DEMO) jen v pohledu Trendy × naše data; Doporučení a Mezery a rezervy je vynechají a odkážou na tabulku redakce |
 | 0.40.1 | 11. 11. 2026 | `3b79293` | Seznam „Co chybí ke skutečnému provozu“ podle skutečných zdrojů: archiv, YouTube a tabulka trendů; Ayrshare a Meta už nejsou podmínkou provozu |
 | 0.40 | 10. 11. 2026 | `d3088b0` | Vyplňovací tabulka pro redaktory `sber_trendu.xlsx` (návod, české sloupce, nabídky); import TrendWatcheru čte .xlsx, převádí české hodnoty a hlásí skutečná čísla řádků |
