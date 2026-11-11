@@ -277,15 +277,29 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 
 `rn-tw.js` nic neskóruje, jen ukazuje řádky sady `trendwatcher`. Pole `t` určuje druh řádku: `meta`, `trend`, `card`, `outlier`, `creator`, `transfer`, `source` a `discovery`. `twData()` je rozdělí a `twCells()` převede vnořené hodnoty (`coverage`, `windows`, `flags`, `countries`, `series`, `examples`, `origins`, `analysis`, `records`).
 
-| Záložka | Co ukazuje |
-|---|---|
-| Trendy | trendy trhu a období, skórované první, pak podle skóre vzniku; karta má fázi, důvěru, příspěvky, autory, zrychlení, graf nových příspěvků a varování |
-| Neobvyklá videa | videa aspoň 2× nad normálem autora, řazení nad normálem, za hodinu, nejnovější |
-| Sledovaní autoři | autoři trhu, velikost účtu: pod 10 tisíc malý, pod 100 tisíc střední, pod 1 milion velký, jinak obří |
-| Přenos mezi trhy | jen Česko a Slovensko, rozestup prvních pozorování ve vzorku |
-| Nápady pro rádia | karty trendů trhu s vyplněným konceptem |
-| YouTube: objevování | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
-| Zdroje a pokrytí | stav zdrojů a počet příspěvků po trzích |
+| Záložka | Souhrn nahoře | Graf | Karty |
+|---|---|---|---|
+| Trendy | trendů ve vzorku, se skóre, ve fázi vznikající a průlom, nejvyšší skóre vzniku | pruh fází a mapa trendů | trendy trhu a období, skórované první, pak podle skóre vzniku |
+| Neobvyklá videa | počet videí a autorů, medián a maximum násobku normálu | stáří × násobek normálu | videa aspoň 2× nad normálem autora, řazení nad normálem, za hodinu, nejnovější |
+| Sledovaní autoři | autorů, sítí, autorů s videem aspoň 2× nad normálem, příspěvků ve vzorku | velikost účtu × nejlepší video | autoři trhu, velikost účtu: pod 10 tisíc malý, pod 100 tisíc střední, pod 1 milion velký, jinak obří |
+| Přenos mezi trhy | u Česka a Slovenska: sledovaných trendů, už ve vzorku trhu (první místní příklady a doložené šíření), zatím jen ve světě (možný přenos), medián odstupu za světem | časová osa přenosu | jen u Česka a Slovenska, rozestup prvních pozorování ve vzorku |
+| Nápady pro rádia | — | — | karty trendů trhu s vyplněným konceptem |
+| YouTube: objevování | — | — | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
+| Zdroje a pokrytí | — | — | stav zdrojů a počet příspěvků po trzích |
+
+Karty jsou v mřížce. Karta trendu ukazuje fázi, skóre vzniku, důvěru, autory, zrychlení, graf nových příspěvků a varování; první pozorování, počet příspěvků, původ, příklady a kreativní rozbor jsou pod „Příklady“. Společná upozornění (vizuální rozbor chybí, zvuk jen z metadat, ověřit práva u nápadů) jsou jednou nad kartami.
+
+### 11.1 Grafy
+
+| Graf | Funkce | Jak se kreslí |
+|---|---|---|
+| Pruh fází | `twStageCounts()`, `twStageBar()` | počty trendů vybraného trhu a období ve fázích zárodek, vznikající, průlom, mainstream, nasycený, klesající a na konci neověřeno; prázdné fáze se vynechají. Tlačítka pod pruhem filtrují karty i mapu (parametr `twst`), druhý klik filtr zruší. Fáze, která v novém výběru není, se nepoužije |
+| Mapa trendů | `twMapSvg()` | x skóre vzniku 0–100, y důvěra od nejbližší desítky pod nejnižší hodnotou minus 10 (nejvýš od 50) do 100, velikost podle počtu autorů, barva podle fáze. Čárkovaná čára důvěry 50 odpovídá prahu ContentBrainu pro „sledovat“. Trend bez skóre nebo důvěry se nekreslí a počet se uvede |
+| Stáří a síla videí | `twOutlierPts()`, `twScatterSvg()` | x stáří videa ve dnech 0 až délka období, y násobek normálu autora na logaritmické ose, velikost podle zhlédnutí, barva podle sítě. Čárkovaná čára je 2× normál |
+| Velikost účtu a nejlepší video | `twCreatorPts()`, `twScatterSvg()` | x sledující, y nejlepší video × normál, obě osy logaritmické, velikost podle příspěvků ve vzorku, barva podle sítě. Autor bez sledujících nebo bez nejlepšího videa se nekreslí a počet se uvede |
+| Časová osa přenosu | `twFlow()`, `twFlowSvg()` | stejný graf jako v ContentBrainu (12.5). U světa všechny trendy s řádkem `transfer`, u Česka a Slovenska jen trendy s řádkem pro daný trh |
+
+Popisky bodů rozmísťuje `twLabels()`: podle priority (skóre vzniku, u bodových grafů hodnota na ose y) zkusí místo vpravo, vlevo, nad a pod bodem a popisek, který by překryl jiný bod nebo popisek, vynechá. Na mobilu je popisků méně. Najetí nebo přechod klávesnicí ukáže popisek s čísly (`twHover()`, sdílený s ContentBrainem). Klik nebo Enter na bod otevře a zvýrazní jeho kartu pod grafem.
 
 Pohledy a trh jsou v levém panelu stejně jako v Rádiích na sítích (`sideNav()`), období a řazení zůstávají nad seznamem. Stav dat v panelu ukazuje datum trendů, zda jde o modelová data, a velikost vzorku vybraného trhu.
 
@@ -307,7 +321,7 @@ Import tabulky (`read_file()` v `radar/importer.py`) čte list podle příkazu: 
 | Krátká videa | `cbPlace()` | medián výkonu reels a shorts po sítích z aspoň 10 hodnocených příspěvků |
 | Trendy | `cbTrends()` | trendy vybraného trhu za 7 dní s kartou a přenosem |
 | Souvislosti tagů | `cbTagNet()` nad `tagScope()` | dvojice hodnot tagů ve stejném příspěvku a jejich poměr šancí (`tagOdds()`) |
-| Přenos, cyklus, autoři | `cbFlow()`, `cbLife()`, `cbAuthors()` | řádky `transfer`, `trend` a `outlier` z TrendWatcheru, nic se nedopočítává |
+| Přenos, cyklus, autoři | `twFlow()` z `rn-tw.js`, `cbLife()`, `cbAuthors()` | řádky `transfer`, `trend` a `outlier` z TrendWatcheru, nic se nedopočítává |
 
 ### 12.2 Tagy (`cbTags()`)
 
@@ -348,11 +362,11 @@ Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného 
 | Graf | Data | Jak se kreslí |
 |---|---|---|
 | Co se v našich příspěvcích spojuje (`cbTagNet()`, `cbTagNetSvg()`) | otagovaný vzorek výběru stanice; pod 200 příspěvky celá skupina, pod 200 ani tam se nekreslí | uzel je hodnota tématu, zabarvení, spouštěče nebo výzvy s aspoň 20 příspěvky („bez výzvy“ je chybějící hodnota a uzel nemá), hrana dvojice hodnot z různých dimenzí ve stejném příspěvku s aspoň 30 příspěvky. Uzly jsou na kruhu po dimenzích, velikost podle počtu příspěvků. Poměr šancí hrany je `tagOdds()` uvnitř účtu, sítě a typu obsahu; zelená nad 1 a červená pod 1 jen tam, kde interval neobsahuje 1, jinak šedá. Přepínač (parametr `cbn`): Spolehlivá spojení ukáže jen zelené a červené hrany, Nejčastější spojení 40 nejčastějších dvojic. Pod grafem tabulky 6 nejsilnějších dvojic nad 1 a 4 pod 1 |
-| Jak trendy přecházejí mezi trhy (`cbFlow()`, `cbFlowSvg()`) | řádky `transfer` všech trhů | řádek na trend, seřazené podle nejdřívějšího výskytu. Kolečko je první výskyt ve světě, v Česku a na Slovensku na časové ose, čára vede od světa k místnímu trhu. Trh se stavem „možný přenos“ (bez místního výskytu) má čárkovanou čáru k prázdnému kolečku u data dat TrendWatcheru. Místní vznik nemá světový bod |
+| Jak trendy přecházejí mezi trhy (`twFlow()`, `twFlowSvg()` z `rn-tw.js`) | řádky `transfer` všech trhů | řádek na trend, seřazené podle nejdřívějšího výskytu. Kolečko je první výskyt ve světě, v Česku a na Slovensku na časové ose, čára vede od světa k místnímu trhu. Trh se stavem „možný přenos“ (bez místního výskytu) má čárkovanou čáru k prázdnému kolečku u data dat TrendWatcheru. Místní vznik nemá světový bod |
 | Kde jsou trendy v životním cyklu (`cbLife()`, `cbLifeSvg()`) | trendy vybraného trhu za 7 dní s verdiktem | sloupec podle fáze (zárodek až klesající), výška podle skóre vzniku 0–100, velikost podle počtu autorů, barva podle verdiktu. Pásmo vznikající a průlom je „okno pro zapojení“. Trend bez fáze (neověřeno) nebo bez skóre se nekreslí a počet se uvede |
 | Kdo trendy táhne (`cbAuthors()`, `cbAuthorsSvg()`) | řádky `outlier` vybraného trhu s autorem i trendem | autoři vlevo, trendy vpravo, seřazené podle počtu neobvyklých videí; tloušťka čáry je počet videí autora v trendu. Trend s varováním `jeden_autor` je červený s vykřičníkem |
 
-Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku.
+Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku. Popisek a zvýraznění obstarává `twHover()` z `rn-tw.js`.
 
 ### 12.6 Pohledy
 
@@ -392,6 +406,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Tagy** ukazují souvislost, ne příčinu. U soutěží může interakce zvyšovat i to, že komentář bývá podmínkou účasti.
 - **ContentBrain** porovnává trendy s vlastními daty jen přes krátká videa, protože trendy jsou kreativní postupy bez tématu. Výkon krátkých videí je proti ostatním příspěvkům účtu na téže síti, ne počet diváků.
 - **Souvislosti v ContentBrainu:** síť tagů stojí na vzorku, kde je polovina hitů, takže počty hitů u dvojic neodpovídají běžné produkci; spolehlivost ukazuje jen poměr šancí. Dvojice tagů nejsou kombinace ověřené experimentem. Grafy přenosu, cyklu a autorů mají zatím jen modelová data TrendWatcheru; s ostrými daty z ručního vzorku ukážou jen to, co redakce zachytila. Barvy dimenzí sítě nebyly ověřené nástrojem na barvoslepost, rozlišení proto nese i popisek a pořadí na kruhu.
+- **Grafy TrendWatcheru** ukazují jen ruční vzorek. Body na mapě trendů a v bodových grafech nejsou celý trh. Logaritmické osy zkreslují vzdálenosti u malých hodnot. Barvy fází nebyly ověřené nástrojem na barvoslepost, proto má každá fáze i popisek v pruhu a v kartě.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
 
 ## 15. Kontrola
