@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.40 z 10. 11. 2026
+- **Aktuální verze:** 0.40.1 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -306,20 +306,32 @@ Podrobně v [metriky-vyber.md](metriky-vyber.md):
 
 ## Co chybí ke skutečnému provozu
 
-- Klíč Ayrshare (vlastní účty stanic).
-- `YOUTUBE_API_KEY` a seznam kanálů v `youtube-napojeni/config.json`.
-- `META_ACCESS_TOKEN`, `IG_USER_ID` a účty v `meta-napojeni/config.json`.
-- Stanice, profily Ayrshare a štítky cílů v `pipeline/config.json`.
-- Ověření mapování polí Ayrshare na první skutečné odpovědi (`pipeline/ayrshare_mapa.json`), včetně komentářů a druhů reakcí. Bez klíčů sentiment ukazuje „Čeká na data“.
-- Dosah příspěvků na Facebooku: archiv ho neobsahuje, bez něj u Facebooku chybí míra interakce.
-- Cíle příspěvků: archiv je nemá a hashtagy ze `stitky.goal` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
-- TrendWatcher: redakce vyplní tabulku `trendwatcher/examples/sber_trendu.xlsx`, pak první import a ostrý export místo modelových dat v sadě `trendwatcher`.
-- Rozhodnutí, zda má denní běh nahrávat do dashboardu bez potvrzení. Zatím platí, že ne.
+Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přicházejí z exportovaného archivu příspěvků (`pipeline/import_archiv.py`) a z YouTube. Napojení na Ayrshare a Metu v kódu zůstávají, provoz s nimi ale nepočítá.
+
+**Archiv příspěvků**
+- Pravidelný nový export archivu a jeho import. Dashboard je jen tak čerstvý jako poslední export.
+- Sloupec „Placená podpora“ nebo „Distribuce“. Import ho už čte, archiv ho zatím nemá, takže organika není ověřená.
+- Dosah příspěvků na Facebooku. Archiv ho neobsahuje, a proto u Facebooku chybí míra interakce.
+- Cíl příspěvku. Archiv ho nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže přehled výkon podle cílů nehodnotí.
+
+**YouTube**
+- `YOUTUBE_API_KEY` a seznam kanálů v `youtube-napojeni/config.json`. Klíč odemkne data vlastních kanálů, konkurenci na YouTube, komentáře pod vlastními videi a objevování v TrendWatcheru.
+- Sentiment. Archiv nemá texty komentářů, jediným zdrojem jsou komentáře pod vlastními videi na YouTube. Bez klíče ukazuje „Čeká na data“.
+
+**TrendWatcher**
+- Redakce vyplní tabulku `trendwatcher/examples/sber_trendu.xlsx`. Pak přijde první import a ostrý export místo modelových dat v sadě `trendwatcher`.
+
+**Čeká na živá napojení**
+- Cílové publikum a retenční křivka. Archiv je neobsahuje.
+
+**Rozhodnutí**
+- Má denní běh nahrávat do dashboardu bez potvrzení? Zatím platí, že ne.
 
 ## Historie verzí
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.40.1 | 11. 11. 2026 | `3b79293` | Seznam „Co chybí ke skutečnému provozu“ podle skutečných zdrojů: archiv, YouTube a tabulka trendů; Ayrshare a Meta už nejsou podmínkou provozu |
 | 0.40 | 10. 11. 2026 | `d3088b0` | Vyplňovací tabulka pro redaktory `sber_trendu.xlsx` (návod, české sloupce, nabídky); import TrendWatcheru čte .xlsx, převádí české hodnoty a hlásí skutečná čísla řádků |
 | 0.39 | 9. 11. 2026 | `29fb24e` | Import archivu čte volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) a plní z něj `paid`; bez sloupce zůstává distribuce neznámá a import to hlásí |
 | 0.38.4 | 9. 11. 2026 | `42a3ad5` | Úklid: odstraněné staré verze stránky (`index-v07.html`, `index-v12-stara.html`, `index-urovne-zamitnuto.html`); zůstávají v historii gitu |
