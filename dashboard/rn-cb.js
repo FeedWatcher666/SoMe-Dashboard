@@ -103,6 +103,8 @@
 
   const actCard = (a) => `<article class="rn-tw-card"><h2>${esc(a.title)}<span class="rn-tagc">${esc(a.kind)}</span></h2><p>${esc(a.why)}</p><p class="rn-tw-cap">Zdroj: ${esc(a.source)}. ${a.tip ? 'Malý vzorek, ber jako tip.' : 'Observační screening po zohlednění složení dat; ověřit experimentem, nejde o příčinu.'}</p></article>`;
   const empty = (t) => `<div class="rn-tw-card"><p>${esc(t)}</p></div>`;
+  // Modelové trendy (SYNTHETIC DEMO) se ukazují jen na záložce Trendy × naše data, do doporučení a mezer se nepočítají
+  const CB_NO_REAL = 'Ostré trendy zatím nejsou, modelové se do doporučení nepočítají. Ostré přijdou z tabulky, kterou vyplní redakce pro TrendWatcher.';
   function trendCard(x, place, best, demo) {
     const {t, card, verdict, transfer} = x;
     const nums = [['skóre vzniku', t.emergence == null ? '—' : pf1.format(t.emergence)], ['důvěra', t.confidence == null ? '—' : pf1.format(t.confidence)], ['autorů', t.creators == null ? '—' : nf.format(t.creators)], ['fáze', CB_STAGE[t.stage] || t.stage || '—']];
@@ -118,7 +120,7 @@
     return `<div class="rn-tw-card"><h2>Co je podklad</h2><ul>
       <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se příspěvky starší než 2 dny bez prokázané placené podpory. U neznámé distribuce není organika ověřená.</li>
       <li>Otagovaný retrospektivní vzorek s neověřenou distribucí: 2 002 příspěvků z 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
-      <li>Trendy: TrendWatcher, období ${CB_DAYS} dní, vybraný trh.</li></ul></div>
+      <li>Trendy: TrendWatcher, období ${CB_DAYS} dní, vybraný trh. Modelová data (SYNTHETIC DEMO) jsou jen ukázkou na záložce Trendy × naše data, do Doporučení ani do Mezer a rezerv se nepočítají.</li></ul></div>
       <div class="rn-tw-card"><h2>Verdikt trendu</h2><ul>
       <li>Málo dat: trend nemá skóre.</li><li>Nechat být: fáze nasycený nebo klesající, případně táhne jeden autor nebo placený obsah.</li>
       <li>Sledovat: malý vzorek, důvěra pod ${CB_CONF}, nebo jiná fáze než vznikající a průlom.</li>
@@ -134,7 +136,7 @@
   function renderCB(m, p) {
     const d = twData(), market = CB_MARKETS.some(([k]) => k === p.cbm) ? p.cbm : 'CZ', view = CB_VIEWS.some(([k]) => k === p.cbv) ? p.cbv : 'plan';
     const body = $('rn-cb-body'), demo = Boolean(d.meta && d.meta.demo);
-    $('rn-cb-demo').hidden = !demo || view === 'how';
+    $('rn-cb-demo').hidden = !demo || view !== 'trends';
     $('rn-cb-views').innerHTML = segHtml('cbv', CB_VIEWS, view);
     $('rn-cb-markets').innerHTML = segHtml('cbm', CB_MARKETS, market);
     if (!m) { $('rn-cb-sub').textContent = 'Načítám data…'; $('rn-cb-stations').innerHTML = ''; body.innerHTML = ''; return; }
@@ -152,17 +154,17 @@
       return;
     }
     if (view === 'gaps') {
-      const rare = tags.plus.filter((t) => t.rare), over = tags.minus.filter((t) => !t.rare), noIdea = trends.filter((x) => x.verdict.k === 'prep');
+      const rare = tags.plus.filter((t) => t.rare), over = tags.minus.filter((t) => !t.rare), noIdea = demo ? [] : trends.filter((x) => x.verdict.k === 'prep');
       const line = (t) => `<article class="rn-tw-card"><h2>${esc(t.v)}<span class="rn-tagc">${esc(CB_DIM[t.k])}</span></h2><p>${pf1.format(t.or)}× u hitů, ${pc(t.share)} běžných příspěvků${t.group ? ', platí pro celou skupinu' : ''}${t.small ? ', malý vzorek' : ''}.</p></article>`;
       body.innerHTML = head('Funguje, ale děláme to málo') + (rare.length ? rare.map(line).join('') : empty('Žádný spolehlivě silný tag není málo využitý.'))
         + head('Děláme to často, u hitů je to vzácnější') + (over.length ? over.map(line).join('') : empty('Nic takového data neukazují.'))
-        + head('Trendy bez nápadu pro rádia') + (noIdea.length ? noIdea.map((x) => trendCard(x, place, best, demo)).join('') : empty('Žádný použitelný trend nečeká na nápad.'));
+        + head('Trendy bez nápadu pro rádia') + (noIdea.length ? noIdea.map((x) => trendCard(x, place, best, demo)).join('') : empty(demo ? CB_NO_REAL : 'Žádný použitelný trend nečeká na nápad.'));
       return;
     }
-    const same = m.net ? null : sameStats(m.scoped, m.base, m.dataDay), acts = cbActions(best, tags, same), recipe = cbRecipe(best, tags), go = trends.filter((x) => x.verdict.k === 'go').slice(0, 3);
+    const same = m.net ? null : sameStats(m.scoped, m.base, m.dataDay), acts = cbActions(best, tags, same), recipe = cbRecipe(best, tags), go = demo ? [] : trends.filter((x) => x.verdict.k === 'go').slice(0, 3);
     body.innerHTML = eligibility + (recipe.length ? `<article class="rn-tw-card rn-cb-recipe"><h2>Recept na příští příspěvek</h2><p>${recipe.map(esc).join(' · ')}</p><p class="rn-tw-cap">Každý prvek je doložený zvlášť, kombinace jako celek ověřená není. Tagové prvky mají neověřenou distribuci. Soutěže v receptu nejsou, jejich interakce bývají nadhodnocené.</p></article>` : '')
       + head('Z vlastních dat') + (acts.length ? acts.map(actCard).join('') : empty('Výběr nemá dost dat na spolehlivé doporučení.'))
-      + head('Trendy, které jde zapojit') + (go.length ? go.map((x) => trendCard(x, place, best, demo)).join('') : empty(d.meta ? 'V tomto trhu teď žádný trend nesplňuje podmínky pro zapojení.' : 'Trendy zatím nejsou. Přibudou s exportem z TrendWatcheru.'));
+      + head('Trendy, které jde zapojit') + (go.length ? go.map((x) => trendCard(x, place, best, demo)).join('') : empty(demo ? CB_NO_REAL : d.meta ? 'V tomto trhu teď žádný trend nesplňuje podmínky pro zapojení.' : 'Trendy zatím nejsou. Přibudou s exportem z TrendWatcheru.'));
   }
 
   globalThis.RNCB = {renderCB, cbVerdict, cbPlace, cbTrends, cbTags, cbActions, cbRecipe};

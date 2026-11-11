@@ -333,6 +333,8 @@ Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného 
 | Mezery a rezervy | málo využité spolehlivé tagy, často používané tagy s poměrem pod 1, trendy s Připravit nápad |
 | Jak to počítá | podklady, pravidla verdiktu a limity |
 
+Modelová data TrendWatcheru (`meta.demo`, štítek SYNTHETIC DEMO) ukazuje ContentBrain jen v pohledu Trendy × naše data, s upozorněním nahoře a štítkem na každé kartě. Doporučení a Mezery a rezervy je vynechají a místo trendů napíšou, že ostré trendy přijdou z tabulky redakce. Recept a karty z vlastních dat se tím nemění.
+
 ## 13. Vykreslování
 
 - **Rozhodnutí o obsahu:** `renderView()` vybere nástroj, spočítá `model()`, nastaví hlavičku, skryje ostatní stránky přes `data-sub` a `data-page` a zavolá kresby vybraného pohledu.
