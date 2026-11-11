@@ -340,7 +340,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.45.1 | 11. 11. 2026 | — | Oprava po zkoušce doplňkové tabulky: texty retence, náhledu a karty formátu zmiňují doplňkovou tabulku a netvrdí, že archiv údaj nemá; nápověda u reelu jen při chybějícím údaji; menší náhledy, vlastní limit `nahledyMaxKB` a karta řekne, že se náhled nevešel |
+| 0.45.1 | 11. 11. 2026 | `ccd2799` | Oprava po zkoušce doplňkové tabulky: texty retence, náhledu a karty formátu zmiňují doplňkovou tabulku a netvrdí, že archiv údaj nemá; nápověda u reelu jen při chybějícím údaji; menší náhledy, vlastní limit `nahledyMaxKB` a karta řekne, že se náhled nevešel |
 | 0.45 | 11. 11. 2026 | `5e6bc68` | Doplňková tabulka k archivu: `pipeline/doplnky.py` vypíše videa Facebooku a Instagramu se sloupci Délka, Průměrná doba sledování, Míra přeskočení a Náhled k ručnímu vyplnění, import ji přimíchá přes `--doplnky` (archiv má přednost); zápis .xlsx v `pipeline/xlsx.py` |
 | 0.44 | 11. 11. 2026 | `fab6d2d` | Retence všech videí podle sítě: třídy Model s přeskočením (Instagram, dvoufázový model), Model z průměru, Bez dat a Nesedí čísla, tabulka a filtr na záložce Videa; karta příspěvku s poměry formátu a náhledem; import čte sloupce Délka, Průměrná doba sledování, Míra přeskočení a Náhled; `pipeline/nahledy.py` a sada `nahledy` |
 | 0.43 | 11. 11. 2026 | `658c121` | Retence videa v detailu příspěvku: modelovaná křivka z délky a průměrné doby sledování (jedna fáze, plocha pod křivkou = průměrná doba sledování), označená jako model; bez dat nebo u smyček důvod místo grafu |
