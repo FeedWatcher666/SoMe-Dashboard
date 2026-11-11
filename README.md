@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.43 z 11. 11. 2026
+- **Aktuální verze:** 0.44 z 11. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Co chybí](#co-chybí-ke-skutečnému-provozu)).
@@ -50,13 +50,14 @@ SoMe Dashboard/
 ├─ pipeline/                      pevný převod surových dat na sady dashboardu
 │  ├─ normalize.py                data/raw/<datum>/ → data/clean/<datum>/ + kontrola.json
 │  ├─ import_archiv.py            archiv příspěvků .xlsx → data/raw/<datum>/archiv.json
+│  ├─ nahledy.py                  stáhne a zmenší náhledy příspěvků z výřezu → dashboard/nahledy.json
 │  ├─ xlsx.py                     čtení .xlsx jen se standardní knihovnou
 │  ├─ komentare.py                příprava komentářů k hodnocení a známky nálady do historie
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
 │  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
 ├─ trendwatcher/                  radar trendů WORLD, CZ a SK: cli.py, radar/, config/, examples/, docs/ (vlastní README.md)
-├─ tests/                         regresní testy konektorů, převodu a importu (test_connectors.py, test_pipeline.py, test_archiv.py)
+├─ tests/                         regresní testy konektorů, převodu a importu (test_connectors.py, test_pipeline.py, test_archiv.py, test_nahledy.py)
 └─ .claude/
    ├─ agents/                     10 subagentů
    └─ skills/
@@ -101,7 +102,7 @@ Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard
   - pro Analytiku: `partWeeks()` složky interakcí po týdnech, `netTable()` srovnání sítí, `typeNet()` typy obsahu po sítích, `dowTable()` dny v týdnu, `hourGrid()` a `bestSlots()` mapa den × hodina a nejlepší časy (srovnání uvnitř účtu, typu obsahu a měsíce přes `timeGrid()`, aspoň 10 příspěvků z 5 dnů, převaha dnů nad 1×, nejvýš jeden čas na den), `tagTable()` hashtagy použité aspoň dvakrát s trendem proti minulému období, `videoStats()` videa;
   - pro sentiment: `moodOf()` a `reactOf()` skóre z hodnocených komentářů a druhů reakcí (pod 20 položek jen počty), `mood()` týdenní podíly, rozpady, ukázky a příspěvky s nejhorší náladou;
   - pro Listening: `talk()` komentáře za období, na příspěvek, podíl příspěvků s komentářem, sdílení, týdenní vývoj, rozdělení po stanicích nebo účtech a nejdiskutovanější příspěvky;
-  - pro Obsah: `contentList()` příspěvky období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením, `postDetail()` detail jednoho příspěvku proti obvyklému příspěvku účtu (medián každé metriky, pořadí, další příspěvky účtu), `retModel()` a `retHtml()` modelovaná křivka retence videa z délky a průměrné doby sledování. Příspěvek se pozná podle klíče `key` z `prep()`: odkaz, bez odkazu účet, síť, čas a začátek textu;
+  - pro Obsah: `contentList()` příspěvky období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením, `postDetail()` detail jednoho příspěvku proti obvyklému příspěvku účtu (medián každé metriky, pořadí, další příspěvky účtu), `fmtCard()` poměry podle sítě a formátu, `previewHtml()` náhled ze sady `nahledy`, `retModel()` a `retHtml()` modelovaná křivka retence videa (s mírou přeskočení, nebo jen z délky a průměrné doby sledování), `retSummary()` rozřazení videí podle třídy retence. Příspěvek se pozná podle klíče `key` z `prep()`: odkaz, bez odkazu účet, síť, čas a začátek textu;
   - pro Reporty: `reportData()` sestaví model pro období šablony (`reportPeriod()`: měsíc = vybraný nebo poslední celý, týden = 7 dní, jinak zvolené období), `recommendations()` doporučení pevnými pravidly, `typePerf()` a `bestType()` výkon typů obsahu, `exportFile()` soubory CSV (středník, desetinná čárka, BOM) a report jako samostatná stránka HTML (`reportDoc()`).
 - **Období:** posledních 7, 28 nebo 56 dní do nejnovějšího dne publikace v datech, nebo kalendářní měsíc. Nabízí se měsíce, které data pokrývají od prvního dne, a rozběhnutý měsíc. Dny se srovnávají se stejně dlouhým obdobím těsně předtím, celý měsíc s předchozím měsícem, rozběhnutý měsíc se stejnými dny minulého měsíce. Srovnání se ukáže, jen když data celé předchozí období pokrývají.
 
@@ -202,7 +203,7 @@ Podle stránky Content šablony. Archiv má jen zveřejněné příspěvky, prot
 | Část | Co ukazuje |
 |---|---|
 | Příspěvky | seznam příspěvků období po 30 se záložkami typu (Vše, Videa, Fotky, Carousely, Odkazy, Text, jen neprázdné, s počty), hledáním v textu, účtu i hashtagu a řazením (nejnovější, nejlepší, nejvíc interakcí, nejvíc komentářů); u řádku stav (nad obvyklým, pod obvyklým, zatím sbírá, bez měřítka), síť, reakce, komentáře, sdílení a výkon |
-| Detail příspěvku | otevře se kliknutím: text, hashtagy a odkaz; výkon proti obvyklému příspěvku účtu s pruhy a pořadím mezi příspěvky účtu; dlaždice všech známých metrik s hodnotou „obvykle“; skladba interakcí; u videa retence: modelovaná křivka (štítek „MODELOVANÁ“) z délky a průměrné doby sledování s podílem diváků ve čtvrtinách délky, jinak důvod, proč chybí (prakticky jen YouTube); 5 dalších příspěvků účtu |
+| Detail příspěvku | otevře se kliknutím: text, hashtagy a odkaz; výkon proti obvyklému příspěvku účtu s pruhy a pořadím mezi příspěvky účtu; dlaždice všech známých metrik s hodnotou „obvykle“; náhled příspěvku (sada `nahledy`, jinak síť, formát a důvod); poměry formátu podle sítě (např. uložení a sdílení na dosah u carouselu, podíl prokliků u odkazu, zhlédnutá část u videa) s mediánem příspěvků účtu ve stejném formátu; skladba interakcí; u videa retence: modelovaná křivka (štítek „MODELOVANÁ“, třída Model s přeskočením nebo Model z průměru) s podílem diváků ve 3. s a ve čtvrtinách délky, jinak důvod a co doplnit; 5 dalších příspěvků účtu. Na záložce Videa v seznamu je tabulka retence síť × formát a filtr třídy |
 
 ### Reporty
 
@@ -273,6 +274,8 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 - Řádky `sources` z `normalize.py` mají `real: true`; podle toho stránka přepne hlášku „Ukázková data“ na výčet skutečných zdrojů.
 - Facebook: dosah dodá jen volitelný sloupec „Dosah“ v listu Facebook (nezáporné číslo, jinak N/A); bez něj chybí i míra interakce a import to hlásí, počet příspěvků s dosahem je v `souhrn` → `sDosahem`. Dosavadní archiv z 3. 11. sloupec nemá. `likes` jsou všechny reakce, `views` jen u videí, `linkClicks` jsou prokliky. Typ „video“ nemá délku a bere se jako reel, „status“ je nový typ `text`, událost je `link`. Chybějící sdílení zůstávají N/A. Příspěvek ve dvou stránkách zůstává jen u stránky, které podle odkazu patří.
 - Instagram: interakce se počítají ze složek (lajky, komentáře, uložení, sdílení); sloupec „Interakce“ z archivu obsahuje i další akce a nepoužívá se.
+- Retence videí (volitelné sloupce, jen u videí): Facebook „Délka (s)“, Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“ (0–100). Hodnoty se opisují z přehledu Reelu a Meta Business Suite; desetinná čárka je v pořádku, neplatná hodnota zůstane N/A a import ji hlásí. Počty jsou v `souhrn` → `videi`, `sRetenci`, `sPreskocenim`.
+- Náhledy: volitelný sloupec „Náhled“ (odkaz http(s) na obrázek) ve Facebooku a Instagramu, u YouTube veřejný náhled videa. Pak `python3 pipeline/nahledy.py <datum>` obrázky stáhne do `data/nahledy/`, zmenší (`sips`) a uloží sadu `nahledy` do výřezu; odkaz `thumbUrl` do výřezu nejde. Testy: `python3 tests/test_nahledy.py`.
 - YouTube: zhlédnutí, lajky a komentáře jsou celkové hodnoty k datu „Statistiky k“. Hodnoty za období sběru mají u každého videa jiné okno a nepoužívají se, kromě poměrů (dokoukanost, průměrná doba sledování). Videa bez názvu a data se vynechají.
 - Placená podpora: volitelný sloupec „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená) v kterémkoli listu. Příspěvek s aspoň částí dosahu placenou (podpořený, sponzorovaný, kombinovaný) je placený (`paid=true`), „ne“ nebo „organická“ dá `paid=false`. Prázdná buňka nebo chybějící sloupec nechá distribuci neznámou (`paid=null`); nic se neodhaduje. Chybějící sloupec a neznámé hodnoty hlásí import mezi problémy, počty placených, organických a neznámých jsou v `souhrn` → `distribuce` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
 - Cíl příspěvku: volitelný sloupec „Cíl“ v kterémkoli listu s hodnotou Objevování, Pozornost, Návštěvnost, Registrace, Komunita nebo Věrnost (i bez diakritiky nebo jako kód `discovery`…). Vyplněná buňka má přednost před štítkem cíle v textu (`stitky.goal`), prázdná nechá cíl ze štítku. Chybějící sloupec a neznámé hodnoty import hlásí, počty podle cílů jsou v `souhrn` → `cile` a ve výpisu importu. Dosavadní archiv z 3. 11. sloupec nemá.
@@ -313,6 +316,8 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 - Pravidelný nový export archivu a jeho import. Dashboard je jen tak čerstvý jako poslední export.
 - Sloupec „Placená podpora“ nebo „Distribuce“. Import ho už čte, archiv ho zatím nemá, takže organika není ověřená.
 - Sloupec „Dosah“ v listu Facebook. Import ho čte, archiv ho zatím nemá, a proto u Facebooku chybí míra interakce.
+- Sloupce pro retenci videí: Facebook „Délka (s)“, Instagram „Délka (s)“, „Průměrná doba sledování (s)“ a „Míra přeskočení (%)“. Bez nich videa Facebooku a Instagramu nemají křivku retence.
+- Sloupec „Náhled“ ve Facebooku a Instagramu. Bez něj mají jejich karty příspěvků jen text; náhledy má zatím jen YouTube.
 - Sloupec „Cíl“. Import ho čte a dashboard má filtr cílů, archiv ho ale zatím nemá a hashtagy ze `stitky.goal` v `pipeline/config.json` se v textech nevyskytují, takže filtr se neukáže. Hlavní výsledky cílů (dosah mimo sledující, doba sledování, vracející se diváci) archiv nemá, cíle se proto hodnotí interakcemi.
 
 **YouTube**
@@ -324,7 +329,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 **Čeká na živá napojení**
 - Cílové publikum. Archiv ho neobsahuje.
-- Měřená křivka retence videí. Detail videa zatím ukazuje jen model; skutečnou křivku dodá YouTube Analytics API s přihlášením vlastníka kanálu.
+- Měřená křivka retence videí. Detail videa zatím ukazuje jen model; skutečnou křivku YouTube dodá YouTube Analytics API s přihlášením vlastníka kanálu. Instagram a Meta Business Suite ji ukazují jen v aplikaci.
 
 **Rozhodnutí**
 - Má denní běh nahrávat do dashboardu bez potvrzení? Zatím platí, že ne.
@@ -333,6 +338,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.44 | 11. 11. 2026 | | Retence všech videí podle sítě: třídy Model s přeskočením (Instagram, dvoufázový model), Model z průměru, Bez dat a Nesedí čísla, tabulka a filtr na záložce Videa; karta příspěvku s poměry formátu a náhledem; import čte sloupce Délka, Průměrná doba sledování, Míra přeskočení a Náhled; `pipeline/nahledy.py` a sada `nahledy` |
 | 0.43 | 11. 11. 2026 | `658c121` | Retence videa v detailu příspěvku: modelovaná křivka z délky a průměrné doby sledování (jedna fáze, plocha pod křivkou = průměrná doba sledování), označená jako model; bez dat nebo u smyček důvod místo grafu |
 | 0.42 | 11. 11. 2026 | `3239fa6` | Dosah na Facebooku: import archivu čte volitelný sloupec „Dosah“, Facebook s ním dostane míru interakce na dosah; texty o dosahu se řídí daty |
 | 0.41 | 11. 11. 2026 | `1aef8be` | Cíle příspěvků: import archivu čte volitelný sloupec „Cíl“, dashboard má filtr cílů a výkon proti obvyklému srovnává jen příspěvky stejného cíle |

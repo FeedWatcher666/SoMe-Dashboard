@@ -781,14 +781,67 @@ test('Vývoj pořadí: stejný název účtu na dvou sítích jsou dva účty', 
 test('retence: model z délky a průměrné doby, plocha pod křivkou je průměrná doba', () => {
   const yt = (o) => prep(post(Object.assign({platform: 'YouTube', mediaType: 'long', views: 100}, o)));
   const m = retModel(yt({durationS: 300, avgWatchS: 120}));
-  eq(m.status, 'model');
+  eq(m.cls, 'avg');
   let s = 0; const n = 20000; for (let i = 0; i < n; i++) s += m.at((i + 0.5) * 300 / n) * 300 / n;
   eq(Math.abs(s - 120) < 0.01, true, 'plocha ' + s);
   eq(m.at(0), 1); eq(m.end > 0 && m.end < 1, true);
   eq(retModel(prep(post({mediaType: 'photo'}))), null, 'fotka nemá retenci');
-  eq(retModel(yt({avgWatchS: 120})).status, 'none', 'bez délky');
-  eq(retModel(yt({durationS: 300})).status, 'none', 'bez průměrné doby');
-  eq(retModel(yt({durationS: 3, avgWatchS: 1})).status, 'none', 'video do 3 s');
-  eq(retModel(yt({durationS: 20, avgWatchS: 25})).status, 'none', 'smyčky: průměr delší než video');
-  eq(retModel(yt({durationS: 20, avgWatchS: 19.99})).status, 'model');
+  eq(retModel(yt({avgWatchS: 120})).cls, 'none', 'bez délky');
+  eq(retModel(yt({durationS: 300})).cls, 'none', 'bez průměrné doby');
+  eq(retModel(yt({durationS: 3, avgWatchS: 1})).cls, 'none', 'video do 3 s');
+  eq(retModel(yt({durationS: 20, avgWatchS: 25})).cls, 'odd', 'smyčky: průměr delší než video');
+  eq(retModel(yt({durationS: 20, avgWatchS: 19.99})).cls, 'avg');
+});
+
+test('retence: dvoufázový model s mírou přeskočení odpovídá referenčnímu vstupu návrhu', () => {
+  const ig = (o) => prep(post(Object.assign({platform: 'Instagram', mediaType: 'reel', views: 100}, o)));
+  const m = retModel(ig({durationS: 30, avgWatchS: 12, skipRate: 0.35}));
+  eq(m.cls, 'basic');
+  eq(Math.abs(m.a - 0.1435943054) < 1e-8, true, 'alfa ' + m.a);
+  eq(Math.abs(m.k - 0.0506658585) < 1e-8, true, 'lambda ' + m.k);
+  eq(Math.abs(m.at(3) - 0.65) < 1e-9, true); eq(Math.abs(m.end - 0.1655) < 5e-5, true, 'konec ' + m.end);
+  let s = 0; const n = 30000; for (let i = 0; i < n; i++) s += m.at((i + 0.5) * 30 / n) * 30 / n;
+  eq(Math.abs(s - 12) < 0.01, true, 'plocha ' + s);
+  eq(retModel(ig({durationS: 30, avgWatchS: 12})).cls, 'avg', 'bez přeskočení jednofázový model');
+  eq(retModel(ig({durationS: 30, avgWatchS: 25, skipRate: 0.6})).cls, 'odd', 'průměr neslučitelný s přeskočením');
+  eq(retModel(ig({durationS: 30, avgWatchS: 1, skipRate: 0.1})).cls, 'odd', 'průměr kratší než první fáze');
+  eq(retModel(ig({durationS: 30, avgWatchS: 5, skipRate: 1})).cls, 'none', 'přeskočeno vše');
+  eq(retModel(ig({})).cls, 'none'); eq(retModel(ig({})).fix.includes('Míra přeskočení'), true, 'radí, co doplnit');
+  eq(retModel(prep(post({platform: 'Facebook', mediaType: 'reel', views: 10, avgWatchS: 5}))).fix.includes('Délka (s)'), true);
+});
+
+test('retence: rozřazení videí podle sítě a formátu, filtr seznamu podle třídy', () => {
+  const rows = [post({platform: 'YouTube', mediaType: 'short', views: 9, durationS: 30, avgWatchS: 10}), post({platform: 'YouTube', mediaType: 'short', views: 9}),
+    post({platform: 'Instagram', mediaType: 'reel', views: 9, durationS: 30, avgWatchS: 12, skipRate: 0.35}), post({platform: 'Facebook', mediaType: 'reel', views: 9, avgWatchS: 4}),
+    post({mediaType: 'photo'})].map(prep);
+  const sm = retSummary(rows);
+  eq(sm.length, 3);
+  const yt = sm.find((x) => x.platform === 'YouTube');
+  eq([yt.n, yt.avg, yt.none, yt.basic], [2, 1, 1, 0]);
+  eq(sm.find((x) => x.platform === 'Instagram').basic, 1); eq(sm.find((x) => x.platform === 'Facebook').none, 1);
+  const c = contentList(rows, new Map(), '2026-11-05', 'video', 'new', '', 'none');
+  eq(c.list.length, 2); eq(c.ret.cls, 'none');
+  eq(contentList(rows, new Map(), '2026-11-05', 'photo', 'new', '', 'none').ret, null, 'mimo videa se neřadí');
+});
+
+test('karta formátu: poměry jen ze známých čísel, obvykle ze stejného formátu účtu', () => {
+  const rows = [post({likes: 8, comments: 2, saves: 5, shares: 1, reach: 100, views: 150}), post({likes: 4, comments: 0, saves: 1, shares: 0, reach: 100, views: 120}),
+    post({mediaType: 'carousel', likes: 50, comments: 0, saves: 50, shares: 0, reach: 100})].map(prep);
+  const c = fmtCard(rows[0], rows);
+  eq(c.peers, 1, 'carousel není stejný formát');
+  eq(c.tiles.includes('Uložení na dosah'), true); eq(c.tiles.includes('obvykle 1'), true);
+  const fb = prep(post({platform: 'Facebook', mediaType: 'link', reach: null, likes: 3, comments: 1, shares: null, linkClicks: 6}));
+  const f = fmtCard(fb, [fb]);
+  eq(f.tiles.includes('Prokliky na dosah'), false, 'bez dosahu se poměr na dosah nevykreslí');
+  eq(f.tiles.includes('Prokliky ze všech akcí'), true);
+});
+
+test('náhledy: jen obrázky jako data URI, jinak karta bez obrázku', () => {
+  setThumbs({status: 'ok', data: [{url: 'https://y/1', img: 'data:image/jpeg;base64,AAAA'}, {url: 'https://y/2', img: 'javascript:alert(1)'}, {url: 'https://y/3', img: 'https://cizi.cz/a.jpg'}]});
+  eq(previewHtml(prep(post({url: 'https://y/1'}))).includes('<img'), true);
+  eq(previewHtml(prep(post({url: 'https://y/2'}))).includes('<img'), false);
+  eq(previewHtml(prep(post({url: 'https://y/3'}))).includes('<img'), false);
+  eq(previewHtml(prep(post({url: 'https://y/9', platform: 'Instagram'}))).includes('Náhled'), true);
+  setThumbs(null);
+  eq(previewHtml(prep(post({url: 'https://y/1'}))).includes('<img'), false);
 });
