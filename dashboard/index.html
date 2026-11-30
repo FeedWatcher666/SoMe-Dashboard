@@ -318,7 +318,7 @@
   .rn-tagc { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); background: rgba(255,122,26,.12); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   @media (max-width: 900px) { .rn-times, .rn-sent { grid-template-columns: minmax(0, 1fr); } .rn-donutwrap { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
   .rn-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-  @media (min-width: 1300px) { .rn-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  @media (min-width: 1300px) { .rn-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); } .rn-kpis:has(> .rn-kpi:nth-child(8)) { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
   .rn-kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
   .rn-kpi-lab { color: var(--fg2); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
   .rn-kpi-val { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -1281,6 +1281,23 @@
     try { return JSON.parse(v); } catch (e) { return v; }
   }
   const jsonList = (v) => { const x = jsonCell(v); return Array.isArray(x) ? x : []; };
+  // Unikátní dosah účtu: jen ruční vstup z listu „Dosah účtů“ (pole uniqueReach v sadě accounts). Platí jen pro účet a přesně stejné období Od–Do;
+  // přes účty, stanice ani období se nesčítá, protože by se lidé počítali víckrát.
+  const reachList = (accounts, radio, platform) => { const a = accounts.find((x) => x.radio === radio && x.platform === platform); return a ? jsonList(a.uniqueReach).filter((e) => e && num(e.value) != null) : []; };
+  function uniqueReachOf(accounts, radio, platform, account, start, end) {
+    const e = reachList(accounts, radio, platform).find((x) => (x.account || radio) === account && x.from === start && x.to === end);
+    return e ? {v: num(e.value), source: e.source || ''} : null;
+  }
+  function uniqueReachKpi(accounts, accts, cur, account, net, start, end) {
+    if (!accounts.some((a) => jsonList(a.uniqueReach).length)) return null;
+    if (!account || !net) return {why: 'group'};
+    const t = accts.find((x) => x.account === account && x.platform === net), radio = t ? t.radio : account;
+    const e = uniqueReachOf(accounts, radio, net, account, start, end);
+    const known = reachList(accounts, radio, net).filter((x) => (x.account || radio) === account).map((x) => [x.from, x.to]).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    if (!e) return {why: 'missing', known};
+    const rs = cur.filter((r) => r.account === account && r.platform === net && r.reach != null), postReach = rs.length ? sum(rs.map((r) => r.reach)) : null;
+    return {v: e.v, source: e.source, postReach, freq: postReach && e.v > 0 ? postReach / e.v : null};
+  }
   const tagsOf = (t) => [...new Set((String(t || '').match(/#[\p{L}\p{N}_]+/gu) || []).map((x) => x.slice(1).toLowerCase()).filter((x) => !/^\d+$/.test(x)))];
 
   // ---------- příprava řádků ----------
@@ -1803,6 +1820,8 @@
     // Sledující jsou v archivu jen za stanici a síť, ne za jednotlivý účet
     const accScoped = account ? [] : accounts.filter((a) => (!station || a.radio === station) && (!net || a.platform === net));
     const accts = accountTable(wide, wideCur, widePrev, base, dataDay, p.asort);
+    const hasUniq = accounts.some((a) => jsonList(a.uniqueReach).length);
+    if (hasUniq) accts.forEach((t) => { t.uniq = uniqueReachOf(accounts, t.radio, t.platform, t.account, addDays(from, 1), to); });
     const feed = feedPosts(cur, base, dataDay, RANKS.some(([k]) => k === p.rank) ? p.rank : 'new', p.q);
     const fol = accScoped.map((a) => num(a.followers)).filter((x) => x != null);
     const shownNets = net ? [net] : nets;
@@ -1811,7 +1830,7 @@
     const netAll = net ? all.filter((r) => r.platform === net) : all, [gCur, gPrev] = span(netAll);
     const subs = subTable(all, stations, nets), ofStation = (r) => r.radio === station;
     const m = {
-      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, stations, nets, station, net, account, period, split, goal, goals, goalLess: every.length - sum(goals.map((x) => x.n)),
+      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, hasUniq, uniq: uniqueReachKpi(accounts, accts, cur, account, net, addDays(from, 1), to), stations, nets, station, net, account, period, split, goal, goals, goalLess: every.length - sum(goals.map((x) => x.n)),
       periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets), subs, accountCount: new Set(all.map((r) => r.account + '|' + r.platform)).size,
       group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev),
       subGroup: station && subs[station].length > 1 ? stationTable(netAll.filter(ofStation), gCur.filter(ofStation), gPrev.filter(ofStation), base, dataDay, subs[station].map((x) => x.name), shownNets, hasPrev, 'account') : [],
@@ -2193,8 +2212,9 @@
       <td>${fmtN(t.med)}</td><td>${t.dmed == null ? na : `<span class="rn-d ${tone(t.dmed)}">${fmtRel(t.dmed)}</span>`}</td>
       <td>${t.er == null ? na : `${fmtPct(t.er)} <small class="rn-na">${t.erBasis}</small>`}</td>
       <td>${t.bestIdx == null ? na : fmtX(t.bestIdx)}</td>
+      ${m.hasUniq ? `<td title="${t.uniq ? esc(t.uniq.source || 'zadáno ručně') : 'za toto období nezadáno'}">${t.uniq ? fmtN(t.uniq.v) : na}</td>` : ''}
       <td class="${t.silent ? 'rn-warn' : ''}" title="${t.gap == null ? '' : `obvykle publikuje každých ${pf1.format(t.gap)} dne`}">${ago(t.silentDays)}</td></tr>`).join('');
-    $('rn-table').innerHTML = `<table class="rn-table"><thead><tr><th>Účet</th>${th('posts', 'Příspěvky')}<th>změna</th><th>za den</th>${th('inter', 'Interakce')}${th('med', 'Medián / příspěvek')}${th('dmed', 'změna')}<th>Míra interakce</th><th>Nejlepší</th>${th('silent', 'Poslední příspěvek')}</tr></thead><tbody>${rows}</tbody></table>`;
+    $('rn-table').innerHTML = `<table class="rn-table"><thead><tr><th>Účet</th>${th('posts', 'Příspěvky')}<th>změna</th><th>za den</th>${th('inter', 'Interakce')}${th('med', 'Medián / příspěvek')}${th('dmed', 'změna')}<th>Míra interakce</th><th>Nejlepší</th>${m.hasUniq ? '<th title="Ruční vstup za přesně toto období; nesčítá se">Unikátní dosah</th>' : ''}${th('silent', 'Poslední příspěvek')}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   function renderAlerts(m) {
@@ -2355,11 +2375,18 @@
   const scopeTxt = (m) => (m.account ? `účet ${m.account}` : m.station ? m.station : 'celá skupina') + (m.net ? ` · ${m.net}` : '') + (m.goal ? ` · cíl ${GOAL[m.goal]}` : '');
   const gridY = (top, step, y, L, R, W) => { let g = ''; for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`; return g; };
 
+  // Dlaždice unikátního dosahu: číslo jen pro jeden účet a období, které redakce zadala; jinak pomlčka s důvodem
+  function uniqTile(m) {
+    const u = m.uniq, span = `${dShort(m.from)} – ${dShort(m.to)}`;
+    if (u.why === 'group') return kpiTile('Unikátní dosah', '<span class="rn-na">—</span>', null, null, 'jen za jeden účet a síť; nesčítá se');
+    if (u.why === 'missing') return kpiTile('Unikátní dosah', '<span class="rn-na">—</span>', null, null, `za ${span} nezadáno${u.known.length ? ' · zadáno za ' + u.known.slice(0, 2).map(([a, b]) => `${dShort(a)} – ${dShort(b)}`).join(', ') : ''}`);
+    return kpiTile('Unikátní dosah', fmtN(u.v), null, null, `${u.freq != null ? `obsah viděl člověk průměrně ${pf1.format(u.freq)}× · ` : ''}${esc(u.source || 'zadáno ručně')}`);
+  }
   function renderAKpis(m) {
     const k = m.kpi, an = m.an, prev = m.hasPrev ? 'vs minule' : 'srovnání chybí';
     $('rn-a-kpis').innerHTML = [kpiTile('Interakce', fmtN(k.inter.v), k.inter.d, fmtRel, prev), kpiTile('Míra interakce', fmtPct(an.er.v), an.er.d, fmtPp, 'Instagram, na dosah')]
       .concat(an.avg.map((a) => kpiTile(`${a.label.split(' ')[0]} <small>/ přísp.</small>`, fmtA(a.v), a.d, fmtRel, a.k === 'saves' ? 'jen Instagram' : 'průměr')))
-      .concat([kpiTile('Zhlédnutí', fmtN(k.views.v), k.views.d, fmtRel, prev)]).join('');
+      .concat([kpiTile('Zhlédnutí', fmtN(k.views.v), k.views.d, fmtRel, prev)]).concat(m.uniq ? [uniqTile(m)] : []).join('');
   }
 
   function renderAParts(m) {
