@@ -733,6 +733,47 @@
   .rn-ret-none { margin: 0; font-size: 13px; color: var(--fg2); }
   .rn-stackbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--deep); }
   .rn-stackbar i { display: block; height: 100%; }
+  .rn-x-wrap { display: grid; gap: 14px; min-width: 0; }
+  .rn-x-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .rn-x-form label { display: grid; gap: 5px; font-size: 12px; color: var(--fg2); min-width: 0; }
+  .rn-x-form label small { color: var(--muted); font-size: 12px; }
+  .rn-x-form .rn-search, .rn-x-close .rn-search { max-width: none; min-width: 0; width: 100%; box-sizing: border-box; }
+  .rn-x-form textarea, .rn-x-close textarea { resize: vertical; font: inherit; font-size: 13px; }
+  .rn-x-wide { grid-column: 1 / -1; }
+  .rn-x-pickhead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+  .rn-x-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 460px; overflow-y: auto; }
+  .rn-x-pick li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; background: var(--deep); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+  .rn-x-pickt { min-width: 0; overflow-wrap: anywhere; }
+  .rn-x-pickt small, .rn-x-posts small { display: block; color: var(--muted); font-size: 11px; }
+  .rn-x-pickv { font-family: var(--mono); font-size: 12px; color: var(--fg2); white-space: nowrap; }
+  .rn-x-err { color: var(--bad-text); font-size: 13px; min-height: 1em; margin: 0; }
+  .rn-x-err:empty { display: none; }
+  .rn-x-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rn-x-hyp { font-size: 14px; color: var(--fg2); max-width: 78ch; margin: 0; }
+  .rn-x-hyp b { color: var(--fg); }
+  .rn-x-sides { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .rn-x-sidehead { display: grid; gap: 2px; }
+  .rn-x-sidehead span { font-size: 12px; color: var(--muted); }
+  .rn-x-big { font-size: 26px; font-weight: 700; font-family: var(--mono); display: grid; }
+  .rn-x-big small { font-size: 12px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .rn-x-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+  .rn-x-posts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; overflow-wrap: anywhere; }
+  .rn-x-posts li small { grid-column: 1 / -1; }
+  .rn-x-posts b { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .rn-x-verdict, .rn-x-close { display: grid; gap: 8px; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .rn-x-verdict p, .rn-x-close p { margin: 0; font-size: 14px; max-width: 80ch; }
+  .rn-x-close label { display: grid; gap: 5px; font-size: 12px; color: var(--fg2); }
+  .rn-x-probs { margin: 0; padding-left: 18px; font-size: 13px; color: var(--fg2); display: grid; gap: 4px; }
+  .rn-x-table td small, .rn-x-matrix small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .rn-x-dec { color: var(--accent) !important; }
+  .rn-x-matrix td { white-space: nowrap; }
+  .rn-x-matrix td:nth-child(2) { white-space: normal; min-width: 180px; color: var(--fg2); font-size: 12px; }
+  .rn-x-ok { color: var(--ok); font-family: var(--mono); }
+  .rn-x-low { color: var(--warn); font-family: var(--mono); }
+  .rn-x-rec { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 4px; }
+  .rn-x-rules ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; max-width: 85ch; color: var(--fg2); }
+  .rn-x-rules b { color: var(--fg); }
+  .rn-x-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .rn-rtpls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .rn-rtpl { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
   .rn-rtpl[aria-current="true"] { border-color: var(--accent); }
@@ -863,6 +904,11 @@
       <button type="button" data-set="sub" data-v="tpl" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Šablony reportů</button>
       <button type="button" data-set="sub" data-v="doc" data-page="reporty"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg>Report</button>
       <button type="button" data-set="sub" data-v="exp" data-page="reporty"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export dat</button>
+      <button type="button" data-set="sub" data-v="list" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Experimenty</button>
+      <button type="button" data-set="sub" data-v="new" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nový experiment</button>
+      <button type="button" data-set="sub" data-v="detail" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg>Detail experimentu</button>
+      <button type="button" data-set="sub" data-v="metrics" data-page="experimenty"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Dostupnost metrik</button>
+      <button type="button" data-set="sub" data-v="rules" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Pravidla testů</button>
       <button type="button" data-set="sub" data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</button>
     </nav></div>
     <div class="rn-databox" id="rn-databox"></div>
@@ -1177,6 +1223,26 @@
       <div><h2>Export dat</h2><p class="rn-sub" id="rn-r-exp-sub"></p></div>
       <div class="rn-rtpls" id="rn-r-exp"></div>
     </section>
+<section data-page="experimenty" data-sub="list" class="rn-card" id="rn-s-x-list"><div class="rn-hub" id="rn-x-list"></div></section>
+<section data-page="experimenty" data-sub="new" class="rn-card" id="rn-s-x-new"><div class="rn-x-wrap" id="rn-x-new"></div></section>
+<section data-page="experimenty" data-sub="detail" class="rn-card" id="rn-s-x-detail"><div class="rn-x-wrap" id="rn-x-detail"></div></section>
+<section data-page="experimenty" data-sub="metrics" class="rn-card" id="rn-s-x-metrics">
+      <div><h2>Dostupnost metrik</h2><p class="rn-sub">Podíl příspěvků v archivu, u kterých jde metriku spočítat, podle sítě a formátu. Primární metrikou experimentu může být jen metrika s pokrytím aspoň 80 % (✓). Chybějící hodnota je N/A, ne nula.</p></div>
+      <div class="rn-x-wrap" id="rn-x-metrics"></div>
+    </section>
+<section data-page="experimenty" data-sub="rules" class="rn-card rn-x-rules" id="rn-s-x-rules">
+      <h2>Pravidla testů</h2>
+      <ol>
+        <li><b>Jedna hypotéza, dvě varianty.</b> Varianta A a B se liší v jedné věci; obě jsou z příspěvků stejného účtu, sítě a formátu. Fotka se nesrovnává s videem.</li>
+        <li><b>Primární metrika předem.</b> Vybírá se při založení a jen z metrik, které archiv má aspoň u 80 % příspěvků daného formátu.</li>
+        <li><b>Verdikt až po dozrání.</b> Příspěvek se hodnotí, až je mu aspoň 7 dní. Každá varianta potřebuje aspoň 3 dozrálé příspěvky se známou hodnotou; při N &lt; 3 verdikt nejde vydat.</li>
+        <li><b>Srovnání s obvyklým.</b> Vedle variant stojí referenční skupina: ostatní dozrálé příspěvky účtu ve stejném formátu, s mediánem a N (aspoň 10).</li>
+        <li><b>Organic a paid se nemíchá.</b> Prokazatelně placené příspěvky do srovnání nejdou. Archiv rádií ale distribuci nemá, takže dashboard placené příspěvky rozpoznat neumí; v návrhu verdiktu to říká.</li>
+        <li><b>Verdikt s důvodem a úkolem.</b> Návrh verdiktu vychází z mediánů obou variant; rozdíl pod 10 % je „bez jasného rozdílu“. Uzavřít experiment jde jen s jedním konkrétním úkolem pro redakci.</li>
+        <li><b>N/A není nula.</b> Co archiv nemá, se ukazuje jako N/A. Metriky, které Meta nedává (hloubka carouselu, Distribution Score, Sends), se nepočítají ani neodhadují.</li>
+      </ol>
+      <p class="rn-sub">Srovnání mediánů je orientační, ne statistický test. Zakládat, upravovat a uzavírat experimenty mohou editoři dashboardu; ostatní je vidí ke čtení.</p>
+    </section>
     <div class="rn-toast" id="rn-toast" role="status" aria-live="polite" hidden></div>
 
     <section class="rn-card rn-about" id="rn-s-about" data-sub="about">
@@ -1228,7 +1294,7 @@
   const RANKS = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['worst', 'Nejslabší'], ['inter', 'Nejvíc interakcí']];
   const STATION_COL = ['#3987e5', '#d8482e', '#199e70', '#c08800', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
-  const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty']];
+  const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty'], ['experimenty', 'Experimenty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
     prehled: [['kpi', 'Souhrn'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['rank', 'Vývoj pořadí'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
@@ -1236,14 +1302,15 @@
     listening: [['kpi', 'Souhrn'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
     reporty: [['tpl', 'Šablony reportů'], ['doc', 'Report'], ['exp', 'Export dat']],
+    experimenty: [['list', 'Experimenty'], ['new', 'Nový experiment'], ['detail', 'Detail experimentu'], ['metrics', 'Dostupnost metrik'], ['rules', 'Pravidla testů']],
   };
   const SHORT_FMT = [['story', 'Instagram', 'Stories Instagram'], ['story', 'Facebook', 'Stories Facebook'], ['reel', 'Instagram', 'Reels Instagram'], ['reel', 'Facebook', 'Reels a videa Facebook'], ['short', 'YouTube', 'Shorts YouTube']];
   const SUB_ABOUT = 'Jak číst čísla';
-  // Platná podstránka; detail a report bez otevřeného příspěvku nebo reportu vedou na první stránku pohledu
-  function subOf(page, sub, hasPost, hasRep) {
+  // Platná podstránka; detail a report bez otevřeného příspěvku, reportu nebo experimentu vedou na první stránku pohledu
+  function subOf(page, sub, hasPost, hasRep, hasExp) {
     const list = SUBS[page];
     if (sub === 'about') return sub;
-    return list.some(([k]) => k === sub) && !(sub === 'detail' && !hasPost) && !(sub === 'doc' && !hasRep) ? sub : list[0][0];
+    return list.some(([k]) => k === sub) && !(sub === 'detail' && !(page === 'experimenty' ? hasExp : hasPost)) && !(sub === 'doc' && !hasRep) ? sub : list[0][0];
   }
   const PAGE_ICON = {
     prehled: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
@@ -1251,6 +1318,7 @@
     listening: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
     obsah: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     reporty: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    experimenty: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
   };
   const PARTS = [['likes', 'Reakce a lajky', '#22b8cf'], ['comments', 'Komentáře', '#ff7a1a'], ['shares', 'Sdílení', '#9085e9'], ['saves', 'Uložení', '#e87ba4']];
   const DOW_LONG = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
@@ -1979,7 +2047,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -3281,7 +3349,7 @@
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
-    const sub = subOf(m.page, p.sub, Boolean(m.post), REPORTS.some(([id]) => id === p.rep));
+    const sub = subOf(m.page, p.sub, Boolean(m.post), REPORTS.some(([id]) => id === p.rep), Boolean(p.exp));
     const subName = sub === 'about' ? SUB_ABOUT : sub === 'group' ? groupName(m) : SUBS[m.page].find(([k]) => k === sub)[1];
     $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
@@ -3321,6 +3389,8 @@
       if (globalThis.RNREP) globalThis.RNREP.renderReports(m, lastRep);
       return;
     }
+    // Experimenty jsou v rn-exp.js; než se načte, zůstane stránka prázdná a rn-exp.js si vyžádá nové vykreslení
+    if (m.page === 'experimenty') { if (globalThis.RNEXP) globalThis.RNEXP.renderExp(m, p, sub); return; }
     renderKpis(m);
     renderGroup(m);
     if (view === 'accounts') renderAccounts(m, ASORT[p.asort] ? p.asort : 'inter'); else renderTable(m);
@@ -3382,7 +3452,7 @@
     if (grpBtn) { toggleNavGroup(grpBtn.dataset.grp); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b) {
-      const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
+      const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' || k === 'exp' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
       if (k === 'period') setCal(false);
       dash.setParams(Object.assign({[k]: b.dataset.v}, extra)); return;
     }
@@ -3427,10 +3497,11 @@
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   }
   // Vizualizace (rn-viz.js) a ContentBrain (rn-cb.js) běží ve vlastním rozsahu; pomůcky se přidávají až tady, kdy už jsou všechny konstanty hotové
-  Object.assign(globalThis.RN, {accKey, addDays, ago, cap, dayDiff, dLong, dot, DOW, FEED_STEP, fmtPct, fmtRel, fmtX, heatColor, indexOf, median, MIN_AGE, Mo, moAll, moClear, moGo, moStag, MT, NET_COL, pl, stCol, sum, tone, DOW_LONG, fmtPp, pctR, periodRange, REPORTS, reportPeriod, scopeTxt, toast});
+  Object.assign(globalThis.RN, {prepared, accKey, addDays, ago, cap, dayDiff, dLong, dot, DOW, FEED_STEP, fmtPct, fmtRel, fmtX, heatColor, indexOf, median, MIN_AGE, Mo, moAll, moClear, moGo, moStag, MT, NET_COL, pl, stCol, sum, tone, DOW_LONG, fmtPp, pctR, periodRange, REPORTS, reportPeriod, scopeTxt, toast});
   dash.onData(render);
 </script>
 <script src="rn-viz.js"></script>
 <script src="rn-tw.js"></script>
 <script src="rn-cb.js"></script>
 <script src="rn-rep.js"></script>
+<script src="rn-exp.js"></script>

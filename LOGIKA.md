@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak dashboard „Rádia na sítích“ počítá každé číslo a co přesně kreslí. Popisuje aktuální stav kódu, ne historii změn. Popis souborů, agentů a provozu je v [README.md](README.md), metodika skóre TrendWatcheru v [trendwatcher/docs/METODIKA.md](trendwatcher/docs/METODIKA.md).
 
-Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`). Vizualizace Přehledu a Analytiky (mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, síť hashtagů, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, vývoj pořadí a žebříček účtů) jsou i se svými výpočty v `dashboard/rn-viz.js`, TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`, vykreslení reportů a export dat v `dashboard/rn-rep.js`. Každý soubor běží ve vlastním rozsahu: `rn.js` dá sdílené pomůcky do `globalThis.RN`, `rn-viz.js` vrátí vykreslení v `globalThis.RNVIZ` a do `RN` přidá `hitSlotName`, `hitStats`, `sameStats`, `tagScope` a `tagStats`. Dokud se `rn-viz.js` nenačte, zůstanou jeho pohledy prázdné; po načtení si vyžádá nové vykreslení. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
+Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`). Vizualizace Přehledu a Analytiky (mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, síť hashtagů, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, vývoj pořadí a žebříček účtů) jsou i se svými výpočty v `dashboard/rn-viz.js`, TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`, vykreslení reportů a export dat v `dashboard/rn-rep.js`, Experimenty v `dashboard/rn-exp.js` (`globalThis.RNEXP`). Každý soubor běží ve vlastním rozsahu: `rn.js` dá sdílené pomůcky do `globalThis.RN`, `rn-viz.js` vrátí vykreslení v `globalThis.RNVIZ` a do `RN` přidá `hitSlotName`, `hitStats`, `sameStats`, `tagScope` a `tagStats`. Dokud se `rn-viz.js` nenačte, zůstanou jeho pohledy prázdné; po načtení si vyžádá nové vykreslení. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
 
 ## 1. Cesta dat
 
@@ -13,7 +13,7 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 ```
 
 1. **Normalizace:** `pipeline/normalize.py` sjednotí zdroje a vytvoří výřez. Výřez obsahuje příspěvky za posledních 120 dní (`dashboardDni`), počítané od data běhu. Titulek se zkrátí na 70 znaků, hashtagy se předtím vytáhnou z celého textu. Ukázky komentářů (`quotes`) zůstávají jen u příspěvků za 30 dní. Pole s hodnotou null se ze souboru vypouští.
-2. **Načtení:** stránka čte sady `content`, `accounts`, `runs`, `sources`, `tagy`, `trendwatcher` a `nahledy`. Sadu `nahledy` (zmenšené náhledy příspěvků jako data URI, klíč je odkaz příspěvku) připraví `pipeline/nahledy.py` z výřezu; dashboard na claude.ai obrázky z cizích serverů načíst nesmí. Náhled má 120 px delší strany v kvalitě JPEG 40 (asi 2,8 kB v data URI), sada se ukládá zhuštěně a její limit je `nahledyMaxKB` z `pipeline/config.json` (6 000 kB, asi 2 100 náhledů; bez něj platí `dashboardMaxKB`). Přednost mají nejnovější příspěvky. První řádek sady s odkazem „#“ nese počet vypadlých náhledů (`vypadlo`) a po zkrácení i datum nejstaršího příspěvku, který se vešel (`od`). Runtime dashboardu dává do řádků všechny sloupce sady a vnořené pole nebo objekt předává jako JSON text. `jsonCell()` a `jsonList()` proto přijímají obě podoby.
+2. **Načtení:** stránka čte sady `content`, `accounts`, `runs`, `sources`, `tagy`, `trendwatcher`, `nahledy` a `experimenty`. Sada `experimenty` nemá soubor: řádky do úložiště `data/redakce/experimenty` zapisuje sama stránka (viz 10a). Sadu `nahledy` (zmenšené náhledy příspěvků jako data URI, klíč je odkaz příspěvku) připraví `pipeline/nahledy.py` z výřezu; dashboard na claude.ai obrázky z cizích serverů načíst nesmí. Náhled má 120 px delší strany v kvalitě JPEG 40 (asi 2,8 kB v data URI), sada se ukládá zhuštěně a její limit je `nahledyMaxKB` z `pipeline/config.json` (6 000 kB, asi 2 100 náhledů; bez něj platí `dashboardMaxKB`). Přednost mají nejnovější příspěvky. První řádek sady s odkazem „#“ nese počet vypadlých náhledů (`vypadlo`) a po zkrácení i datum nejstaršího příspěvku, který se vešel (`od`). Runtime dashboardu dává do řádků všechny sloupce sady a vnořené pole nebo objekt předává jako JSON text. `jsonCell()` a `jsonList()` proto přijímají obě podoby.
 3. **Příprava:** `prep()` převede příspěvek na řádek, `prepared()` výsledek drží v mezipaměti podle pole dat a zahodí řádky bez data nebo sítě.
 4. **Model:** `model()` z řádků, účtů a parametrů stránky spočítá vše pro jeden výběr. Je to čistá funkce bez práce se stránkou, proto jde testovat.
 5. **Vykreslení:** `render()` zavolá `motionBefore()`, `renderView()` a `motionAfter()`. Kreslí se jen viditelný pohled a náročné stránky Přehledu jen tehdy, když jsou otevřené.
@@ -115,6 +115,11 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `MOOD_MIN` | 20 | položek potřebných pro skóre nálady |
 | `RET_MIN_S` | 3 s | video do této délky nemá modelovanou retenci |
 | `RET_SKIP_S` | 3 s | hranice míry přeskočení v modelu s přeskočením |
+| `MIN_N` (Experimenty) | 3 | dozrálých příspěvků s hodnotou v každé variantě pro verdikt |
+| `VERDICT_AGE` | 7 dní | příspěvek experimentu dozrává 7 dní od zveřejnění |
+| `REF_MIN` | 10 | příspěvků referenční skupiny, aby se ukázal její medián |
+| `COV_MIN` | 80 % | pokrytí metriky ve formátu, aby šla zvolit jako primární |
+| `DIFF_MIN` | 10 % | menší rozdíl mediánů variant je „Bez jasného rozdílu“ |
 
 ## 5a. Rozcestníky pohledů
 
@@ -307,6 +312,29 @@ Výpočet reportu (`reportPeriod()`, `reportData()`, `recommendations()`) je v `
 
 **Export (`exportFile()`):** CSV pro český Excel se středníkem, desetinnou čárkou a BOM, čísla na 4 desetinná místa. Soubory: příspěvky období, tabulka stanice × síť, účty a report jako samostatná stránka HTML.
 
+## 10a. Experimenty
+
+Záložka Experimenty (`rn-exp.js`, `renderExp()`) má podstránky Experimenty (seznam), Nový experiment (formulář), Detail experimentu, Dostupnost metrik a Pravidla testů. Ignoruje výběr stanice, sítě a období v bočním panelu: experiment má vlastní účet, síť a formát a hodnotí se nad celým výřezem příspěvků (`prepared(content)`) ke dni dat.
+
+**Záznam:** řádek v úložišti `data/redakce/experimenty` (čtou všichni, zakládají, upravují, uzavírají a mažou editoři dashboardu, `user.canEdit()`). Pole: `title`, `hyp` (hypotéza), `account`, `platform`, `mt` (formát), `metric` (primární metrika), `aLabel`, `bLabel` (popis variant), `a`, `b` (klíče příspěvků variant, tedy odkaz příspěvku), `status` (`open`, `closed`), `decision` (`a`, `b`, `none`), `reason` (zdůvodnění z dat v okamžiku uzavření), `task` (úkol pro redakci), `created`, `closed`.
+
+**Formulář:** účet a síť, formát (fotka, carousel, video / reel… podle archivu), primární metrika a výběr příspěvků do variant A a B ze seznamu příspěvků toho účtu, sítě a formátu (nejnovější nahoře, po 40, hledání v textu). Fotka a video jsou různé formáty, takže je experiment nemůže smíchat. `draftErr()` vyžaduje název, hypotézu, účet a formát, metriku z nabídky a žádný příspěvek v obou variantách. Příspěvky lze doplnit později úpravou.
+
+**Metriky (`METRICS`):** odvozené poměry Save Rate (uložení ÷ dosah), Share Rate (sdílení ÷ dosah), komentáře na dosah, míra interakce na dosah a Attention Rate (průměrná doba sledování ÷ délka videa); sloupce archivu interakce, komentáře, sdílení, uložení, prokliky, zhlédnutí, dosah, průměrná doba sledování a dokoukanost. Nabídka (`eligible()`) ukazuje jen metriky, které archiv má aspoň u `COV_MIN` příspěvků daného formátu na síti (`coverage()`); doporučené (`recommended()`, `PREF`) jsou pro Instagram poměry na dosah, pro Facebook interakce, prokliky, zhlédnutí a doba sledování, pro YouTube Attention Rate, doba sledování a zhlédnutí.
+
+**Vyhodnocení (`evalExp()`):**
+- Do varianty jde vybraný příspěvek jen se stejným účtem, sítí a formátem, jaký má experiment, a bez `paid === true`. Ostatní se počítají jako „nepatří do srovnání“, chybějící v archivu jako „už v archivu není“.
+- Hodnotí se jen dozrálé příspěvky (aspoň `VERDICT_AGE` dní ke dni dat) se známou hodnotou metriky; hodnota varianty je medián.
+- **Referenční skupina:** ostatní dozrálé příspěvky stejného účtu, sítě a formátu mimo obě varianty, s hodnotou metriky; medián a N, medián jen od `REF_MIN` příspěvků.
+- **Termín verdiktu:** den posledního příspěvku variant + `VERDICT_AGE`.
+- **Stav:** Uzavřeno (`closed`); Verdikt možný, když obě varianty mají aspoň `MIN_N` hodnot, nic nepatří mimo srovnání a metrika je v nabídce; Sbíráme data, když něco chybí a některé příspěvky ještě zrají; jinak Chybí příspěvky. Seznam problémů se ukáže v detailu.
+- **Návrh verdiktu:** d = medián A ÷ medián B − 1. Při |d| < `DIFF_MIN` „Bez jasného rozdílu“, jinak vyhrává varianta s vyšším mediánem (při mediánu B 0 rozhoduje přímo vyšší medián). Zdůvodnění (`reasonText()`) uvádí oba mediány s N, referenční skupinu a větu o rozdílu.
+- **Uzavření:** editor vybere verdikt (návrh je předvybraný, může ho změnit) a musí napsat jeden úkol pro redakci. Uloží se i zdůvodnění z dat v tu chvíli. Uzavřený experiment lze znovu otevřít.
+
+**Dostupnost metrik:** matice pokrytí metrik po síti a formátu z `coverage()` (✓ od `COV_MIN`), doporučené metriky formátu a tabulka metrik, které archiv nemá (`MISSING`: návštěvy profilu, Dwell Proxy, podíl nesledujících, hloubka carouselu, Stories, zhlédnutí 3 s a 1 min, doba sledování reels Instagramu, křivka retence, CTR Facebooku, prokliky karet, Sends, rychlost první hodiny, vyhledávání a registrace, organická a placená distribuce, Distribution Score), s důvodem. Chybějící hodnota je N/A, ne nula.
+
+**Pravidla testů:** statický text s pravidly výše (dvě varianty jednoho účtu, sítě a formátu; primární metrika předem; verdikt až po dozrání a od N 3; srovnání s obvyklým; organic a paid se nemíchají; verdikt s důvodem a úkolem; N/A není nula).
+
 ## 11. TrendWatcher
 
 `rn-tw.js` nic neskóruje, jen ukazuje řádky sady `trendwatcher`. Pole `t` určuje druh řádku: `meta`, `trend`, `card`, `outlier`, `creator`, `transfer`, `source` a `discovery`. `twData()` je rozdělí a `twCells()` převede vnořené hodnoty (`coverage`, `windows`, `flags`, `countries`, `series`, `examples`, `origins`, `analysis`, `records`).
@@ -449,6 +477,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Souvislosti v ContentBrainu:** síť tagů stojí na vzorku, kde je polovina hitů, takže počty hitů u dvojic neodpovídají běžné produkci; spolehlivost ukazuje jen poměr šancí. Dvojice tagů nejsou kombinace ověřené experimentem. Grafy přenosu, cyklu a autorů mají zatím jen modelová data TrendWatcheru; s ostrými daty z ručního vzorku ukážou jen to, co redakce zachytila. Barvy dimenzí sítě nebyly ověřené nástrojem na barvoslepost, rozlišení proto nese i popisek a pořadí na kruhu.
 - **Grafy TrendWatcheru** ukazují jen ruční vzorek. Body na mapě trendů a v bodových grafech nejsou celý trh. Logaritmické osy zkreslují vzdálenosti u malých hodnot. Barvy fází jsou ověřené jen výpočtem (simulace barvosleposti a kontrast), ne testem s lidmi.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
+- **Experimenty** srovnávají mediány, není to statistický test; při 3 příspěvcích na variantu rozhoduje i náhoda (téma, den, zpráva dne). Varianty nejsou náhodně přidělené, redakce je vybírá z už zveřejněných příspěvků. Archiv nemá distribuci, takže placené příspěvky jde vyloučit jen tam, kde je `paid` vyplněné. Facebook nemá dosah, proto u něj poměry na dosah v nabídce nejsou. Attention Rate se počítá z průměrné doby sledování a délky videa a může přesáhnout 100 % (opakované přehrání); dokoukanost jako metrika experimentu má stejný limit jako jinde (hodnoty přes 100 %).
 - **Unikátní dosah účtu** je jen to, co redakce opíše z přehledů sítí za konkrétní období. Ukáže se jen při přesné shodě období; období 7, 28 a 56 dní končí dnem dat, takže zadané období musí končit stejným dnem. Za skupinu a stanici se nepočítá, protože by se lidé sledující víc účtů počítali víckrát.
 
 ## 15. Kontrola

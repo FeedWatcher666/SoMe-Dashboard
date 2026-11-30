@@ -1035,3 +1035,43 @@ test('náhledy: jen obrázky jako data URI, jinak karta bez obrázku', () => {
   eq(previewHtml(prep(post({url: 'https://y/1'}))).includes('<img'), false);
   eq(previewHtml(prep(post({url: 'https://y/8', published: '2026-10-01'}))).includes('nevešel'), false);
 });
+
+test('experimenty: verdikt až od 3 dozrálých příspěvků na variantu, mediány a referenční skupina', () => {
+  let u = 0;
+  const p = (date, saves, o) => prep(post(Object.assign({url: 'https://x/' + (++u), mediaType: 'carousel', published: date, publishedAt: date + 'T10:00', reach: 100, saves}, o)));
+  const A = [p('2026-10-20', 10), p('2026-10-21', 12), p('2026-10-22', 14)], B = [p('2026-10-20', 5), p('2026-10-21', 6), p('2026-10-22', 7)];
+  const ref = Array.from({length: 10}, (_, i) => p('2026-10-1' + (i % 9), 8));
+  const all = A.concat(B, ref), keys = (rs) => rs.map((r) => r.key);
+  const e = {account: 'A', platform: 'Instagram', mt: A[0].mt, metric: 'saveRate', a: keys(A), b: keys(B), status: 'open'};
+  let ev = evalExp(e, all, '2026-11-03');
+  eq(ev.status, 'ready'); eq(ev.verdict.win, 'a'); eq([ev.A.med, ev.B.med], [0.12, 0.06]); eq([ev.ref.n, ev.ref.med], [10, 0.08]);
+  eq(reasonText(e, ev).includes('N 10'), true);
+  ev = evalExp(e, all.slice(0, 15), '2026-11-03');
+  eq(ev.ref.med, null, 'referenční skupina pod 10 příspěvků medián nemá');
+  ev = evalExp(Object.assign({}, e, {b: keys(B).slice(0, 2)}), all, '2026-11-03');
+  eq(ev.verdict, null, 'N < 3 bez verdiktu'); eq(ev.status, 'short');
+  ev = evalExp(e, all, '2026-10-27');
+  eq(ev.verdict, null, 'mladší než 7 dní nedozrály'); eq(ev.status, 'wait'); eq(ev.readyOn, '2026-10-29');
+  const B2 = [p('2026-10-20', 11), p('2026-10-21', 12), p('2026-10-22', 13)];
+  eq(evalExp(Object.assign({}, e, {b: keys(B2)}), all.concat(B2), '2026-11-03').verdict.win, 'none', 'rozdíl pod 10 %');
+  const vid = p('2026-10-20', 50, {mediaType: 'reel'}), paid = p('2026-10-20', 50, {paid: true});
+  ev = evalExp(Object.assign({}, e, {a: keys(A).concat([vid.key, paid.key])}), all.concat([vid, paid]), '2026-11-03');
+  eq(ev.A.wrong, 2, 'video ani placený do varianty fotek/carouselu nejdou'); eq(ev.verdict, null);
+  eq(evalExp(Object.assign({}, e, {status: 'closed'}), all, '2026-11-03').status, 'closed');
+});
+
+test('experimenty: nabídka metrik podle pokrytí archivu a kontrola formuláře', () => {
+  let u = 0;
+  const p = (o) => prep(post(Object.assign({url: 'https://y/' + (++u)}, o)));
+  const rows = [p({}), p({}), p({platform: 'Facebook', reach: null, linkClicks: 3}), p({platform: 'Facebook', reach: null, linkClicks: null})];
+  const cov = coverage(rows), ig = rows[0].mt, fb = 'Facebook|' + rows[2].mt, igk = 'Instagram|' + ig;
+  eq(eligible(cov, igk).some((x) => x.k === 'saveRate'), true);
+  eq(eligible(cov, fb).some((x) => x.k === 'saveRate'), false, 'Facebook bez dosahu nemá poměry na dosah');
+  eq(eligible(cov, fb).some((x) => x.k === 'clicks'), false, 'prokliky u 50 % jsou pod hranicí 80 %');
+  eq(recommended(cov, igk, 'Instagram')[0], 'saveRate');
+  const d = {title: 'T', hyp: 'H', acc: 'A|Instagram', mt: ig, metric: 'saveRate', a: ['k1'], b: ['k2']};
+  eq(draftErr(d, cov), '');
+  eq(draftErr(Object.assign({}, d, {hyp: ' '}), cov), 'Doplňte hypotézu.');
+  eq(draftErr(Object.assign({}, d, {metric: 'watch'}), cov), 'Vyberte primární metriku z nabídky.');
+  eq(draftErr(Object.assign({}, d, {b: ['k1']}), cov), 'Příspěvek nemůže být v obou variantách.');
+});

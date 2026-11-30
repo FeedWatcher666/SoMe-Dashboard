@@ -20,7 +20,7 @@ python3 dashboard/prenos_balik.py
 
 Skript zabalí stránku z aktuálního checkoutu (`git archive HEAD dashboard`, tedy bez necommitnutých změn), spustí výpočtové testy, zkontroluje limit 256 kB na dokument a zkopíruje datové sady uvedené níže.
 
-### Stránka: osm dokumentů (`stranka/`)
+### Stránka: devět dokumentů (`stranka/`)
 
 | Zabalený soubor | Dokument v úložišti | Obsah |
 |---|---|---|
@@ -31,11 +31,12 @@ Skript zabalí stránku z aktuálního checkoutu (`git archive HEAD dashboard`, 
 | `rn-tw.js.json` | `files/rn-tw.js` | TrendWatcher |
 | `rn-cb.js.json` | `files/rn-cb.js` | ContentBrain |
 | `rn-rep.js.json` | `files/rn-rep.js` | reporty a export dat |
+| `rn-exp.js.json` | `files/rn-exp.js` | Experimenty |
 | `anime.json` | `files/anime.js` | knihovna Anime.js 4.2.2 |
 
-Do úložiště se zapisuje hodnota `text` každého souboru. Pořadí skriptů v `index.html` je pevné: Anime.js, hlavní skript (`rn.js`), `rn-viz.js`, `rn-tw.js`, `rn-cb.js`, `rn-rep.js`. `d3-force.js` je jen pro lokální náhled; Dashboard dává d3 v7 sám.
+Do úložiště se zapisuje hodnota `text` každého souboru. Pořadí skriptů v `index.html` je pevné: Anime.js, hlavní skript (`rn.js`), `rn-viz.js`, `rn-tw.js`, `rn-cb.js`, `rn-rep.js`, `rn-exp.js`. `d3-force.js` je jen pro lokální náhled; Dashboard dává d3 v7 sám.
 
-### Data: sedm sad (`data/`)
+### Data: sedm sad ze souborů (`data/`) a jedna v úložišti
 
 | Soubor | Datová sada | Zdroj v projektu | Stav |
 |---|---|---|---|
@@ -46,6 +47,7 @@ Do úložiště se zapisuje hodnota `text` každého souboru. Pořadí skriptů 
 | `nahledy.json` | `nahledy` | tamtéž | zatím jen náhledy YouTube |
 | `tagy.json` | `tagy` | `data/tagy/dataset-tagy.json` | ruční vzorek 3 002 příspěvků z archivu 3. 11. |
 | `trendwatcher.json` | `trendwatcher` | `data/trendwatcher/dashboard/trendwatcher-demo.json` | **modelová data, SYNTHETIC DEMO** |
+| — | `experimenty` | úložiště `data/redakce/experimenty` | na začátku prázdná, plní ji editoři ve stránce |
 
 Je to stejný výběr, jaký čte osobní dashboard. `datasets.json` v balíku má ke každé sadě název a popis z osobního dashboardu, které stačí převzít. Ostatní sady v osobním úložišti (`weekly`, `competitors`, `sentiment`…) jsou z předchozí verze a stránka je nečte; nepřenášejí se.
 
@@ -54,13 +56,13 @@ Novější data vzniknou novým archivem: `python3 pipeline/import_archiv.py <ar
 ## 2. Založení dashboardu (se souhlasem)
 
 1. Vytvoř nový artifact typu Dashboard.
-2. Každý datový soubor nahraj jako asset a založ `datasets/<id>` se zdrojem souboru, názvem, popisem a datem aktualizace (podle `datasets.json`). TrendWatcher musí zůstat označený jako SYNTHETIC DEMO.
-3. Hodnotu `text` z osmi zabalených dokumentů zapiš do `files/…` podle tabulky. Při každé další změně existujícího dokumentu používej aktuální `if_version`.
+2. Každý datový soubor nahraj jako asset a založ `datasets/<id>` se zdrojem souboru, názvem, popisem a datem aktualizace (podle `datasets.json`). TrendWatcher musí zůstat označený jako SYNTHETIC DEMO. Sadu `experimenty` založ bez souboru se zdrojem `{kind: "store", path: "data/redakce/experimenty"}`.
+3. Hodnotu `text` z devíti zabalených dokumentů zapiš do `files/…` podle tabulky. Při každé další změně existujícího dokumentu používej aktuální `if_version`.
 4. Zapsaný obsah přečti zpět a porovnej se zabalenými soubory.
 
 ## 3. Ověření
 
-- Žádné chyby načtení ani chybějící skripty; stránka Reporty se vykreslí (závisí na `rn-rep.js`).
+- Žádné chyby načtení ani chybějící skripty; stránka Reporty se vykreslí (závisí na `rn-rep.js`), stejně jako Experimenty (`rn-exp.js`); editor v nich může založit experiment.
 - Počty odpovídají přeneseným datům (675 příspěvků za 28. 10. – 3. 11. 2026 v celé skupině), ne ukázkové sadě.
 - Fungují filtry, Obsah, Reporty a export, TrendWatcher, ContentBrain a mobilní rozložení.
 - Neznámá distribuce a různá data měření jsou na stránce přiznané.
