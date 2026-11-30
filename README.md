@@ -366,7 +366,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.55 | 30. 11. 2026 | | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
+| 0.55 | 30. 11. 2026 | `a4d6fde` | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
 | 0.54.1 | 30. 11. 2026 | `f78be6a` | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |
 | 0.54 | 30. 11. 2026 | `cb60247` | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
 | 0.53 | 30. 11. 2026 | `eeeb234` | Změny proti minulému období jen ze zralých dnů: dlaždice, karty stanic, tabulky stanic a sítí, Analytika, Listening a videa vynechají poslední 2 dny v obou obdobích, hlavička to připíše; stránka už nemá řádek pravidla jednoho zapisovatele, takže kontrola nehlásí zápis do `rn-meta` |
