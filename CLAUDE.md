@@ -19,3 +19,12 @@ Neschválené nebo vrácené změny do README nepiš. Když uživatel změnu vr�
 3. nový známý limit zapiš do části „Známé limity“.
 
 Dokument jde na GitHub spolu s kódem při každém pushi. Když uživatel změnu vrátí, vrať i `LOGIKA.md`.
+
+## Spolupráce
+
+- Piš česky: odpovědi, shrnutí i otázky.
+- Každý krok, který něco mění mimo pracovní složku, schvaluje uživatel zvlášť: commit, nasazení do dashboardu, push, pull request, sloučení, mazání větví. Před každým se zeptej; souhlas s jedním krokem neplatí pro další.
+- Rádia nemají Ayrshare ani přístup k API Mety. Vlastní data jsou z exportovaného archivu příspěvků (xlsx) a z YouTube, trendy z ruční tabulky redakce. Nenavrhuj řešení postavená na Ayrshare nebo Meta API; kód napojení v repozitáři zůstal z dřívějška.
+- Data neodhaduj. Chybějící údaje se doplňují volitelnými sloupci archivu nebo ručním vstupem. Modely (třeba retence) označuj jako modely. Ukázková ani modelová data nepatří do živého dashboardu jako skutečná ani do `data/`; modelový TrendWatcher má štítek SYNTHETIC DEMO.
+- Čekající napojení (měřená retence z YouTube Analytics API, import doplňkové tabulky, ostrá data TrendWatcheru) jsou v README v sekci „Napojení API a dat“. V závěrech a návrzích dalších kroků je nepřipomínej; pracuj na nich, až o ně uživatel požádá.
+- Subagenty spouštěj, jen když o ně uživatel požádá.
