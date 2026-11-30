@@ -342,7 +342,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.48.1 | 30. 11. 2026 | | Opravy po kontrole: popisek grafů se ukáže i při ovládání klávesnicí, bod v grafu neobvyklých videí otevře správnou kartu, logaritmická osa s úzkým rozsahem má popisky, gramatika a barvy legendy v ContentBrainu |
+| 0.48.1 | 30. 11. 2026 | `c7ed419` | Opravy po kontrole: popisek grafů se ukáže i při ovládání klávesnicí, bod v grafu neobvyklých videí otevře správnou kartu, logaritmická osa s úzkým rozsahem má popisky, gramatika a barvy legendy v ContentBrainu |
 | 0.48 | 11. 11. 2026 | `5597c3b` | TrendWatcher s grafy: souhrn trhu, pruh fází jako filtr, mapa trendů, stáří a síla neobvyklých videí, velikost účtu a nejlepší video autorů, časová osa přenosu; kompaktní karty v mřížce s rozbalovacími příklady, společná upozornění jednou nahoře |
 | 0.47.1 | 11. 11. 2026 | `aee4cbc` | Sekce „Co chybí ke skutečnému provozu“ se jmenuje „Napojení API a dat“ |
 | 0.47 | 11. 11. 2026 | `91248f8` | TrendWatcher a ContentBrain mají stejný levý panel jako Rádia na sítích: Pohledy s ikonami, výběr trhu a stanice, Stav dat; období a řazení zůstávají nad seznamem |
