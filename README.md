@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.54.1 z 30. 11. 2026
+- **Aktuální verze:** 0.55 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -41,6 +41,7 @@ SoMe Dashboard/
 │  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ rn-cb.js                    ContentBrain: doporučení obsahu z vlastních dat a trendů a grafy souvislostí, běží po rn-tw.js
 │  ├─ rn-rep.js                   reporty a export dat: šablony, report na stránce i ke stažení, CSV, běží po rn-cb.js
+│  ├─ rn-exp.js                   Experimenty: formulář, varianty A/B, verdikt, dostupnost metrik; zápis do úložiště, běží po rn-rep.js
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
@@ -86,13 +87,14 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 | `files/rn-tw.js` | TrendWatcher včetně grafů a sdíleného popisku a časové osy přenosu pro ContentBrain, běží po `rn-viz.js` | ~33 kB |
 | `files/rn-cb.js` | ContentBrain, běží po `rn-tw.js` | ~37 kB |
 | `files/rn-rep.js` | reporty a export dat (šablony, report na stránce i ke stažení, CSV, uložení souboru), běží po `rn-cb.js` | ~20 kB |
+| `files/rn-exp.js` | Experimenty (seznam, formulář, detail s verdiktem, dostupnost metrik), běží po `rn-rep.js` | ~30 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
 
 ### Data
 
-- **Čtené datové sady:** `tagy` (ruční snímek otagovaného vzorku, zdroj `data/tagy/`, denní běh ho nemění), `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky) a `runs` (datum načtení). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
+- **Čtené datové sady:** `tagy` (ruční snímek otagovaného vzorku, zdroj `data/tagy/`, denní běh ho nemění), `content` (příspěvky za posledních 120 dní z výřezu `pipeline/normalize.py`, asi 4,9 MB; pole `tags` nese hashtagy vytažené z celého textu příspěvku před zkrácením titulku na 70 znaků), `accounts` (sledující), `sources` (název zdroje do hlavičky), `runs` (datum načtení) a `experimenty` (bez souboru, úložiště `data/redakce/experimenty`; experimenty v něm zakládají a uzavírají editoři dashboardu přímo ve stránce, ostatní je jen čtou). Ostatní sady v úložišti (`weekly`, `competitors`, `sentiment`…) zůstaly z předchozí verze a přehled je nečte.
 - **Výpočty jsou čisté funkce ve stránce**, bez `dash.calc`:
   - runtime předává vnořená pole a objekty ze souboru jako JSON text; `jsonCell()` a `jsonList()` přijmou obě podoby a TrendWatcher je používá přes `globalThis.RN`,
   - `prep()` převede příspěvek na řádek s interakcemi (součet známých složek: reakce a lajky, komentáře, sdílení, uložení) i s jednotlivými složkami, dnem v týdnu, hodinou publikace, dobou sledování a hashtagy (`tags`, jinak z titulku); `prepared()` výsledek drží v mezipaměti podle pole dat;
@@ -116,14 +118,14 @@ Měřítko z aktuálního výřezu není tehdejší historický stav a měření
 
 - **Vykreslování:** `render()` se registruje přes `dash.onData` a přepisuje obsah sekcí; všechny grafy (plochy, čáry, sloupce, radar, prstence, mapa) jsou ruční SVG, bez d3, s popiskem a osovým křížem při najetí myší.
 - **Animace:** `render()` obaluje vykreslení funkcemi `motionBefore()` a `motionAfter()`. Stránka se vždy vykreslí celá a hotová, Anime.js jen přehraje změnu: čísla doběhnou z předchozí hodnoty, čáry grafu se vykreslí nebo přejdou na nové hodnoty, karty stanic se přesunou, heatmapy se rozsvítí od nejsilnějšího času. Přehrává se jen při změně období, výběru, metriky nebo stránky (`moSig()`), ne při změně velikosti okna nebo hledání. Přerušená animace po sobě uklidí styly (`Mo.touched`). Bez knihovny, při omezeném pohybu v systému a na skryté stránce zůstává vzhled statický.
-- **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`). Každý pohled má v panelu tlačítka svých stránek (blok Stránky, tabulka `SUBS`, parametr `sub`, u „Jak číst čísla“ `about`): stránka ukazuje jen své sekce (`data-page` a `data-sub`, ostatní dostanou `hidden`) a začíná nahoře. Vykresluje se vybraný pohled. `subOf()` vrací platnou stránku; Detail příspěvku a Report se otevřou kliknutím na příspěvek nebo „Sestavit“ a bez nich vedou na první stránku pohledu. Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere a rozbalí její podstanice a sítě (`subTable()`, `stationNets()`), klik na podstanici vybere celý její dashboard (parametr `account`) a rozbalí její sítě, klik na síť menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby. Stejné období vznikne tažením přes týdny nebo kliknutím na týden v grafu Vývoj; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
-- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `goal` (cíl příspěvku; prázdný = všechny cíle), `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
+- **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty / Experimenty, tlačítka s ikonou a `aria-current`). Každý pohled má v panelu tlačítka svých stránek (blok Stránky, tabulka `SUBS`, parametr `sub`, u „Jak číst čísla“ `about`): stránka ukazuje jen své sekce (`data-page` a `data-sub`, ostatní dostanou `hidden`) a začíná nahoře. Vykresluje se vybraný pohled. `subOf()` vrací platnou stránku; Detail příspěvku a Report se otevřou kliknutím na příspěvek nebo „Sestavit“ a bez nich vedou na první stránku pohledu. Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere a rozbalí její podstanice a sítě (`subTable()`, `stationNets()`), klik na podstanici vybere celý její dashboard (parametr `account`) a rozbalí její sítě, klik na síť menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby. Stejné období vznikne tažením přes týdny nebo kliknutím na týden v grafu Vývoj; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
+- **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`, `experimenty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `exp` (otevřený experiment), `xedit` (upravovaný experiment), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `goal` (cíl příspěvku; prázdný = všechny cíle), `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
 - **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují. Platí to i pro popisky a klik na body v grafech TrendWatcheru a ContentBrainu.
 - **Bez pravidla jednoho zapisovatele:** stránka nemá `<meta name="dash-one-writer">`, protože skripty přepisují obsah sekcí přímo; kontrola stránky proto takové zápisy nehlásí jako chybu.
 
 ## Obsah dashboardu
 
-Pět pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním. Když období končí méně než 2 dny před dnem dat, změny interakcí, mediánu, zhlédnutí, míry interakce, komentářů, sdílení a videí vynechají poslední dny v obou obdobích, protože nejnovější příspěvky ještě sbírají interakce; hlavička to připíše. Změna za období kratší než týden, z méně než 30 příspěvků nebo u podílu nad obvyklým z méně než 100 hodnocených příspěvků se ukáže bez barvy jako „malý vzorek, orientačně“ a souhrn ji do hodnocení nepočítá:
+Šest pohledů, každý rozdělený na samostatné stránky. Pohled, stránka, stanice a síť se vybírají v bočním panelu, období kalendářem pod nadpisem. Vedle kalendáře je rozsah a s čím se změny srovnávají. Vlastní období se srovnává se stejně dlouhým úsekem těsně před ním. Když období končí méně než 2 dny před dnem dat, změny interakcí, mediánu, zhlédnutí, míry interakce, komentářů, sdílení a videí vynechají poslední dny v obou obdobích, protože nejnovější příspěvky ještě sbírají interakce; hlavička to připíše. Změna za období kratší než týden, z méně než 30 příspěvků nebo u podílu nad obvyklým z méně než 100 hodnocených příspěvků se ukáže bez barvy jako „malý vzorek, orientačně“ a souhrn ji do hodnocení nepočítá:
 
 - **Celá skupina:** součty za všechny stanice, karty stanic vedle sebe a vývoj po stanicích.
 - **Horní menu:** lišta nad celým nástrojem přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain (parametr `tool`, `renderTool()`). Přepnutí zpět zachová pohled a filtry. Všechny tři nástroje mají stejný levý panel: logo nástroje, Pohledy s ikonami, výběr (stanice, trh) a Stav dat; na mobilu se panel složí do vodorovných pruhů. TrendWatcher a ContentBrain ho skládají přes `sideNav()`.
@@ -224,6 +226,20 @@ Podle stránky Reports šablony, ale reporty se opravdu sestaví z dat dashboard
 
 Stahování nabídne soubor přes schopnost `downloads` prostředí claude.ai (uživatel uložení potvrdí); kde není, zkusí běžný odkaz ke stažení.
 
+### Experimenty
+
+Redakce si tu vede testy obsahu: hypotéza, varianty A a B z už zveřejněných příspěvků jednoho účtu, sítě a formátu, primární metrika, srovnání s referenční skupinou (medián a N ostatních dozrálých příspěvků účtu ve stejném formátu), termín verdiktu a úkol pro redakci. Výběr stanice, sítě a období v bočním panelu se tu neuplatní.
+
+| Stránka | Co ukazuje |
+|---|---|
+| Experimenty | seznam s počty podle stavu (Sbíráme data, Verdikt možný, Chybí příspěvky, Uzavřeno), u editorů tlačítko Nový experiment |
+| Nový experiment | formulář: název, hypotéza, účet a síť, formát, primární metrika (jen metriky, které archiv má aspoň u 80 % příspěvků formátu, doporučené označené), popis variant a výběr příspěvků do A a B ze seznamu příspěvků |
+| Detail experimentu | obě varianty s mediánem a příspěvky, referenční skupina, návrh verdiktu se zdůvodněním z dat, nebo co verdiktu chybí; editor experiment uzavře s verdiktem a jedním úkolem pro redakci, upraví, znovu otevře nebo smaže |
+| Dostupnost metrik | matice pokrytí metrik po síti a formátu z archivu, doporučené metriky formátu a metriky, které archiv nemá, s důvodem |
+| Pravidla testů | verdikt až po 7 dnech a od 3 příspěvků na variantu, fotka se nesrovnává s videem, organic a paid se nemíchají, verdikt s důvodem z dat a úkolem |
+
+Srovnání mediánů je orientační, ne statistický test. Výpočty a prahy popisuje `LOGIKA.md` (část 10a).
+
 **Vzhled:**
 - Tmavě modré pozadí (`--bg #0b1220`, karty `#121a2b`), oranžový akcent `#ff7a1a` jen pro ovládání a navigaci, azurová `#22b8cf` pro druhý prstenec a pruhy. Stránka je vždy tmavá.
 - Každá síť má jednu barvu, napevno ve stránce (`NET_COL`): Facebook `#3987e5`, Instagram `#d95926`, TikTok `#199e70`, YouTube `#c98500`, X `#d55181`, Threads `#9085e9`; proti novému pozadí mají kontrast 4,4–5,7 : 1.
@@ -294,10 +310,10 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 
 ## Jak upravit a nahrát stránku
 
-1. Uprav `dashboard/index.html` (hlavní stránka) nebo samostatné skripty `dashboard/rn-viz.js`, `rn-tw.js`, `rn-cb.js` a `rn-rep.js`.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json`, `rn-rep.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
-3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, `rn-viz.js`, `rn-tw.js`, `rn-cb.js` a `rn-rep.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/rn-rep.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+1. Uprav `dashboard/index.html` (hlavní stránka) nebo samostatné skripty `dashboard/rn-viz.js`, `rn-tw.js`, `rn-cb.js`, `rn-rep.js` a `rn-exp.js`.
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json`, `rn-rep.js.json`, `rn-exp.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, `rn-viz.js`, `rn-tw.js`, `rn-cb.js`, `rn-rep.js` a `rn-exp.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/rn-rep.js`, `files/rn-exp.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -350,6 +366,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.55 | 30. 11. 2026 | | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
 | 0.54.1 | 30. 11. 2026 | `f78be6a` | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |
 | 0.54 | 30. 11. 2026 | `cb60247` | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
 | 0.53 | 30. 11. 2026 | `eeeb234` | Změny proti minulému období jen ze zralých dnů: dlaždice, karty stanic, tabulky stanic a sítí, Analytika, Listening a videa vynechají poslední 2 dny v obou obdobích, hlavička to připíše; stránka už nemá řádek pravidla jednoho zapisovatele, takže kontrola nehlásí zápis do `rn-meta` |

@@ -2,7 +2,7 @@
 """Sestaví balík pro přenos dashboardu do firemního Claude (viz PRENOS.md).
 
 Stránku bere z commitnutého stavu (git archive HEAD dashboard), spustí výpočtové
-testy, zabalí osm dokumentů a zkontroluje limit 256 kB. Data kopíruje ze schválených
+testy, zabalí devět dokumentů a zkontroluje limit 256 kB. Data kopíruje ze schválených
 souborů v data/ (nejsou v gitu). Výstup: data/prenos-firma/ a data/radia-na-sitich-prenos.zip.
 
   python3 dashboard/prenos_balik.py
@@ -28,7 +28,7 @@ LIMIT = 256 * 1024
 STRANKA = [
     ("index.json", "files/index.html"), ("rn.css.json", "files/rn.css"), ("rn.js.json", "files/rn.js"),
     ("rn-viz.js.json", "files/rn-viz.js"), ("rn-tw.js.json", "files/rn-tw.js"), ("rn-cb.js.json", "files/rn-cb.js"),
-    ("rn-rep.js.json", "files/rn-rep.js"), ("anime.json", "files/anime.js"),
+    ("rn-rep.js.json", "files/rn-rep.js"), ("rn-exp.js.json", "files/rn-exp.js"), ("anime.json", "files/anime.js"),
 ]
 # Datová sada → schválený zdroj v data/ a popis z osobního dashboardu
 SLICE = "data/clean/2026-11-03/dashboard"
@@ -45,6 +45,11 @@ DATA = {
         "description": "Otagovaný vzorek 3 002 příspěvků: hity a běžné příspěvky 1 : 1, tagy téma, zabarvení, spouštěč a výzva z textu příspěvku."}),
     "trendwatcher": ("data/trendwatcher/dashboard/trendwatcher-demo.json", {"title": "TrendWatcher (SYNTHETIC DEMO)",
         "description": "Modelová data z trendwatcher/cli.py demo, ne skutečné trendy. Ostrý export je nahradí."}),
+}
+# Datová sada bez souboru: řádky zapisuje stránka do úložiště (data/ čtou všichni, zapisují editoři)
+STORE = {
+    "experimenty": {"title": "Experimenty redakce", "path": "data/redakce/experimenty",
+        "description": "Experimenty ze záložky Experimenty: hypotéza, varianty A/B z příspěvků archivu, primární metrika, verdikt a úkol pro redakci. Zakládají a uzavírají je editoři dashboardu ve formuláři; na začátku je sada prázdná."},
 }
 
 
@@ -99,6 +104,9 @@ def main():
         n = len(data) if isinstance(data, list) else len(data.get("rows", data)) if isinstance(data, dict) else None
         meta[ds] = dict(info, file=f"data/{ds}.json", sourceInProject=src)
         drows.append(f"| `data/{ds}.json` | `{ds}` | {n if n is not None else '—'} | {dst.stat().st_size / 1024:.0f} kB | `{src}` |")
+    for ds, info in STORE.items():
+        meta[ds] = {"title": info["title"], "description": info["description"], "source": {"kind": "store", "path": info["path"]}}
+        drows.append(f"| — | `{ds}` | 0 | — | úložiště `{info['path']}` (zapisuje stránka) |")
     (OUT / "datasets.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     (OUT / "MANIFEST.md").write_text("\n".join([
@@ -112,7 +120,7 @@ def main():
         "|---|---|---|---|",
         *rows,
         "",
-        "Do dokumentu se zapisuje hodnota `text`. Pořadí skriptů v index.html: Anime.js, rn.js, rn-viz.js, rn-tw.js, rn-cb.js, rn-rep.js.",
+        "Do dokumentu se zapisuje hodnota `text`. Pořadí skriptů v index.html: Anime.js, rn.js, rn-viz.js, rn-tw.js, rn-cb.js, rn-rep.js, rn-exp.js.",
         "",
         "## Data",
         "",
@@ -120,7 +128,7 @@ def main():
         "|---|---|---|---|---|",
         *drows,
         "",
-        "Názvy a popisy sad jsou v `datasets.json`. TrendWatcher jsou modelová data (SYNTHETIC DEMO).",
+        "Názvy a popisy sad jsou v `datasets.json`. Sada `experimenty` nemá soubor: založí se jako `{kind: \"store\", path: \"data/redakce/experimenty\"}` a plní ji editoři ve stránce. TrendWatcher jsou modelová data (SYNTHETIC DEMO).",
         "",
     ]), encoding="utf-8")
 

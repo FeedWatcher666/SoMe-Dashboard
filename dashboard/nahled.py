@@ -16,6 +16,11 @@ var dash={data:function(id){return{status:'ok',data:DATA[id]||[]}},params:functi
 setParams:function(p){Object.assign(PARAMS,p);history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(PARAMS)));CB&&CB()},
 resetParams:function(){PARAMS={};CB&&CB()},setLink:function(){},draw:function(){},calc:function(){},loader:function(){},refresh:function(){},colors:[],
 onData:function(f){CB=f;f()}};
+// Úložiště experimentů jen v paměti náhledu; po obnovení stránky je prázdné
+DATA.experimenty=DATA.experimenty||[];
+var XN=0,xdoc=function(path){var id=path.split('/').pop();return{set:function(r){var row=Object.assign({},r,{id:id}),i=DATA.experimenty.findIndex(function(x){return x.id===id});if(i<0)DATA.experimenty.push(row);else DATA.experimenty[i]=row;setTimeout(function(){CB&&CB()},50);return Promise.resolve()},
+delete:function(){DATA.experimenty=DATA.experimenty.filter(function(x){return x.id!==id});setTimeout(function(){CB&&CB()},50);return Promise.resolve()}}};
+window.claude={use:function(n){return Promise.resolve(n==='db'?{doc:xdoc,collection:function(path){return{add:function(r){var id='x'+(++XN);return xdoc(path+'/'+id).set(r).then(function(){return{id:id}})}}}}:n==='user'?{canEdit:function(){return Promise.resolve(true)}}:null)}};
 </script>''' % json.dumps(sets,ensure_ascii=False).replace('</','<\\/')
 page=open(here+'/index.html',encoding='utf-8').read()
 anime=open(here+'/anime.js',encoding='utf-8').read().replace('</script','<\\/script')
@@ -30,6 +35,8 @@ cb=open(here+'/rn-cb.js',encoding='utf-8').read().replace('</script','<\\/script
 page=page.replace('<script src="rn-cb.js"></script>','<script>'+cb+'</script>')
 rp=open(here+'/rn-rep.js',encoding='utf-8').read().replace('</script','<\\/script')
 page=page.replace('<script src="rn-rep.js"></script>','<script>'+rp+'</script>')
+xp=open(here+'/rn-exp.js',encoding='utf-8').read().replace('</script','<\\/script')
+page=page.replace('<script src="rn-exp.js"></script>','<script>'+xp+'</script>')
 os.makedirs(os.path.dirname(out),exist_ok=True)
 open(out,'w',encoding='utf-8').write(shim+page)
 print(os.path.getsize(out))
