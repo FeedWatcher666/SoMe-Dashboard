@@ -1,4 +1,3 @@
-<meta name="dash-one-writer">
 <style>
   .rn { --bg: #0b1220; --panel: #121a2b; --raised: #1a2438; --deep: #0d1424; --fg: #e8edf5; --fg2: #a3adc2; --muted: #7c879e;
     --line: rgba(148,163,184,.14); --grid: rgba(148,163,184,.12); --axis: rgba(148,163,184,.35);
@@ -1427,16 +1426,20 @@
     })}));
   }
 
-  function pairTable(cur, prev, accounts) {
+  // rip(rows, jePředchozí) vrátí jen zralé dny pro výpočet změn; bez něj se změny počítají ze všech příspěvků
+  const ripeOr = (rip, rs, isPrev) => (rip ? rip(rs, isPrev) : rs);
+  function pairTable(cur, prev, accounts, rip) {
     const keys = new Map();
     cur.concat(prev).forEach((r) => keys.set(r.radio + '|' + r.platform, [r.radio, r.platform]));
     return [...keys.values()].map(([radio, platform]) => {
       const c = summarize(cur.filter((r) => r.radio === radio && r.platform === platform));
       const p = summarize(prev.filter((r) => r.radio === radio && r.platform === platform));
+      const of2 = (rs) => rs.filter((r) => r.radio === radio && r.platform === platform);
+      const erCR = erOf(summarize(ripeOr(rip, of2(cur), false))), erPR = erOf(summarize(ripeOr(rip, of2(prev), true)));
       const acc = accounts.find((a) => a.radio === radio && a.platform === platform);
-      const erC = erOf(c), erP = erOf(p), er = erC.v, erPrev = erP.v;
+      const erC = erOf(c), er = erC.v;
       return {radio, platform, posts: c.posts, postsPrev: p.posts, inter: c.inter, interPrev: p.inter, med: c.med, medPrev: p.med,
-        er, erBasis: erC.basis, erDelta: er != null && erPrev != null && erC.basis === erP.basis ? er - erPrev : null,
+        er, erBasis: erC.basis, erDelta: erCR.v != null && erPR.v != null && erCR.basis === erPR.basis ? erCR.v - erPR.v : null,
         followers: acc ? num(acc.followers) : null};
     }).sort((a, b) => (b.inter || 0) - (a.inter || 0) || b.posts - a.posts);
   }
@@ -1531,16 +1534,17 @@
   }
 
   // Stanice skupiny (nebo podstanice jedné stanice, field = 'account') vedle sebe za období; platí filtr sítě, ne výběr stanice nebo účtu
-  function stationTable(rows, cur, prev, base, dataDay, stations, nets, hasPrev, field = 'radio') {
+  function stationTable(rows, cur, prev, base, dataDay, stations, nets, hasPrev, field = 'radio', rip = null) {
     const total = sum(cur.map((r) => r.inter || 0));
     const accts = accountTable(rows, cur, prev, base, dataDay, 'inter');
     return stations.map((radio) => {
       const of = (rs) => rs.filter((r) => r[field] === radio);
       const cr = of(cur), c = summarize(cr), pv = summarize(of(prev)), acc = accts.filter((a) => a[field] === radio);
+      const cR = summarize(ripeOr(rip, cr, false)), pR = summarize(ripeOr(rip, of(prev), true));
       const hit = hitRate(evaluated(cr, base, dataDay)), hitPrev = hasPrev ? hitRate(evaluated(of(prev), base, dataDay)) : null;
       const bestNet = netPerf(cr, base, dataDay, nets).filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0] || null;
       return {radio, posts: c.posts, inter: c.inter, med: c.med, hit, er: c.erReach, views: c.views, share: total && c.inter != null ? c.inter / total : null,
-        dPosts: hasPrev ? rel(c.posts, pv.posts) : null, dInter: hasPrev ? rel(c.inter, pv.inter) : null, dMed: hasPrev ? rel(c.med, pv.med) : null,
+        dPosts: hasPrev ? rel(c.posts, pv.posts) : null, dInter: hasPrev ? rel(cR.inter, pR.inter) : null, dMed: hasPrev ? rel(cR.med, pR.med) : null,
         dHit: hit != null && hitPrev != null ? hit - hitPrev : null,
         active: acc.filter((a) => a.posts > 0).length, of: acc.length, silent: acc.filter((a) => a.silent).length,
         bestNet, top: rankPosts(cr, base, dataDay, 'best')[0] || null, weeks: weeklySeries(of(rows), dataDay, [radio], field)[0].points};
@@ -1561,11 +1565,12 @@
   const avgOf = (rs, k) => { const v = rs.map((r) => r[k]).filter((x) => x != null); return v.length ? sum(v) / v.length : null; };
 
   // Po sítích: objem, změna, zhlédnutí, dosah, míra interakce a sledující
-  function netTable(cur, prev, nets, accounts, hasPrev) {
+  function netTable(cur, prev, nets, accounts, hasPrev, rip) {
     return nets.map((pl) => {
       const cr = cur.filter((r) => r.platform === pl), c = summarize(cr), p = summarize(prev.filter((r) => r.platform === pl));
+      const dI = rel(summarize(ripeOr(rip, cr, false)).inter, summarize(ripeOr(rip, prev.filter((r) => r.platform === pl), true)).inter);
       const reach = cr.map((r) => r.reach).filter((x) => x != null), fol = accounts.filter((a) => a.platform === pl).map((a) => num(a.followers)).filter((x) => x != null);
-      return {platform: pl, posts: c.posts, inter: c.inter, med: c.med, dInter: hasPrev ? rel(c.inter, p.inter) : null, views: c.views, reach: reach.length ? sum(reach) : null,
+      return {platform: pl, posts: c.posts, inter: c.inter, med: c.med, dInter: hasPrev ? dI : null, views: c.views, reach: reach.length ? sum(reach) : null,
         er: erOf(c).v, erBasis: erOf(c).basis, followers: fol.length ? sum(fol) : null};
     }).filter((n) => n.posts || n.followers != null);
   }
@@ -1644,21 +1649,35 @@
       top: v.filter((r) => r.views != null).sort((a, b) => b.views - a.views).slice(0, 6)};
   }
 
+  // Změny videí a konverzace ze zralých dnů (hodnoty zůstávají za celé období)
+  function ripeVideo(cur, prev, hasPrev) {
+    const mv = (rs) => median(rs.filter((r) => VIDEO.includes(r.mt)).map((r) => r.views));
+    return {dViews: hasPrev ? rel(mv(cur), mv(prev)) : null};
+  }
+  function ripeTalk(cur, prev, hasPrev) {
+    const c = cur.filter((r) => r.comments != null), p = prev.filter((r) => r.comments != null);
+    const tot = sum(c.map((r) => r.comments)), totP = sum(p.map((r) => r.comments));
+    const sh = cur.map((r) => r.shares).filter((x) => x != null), shP = prev.map((r) => r.shares).filter((x) => x != null);
+    return {dTotal: hasPrev && p.length ? rel(tot, totP) : null, dAvg: hasPrev && p.length && c.length ? rel(tot / c.length, totP / p.length) : null,
+      dShares: hasPrev ? rel(sh.length ? sum(sh) : null, sum(shP)) : null};
+  }
+
   // Krátká videa po formátech (stories se přidají samy, až je budou data obsahovat); galerie podle zhlédnutí
-  function shortStats(cur, prev, base, hasPrev) {
+  function shortStats(cur, prev, base, hasPrev, rip) {
     const of = (rs, f) => rs.filter((r) => r.mt === f[0] && r.platform === f[1]);
     const all = cur.filter((r) => SHORT_FMT.some(([mt]) => mt === r.mt)), allPrev = prev.filter((r) => SHORT_FMT.some(([mt]) => mt === r.mt));
     const pick = (rs) => rs.filter((r) => r.views != null).sort((a, b) => b.views - a.views).slice(0, 8);
     const known = (rs, k) => rs.map((r) => r[k]).filter((x) => x != null);
     const fmts = SHORT_FMT.map((f) => {
-      const rs = of(cur, f), rp = of(prev, f), medV = median(known(rs, 'views')), medI = median(known(rs, 'inter')), comp = known(rs, 'completion'), watch = known(rs, 'watchS');
-      return {mt: f[0], platform: f[1], label: f[2], n: rs.length, dN: hasPrev ? rel(rs.length, rp.length) : null, medViews: medV, dViews: hasPrev ? rel(medV, median(known(rp, 'views'))) : null,
-        medInter: medI, dInter: hasPrev ? rel(medI, median(known(rp, 'inter'))) : null, idx: median(rs.map((r) => indexOf(r, base)).filter((x) => x != null)),
+      const rs = of(cur, f), rp = ripeOr(rip, of(prev, f), true), rsR = ripeOr(rip, rs, false), medV = median(known(rs, 'views')), medI = median(known(rs, 'inter')), comp = known(rs, 'completion'), watch = known(rs, 'watchS');
+      return {mt: f[0], platform: f[1], label: f[2], n: rs.length, dN: hasPrev ? rel(rs.length, of(prev, f).length) : null, medViews: medV, dViews: hasPrev ? rel(median(known(rsR, 'views')), median(known(rp, 'views'))) : null,
+        medInter: medI, dInter: hasPrev ? rel(median(known(rsR, 'inter')), median(known(rp, 'inter'))) : null, idx: median(rs.map((r) => indexOf(r, base)).filter((x) => x != null)),
         completion: median(comp), nComp: comp.length, watch: median(watch), comments: sum(known(rs, 'comments'))};
     }).filter((f) => f.n);
-    const views = known(all, 'views'), comp = known(all, 'completion'), mv = median(views), com = sum(known(all, 'comments')), comP = sum(known(allPrev, 'comments'));
-    return {n: all.length, dN: hasPrev ? rel(all.length, allPrev.length) : null, medViews: mv, nViews: views.length, dViews: hasPrev ? rel(mv, median(known(allPrev, 'views'))) : null,
-      completion: median(comp), nComp: comp.length, comments: com, dComments: hasPrev ? rel(com, comP) : null, fmts,
+    const allR = ripeOr(rip, all, false), allPR = ripeOr(rip, allPrev, true);
+    const views = known(all, 'views'), comp = known(all, 'completion'), mv = median(views), com = sum(known(all, 'comments'));
+    return {n: all.length, dN: hasPrev ? rel(all.length, allPrev.length) : null, medViews: mv, nViews: views.length, dViews: hasPrev ? rel(median(known(allR, 'views')), median(known(allPR, 'views'))) : null,
+      completion: median(comp), nComp: comp.length, comments: com, dComments: hasPrev ? rel(sum(known(allR, 'comments')), sum(known(allPR, 'comments'))) : null, fmts,
       stories: pick(all.filter((r) => r.mt === 'story')), reels: pick(all.filter((r) => r.mt === 'reel')), shorts: pick(all.filter((r) => r.mt === 'short')), hasStories: all.some((r) => r.mt === 'story')};
   }
 
@@ -1838,6 +1857,11 @@
     const [cur, prev] = span(scoped), [wideCur, widePrev] = span(wide);
     const base = baselines(all);
     const S = summarize(cur), P = summarize(prev);
+    // Změny interakcí a zhlédnutí jen ze zralých dnů: dny mladší než MIN_AGE se vynechají v obou obdobích (stejně dlouhé úseky)
+    const lag = Math.max(0, dayDiff(to, addDays(dataDay, -MIN_AGE)));
+    const ripe = (rs, end) => (lag ? rs.filter((r) => r.date <= addDays(end, -lag)) : rs);
+    const curR = ripe(cur, to), prevR = ripe(prev, prevTo), SR = summarize(curR), PR = summarize(prevR);
+    const rip = lag ? (rs, isPrev) => ripe(rs, isPrev ? prevTo : to) : null;
     // Sledující jsou v archivu jen za stanici a síť, ne za jednotlivý účet
     const accScoped = account ? [] : accounts.filter((a) => (!station || a.radio === station) && (!net || a.platform === net));
     const accts = accountTable(wide, wideCur, widePrev, base, dataDay, p.asort);
@@ -1851,18 +1875,18 @@
     const netAll = net ? all.filter((r) => r.platform === net) : all, [gCur, gPrev] = span(netAll);
     const subs = subTable(all, stations, nets), ofStation = (r) => r.radio === station;
     const m = {
-      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, hasUniq, uniq: uniqueReachKpi(accounts, accts, cur, account, net, addDays(from, 1), to), stations, nets, station, net, account, period, split, goal, goals, goalLess: every.length - sum(goals.map((x) => x.n)),
+      dataDay, firstDay, days, from: addDays(from, 1), to, hasPrev, lag, hasUniq, uniq: uniqueReachKpi(accounts, accts, cur, account, net, addDays(from, 1), to), stations, nets, station, net, account, period, split, goal, goals, goalLess: every.length - sum(goals.map((x) => x.n)),
       periods: periodOptions(firstDay, dataDay), stationNets: stationNets(all, stations, nets), subs, accountCount: new Set(all.map((r) => r.account + '|' + r.platform)).size,
-      group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev),
-      subGroup: station && subs[station].length > 1 ? stationTable(netAll.filter(ofStation), gCur.filter(ofStation), gPrev.filter(ofStation), base, dataDay, subs[station].map((x) => x.name), shownNets, hasPrev, 'account') : [],
+      group: stationTable(netAll, gCur, gPrev, base, dataDay, stations, shownNets, hasPrev, 'radio', rip),
+      subGroup: station && subs[station].length > 1 ? stationTable(netAll.filter(ofStation), gCur.filter(ofStation), gPrev.filter(ofStation), base, dataDay, subs[station].map((x) => x.name), shownNets, hasPrev, 'account', rip) : [],
       kpi: {
         posts: {v: S.posts, d: hasPrev ? rel(S.posts, P.posts) : null},
-        inter: {v: S.inter, d: hasPrev ? rel(S.inter, P.inter) : null},
-        med: {v: S.med, d: hasPrev ? rel(S.med, P.med) : null},
-        views: {v: S.views, d: hasPrev ? rel(S.views, P.views) : null},
+        inter: {v: S.inter, d: hasPrev ? rel(SR.inter, PR.inter) : null},
+        med: {v: S.med, d: hasPrev ? rel(SR.med, PR.med) : null},
+        views: {v: S.views, d: hasPrev ? rel(SR.views, PR.views) : null},
         followers: {v: fol.length ? sum(fol) : null, n: fol.length, nets: [...new Set(accScoped.filter((a) => num(a.followers) != null).map((a) => a.platform))]},
       },
-      table: pairTable(cur, prev, accScoped),
+      table: pairTable(cur, prev, accScoped, rip),
       trend: split === 'stations' ? weeklySeries(scoped, dataDay, stations, 'radio') : weeklySeries(scoped, dataDay, shownNets),
       types: typeTable(cur, shownNets),
       accts, feed,
@@ -1888,14 +1912,15 @@
     m.page = PAGES.some(([k]) => k === p.page) ? p.page : 'prehled';
     const hours = hourGrid(scoped, base);
     m.an = {
-      parts: partWeeks(scoped, dataDay), avg: PARTS.map(([k, label, color]) => ({k, label, color, v: avgOf(cur, k), d: hasPrev ? rel(avgOf(cur, k), avgOf(prev, k)) : null})),
-      er: {v: S.erReach, d: hasPrev && S.erReach != null && P.erReach != null ? S.erReach - P.erReach : null},
-      nets: netTable(cur, prev, shownNets, accScoped, hasPrev), types: typeNet(cur, shownNets), dow: dowTable(cur, base),
-      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: videoStats(cur, prev, hasPrev), shorts: shortStats(cur, prev, base, hasPrev),
+      parts: partWeeks(scoped, dataDay), avg: PARTS.map(([k, label, color]) => ({k, label, color, v: avgOf(cur, k), d: hasPrev ? rel(avgOf(curR, k), avgOf(prevR, k)) : null})),
+      er: {v: S.erReach, d: hasPrev && SR.erReach != null && PR.erReach != null ? SR.erReach - PR.erReach : null},
+      nets: netTable(cur, prev, shownNets, accScoped, hasPrev, rip), types: typeNet(cur, shownNets), dow: dowTable(cur, base),
+      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: Object.assign(videoStats(cur, prev, hasPrev), ripeVideo(curR, prevR, hasPrev)), shorts: shortStats(cur, prev, base, hasPrev, rip),
     };
     const accKeys = [...new Set(scoped.map((r) => r.account))];
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
       !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
+    Object.assign(m.talk, ripeTalk(curR, prevR, hasPrev));
     m.mood = mood(cur, prev, scoped, dataDay, !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
     m.reachNets = nets.filter((n) => all.some((r) => r.platform === n && r.reach != null));
     m.cur = cur; m.base = base; m.scoped = scoped;
@@ -3255,7 +3280,7 @@
     $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
-    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}${m.goal ? ' · cíl ' + GOAL[m.goal] : ''} · ${m.hasPrev ? 'změny ' + m.period.vs : 'bez srovnání s minulým obdobím'}`;
+    $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}${m.goal ? ' · cíl ' + GOAL[m.goal] : ''} · ${m.hasPrev ? 'změny ' + m.period.vs + (m.lag ? `, interakce a zhlédnutí bez ${m.lag === 1 ? 'posledního dne' : 'posledních ' + m.lag + ' dnů'} (ještě rostou)` : '') : 'bez srovnání s minulým obdobím'}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
     const place = m.page + '/' + sub, moved = shownPage && shownPage !== place;
     if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);

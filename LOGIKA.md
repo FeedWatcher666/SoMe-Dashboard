@@ -60,6 +60,8 @@ Den dat `dataDay` je nejnovější den publikace v datech, ne dnešní datum. Ro
 
 Neplatné období spadne na 7 dní. Srovnání se ukáže, jen když data pokrývají celé předchozí období (`hasPrev`). Jinak jsou změny N/A a hlavička napíše, že srovnání chybí. Nabídka měsíců (`periodOptions()`) obsahuje nejvýš 12 měsíců pokrytých od prvního dne a rozběhnutý měsíc.
 
+**Změny jen ze zralých dnů (`lag`):** když konec období leží blíž ke dni dat než `MIN_AGE` (2 dny), změny interakcí, mediánu, zhlédnutí, míry interakce, komentářů, sdílení a mediánu zhlédnutí videí se počítají bez posledních `lag` dnů v obou obdobích, takže se srovnávají stejně dlouhé úseky (`lag = max(0, dayDiff(to, dataDay − MIN_AGE))`, `ripe()`, `rip()`). Platí pro dlaždice Přehledu, karty stanic a podstanic (`stationTable()`), tabulku stanice × síť (`pairTable()`, změna míry interakce), sítě v Analytice (`netTable()`), průměry složek a míru interakce v Analytice, konverzaci v Listeningu (`ripeTalk()`), videa (`ripeVideo()`) a krátká videa (`shortStats()`). Hodnoty samotné jsou dál za celé období a počty příspěvků se srovnávají celé. Hlavička pod nadpisem pak připíše, že interakce a zhlédnutí jsou bez posledních dnů. Uzavřené období starší než 2 dny má `lag` 0. Tabulka účtů, upozornění a podíl nad obvyklým výkonem (ten už hodnotí jen příspěvky starší než `MIN_AGE`) tuto úpravu nemají.
+
 Týdenní řady nepoužívají kalendářní týdny. Každý týden je 7 dní dozadu ode dne dat, kromě Kalendáře výkonu, který začíná pondělím.
 
 ## 4. Co se čím filtruje
@@ -427,7 +429,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 ## 14. Známé limity
 
 - **Historie metadat TrendWatcheru:** audit oprav neznamená automatickou rekonstrukci všech tehdejších metadat; přepočet používá aktuální opravený popis. Časové filtry omezují dostupné příspěvky, snímky a běhy, nikoli všechny historické změny redakčních karet.
-- **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší.
+- **Čísla jsou k datu měření:** příspěvky jsou změřené k různým dnům a nejnovější ještě sbírají interakce, proto jsou poslední dny období slabší. Změny proto vynechávají posledních `MIN_AGE` dnů, ale ani pak nejsou příspěvky obou období stejně staré (aktuální 2–7 dní, předchozí 9–14 dní u 7denního období); tabulka účtů a upozornění srovnávají všechny příspěvky.
 - **Zhlédnutí YouTube** jsou celková za život videa, ne za období.
 - **Facebook** v archivu nemá dosah a neodliší reels od běžných videí. Dosah přinese jen volitelný sloupec „Dosah“ v listu Facebook (import ho čte, záporná nebo nečíselná hodnota zůstane N/A); s ním dostanou příspěvky, dvojice stanice × síť i účty Facebooku míru interakce na dosah. Dosah z exportu stránky může zahrnovat placený zásah, pokud distribuce není známá.
 - **Dokoukanost** má jen YouTube. Hodnoty přes 100 % (až 1 037 %) čekají na vyjasnění zdroje, stránka je zatím neupravuje.
