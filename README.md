@@ -345,7 +345,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.49.3 | 30. 11. 2026 | | Barvy fází v TrendWatcheru ověřené na barvoslepost: zárodek, vznikající, nasycený a klesající mají nové barvy, všech 21 dvojic je odlišitelných a kontrast proti kartě je aspoň 3,5 : 1 |
+| 0.49.3 | 30. 11. 2026 | `fa8acf0` | Barvy fází v TrendWatcheru ověřené na barvoslepost: zárodek, vznikající, nasycený a klesající mají nové barvy, všech 21 dvojic je odlišitelných a kontrast proti kartě je aspoň 3,5 : 1 |
 | 0.49.2 | 30. 11. 2026 | `9b4727c` | Reporty a export v samostatném souboru `rn-rep.js`; `rn.js` má znovu rezervu do limitu 256 kB (168 kB) |
 | 0.49.1 | 30. 11. 2026 | `5ee68fe` | Pojistka pro grafy: popisky a klik na bod v grafech TrendWatcheru a ContentBrainu zachytávají posluchače dokumentu místo posluchačů na grafu |
 | 0.49 | 30. 11. 2026 | `98aa1f0` | Přehled přehledněji: stránky v bočním panelu v pěti sbalitelných skupinách, rozcestník „Kam se podívat“ pod souhrnem (upozornění, nejlepší příspěvek, co dělá hity), vysvětlivka pod čísly sbalená |
