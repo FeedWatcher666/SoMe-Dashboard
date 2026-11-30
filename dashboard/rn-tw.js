@@ -16,7 +16,8 @@
   const TW_STAGE = {unverified: 'Neověřeno', seed: 'Zárodek', emerging: 'Vznikající', breakout: 'Průlom', mainstream: 'Mainstream', saturated: 'Nasycený', declining: 'Klesající'};
   // Pořadí fází v pruhu a jejich barvy; neověřené na konec, protože do cyklu ještě nepatří
   const TW_STAGES = ['seed', 'emerging', 'breakout', 'mainstream', 'saturated', 'declining', 'unverified'];
-  const TW_STAGE_COL = {seed: 'var(--info)', emerging: 'var(--cyan)', breakout: 'var(--accent)', mainstream: 'var(--ok)', saturated: 'var(--warn)', declining: 'var(--bad)', unverified: 'var(--muted)'};
+  // Barvy fází: odlišitelné i při barvosleposti (protanopie, deuteranopie, tritanopie) a s kontrastem aspoň 3,5 : 1 proti pozadí karty
+  const TW_STAGE_COL = {seed: 'var(--st-seed)', emerging: 'var(--st-emerging)', breakout: 'var(--accent)', mainstream: 'var(--ok)', saturated: 'var(--st-saturated)', declining: 'var(--st-declining)', unverified: 'var(--muted)'};
   const TW_FLAG = {jeden_autor: 'Táhne to jeden autor', maly_vzorek: 'Malý vzorek', placeny_obsah: 'Hodně placeného obsahu', pokles_pokryti: 'Výpadek zdroje v období', bez_predchoziho_okna: 'Není s čím srovnat', bez_prispevku_v_okne: 'Bez příspěvků v období'};
   const TW_TRANSFER = {potential_transfer: 'Možný přenos', early_local_adoption: 'První místní příklady', confirmed_local_spread: 'Doložené místní šíření', local_origin: 'Místní vznik'};
   const TW_TRANSFER_NOTE = {potential_transfer: 'Ve vzorku tohoto trhu zatím není.', early_local_adoption: 'První místní příklady.', confirmed_local_spread: 'Doložené místní šíření.', local_origin: 'Vznikl tady.'};
