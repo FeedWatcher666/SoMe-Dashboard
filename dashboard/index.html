@@ -2,7 +2,7 @@
 <style>
   .rn { --bg: #0b1220; --panel: #121a2b; --raised: #1a2438; --deep: #0d1424; --fg: #e8edf5; --fg2: #a3adc2; --muted: #7c879e;
     --line: rgba(148,163,184,.14); --grid: rgba(148,163,184,.12); --axis: rgba(148,163,184,.35);
-    --accent: #ff7a1a; --cyan: #22b8cf; --ok: #4cc38a; --bad: #e5484d; --warn: #e2a336; --info: #3b9eff;
+    --accent: #ff7a1a; --cyan: #22b8cf; --ok: #4cc38a; --bad: #e5484d; --bad-text: #ec6166; --warn: #e2a336; --info: #3b9eff;
     /* Fáze trendů v TrendWatcheru; průlom = --accent, hlavní proud = --ok, neověřený = --muted. Sada sedmi barev ověřená na barvoslepost proti --panel (viz LOGIKA.md 11.1). */
     --st-seed: #a6bcfd; --st-emerging: #4ffffb; --st-saturated: #fccd36; --st-declining: #c5434c;
     --pos: #3987e5; --neg: #e66767; --mid: #26304a; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
@@ -297,7 +297,7 @@
   .rn-reacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
   .rn-reacts div { background: var(--deep); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--muted); }
   .rn-reacts b { display: block; font-family: var(--mono); font-size: 16px; color: var(--fg); }
-  .rn-tagc.rn-tone-pos { color: var(--ok); background: rgba(76,195,138,.12); } .rn-tagc.rn-tone-neg { color: var(--bad); background: rgba(229,72,77,.12); }
+  .rn-tagc.rn-tone-pos { color: var(--ok); background: rgba(76,195,138,.12); } .rn-tagc.rn-tone-neg { color: var(--bad-text); background: rgba(229,72,77,.12); }
   @media (max-width: 600px) { #rn-l-mood .rn-trow { grid-template-columns: minmax(0, 1fr) auto; } #rn-l-mood .rn-moodbar { grid-column: 1 / -1; grid-row: 2; } }
   .rn-waiting { grid-column: 1 / -1; border: 1px dashed var(--axis); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--fg2); }
   .rn-donutwrap { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -330,7 +330,7 @@
   .rn-kpi-ring svg { width: 54px; height: 54px; }
   .rn-kpi-ring .rn-kpi-val { font-size: 22px; white-space: nowrap; }
   .rn-kpi-ring text { font-family: var(--mono); font-size: 12px; fill: var(--fg); font-weight: 600; }
-  .rn-up { color: var(--ok); } .rn-down { color: var(--bad); }
+  .rn-up { color: var(--ok); } .rn-down { color: var(--bad-text); }
 
   .rn-row3 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
   .rn-row2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -647,7 +647,7 @@
   .rn-pill { margin-left: auto; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; }
   .rn-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .rn-pill-up { color: var(--ok); background: rgba(76,195,138,.14); }
-  .rn-pill-down { color: var(--bad); background: rgba(229,72,77,.14); }
+  .rn-pill-down { color: var(--bad-text); background: rgba(229,72,77,.14); }
   .rn-pill-mid { color: var(--warn); background: rgba(226,163,54,.14); }
 
   .rn-about { font-size: 13px; color: var(--fg2); }
@@ -673,7 +673,7 @@
   .rn-cn { display: inline-flex; gap: 5px; align-items: center; justify-content: flex-end; font-family: var(--mono); font-size: 12px; color: var(--fg2); }
   .rn-cn svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linejoin: round; flex: none; }
   .rn-cstat { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 3px 9px; justify-self: start; white-space: nowrap; background: var(--raised); color: var(--fg2); }
-  .rn-cstat.up { color: var(--ok); background: rgba(76,195,138,.14); } .rn-cstat.down { color: var(--bad); background: rgba(229,72,77,.14); } .rn-cstat.mid { color: var(--warn); background: rgba(226,163,54,.14); }
+  .rn-cstat.up { color: var(--ok); background: rgba(76,195,138,.14); } .rn-cstat.down { color: var(--bad-text); background: rgba(229,72,77,.14); } .rn-cstat.mid { color: var(--warn); background: rgba(226,163,54,.14); }
   .rn-crow .rn-idx { justify-self: end; }
   .rn-av.rn-av-sm { width: 32px; height: 32px; font-size: 10px; }
   .rn-cdet { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }

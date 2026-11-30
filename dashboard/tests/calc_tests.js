@@ -642,6 +642,19 @@ test('Grafy TW: rozbalovací tabulka se stejnými čísly jako graf', () => {
   ok(fl.indexOf('zatím ne') > 0 && fl.indexOf('(+3,0 d)') > 0, 'přenos: trh bez výskytu „zatím ne“, jinak datum a odstup');
 });
 
+test('Grafy TW a CB: body, které jdou fokusovat, mají roli a popis pro čtečky', () => {
+  eq(tipText('<b>A &amp; B</b><div>téma, 4 příspěvky</div><div>x &lt; y</div>'), 'A & B. téma, 4 příspěvky. x < y');
+  eq(twAria('<b>T</b><div>Průlom</div>', 'button'), ' role="button" aria-label="T. Průlom. Přejít na kartu níže"');
+  eq(twAria('<b>"q"</b>'), ' role="img" aria-label="&quot;q&quot;"', 'popis je escapovaný pro atribut');
+  const rows = [], add = (n, hit, tema, zab) => { for (let i = 0; i < n; i++) rows.push({acc: 'A', net: 'Facebook', mt: 'photo', hit, tema, zab, spou: 'x', cta: 'otázka'}); };
+  add(60, 1, 'hudba', 'nostalgie'); add(15, 0, 'hudba', 'nostalgie'); add(80, 0, 'region', 'humor');
+  const svgs = [twMapSvg([{name: 'A', stage: 'seed', emergence: 50, confidence: 60, creators: 3}], 800), cbTagNetSvg(cbTagNet(rows), 'top', 800).svg];
+  svgs.forEach((svg, i) => {
+    const focus = svg.match(/<(g|circle)[^>]*tabindex="0"[^>]*>/g) || [];
+    ok(focus.length > 0 && focus.every((t) => / role="(img|button)"/.test(t) && / aria-label="[^"]+"/.test(t)), `graf ${i}: každý fokusovatelný bod má roli a popis`);
+  });
+});
+
 test('Grafy TW a CB: popisky a klik zachytávají posluchače dokumentu', () => {
   const on = {}, add = document.addEventListener, byId = document.getElementById;
   document.addEventListener = (type, fn) => { on[type] = (on[type] || 0) + 1; on['_' + type] = fn; };

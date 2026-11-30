@@ -1,7 +1,7 @@
 // ContentBrain: porovná vlastní data s trendy a skládá doporučení obsahu. Běží po rn.js, rn-viz.js a rn-tw.js, pomůcky má z globalThis.RN a RNTW.
 (function () {
   const {$, MIN_AGE, MT, dShort, dayDiff, esc, fmtX, hitSlotName, hitStats, indexOf, median, nf, pf1, sameStats, segHtml, sideNav, tagOdds, tagScope, tagStats} = globalThis.RN;
-  const {twData, twTrends, twFlow: cbFlow, twFlowSvg: cbFlowSvg, twHover: cbHover, TW_TRANSFER_NOTE: CB_TRANSFER} = globalThis.RNTW;
+  const {twData, twTrends, twFlow: cbFlow, twFlowSvg: cbFlowSvg, twHover: cbHover, twAria: cbAria, TW_TRANSFER_NOTE: CB_TRANSFER} = globalThis.RNTW;
   const CB_MARKETS = [['CZ', 'Česko'], ['SK', 'Slovensko'], ['WORLD', 'Svět']];
   const CB_VIEWS = [['plan', 'Doporučení'], ['trends', 'Trendy'], ['links', 'Souvislosti'], ['gaps', 'Mezery a rezervy'], ['how', 'Jak to počítá']];
   const CB_ICON = {plan: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', trends: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
@@ -169,7 +169,7 @@
       const p = pos.get(n.id), r = 4 + 8 * Math.sqrt(n.n / maxN), right = Math.cos(p.a) >= 0;
       const lx = p.x + Math.cos(p.a) * (r + 6), ly = p.y + Math.sin(p.a) * (r + 6), deg = (p.a * 180 / Math.PI) + (right ? 0 : 180);
       const tip = `<b>${esc(n.v)}</b><div>${esc(CB_DIM[n.k])}, ${nf.format(n.n)} příspěvků, hitů ${nf.format(n.hits)}</div><div>${esc(odds(n))}</div>`;
-      return `<g class="rn-cbn-n" tabindex="0" data-hl="${esc(n.id)}" data-key="${esc(n.id)}" data-tip="${esc(tip)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" class="rn-cbn-hit"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${CB_NET_COL[n.k]}"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" dy="0.35em" text-anchor="${right ? 'start' : 'end'}" transform="rotate(${deg.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})">${esc(small && n.v.length > 10 ? `${n.v.slice(0, 9)}…` : n.v)}</text></g>`;
+      return `<g class="rn-cbn-n" tabindex="0" data-hl="${esc(n.id)}" data-key="${esc(n.id)}" data-tip="${esc(tip)}"${cbAria(tip)}><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" class="rn-cbn-hit"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${CB_NET_COL[n.k]}"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" dy="0.35em" text-anchor="${right ? 'start' : 'end'}" transform="rotate(${deg.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})">${esc(small && n.v.length > 10 ? `${n.v.slice(0, 9)}…` : n.v)}</text></g>`;
     }).join('');
     return {svg: `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Síť tagů: které téma, zabarvení, spouštěč a výzva se objevují ve stejném příspěvku">${edges}${dots}</svg>`, shown: links.length};
   }
@@ -195,7 +195,7 @@
       const cx = L + (p.s + 0.5) * cw + ((k % 3) - 1) * Math.min(18, cw / 5), r = 5 + 9 * Math.sqrt((p.creators || 0) / maxC);
       const tip = `<b>${esc(p.name)}</b><div>${esc(p.v.label)}: ${esc(p.v.why)}</div><div>Skóre vzniku ${pf1.format(p.e)}, fáze ${esc(CB_STAGE[p.stage])}${p.creators != null ? `, ${nf.format(p.creators)} autorů` : ''}</div>`;
       const label = p.v.k === 'go' || p.v.k === 'prep' ? `<text class="rn-cbl-lab" x="${(cx + r + 4).toFixed(1)}" y="${(y(p.e) + 4).toFixed(1)}">${esc(small && p.name.length > 14 ? `${p.name.slice(0, 13)}…` : p.name)}</text>` : '';
-      return `<g class="rn-cbl-p" data-v="${p.v.k}" tabindex="0" data-tip="${esc(tip)}"><circle cx="${cx.toFixed(1)}" cy="${y(p.e).toFixed(1)}" r="${r.toFixed(1)}"/>${label}</g>`;
+      return `<g class="rn-cbl-p" data-v="${p.v.k}" tabindex="0" data-tip="${esc(tip)}"${cbAria(tip)}><circle cx="${cx.toFixed(1)}" cy="${y(p.e).toFixed(1)}" r="${r.toFixed(1)}"/>${label}</g>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Trendy podle fáze a skóre vzniku">${bands}${grid}${live}${dots}</svg>`;
   }
@@ -228,8 +228,8 @@
       return `<path class="rn-cba-e" data-hl="${esc(`c:${l.c}|t:${l.t}|e${i}`)}" data-key="e${i}" data-tip="${esc(`<b>${esc(l.c)} → ${esc(l.t)}</b><div>${nf.format(l.n)} neobvyklých videí</div>`)}" d="M${lx + 8},${a.toFixed(1)} C${mx},${a.toFixed(1)} ${mx},${b.toFixed(1)} ${rx - 8},${b.toFixed(1)}" stroke-width="${(1.5 + 4 * l.n / maxN).toFixed(1)}"/>`;
     }).join('');
     const cut = (s) => (small && s.length > 15 ? `${s.slice(0, 14)}…` : s);
-    const left = g.creators.map((c) => `<g class="rn-cba-n" tabindex="0" data-hl="${esc(`c:${c.name}`)}" data-key="${esc(`c:${c.name}`)}" data-tip="${esc(`<b>${esc(c.name)}</b><div>${nf.format(c.n)} neobvyklých videí, ${nf.format(c.trends)} ${c.trends === 1 ? 'trend' : c.trends < 5 ? 'trendy' : 'trendů'}</div>`)}"><circle cx="${lx}" cy="${yc.get(c.name).toFixed(1)}" r="6"/><text x="${lx - 12}" y="${(yc.get(c.name) + 4).toFixed(1)}" text-anchor="end">${esc(cut(c.name))}</text></g>`).join('');
-    const right = g.trends.map((t) => `<g class="rn-cba-n rn-cba-t" data-single="${t.single}" tabindex="0" data-hl="${esc(`t:${t.name}`)}" data-key="${esc(`t:${t.name}`)}" data-tip="${esc(`<b>${esc(t.name)}</b><div>${nf.format(t.n)} neobvyklých videí od ${nf.format(t.authors)} ${t.authors === 1 ? 'autora' : 'autorů'}</div>${t.single ? '<div>TrendWatcher: táhne to jeden autor</div>' : ''}`)}"><rect x="${rx - 6}" y="${(yt.get(t.name) - 6).toFixed(1)}" width="12" height="12" rx="3"/><text x="${rx + 12}" y="${(yt.get(t.name) + 4).toFixed(1)}">${esc(cut(t.name))}${t.single ? ' !' : ''}</text></g>`).join('');
+    const left = g.creators.map((c) => `<g class="rn-cba-n" tabindex="0" data-hl="${esc(`c:${c.name}`)}" data-key="${esc(`c:${c.name}`)}" data-tip="${esc(`<b>${esc(c.name)}</b><div>${nf.format(c.n)} neobvyklých videí, ${nf.format(c.trends)} ${c.trends === 1 ? 'trend' : c.trends < 5 ? 'trendy' : 'trendů'}</div>`)}"${cbAria(`<b>${esc(c.name)}</b><div>${nf.format(c.n)} neobvyklých videí, ${nf.format(c.trends)} ${c.trends === 1 ? 'trend' : c.trends < 5 ? 'trendy' : 'trendů'}</div>`)}><circle cx="${lx}" cy="${yc.get(c.name).toFixed(1)}" r="6"/><text x="${lx - 12}" y="${(yc.get(c.name) + 4).toFixed(1)}" text-anchor="end">${esc(cut(c.name))}</text></g>`).join('');
+    const right = g.trends.map((t) => `<g class="rn-cba-n rn-cba-t" data-single="${t.single}" tabindex="0" data-hl="${esc(`t:${t.name}`)}" data-key="${esc(`t:${t.name}`)}" data-tip="${esc(`<b>${esc(t.name)}</b><div>${nf.format(t.n)} neobvyklých videí od ${nf.format(t.authors)} ${t.authors === 1 ? 'autora' : 'autorů'}</div>${t.single ? '<div>TrendWatcher: táhne to jeden autor</div>' : ''}`)}"${cbAria(`<b>${esc(t.name)}</b><div>${nf.format(t.n)} neobvyklých videí od ${nf.format(t.authors)} ${t.authors === 1 ? 'autora' : 'autorů'}</div>${t.single ? '<div>TrendWatcher: táhne to jeden autor</div>' : ''}`)}><rect x="${rx - 6}" y="${(yt.get(t.name) - 6).toFixed(1)}" width="12" height="12" rx="3"/><text x="${rx + 12}" y="${(yt.get(t.name) + 4).toFixed(1)}">${esc(cut(t.name))}${t.single ? ' !' : ''}</text></g>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Trendy a autoři neobvyklých videí">${head}${edges}${left}${right}</svg>`;
   }
 
