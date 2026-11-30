@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.55 z 30. 11. 2026
+- **Aktuální verze:** 0.56 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -41,7 +41,7 @@ SoMe Dashboard/
 │  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ rn-cb.js                    ContentBrain: doporučení obsahu z vlastních dat a trendů a grafy souvislostí, běží po rn-tw.js
 │  ├─ rn-rep.js                   reporty a export dat: šablony, report na stránce i ke stažení, CSV, běží po rn-cb.js
-│  ├─ rn-exp.js                   Experimenty: formulář, varianty A/B, verdikt, dostupnost metrik; zápis do úložiště, běží po rn-rep.js
+│  ├─ rn-exp.js                   Experimenty: povolený seznam metrik, kontrola a test, verdikt, audit, knihovna poznatků; zápis do úložiště, běží po rn-rep.js
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
@@ -87,7 +87,7 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 | `files/rn-tw.js` | TrendWatcher včetně grafů a sdíleného popisku a časové osy přenosu pro ContentBrain, běží po `rn-viz.js` | ~33 kB |
 | `files/rn-cb.js` | ContentBrain, běží po `rn-tw.js` | ~37 kB |
 | `files/rn-rep.js` | reporty a export dat (šablony, report na stránce i ke stažení, CSV, uložení souboru), běží po `rn-cb.js` | ~20 kB |
-| `files/rn-exp.js` | Experimenty (seznam, formulář, detail s verdiktem, dostupnost metrik), běží po `rn-rep.js` | ~30 kB |
+| `files/rn-exp.js` | Experimenty (přehled, formulář s povoleným seznamem metrik, detail s verdiktem a auditem, knihovna poznatků, dostupnost metrik), běží po `rn-rep.js` | ~64 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
@@ -228,17 +228,18 @@ Stahování nabídne soubor přes schopnost `downloads` prostředí claude.ai (u
 
 ### Experimenty
 
-Redakce si tu vede testy obsahu: hypotéza, varianty A a B z už zveřejněných příspěvků jednoho účtu, sítě a formátu, primární metrika, srovnání s referenční skupinou (medián a N ostatních dozrálých příspěvků účtu ve stejném formátu), termín verdiktu a úkol pro redakci. Výběr stanice, sítě a období v bočním panelu se tu neuplatní.
+Redakce tu vede testy obsahu podle zadání v8.2: hypotéza, kontrola (A) a test (B) z už zveřejněných příspěvků jednoho účtu, sítě, formátu a distribuce, primární cíl a metrika jen z povoleného seznamu, referenční skupina (medián, N a rozptyl ostatních dozrálých příspěvků účtu), vlastník, termín verdiktu, verdikt WIN / FAIL / NEUTRAL s důvodem a dalším krokem. Výběr stanice, sítě a období v bočním panelu se tu neuplatní.
 
 | Stránka | Co ukazuje |
 |---|---|
-| Experimenty | seznam s počty podle stavu (Sbíráme data, Verdikt možný, Chybí příspěvky, Uzavřeno), u editorů tlačítko Nový experiment |
-| Nový experiment | formulář: název, hypotéza, účet a síť, formát, primární metrika (jen metriky, které archiv má aspoň u 80 % příspěvků formátu, doporučené označené), popis variant a výběr příspěvků do A a B ze seznamu příspěvků |
-| Detail experimentu | obě varianty s mediánem a příspěvky, referenční skupina, návrh verdiktu se zdůvodněním z dat, nebo co verdiktu chybí; editor experiment uzavře s verdiktem a jedním úkolem pro redakci, upraví, znovu otevře nebo smaže |
-| Dostupnost metrik | matice pokrytí metrik po síti a formátu z archivu, doporučené metriky formátu a metriky, které archiv nemá, s důvodem |
-| Pravidla testů | verdikt až po 7 dnech a od 3 příspěvků na variantu, fotka se nesrovnává s videem, organic a paid se nemíchají, verdikt s důvodem z dat a úkolem |
+| Experimenty | Běží, Čeká na verdikt, Vyhráno / prohráno za 30 dní, Test Velocity; tabulka testů s primární metrikou, rozdílem proti mediánu a N, stavem („Sbíráme data — chybí X příspěvků“), výsledkem a termínem |
+| Nový experiment | formulář: název, hypotéza, účet a síť, formát, primární cíl, distribuce, primární metrika (povolený seznam pro síť × formát × cíl, metriky bez dat v archivu zakázané s důvodem), nejvýš 2 sekundární, popis A a B, vlastník, minimální N, termín, UTM u Návštěvnosti a Registrace, výběr příspěvků; kombinace bez měřitelné metriky se odmítne |
+| Detail experimentu | kontrola, test a referenční skupina (medián, N, rozptyl, coverage, příspěvky), časová osa publikací a dozrání, sekundární metriky, návrh verdiktu; editor vydá verdikt s důvodem z povoleného seznamu a dalším krokem, nebo prodlouží sběr o 7 dní; audit změn; po verdiktu je test uzamčený |
+| Knihovna poznatků | karty vyhodnocených testů (co jsme zjistili, pro jaký formát a síť, platnost 90 dní), filtr, hledání, Znovu otestovat |
+| Dostupnost metrik | matice povoleného seznamu s dostupností v archivu, sekundární metriky, vyřazené metriky a jejich náhrady |
+| Pravidla testů | osm pravidel zadání (hypotéza, fotka ≠ video, medián + N + rozptyl, setrvačnost, žádný shadowban, jen měřitelné metriky, N/A ≠ 0, jmenovatel u Share Rate) |
 
-Srovnání mediánů je orientační, ne statistický test. Výpočty a prahy popisuje `LOGIKA.md` (část 10a).
+Detail příspěvku v Obsahu ukazuje odznak testu, ve kterém příspěvek je. Z archivu jde zatím testovat Instagram (fotka, carousel, Reels) a YouTube; Facebook nemá v archivu dosah. Srovnání mediánů je orientační, ne statistický test. Výpočty a prahy popisuje `LOGIKA.md` (část 10a).
 
 **Vzhled:**
 - Tmavě modré pozadí (`--bg #0b1220`, karty `#121a2b`), oranžový akcent `#ff7a1a` jen pro ovládání a navigaci, azurová `#22b8cf` pro druhý prstenec a pruhy. Stránka je vždy tmavá.
@@ -366,6 +367,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.56 | 30. 11. 2026 | | Experimenty podle zadání v8.2: povolený seznam primárních a sekundárních metrik podle sítě, formátu a cíle s dostupností v archivu, kontrola A a test B, WIN / FAIL / NEUTRAL s důvodem a dalším krokem, prodloužení sběru, audit a zámek po verdiktu, knihovna poznatků, odznak testu v detailu příspěvku |
 | 0.55 | 30. 11. 2026 | `a4d6fde` | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
 | 0.54.1 | 30. 11. 2026 | `f78be6a` | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |
 | 0.54 | 30. 11. 2026 | `cb60247` | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
