@@ -158,7 +158,9 @@
     const ylo = Math.max(1, Math.min(...ys) / 1.3), yhi = Math.max(ylo * 2, Math.max(...ys) * 1.3);
     const ln = Math.log10, x = o.xLog ? (v) => L + (W - L - R) * (ln(v) - ln(xlo)) / (ln(xhi) - ln(xlo)) : (v) => L + (W - L - R) * v / xhi;
     const y = (v) => T + (H - T - B) * (1 - (ln(v) - ln(ylo)) / (ln(yhi) - ln(ylo)));
-    const yt = logTicks(ylo, yhi), xt = o.xLog ? logTicks(xlo, xhi) : [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * xhi * 10) / 10);
+    // Úzký rozsah nemusí obsahovat žádné z čísel 1, 2, 5 × 10^n; pak se popíšou okraje osy
+    const edges = (lo, hi) => [Math.ceil(lo * 10) / 10, Math.floor(hi * 10) / 10];
+    const yt = logTicks(ylo, yhi).length >= 2 ? logTicks(ylo, yhi) : edges(ylo, yhi), xt = o.xLog ? (logTicks(xlo, xhi).length >= 2 ? logTicks(xlo, xhi) : edges(xlo, xhi)) : [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * xhi * 10) / 10);
     const thin = (a) => (a.length > (small ? 4 : 7) ? a.filter((v, i) => i % 2 === 0) : a);
     const grid = thin(yt).map((v) => `<line class="rn-cbf-grid" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="rn-cbl-ax" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(o.yFmt(v))}</text>`).join('')
       + thin(xt).map((v) => `<text class="rn-cbl-ax" x="${x(v).toFixed(1)}" y="${H - B + 16}" text-anchor="middle">${esc(o.xFmt(v))}</text>`).join('');
@@ -171,7 +173,7 @@
   }
   const netCol = (p) => (NET_COL && NET_COL[p]) || 'var(--cyan)';
   function twOutlierPts(list) {
-    return list.filter((v) => v.ratio > 0 && v.ageDays != null).map((v, i) => ({i, x: Math.max(0, +v.ageDays), y: +v.ratio, r: v.views || 0, col: netCol(v.platform), label: v.title || v.creator || '',
+    return list.map((v, i) => ({v, i})).filter(({v}) => v.ratio > 0 && v.ageDays != null).map(({v, i}) => ({i, x: Math.max(0, +v.ageDays), y: +v.ratio, r: v.views || 0, col: netCol(v.platform), label: v.title || v.creator || '',
       tip: `<b>${esc(cut(v.title || v.url || '', 60))}</b><div>${esc(v.creator || '')} · ${esc(v.platform || '')}</div><div>${pf1.format(v.ratio)}× normál, stáří ${pf1.format(v.ageDays)} dne${v.views != null ? `, ${fmtN(v.views)} zhlédnutí` : ''}</div>`}));
   }
   function twCreatorPts(list) {
@@ -249,8 +251,14 @@
       show(el, e.clientX, e.clientY);
       focus(el.dataset.key || '');
     };
-    box.onfocusin = (e) => { const el = e.target.closest('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); show(el, r.right, r.top); focus(el.dataset.key || ''); };
-    box.onfocusout = () => { tip.hidden = true; focus(''); };
+    // focusin a focusout nemají vlastnost on…, proto posluchače; obal grafu je mezi překresleními stejný, přidají se jen jednou
+    box.twFocusIn = (e) => { const el = e.target.closest('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); show(el, r.right, r.top); focus(el.dataset.key || ''); };
+    box.twFocusOut = () => { tip.hidden = true; focus(''); };
+    if (!box.twFocusBound) {
+      box.addEventListener('focusin', (e) => box.twFocusIn(e));
+      box.addEventListener('focusout', (e) => box.twFocusOut(e));
+      box.twFocusBound = true;
+    }
   }
   // Klik nebo Enter na bod otevře a zvýrazní odpovídající kartu pod grafem
   function twPick(box) {
