@@ -711,6 +711,16 @@ test('Přehled: rozcestník pod souhrnem', () => {
   const c = nextCards(m);
   eq(c[0].title, '3 věci k pohledu'); eq(c[0].text, 'rozjíždí se 2 · ztichlé účty 1'); eq(c[1].sub, 'top5'); ok(c[1].text.indexOf('A · TikTok') === 0, 'účet a síť nejlepšího příspěvku');
 });
+test('Rozcestníky: karty bez dat se vynechají, mapa bere skupiny', () => {
+  const an = {slots: [], dow: [], tags: [], video: {n: 0}, er: {v: null}};
+  eq(analyticsCards({an, bestType: null}).length, 0, 'analytika bez dat');
+  eq(listeningCards({talk: {weeks: [], top: [], nets: [], per: []}}).length, 0, 'listening bez dat');
+  eq(contentCards({top: [], worst: [], bestType: null, cur: [], dataDay: '2026-11-03'}).length, 0, 'obsah bez dat');
+  const c = analyticsCards({an: Object.assign({}, an, {tags: [{tag: 'a', n: 2, idx: 3}, {tag: 'b', n: 3, idx: 1.3}]}), bestType: {platform: 'Instagram', mt: 'reel', med: 1.4, n: 9}});
+  eq(c.map((x) => x.sub).join(), 'nets,tags', 'formát a hashtag nad prahem'); eq(c[1].title, '#b', 'hashtag s aspoň 3 použitími');
+  eq(HUB_GROUPS.analytika.flatMap(([, s]) => s).sort().join(), SUBS.analytika.map(([k]) => k).filter((k) => k !== 'kpi').sort().join(), 'mapa analytiky má všechny podstránky');
+  eq(HUB_GROUPS.listening.flatMap(([, s]) => s).sort().join(), SUBS.listening.map(([k]) => k).filter((k) => k !== 'kpi').sort().join(), 'mapa Listeningu má všechny podstránky');
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
