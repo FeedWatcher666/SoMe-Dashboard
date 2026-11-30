@@ -350,7 +350,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.52 | 30. 11. 2026 | | Rozcestníky: první stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn; Analytika, Listening a Obsah mají otázku s odpovědí z čísel a karty Stojí za pozornost, Přehled, Analytika a Listening mapu podstránek s živým údajem; Analytika ukazuje jen čísla na příspěvek, Sentiment se ukáže až s daty |
+| 0.52 | 30. 11. 2026 | `dd106e1` | Rozcestníky: první stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn; Analytika, Listening a Obsah mají otázku s odpovědí z čísel a karty Stojí za pozornost, Přehled, Analytika a Listening mapu podstránek s živým údajem; Analytika ukazuje jen čísla na příspěvek, Sentiment se ukáže až s daty |
 | 0.51.1 | 30. 11. 2026 | `242447b` | Tagy: druhé kolo tagování přidalo 1 000 příspěvků (500 hitů, 500 běžných), sada `tagy` má 3 002 příspěvků; shoda kol na 40 kontrolních příspěvcích je v Známých limitech LOGIKA.md |
 | 0.51 | 30. 11. 2026 | `f946e19` | Unikátní dosah účtů: volitelný list „Dosah účtů“ v archivu nebo doplňkové tabulce (ruční vstup z přehledů sítí), import ho kontroluje a ukládá k účtu; Analytika má dlaždici Unikátní dosah a tabulka účtů sloupec, jen pro jeden účet a přesně zadané období, nic se nesčítá |
 | 0.50.2 | 30. 11. 2026 | `6475dc1` | Přístupnost: body grafů TrendWatcheru a ContentBrain, které jdou fokusovat, mají roli a popis pro čtečky obrazovky; text poklesů má barvu `--bad-text` s kontrastem 5,35 : 1 |
