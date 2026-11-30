@@ -1223,6 +1223,8 @@
   const PERIODS = [7, 28, 56];
   const METRICS = {inter: 'Interakce', posts: 'Příspěvky', med: 'Medián na příspěvek', views: 'Zhlédnutí'};
   const WEEKS = 16, MIN_AGE = 2, MIN_BASE = 10, HEAT_MIN = 5, HEAT_DAYS = 3, RISE_DAYS = 3, RISE_X = 3, FEED_STEP = 30;
+  // Malý vzorek: změna z období kratšího než týden nebo z méně příspěvků (ve zralých dnech) a podíl nad obvyklým z méně hodnocených se ukazují bez barvy jako orientační
+  const MIN_CMP = 30, MIN_HIT = 100, MIN_DAYS = 7;
   const RANKS = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['worst', 'Nejslabší'], ['inter', 'Nejvíc interakcí']];
   const STATION_COL = ['#3987e5', '#d8482e', '#199e70', '#c08800', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -1650,9 +1652,10 @@
   }
 
   // Změny videí a konverzace ze zralých dnů (hodnoty zůstávají za celé období)
-  function ripeVideo(cur, prev, hasPrev) {
-    const mv = (rs) => median(rs.filter((r) => VIDEO.includes(r.mt)).map((r) => r.views));
-    return {dViews: hasPrev ? rel(mv(cur), mv(prev)) : null};
+  function ripeVideo(cur, prev, hasPrev, short) {
+    const vs = (rs) => rs.filter((r) => VIDEO.includes(r.mt) && r.views != null).map((r) => r.views);
+    const c = vs(cur), p = vs(prev);
+    return {dViews: hasPrev ? rel(median(c), median(p)) : null, weak: hasPrev && (short || c.length < MIN_CMP || p.length < MIN_CMP)};
   }
   function ripeTalk(cur, prev, hasPrev) {
     const c = cur.filter((r) => r.comments != null), p = prev.filter((r) => r.comments != null);
@@ -1905,6 +1908,8 @@
     m.top = rankPosts(cur, base, dataDay, 'best').slice(0, 5);
     m.counts.evaluated = evaluated(cur, base, dataDay).length;
     const hitC = hitRate(evaluated(cur, base, dataDay)), hitP = hasPrev ? hitRate(evaluated(prev, base, dataDay)) : null;
+    const evP = hasPrev ? evaluated(prev, base, dataDay).length : 0;
+    m.small = {d: hasPrev && (days < MIN_DAYS || curR.length < MIN_CMP || prevR.length < MIN_CMP), hit: m.counts.evaluated < MIN_HIT || (hasPrev && evP < MIN_HIT), n: curR.length, nPrev: prevR.length, evPrev: evP};
     const scopeAccts = account ? accts.filter((a) => a.account === account) : accts;
     m.kpi.hit = {v: hitC, d: hitC != null && hitP != null ? hitC - hitP : null};
     m.kpi.active = {v: scopeAccts.filter((a) => a.posts > 0).length, of: scopeAccts.length};
@@ -1915,7 +1920,7 @@
       parts: partWeeks(scoped, dataDay), avg: PARTS.map(([k, label, color]) => ({k, label, color, v: avgOf(cur, k), d: hasPrev ? rel(avgOf(curR, k), avgOf(prevR, k)) : null})),
       er: {v: S.erReach, d: hasPrev && SR.erReach != null && PR.erReach != null ? SR.erReach - PR.erReach : null},
       nets: netTable(cur, prev, shownNets, accScoped, hasPrev, rip), types: typeNet(cur, shownNets), dow: dowTable(cur, base),
-      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: Object.assign(videoStats(cur, prev, hasPrev), ripeVideo(curR, prevR, hasPrev)), shorts: shortStats(cur, prev, base, hasPrev, rip),
+      hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: Object.assign(videoStats(cur, prev, hasPrev), ripeVideo(curR, prevR, hasPrev, days < MIN_DAYS)), shorts: shortStats(cur, prev, base, hasPrev, rip),
     };
     const accKeys = [...new Set(scoped.map((r) => r.account))];
     m.talk = talk(cur, prev, scoped, dataDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
@@ -2008,18 +2013,18 @@
   function renderKpis(m) {
     const k = m.kpi, col = m.net ? NET_COL[m.net] : 'var(--cyan)';
     const prevTxt = m.hasPrev ? 'vs minule' : 'srovnání chybí';
-    const delta = (d, fmt) => (d != null ? `<b class="${tone(d)}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${fmt(d)}</b> ` : '');
-    const tile = (label, val, d, extra, sp) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><span class="rn-kpi-val">${val}</span><span class="rn-kpi-d">${delta(d, fmtRel)}${extra}</span>${sp || ''}</div>`;
+    const delta = (d, fmt, weak) => (d != null ? `<b class="${weak ? '' : tone(d)}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${fmt(d)}</b> ` : '');
+    const tile = (label, val, d, extra, sp, weak) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><span class="rn-kpi-val">${val}</span><span class="rn-kpi-d">${delta(d, fmtRel, weak)}${d != null && weak ? WEAK_TXT : extra}</span>${sp || ''}</div>`;
     const ringTile = (label, frac, color, rtext, val, dHtml, extra) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><div class="rn-kpi-ring">${ring(frac, color, rtext)}<div><span class="rn-kpi-val">${val}</span><div class="rn-kpi-d">${dHtml}</div></div></div><span class="rn-kpi-d">${extra}</span></div>`;
     const medTrend = m.trend.length === 1 ? m.trend[0].points : sumSeries(m.trend, 'med');
     const folNote = m.account ? 'jen za celou stanici' : k.followers.v == null ? 'archiv sledující nemá' : `jen ${k.followers.nets.join(', ')} · bez historie`;
     const hitPct = k.hit.v == null ? '—' : Math.round(k.hit.v * 100) + ' %';
     $('rn-kpis').innerHTML = [
       tile('Příspěvky', fmtN(k.posts.v), k.posts.d, prevTxt, spark(sumSeries(m.trend, 'posts'), 'posts', col)),
-      tile('Interakce', fmtN(k.inter.v), k.inter.d, prevTxt, spark(sumSeries(m.trend, 'inter'), 'inter', col)),
-      tile('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', spark(medTrend, 'med', col)),
-      tile('Zhlédnutí', fmtN(k.views.v), k.views.d, prevTxt, spark(sumSeries(m.trend, 'views'), 'views', col)),
-      ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp), `${nf.format(m.counts.evaluated)} hodnocených příspěvků`),
+      tile('Interakce', fmtN(k.inter.v), k.inter.d, prevTxt, spark(sumSeries(m.trend, 'inter'), 'inter', col), m.small.d),
+      tile('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', spark(medTrend, 'med', col), m.small.d),
+      tile('Zhlédnutí', fmtN(k.views.v), k.views.d, prevTxt, spark(sumSeries(m.trend, 'views'), 'views', col), m.small.d),
+      ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp, m.small.hit), `${nf.format(m.counts.evaluated)} hodnocených příspěvků${m.small.hit ? ' · malý vzorek, orientačně' : ''}`),
       ringTile('Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', `${k.active.v}/${k.active.of}`, `${k.active.v} <small>z ${k.active.of}</small>`, '', 'publikovaly v období'),
       tile('Sledující', fmtN(k.followers.v), null, folNote, ''),
     ].join('') + `<details class="rn-kpi-how" style="grid-column:1/-1"><summary>Jak číst tato čísla</summary><p>Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
@@ -2066,8 +2071,8 @@
 
   function renderRecap(m) {
     const k = m.kpi, best = m.netPerf.filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0];
-    const ups = [k.inter.d, k.med.d, k.hit.d].filter((d) => d != null);
-    const st = !ups.length ? null : ups.every((d) => d >= 0) ? ['up', 'Lepší než minule'] : ups.every((d) => d <= 0) ? ['down', 'Horší než minule'] : ['mid', 'Smíšené výsledky'];
+    const ds = [[k.inter.d, m.small.d], [k.med.d, m.small.d], [k.hit.d, m.small.hit]].filter(([d]) => d != null), ups = ds.filter(([, w]) => !w).map(([d]) => d);
+    const st = !ds.length ? null : !ups.length ? ['mid', 'Málo dat na srovnání'] : ups.every((d) => d >= 0) ? ['up', 'Lepší než minule'] : ups.every((d) => d <= 0) ? ['down', 'Horší než minule'] : ['mid', 'Smíšené výsledky'];
     $('rn-recap').innerHTML = `<b><i>✓</i>Shrnutí ${dShort(m.from)} – ${dLong(m.to)}</b>
       <span>Příspěvky: <b>${nf.format(k.posts.v)}</b></span><span>Interakce: <b>${fmtN(k.inter.v)}</b></span><span>Běžný příspěvek: <b>${fmtN(k.med.v)}</b></span>
       ${best ? `<span>Nejsilnější síť: <b style="color:${NET_COL[best.platform]}">${esc(best.platform)} (${fmtX(best.medIdx)})</b></span>` : ''}
@@ -2569,7 +2574,8 @@
   }
 
   // ---------- vykreslení: analytika ----------
-  const kpiTile = (label, val, d, fmt, extra) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><span class="rn-kpi-val">${val}</span><span class="rn-kpi-d">${d != null ? `<b class="${tone(d)}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${fmt(d)}</b> ` : ''}${extra}</span></div>`;
+  const kpiTile = (label, val, d, fmt, extra, weak) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><span class="rn-kpi-val">${val}</span><span class="rn-kpi-d">${d != null ? `<b class="${weak ? '' : tone(d)}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${fmt(d)}</b> ` : ''}${d != null && weak ? WEAK_TXT : extra}</span></div>`;
+  const WEAK_TXT = 'malý vzorek, orientačně';
   const fmtA = (v) => (v == null ? '—' : v >= 100 ? nf.format(Math.round(v)) : pf1.format(v));
   const fmtSec = (v) => (v == null ? '—' : v >= 60 ? `${Math.floor(v / 60)} min ${Math.round(v % 60)} s` : `${pf1.format(v)} s`);
   const pctR = (v) => (v == null ? '—' : Math.round(v * 100) + ' %');
@@ -2586,9 +2592,9 @@
   }
   function renderAKpis(m) {
     const an = m.an, v = an.video;
-    $('rn-a-kpis').innerHTML = [kpiTile('Míra interakce', fmtPct(an.er.v), an.er.d, fmtPp, 'Instagram, na dosah')]
-      .concat(an.avg.map((a) => kpiTile(`${a.label.split(' ')[0]} <small>/ přísp.</small>`, fmtA(a.v), a.d, fmtRel, a.k === 'saves' ? 'jen Instagram' : 'průměr')))
-      .concat([kpiTile('Zhlédnutí <small>/ video</small>', fmtN(v.medViews), v.dViews, fmtRel, v.nViews ? `medián z ${nf.format(v.nViews)} videí` : 'bez zhlédnutí')]).concat(m.uniq ? [uniqTile(m)] : []).join('');
+    $('rn-a-kpis').innerHTML = [kpiTile('Míra interakce', fmtPct(an.er.v), an.er.d, fmtPp, 'Instagram, na dosah', m.small.d)]
+      .concat(an.avg.map((a) => kpiTile(`${a.label.split(' ')[0]} <small>/ přísp.</small>`, fmtA(a.v), a.d, fmtRel, a.k === 'saves' ? 'jen Instagram' : 'průměr', m.small.d)))
+      .concat([kpiTile('Zhlédnutí <small>/ video</small>', fmtN(v.medViews), v.dViews, fmtRel, v.nViews ? `medián z ${nf.format(v.nViews)} videí` : 'bez zhlédnutí', v.weak)]).concat(m.uniq ? [uniqTile(m)] : []).join('');
   }
 
   function renderAParts(m) {
@@ -2805,10 +2811,10 @@
   function renderLKpis(m) {
     const t = m.talk, prev = m.hasPrev ? 'vs minule' : 'srovnání chybí', lead = t.per[0];
     $('rn-l-kpis').innerHTML = [
-      kpiTile('Komentáře', fmtN(t.total), t.dTotal, fmtRel, prev),
-      kpiTile('Komentáře <small>/ přísp.</small>', fmtA(t.avg), t.dAvg, fmtRel, 'průměr'),
+      kpiTile('Komentáře', fmtN(t.total), t.dTotal, fmtRel, prev, m.small.d),
+      kpiTile('Komentáře <small>/ přísp.</small>', fmtA(t.avg), t.dAvg, fmtRel, 'průměr', m.small.d),
       kpiTile('S komentářem', pctR(t.withC), null, null, `z ${nf.format(t.posts)} příspěvků`),
-      kpiTile('Sdílení', fmtN(t.shares), t.dShares, fmtRel, prev),
+      kpiTile('Sdílení', fmtN(t.shares), t.dShares, fmtRel, prev, m.small.d),
       kpiTile('Nejvíc diskutují', lead ? `<span style="font-size:17px">${esc(lead.key)}</span>` : '—', null, null, lead ? `${fmtA(lead.avg)} komentářů na příspěvek` : ''),
     ].concat(m.mood.n ? [kpiTile('Sentiment', m.mood.score == null ? '<span class="rn-na">—</span>' : fmtScore(m.mood.score), null, null, m.mood.score == null ? `jen ${nf.format(m.mood.n)} ohodnocených komentářů` : `z ${nf.format(m.mood.n)} komentářů`)] : []).join('');
   }
