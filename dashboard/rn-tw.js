@@ -226,11 +226,12 @@
   }
   const flowLegend = () => `<div class="rn-legend"><span><i class="rn-dot" style="background:${TW_FLOW_COL.WORLD}"></i>Svět</span><span><i class="rn-dot" style="background:${TW_FLOW_COL.CZ}"></i>Česko</span><span><i class="rn-dot" style="background:${TW_FLOW_COL.SK}"></i>Slovensko</span><span><i class="rn-dot rn-dot-o" style="border-color:var(--fg2)"></i>ve vzorku trhu zatím není</span></div>`;
 
-  // Společný popisek a zvýraznění sousedů: prvek s data-key zvýrazní prvky, jejichž data-hl (klíče oddělené „|“) ho obsahuje
+  // Společný popisek a zvýraznění sousedů: prvek s data-key zvýrazní prvky, jejichž data-hl (klíče oddělené „|“) ho obsahuje.
+  // Graf si jen uloží stav (box.twViz); události zachytávají posluchače dokumentu, protože posluchače na prvcích tu nespolehlivě fungují.
   function twHover(box) {
     if (!box || !box.querySelector) return;
     const tip = box.querySelector('.rn-tip'), svg = box.querySelector('svg');
-    if (!tip || !svg) return;
+    if (!tip || !svg) { box.twViz = null; return; }
     const els = [...box.querySelectorAll('[data-hl]')], toks = (el) => el.dataset.hl.split('|'), isEdge = (el) => /^e\d+$/.test(el.dataset.key || '');
     const focus = (key) => {
       svg.classList.toggle('rn-cb-focus', Boolean(key));
@@ -243,34 +244,52 @@
       const b = box.getBoundingClientRect();
       tip.style.left = `${Math.max(4, Math.min(cx - b.left + 14, b.width - tip.offsetWidth - 4))}px`;
       tip.style.top = `${Math.max(4, Math.min(cy - b.top + 14, b.height - tip.offsetHeight - 4))}px`;
-    };
-    box.onpointerleave = () => { tip.hidden = true; focus(''); };
-    box.onpointermove = (e) => {
-      const el = e.target.closest('[data-tip]');
-      if (!el) { tip.hidden = true; focus(''); return; }
-      show(el, e.clientX, e.clientY);
       focus(el.dataset.key || '');
     };
-    // focusin a focusout nemají vlastnost on…, proto posluchače; obal grafu je mezi překresleními stejný, přidají se jen jednou
-    box.twFocusIn = (e) => { const el = e.target.closest('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); show(el, r.right, r.top); focus(el.dataset.key || ''); };
-    box.twFocusOut = () => { tip.hidden = true; focus(''); };
-    if (!box.twFocusBound) {
-      box.addEventListener('focusin', (e) => box.twFocusIn(e));
-      box.addEventListener('focusout', (e) => box.twFocusOut(e));
-      box.twFocusBound = true;
-    }
+    box.twViz = {show, hide: () => { tip.hidden = true; focus(''); }, pick: false};
+    twListen();
   }
   // Klik nebo Enter na bod otevře a zvýrazní odpovídající kartu pod grafem
-  function twPick(box) {
-    const go = (el) => {
-      const card = el && $(`rn-tw-c${el.dataset.card}`);
-      if (!card) return;
-      const det = card.querySelector('details'); if (det) det.open = true;
-      card.classList.remove('rn-tw-hl'); void card.offsetWidth; card.classList.add('rn-tw-hl');
-      card.scrollIntoView({behavior: 'smooth', block: 'center'});
-    };
-    box.onclick = (e) => go(e.target.closest('[data-card]'));
-    box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { const el = e.target.closest('[data-card]'); if (el) { e.preventDefault(); go(el); } } };
+  function twGo(el) {
+    const card = el && $(`rn-tw-c${el.dataset.card}`);
+    if (!card) return;
+    const det = card.querySelector('details'); if (det) det.open = true;
+    card.classList.remove('rn-tw-hl'); void card.offsetWidth; card.classList.add('rn-tw-hl');
+    card.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  function twPick(box) { if (box && box.twViz) box.twViz.pick = true; }
+  // Prvek grafu pod událostí: obal s uloženým stavem a nejbližší prvek s daným atributem uvnitř něj
+  const twAt = (t, attr) => {
+    const box = t && t.closest ? t.closest('.rn-cb-viz') : null, viz = box && box.twViz;
+    return viz ? {box, viz, el: t.closest(`[${attr}]`)} : null;
+  };
+  // Posluchače dokumentu se přidají jen jednou pro TrendWatcher i ContentBrain; aktivní je vždy nejvýš jeden graf
+  function twListen() {
+    if (typeof document === 'undefined' || globalThis.RNTW_LISTEN) return;
+    globalThis.RNTW_LISTEN = true;
+    let cur = null;
+    const off = () => { if (cur && cur.twViz) cur.twViz.hide(); cur = null; };
+    document.addEventListener('pointermove', (e) => {
+      const at = twAt(e.target, 'data-tip');
+      if (!at || !at.el) { off(); return; }
+      if (cur !== at.box) off();
+      cur = at.box; at.viz.show(at.el, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) off(); });
+    document.addEventListener('focusin', (e) => {
+      const at = twAt(e.target, 'data-tip');
+      off();
+      if (!at || !at.el) return;
+      const r = at.el.getBoundingClientRect();
+      cur = at.box; at.viz.show(at.el, r.right, r.top);
+    });
+    document.addEventListener('focusout', off);
+    document.addEventListener('click', (e) => { const at = twAt(e.target, 'data-card'); if (at && at.el && at.viz.pick) twGo(at.el); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const at = twAt(e.target, 'data-card');
+      if (at && at.el && at.viz.pick) { e.preventDefault(); twGo(at.el); }
+    });
   }
   const vizBox = (id, h) => `<div class="rn-cb-viz" id="${id}" style="min-height:${h}px"></div>`;
   const vizWidth = (id) => { const el = $(id); return Math.max(320, (el && el.clientWidth) || 900); };

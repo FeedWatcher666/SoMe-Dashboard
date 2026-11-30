@@ -308,7 +308,7 @@ Karty jsou v mřížce. Karta trendu ukazuje fázi, skóre vzniku, důvěru, aut
 | Velikost účtu a nejlepší video | `twCreatorPts()`, `twScatterSvg()` | x sledující, y nejlepší video × normál, obě osy logaritmické, velikost podle příspěvků ve vzorku, barva podle sítě. Autor bez sledujících nebo bez nejlepšího videa se nekreslí a počet se uvede |
 | Časová osa přenosu | `twFlow()`, `twFlowSvg()` | stejný graf jako v ContentBrainu (12.5). U světa všechny trendy s řádkem `transfer`, u Česka a Slovenska jen trendy s řádkem pro daný trh |
 
-Popisky bodů rozmísťuje `twLabels()`: podle priority (skóre vzniku, u bodových grafů hodnota na ose y) zkusí místo vpravo, vlevo, nad a pod bodem a popisek, který by překryl jiný bod nebo popisek, vynechá. Na mobilu je popisků méně. Najetí nebo přechod klávesnicí ukáže popisek s čísly (`twHover()`, sdílený s ContentBrainem). Přechod klávesnicí zachytí posluchače `focusin` a `focusout` na obalu grafu. Klik nebo Enter na bod otevře a zvýrazní jeho kartu pod grafem.
+Popisky bodů rozmísťuje `twLabels()`: podle priority (skóre vzniku, u bodových grafů hodnota na ose y) zkusí místo vpravo, vlevo, nad a pod bodem a popisek, který by překryl jiný bod nebo popisek, vynechá. Na mobilu je popisků méně. Najetí nebo přechod klávesnicí ukáže popisek s čísly (`twHover()`, sdílený s ContentBrainem). Klik nebo Enter na bod otevře a zvýrazní jeho kartu pod grafem. Graf si při vykreslení jen uloží svůj stav na obal (`box.twViz`). Najetí, fokus, klik a klávesy zachytí jediná sada posluchačů na úrovni dokumentu (`twListen()`), stejně jako zbytek dashboardu, protože posluchače na jednotlivých prvcích tu nespolehlivě fungují. Popisek je vidět vždy nanejvýš u jednoho grafu.
 
 Pohledy a trh jsou v levém panelu stejně jako v Rádiích na sítích (`sideNav()`), období a řazení zůstávají nad seznamem. Stav dat v panelu ukazuje datum trendů, zda jde o modelová data, a velikost vzorku vybraného trhu.
 
@@ -375,7 +375,7 @@ Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného 
 | Kde jsou trendy v životním cyklu (`cbLife()`, `cbLifeSvg()`) | trendy vybraného trhu za 7 dní s verdiktem | sloupec podle fáze (zárodek až klesající), výška podle skóre vzniku 0–100, velikost podle počtu autorů, barva podle verdiktu. Pásmo vznikající a průlom je „okno pro zapojení“. Trend bez fáze (neověřeno) nebo bez skóre se nekreslí a počet se uvede |
 | Kdo trendy táhne (`cbAuthors()`, `cbAuthorsSvg()`) | řádky `outlier` vybraného trhu s autorem i trendem | autoři vlevo, trendy vpravo, seřazené podle počtu neobvyklých videí; tloušťka čáry je počet videí autora v trendu. Trend s varováním `jeden_autor` je červený s vykřičníkem |
 
-Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku. Popisek a zvýraznění obstarává `twHover()` z `rn-tw.js`.
+Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku. Popisek a zvýraznění obstarává `twHover()` z `rn-tw.js` přes posluchače dokumentu. Klik na prvek grafu v ContentBrainu kartu neotevírá.
 
 ### 12.6 Pohledy
 

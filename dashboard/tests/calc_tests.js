@@ -626,6 +626,36 @@ test('TrendWatcher: fáze, mapa trendů, bodové grafy a přenos', () => {
   const f = twFlow({transfers: [{key: 'a', name: 'A', market: 'SK', status: 'potential_transfer', worldFirst: '2026-10-20T10:00:00Z', localFirst: null}]});
   eq(f[0].SK.first, null); ok(twFlowSvg(f, '2026-11-04', 800).indexOf('rn-cbf-wait') > 0);
 });
+test('Grafy TW a CB: popisky a klik zachytávají posluchače dokumentu', () => {
+  const on = {}, add = document.addEventListener, byId = document.getElementById;
+  document.addEventListener = (type, fn) => { on[type] = (on[type] || 0) + 1; on['_' + type] = fn; };
+  const tip = {hidden: true, style: {}, innerHTML: '', offsetWidth: 20, offsetHeight: 10};
+  const box = {style: {}, dataset: {}, querySelector: (q) => (q === '.rn-tip' ? tip : q === 'svg' ? {classList: {toggle: () => {}}} : null),
+    querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, top: 0, width: 400, height: 200})};
+  const pt = {dataset: {tip: 'Bod A', card: '2'}, getBoundingClientRect: () => ({right: 50, top: 40}),
+    closest: (q) => (q === '.rn-cb-viz' ? box : pt)};
+  const out = {closest: () => null};
+  let opened = '';
+  document.getElementById = (id) => ({querySelector: () => null, classList: {add: () => {}, remove: () => {}}, scrollIntoView: () => { opened = id; }});
+  try {
+    twHover(box); twHover(box);
+    ['pointermove', 'pointerout', 'focusin', 'focusout', 'click', 'keydown'].forEach((k) => eq(on[k], 1, `${k} na dokumentu jen jednou`));
+    ok(box.onpointermove == null && box.onclick == null, 'obal grafu nemá vlastní obsluhu');
+    on._pointermove({target: pt, clientX: 10, clientY: 10});
+    ok(!tip.hidden && tip.innerHTML === 'Bod A', 'najetí na bod ukáže popisek');
+    on._pointermove({target: out, clientX: 0, clientY: 0});
+    ok(tip.hidden, 'odjetí mimo graf popisek skryje');
+    on._focusin({target: pt}); ok(!tip.hidden, 'fokus klávesnicí ukáže popisek');
+    on._focusout({target: pt}); ok(tip.hidden, 'ztráta fokusu popisek skryje');
+    on._click({target: pt}); eq(opened, '', 'graf bez výběru karet na klik nereaguje (ContentBrain)');
+    box.twViz.pick = true;
+    on._click({target: pt}); eq(opened, 'rn-tw-c2', 'klik na bod otevře kartu');
+    opened = ''; let prevented = false;
+    on._keydown({target: pt, key: 'Enter', preventDefault: () => { prevented = true; }});
+    ok(opened === 'rn-tw-c2' && prevented, 'Enter na bodu otevře kartu');
+  } finally { document.addEventListener = add; document.getElementById = byId; }
+});
+
 test('Přehled: rozcestník pod souhrnem', () => {
   const none = {alerts: {rising: [], silent: [], weaker: [], fewer: []}, top: [], scoped: [], base: {}, dataDay: '2026-11-03'};
   const c0 = nextCards(none);
