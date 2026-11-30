@@ -42,7 +42,7 @@ DATA = {
     "nahledy": (f"{SLICE}/nahledy.json", {"title": "Náhledy příspěvků (archiv 3. 11. 2026)",
         "description": "Zmenšené náhledy příspěvků z výřezu jako data URI (120 px), klíč je odkaz příspěvku; první řádek „#“ říká, kolik náhledů se nevešlo do limitu. Zatím jen YouTube; Facebook a Instagram až ze sloupce „Náhled“ v archivu nebo v doplňkové tabulce. Připravuje pipeline/nahledy.py."}),
     "tagy": ("data/tagy/dataset-tagy.json", {"title": "Tagy příspěvků (vzorek 3. 11.)",
-        "description": "Otagovaný vzorek 2 002 příspěvků: hity a běžné příspěvky 1 : 1, tagy téma, zabarvení, spouštěč a výzva z textu příspěvku."}),
+        "description": "Otagovaný vzorek 3 002 příspěvků: hity a běžné příspěvky 1 : 1, tagy téma, zabarvení, spouštěč a výzva z textu příspěvku."}),
     "trendwatcher": ("data/trendwatcher/dashboard/trendwatcher-demo.json", {"title": "TrendWatcher (SYNTHETIC DEMO)",
         "description": "Modelová data z trendwatcher/cli.py demo, ne skutečné trendy. Ostrý export je nahradí."}),
 }

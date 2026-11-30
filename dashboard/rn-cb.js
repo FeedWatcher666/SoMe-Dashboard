@@ -261,7 +261,7 @@
   function renderHow() {
     return `<div class="rn-tw-card"><h2>Co je podklad</h2><ul>
       <li>Vlastní příspěvky: stejné výpočty jako v Rádiích na sítích, celá historie výběru, hodnotí se příspěvky starší než 2 dny bez prokázané placené podpory. U neznámé distribuce není organika ověřená.</li>
-      <li>Otagovaný retrospektivní vzorek s neověřenou distribucí: 2 002 příspěvků z 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
+      <li>Otagovaný retrospektivní vzorek s neověřenou distribucí: 3 002 příspěvků z archivu 3. 11. 2026, poměr šancí uvnitř stejného účtu, sítě a typu obsahu.</li>
       <li>Trendy: TrendWatcher, období ${CB_DAYS} dní, vybraný trh. Modelová data (SYNTHETIC DEMO) jsou jen ukázkou v pohledech Trendy a Souvislosti, do Doporučení ani do Mezer a rezerv se nepočítají.</li></ul></div>
       <div class="rn-tw-card"><h2>Verdikt trendu</h2><ul>
       <li>Málo dat: trend nemá skóre.</li><li>Nechat být: fáze nasycený nebo klesající, případně táhne jeden autor nebo placený obsah.</li>
