@@ -43,6 +43,12 @@ je veřejný obrázek videa (i.ytimg.com). Obrázky stáhne a zmenší pipeline/
 Doplňková tabulka (--doplnky soubor.xlsx, vzniká přes pipeline/doplnky.py): listy Facebook a Instagram se sloupcem
 „Odkaz“ a sloupci výše. Hodnota se použije jen tam, kde je buňka archivu prázdná; rozdílnou hodnotu import nepřepíše
 a vypíše. Řádek, jehož odkaz v archivu není, se nepoužije a import ho spočítá.
+
+Unikátní dosah účtu (volitelný list „Dosah účtů“ v archivu nebo v doplňkové tabulce): sloupce Stanice, Účet, Síť,
+Od, Do, Unikátní dosah a nepovinně Zdroj. Číslo opisuje redakce z přehledů sítě (Meta Business Suite, YouTube Studio)
+za celé období Od–Do; z příspěvků se spočítat nedá. Uloží se k účtu jako `uniqueReach`, nic se nesčítá ani nedopočítává.
+Prázdný Účet = účet pojmenovaný jako stanice. Vynechá se řádek se špatnou sítí, obdobím nebo číslem, účet bez
+příspěvků v archivu a rozporné hodnoty pro stejné období; import to vypíše.
 """
 import json
 import os
@@ -347,8 +353,78 @@ def merge_extra(sheets, extra):
     return out, report, problems
 
 
-def accounts(sheets, content):
-    """Účty stanic podle sítí, na kterých mají příspěvky; sledující jen z Instagramu (poslední stav každého účtu)."""
+REACH_SHEET = "Dosah účtů"
+REACH_COLS = ("Stanice", "Účet", "Síť", "Od", "Do", "Unikátní dosah")
+REACH_NETS = ("Facebook", "Instagram", "TikTok", "YouTube", "X", "Threads")
+
+
+def _day(v):
+    """Den z buňky: excelové číslo, „2026-11-03“ nebo „3. 11. 2026“; jinak None."""
+    d = excel_date(v)
+    if d:
+        return d
+    t = str(v or "").strip()
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", t[:10]) or None
+    if m:
+        y, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.fullmatch(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", t)
+        if not m:
+            return None
+        da, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    try:
+        return date(y, mo, da).isoformat()
+    except ValueError:
+        return None
+
+
+def unique_reach(rows, content, problems):
+    """Volitelný list „Dosah účtů“ → {(stanice, síť): [{account, from, to, value, source}]}.
+    Unikátní dosah účtu za období opisuje redakce z přehledů sítí; nic se nedopočítává ani nesčítá.
+    Řádek se špatným číslem, datem, neznámým účtem nebo rozporným duplikátem se vynechá a zapíše do problémů."""
+    if not rows:
+        return {}
+    seen = set().union(*rows)  # prázdné buňky na konci řádku čtečka xlsx vynechá, sloupce se berou ze všech řádků
+    missing = [c for c in ("Stanice", "Síť", "Od", "Do") if c not in seen]
+    if missing:
+        problems.append({"list": REACH_SHEET, "problem": f"chybí sloupce {missing}, list vynechán"})
+        return {}
+    known = {(c["radio"], c["platform"], c.get("account") or c["radio"]) for c in content}
+    bad, entries = Counter(), {}
+    for r in rows:
+        if _blank(r.get("Unikátní dosah")):
+            continue  # navržené období, které redakce zatím nevyplnila
+        radio, acc, net = (str(r.get(c) or "").strip() for c in ("Stanice", "Účet", "Síť"))
+        acc = acc or radio
+        start, end, value = _day(r.get("Od")), _day(r.get("Do")), num(r.get("Unikátní dosah"), True)
+        if net not in REACH_NETS:
+            bad["neznámá síť"] += 1
+        elif not start or not end or start > end:
+            bad["chybné období Od–Do"] += 1
+        elif value is None or value < 0:
+            bad["nečíselný nebo záporný dosah"] += 1
+        elif (radio, net, acc) not in known:
+            bad["účet bez příspěvků v archivu"] += 1
+        else:
+            key = (radio, net, acc, start, end)
+            src = None if _blank(r.get("Zdroj")) else str(r.get("Zdroj")).strip()
+            if key in entries and entries[key] is not None and entries[key]["value"] != value:
+                entries[key] = None  # rozporné hodnoty pro stejné období: nepoužije se ani jedna
+                bad["rozporné hodnoty pro stejné období"] += 1
+            elif key not in entries:
+                entries[key] = {"account": acc, "from": start, "to": end, "value": value, **({"source": src} if src else {})}
+    for why, n in sorted(bad.items()):
+        problems.append({"list": REACH_SHEET, "problem": f"{n} řádků vynecháno: {why}"})
+    out = {}
+    for (radio, net, *_), e in sorted(entries.items()):
+        if e is not None:
+            out.setdefault((radio, net), []).append(e)
+    return out
+
+
+def accounts(sheets, content, reach=None):
+    """Účty stanic podle sítí, na kterých mají příspěvky; sledující jen z Instagramu (poslední stav každého účtu),
+    unikátní dosah z listu „Dosah účtů“ (viz unique_reach)."""
     latest = {}  # (stanice, účet) -> (měřeno, sledující)
     for r in sheets.get("Instagram") or []:
         fol, measured = num(r.get("Sledujících účtu"), True), excel_date(r.get("Měřeno k"))
@@ -359,8 +435,11 @@ def accounts(sheets, content):
     for radio, platform in sorted({(c["radio"], c["platform"]) for c in content}):
         fetched = max((c["fetchedAt"] for c in content if c["radio"] == radio and c["platform"] == platform and c.get("fetchedAt")), default=None)
         fol = [v[1] for k, v in latest.items() if k[0] == radio] if platform == "Instagram" else []
-        out.append({"radio": radio, "platform": platform, "status": "connected", "followers": sum(fol) if fol else None,
-                    "fetchedAt": fetched, "stale": False, "source": "archiv"})
+        row = {"radio": radio, "platform": platform, "status": "connected", "followers": sum(fol) if fol else None,
+               "fetchedAt": fetched, "stale": False, "source": "archiv"}
+        if (reach or {}).get((radio, platform)):
+            row["uniqueReach"] = reach[(radio, platform)]
+        out.append(row)
     return out
 
 
@@ -419,10 +498,14 @@ def main():
     sheets = read_sheets(files[0])
     extra_report, extra_problems = {}, []
     if opt("--doplnky"):
-        sheets, extra_report, extra_problems = merge_extra(sheets, read_sheets(opt("--doplnky")))
+        extra = read_sheets(opt("--doplnky"))
+        sheets, extra_report, extra_problems = merge_extra(sheets, extra)
+        if extra.get(REACH_SHEET):
+            sheets[REACH_SHEET] = (sheets.get(REACH_SHEET) or []) + extra[REACH_SHEET]
     content, problems, summary = convert(sheets, config)
     problems = extra_problems + problems
-    acc = accounts(sheets, content)
+    reach = unique_reach(sheets.get(REACH_SHEET), content, problems)
+    acc = accounts(sheets, content, reach)
     run_date = opt("--datum") or max((r["fetchedAt"] for r in content if r.get("fetchedAt")), default=date.today().isoformat())
     out_dir = os.path.join(root, "data", "raw", run_date)
     os.makedirs(out_dir, exist_ok=True)
@@ -439,6 +522,8 @@ def main():
     for name, d in extra_report.items():
         print(f"  doplňky   {name}: {d['radku']} vyplněných řádků, doplněno {d['doplnenoBunek']} buněk, rozpor {d['rozporu']}, mimo archiv {d['mimoArchiv']}")
     print(f"  účty      {len(acc):>6} (stanice × síť)")
+    if reach:
+        print(f"  dosah     {sum(len(v) for v in reach.values()):>6} zadaných období unikátního dosahu (list „{REACH_SHEET}“)")
     for p in problems:
         print(f"  ! {p['list']}: {p['problem']}")
     print(f"Další krok: python3 pipeline/normalize.py {run_date}")

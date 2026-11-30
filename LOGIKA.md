@@ -27,6 +27,8 @@ archiv a napojení → pipeline/normalize.py → výřez sad → datové sady da
 | Běžný příspěvek | `med` | medián interakcí na příspěvek | N/A |
 | Zhlédnutí | `views` | součet známých zhlédnutí | N/A |
 | Míra interakce podle dosahu | `erReach` | součet interakcí ÷ součet dosahu, jen příspěvky se známým dosahem nad 0 | N/A |
+| Unikátní dosah účtu | `uniqueReachOf()` | ruční vstup z listu „Dosah účtů“ (pole `uniqueReach` v sadě `accounts`): počet různých lidí za období Od–Do; platí jen pro jeden účet a přesně stejné období, nesčítá se přes účty, stanice ani období | N/A |
+| Opakované zhlédnutí | `uniqueReachKpi()` | součet dosahu příspěvků účtu v období ÷ unikátní dosah účtu; jen když jsou známá obě čísla | N/A |
 | Míra interakce podle zhlédnutí | `erViews` | součet interakcí ÷ součet zhlédnutí, jen příspěvky bez dosahu a se zhlédnutími nad 0 | N/A |
 | Obvyklý příspěvek účtu | `baselines()`, `baseKey()` | medián interakcí příspěvků účtu na dané síti a se stejným cílem bez prokazatelně placených; příspěvky bez cíle mají vlastní skupinu | měřítko nevznikne při méně než 10 příspěvcích nebo mediánu 0 |
 | Výkon proti obvyklému | `indexOf()`, `idx` | interakce příspěvku ÷ obvyklý příspěvek účtu | N/A bez měřítka nebo interakcí |
@@ -139,7 +141,7 @@ Karta bez dat se vynechá. Vysvětlivka o distribuci a měřítku je pod čísly
 | Kdy publikovat | `heatGrid()`, `timeGrid()`, `renderHeat()` | den × tříhodinový blok, viz 6.6; bere všech 120 dní výběru a potřebuje 5 příspěvků ze 3 dnů |
 | Upozornění | `alerts()`, `cadence()` | viz 6.4 |
 | Co se stalo | `insights()`, `renderRecap()` | viz 6.5 |
-| Stanice a účty | `pairTable()`, `accountTable()` | řádek za dvojici stanice × síť, nebo účet; změna mediánu účtu vyžaduje aspoň 3 příspěvky v obou obdobích |
+| Stanice a účty | `pairTable()`, `accountTable()` | řádek za dvojici stanice × síť, nebo účet; změna mediánu účtu vyžaduje aspoň 3 příspěvky v obou obdobích; sloupec Unikátní dosah se ukáže, jen když data mají aspoň jedno zadané období, a má číslo jen u účtu se záznamem pro přesně vybrané období |
 | Všechny příspěvky | `feedPosts()` | řazení nejnovější, nejlepší, nejslabší, nejvíc interakcí; nejlepší a nejslabší vynechávají čerstvé příspěvky; hledání v textu a účtu |
 
 ### 6.1 Anatomie hitu
@@ -215,7 +217,7 @@ Test nezohledňuje počet buněk mapy. Za 120 dní má den × hodina nejvýš 17
 
 | Stránka | Funkce | Logika |
 |---|---|---|
-| Hlavní čísla | `avgOf()`, `renderAKpis()` | průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech |
+| Hlavní čísla | `avgOf()`, `renderAKpis()`, `uniqTile()` | průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech; dlaždice Unikátní dosah, jen když data mají aspoň jedno zadané období: u vybraného účtu a sítě číslo, zdroj a kolikrát průměrně člověk obsah viděl, jinak „—“ s důvodem (celá skupina nebo stanice: nesčítá se; jiné období: nezadáno, s nejvýš dvěma zadanými obdobími) |
 | Skladba interakcí | `partWeeks()` | součet reakcí, komentářů, sdílení a uložení po 16 týdnech |
 | Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky; u dosahu popisek vyjmenuje sítě, které mají v datech aspoň jeden dosah (`m.reachNets`) |
 | Typy obsahu po sítích | `typeNet()` | medián interakcí z aspoň 3 příspěvků v buňce |
@@ -425,6 +427,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Souvislosti v ContentBrainu:** síť tagů stojí na vzorku, kde je polovina hitů, takže počty hitů u dvojic neodpovídají běžné produkci; spolehlivost ukazuje jen poměr šancí. Dvojice tagů nejsou kombinace ověřené experimentem. Grafy přenosu, cyklu a autorů mají zatím jen modelová data TrendWatcheru; s ostrými daty z ručního vzorku ukážou jen to, co redakce zachytila. Barvy dimenzí sítě nebyly ověřené nástrojem na barvoslepost, rozlišení proto nese i popisek a pořadí na kruhu.
 - **Grafy TrendWatcheru** ukazují jen ruční vzorek. Body na mapě trendů a v bodových grafech nejsou celý trh. Logaritmické osy zkreslují vzdálenosti u malých hodnot. Barvy fází jsou ověřené jen výpočtem (simulace barvosleposti a kontrast), ne testem s lidmi.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
+- **Unikátní dosah účtu** je jen to, co redakce opíše z přehledů sítí za konkrétní období. Ukáže se jen při přesné shodě období; období 7, 28 a 56 dní končí dnem dat, takže zadané období musí končit stejným dnem. Za skupinu a stanici se nepočítá, protože by se lidé sledující víc účtů počítali víckrát.
 
 ## 15. Kontrola
 

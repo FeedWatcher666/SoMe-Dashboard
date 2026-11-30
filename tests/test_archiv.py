@@ -278,6 +278,72 @@ class TestConvert(unittest.TestCase):
         self.assertEqual(json.dumps(self.convert()), json.dumps(self.convert()))
 
 
+def reach_row(**o):
+    r = {"Stanice": "Rádio A", "Účet": "Rádio A", "Síť": "Instagram", "Od": D - 6, "Do": D, "Unikátní dosah": 5200, "Zdroj": "Meta Business Suite"}
+    r.update(o)
+    return r
+
+
+class TestUniqueReach(unittest.TestCase):
+    def setUp(self):
+        self.content, _, _ = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}, LABELS)
+
+    def reach(self, rows):
+        problems = []
+        return import_archiv.unique_reach(rows, self.content, problems), problems
+
+    def test_entry_attaches_to_account_without_summing(self):
+        out, problems = self.reach([reach_row(), reach_row(Od="1. 10. 2026", Do="2026-10-31", **{"Unikátní dosah": 18000, "Zdroj": None})])
+        self.assertEqual(problems, [])
+        self.assertEqual(out[("Rádio A", "Instagram")], [
+            {"account": "Rádio A", "from": "2026-10-01", "to": "2026-10-31", "value": 18000},
+            {"account": "Rádio A", "from": "2026-10-28", "to": "2026-11-03", "value": 5200, "source": "Meta Business Suite"}])
+        acc = import_archiv.accounts({"Instagram": [ig()]}, self.content, out)
+        ig_acc = next(a for a in acc if a["platform"] == "Instagram")
+        self.assertEqual(len(ig_acc["uniqueReach"]), 2)
+        self.assertNotIn("uniqueReach", next(a for a in acc if a["platform"] == "Facebook"))
+        self.assertEqual(schema.validate("accounts", acc), [])
+
+    def test_bad_rows_are_skipped_and_reported(self):
+        out, problems = self.reach([
+            reach_row(Síť="TikTak"), reach_row(Od=D, Do=D - 1), reach_row(**{"Unikátní dosah": "hodně"}),
+            reach_row(Účet="Cizí účet"), reach_row(**{"Unikátní dosah": -5}),
+            reach_row(Síť="Facebook"), reach_row(Síť="Facebook", **{"Unikátní dosah": 9999}),
+            reach_row(Síť="YouTube", **{"Unikátní dosah": 700}), reach_row(Síť="YouTube", **{"Unikátní dosah": 700})])
+        self.assertEqual(list(out), [("Rádio A", "YouTube")], "duplikát se stejnou hodnotou je v pořádku, rozpor ne")
+        text = " ".join(p["problem"] for p in problems)
+        for why in ("neznámá síť", "chybné období", "nečíselný nebo záporný", "účet bez příspěvků", "rozporné hodnoty"):
+            self.assertIn(why, text)
+
+    def test_missing_columns_and_absent_sheet(self):
+        self.assertEqual(self.reach(None), ({}, []))
+        out, problems = self.reach([{"Stanice": "Rádio A", "Síť": "Instagram", "Unikátní dosah": 5}])
+        self.assertEqual(out, {})
+        self.assertIn("chybí sloupce", problems[0]["problem"])
+
+    def test_extra_table_sheet_round_trip(self):
+        accounts = [{"radio": "Rádio A", "platform": "Instagram", "uniqueReach": [{"account": "Rádio A", "from": "2026-09-01", "to": "2026-09-30", "value": 9000, "source": "MBS"}]}]
+        sheets, counts = doplnky.build(self.content, self.content, accounts=accounts)
+        head, rows = next((h, r) for name, h, r, *_ in sheets if name == import_archiv.REACH_SHEET)
+        self.assertEqual(head, list(doplnky.REACH_HEAD))
+        self.assertEqual(counts[import_archiv.REACH_SHEET], 3 * 3 + 1, "3 účty × 3 navržená období + dřívější září")
+        ig_rows = [r for r in rows if r[2] == "Instagram"]
+        self.assertIn(["Rádio A", "Rádio A", "Instagram", "2026-09-01", "2026-09-30", 9000, "MBS"], ig_rows)
+        self.assertIn(["Rádio A", "Rádio A", "Instagram", "2026-10-01", "2026-10-31", None, None], ig_rows, "poslední celý měsíc ke dni dat")
+        with tempfile.TemporaryDirectory() as d:
+            back = xlsx.read_sheets(xlsx.write_sheets(os.path.join(d, "dopl.xlsx"), sheets))[import_archiv.REACH_SHEET]
+        for r in back:
+            if r["Síť"] == "Instagram" and r["Od"] == "2026-10-01":
+                r["Unikátní dosah"] = 21000
+        out, problems = self.reach(back)
+        self.assertEqual(problems, [], "prázdné navržené řádky se tiše přeskočí")
+        self.assertEqual([e["value"] for e in out[("Rádio A", "Instagram")]], [9000, 21000])
+
+    def test_empty_account_means_station_account(self):
+        out, _ = self.reach([reach_row(Účet=None)])
+        self.assertEqual(out[("Rádio A", "Instagram")][0]["account"], "Rádio A")
+
+
 class TestNormalizeWithArchive(unittest.TestCase):
     def test_archive_flows_into_clean_content(self):
         content, problems, summary = import_archiv.convert({"Facebook": [fb()], "Instagram": [ig()], "YouTube": [yt()]}, LABELS)

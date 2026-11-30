@@ -47,6 +47,7 @@ SCHEMAS = {
             "radio": ("str", True, None), "platform": ("str", True, PLATFORMS), "status": ("str", True, ACCOUNT_STATUS),
             "followers": N("int"), "growth30": N(), "growth30Baseline": ("date", False, None), "growth30Days": N("int"),
             "er": N(), "erBasis": ("str", False, ER_BASIS), "posts30": N("int"),
+            "uniqueReach": ("list", False, None),  # [{account, from, to, value, source}] z listu „Dosah účtů“
             "fetchedAt": ("datetime", False, None), "stale": ("bool", False, None), "complete": ("bool", False, None), "source": ("str", False, None),
         },
     },

@@ -70,6 +70,24 @@ test('model: období 7 dní proti 7 dnům předtím', () => {
   eq(m.kpi.posts.v, 4); eq(m.kpi.posts.d, 1, '4 proti 2 = +100 %');
   eq(m.hasPrev, true);
 });
+test('unikátní dosah: jen jeden účet a přesně zadané období, nic se nesčítá', () => {
+  const c = many(4, {published: '2026-11-01', reach: 300}).concat(many(2, {radio: 'B', account: 'B', published: '2026-11-01'}));
+  eq(model(c, [], P()).uniq, null, 'bez zadaného dosahu dlaždice není');
+  eq(model(c, [], P()).hasUniq, false);
+  const acc = [{radio: 'A', platform: 'Instagram', uniqueReach: [{account: 'A', from: '2026-10-26', to: '2026-11-01', value: 600, source: 'Meta Business Suite'}, {account: 'A', from: '2026-10-01', to: '2026-10-31', value: 2000}]},
+    {radio: 'B', platform: 'Instagram', uniqueReach: JSON.stringify([{account: 'B', from: '2026-10-26', to: '2026-11-01', value: 400}])}];
+  const g = model(c, acc, P());
+  eq(g.uniq.why, 'group', 'celá skupina: nesčítá se');
+  eq(g.accts.find((t) => t.account === 'A').uniq.v, 600, 'tabulka účtů má číslo za stejné období');
+  eq(g.accts.find((t) => t.account === 'B').uniq.v, 400, 'buňka zapsaná jako JSON text se přečte');
+  const a = model(c, acc, P({account: 'A', net: 'Instagram'}));
+  eq(a.uniq.v, 600); eq(a.uniq.postReach, 1200); eq(a.uniq.freq, 2, 'dosah příspěvků 1 200 ÷ unikátní 600 = 2×');
+  const other = model(c, acc, P({account: 'A', net: 'Instagram', period: '28'}));
+  eq(other.uniq.why, 'missing', 'jiné období se nedopočítává'); eq(other.uniq.known[0], ['2026-10-26', '2026-11-01']);
+  eq(other.accts.find((t) => t.account === 'A').uniq, null);
+  eq(uniqueReachOf(acc, 'A', 'Instagram', 'A', '2026-10-01', '2026-10-31').v, 2000);
+  eq(uniqueReachOf([{radio: 'A', platform: 'Instagram', uniqueReach: [{account: 'A', from: '2026-10-01', to: '2026-10-31', value: null}]}], 'A', 'Instagram', 'A', '2026-10-01', '2026-10-31'), null, 'prázdná hodnota není nula');
+});
 test('model: bez dat pro předchozí období je změna N/A', () => {
   const m = model(many(3, {published: '2026-11-01'}), [], P());
   eq(m.hasPrev, false); eq(m.kpi.posts.d, null); eq(m.kpi.inter.d, null);
