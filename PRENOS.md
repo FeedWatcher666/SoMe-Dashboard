@@ -44,7 +44,7 @@ Do úložiště se zapisuje hodnota `text` každého souboru. Pořadí skriptů 
 | `sources.json` | `sources` | tamtéž | zdroje a čerstvost |
 | `runs.json` | `runs` | tamtéž | záznam stažení dat |
 | `nahledy.json` | `nahledy` | tamtéž | zatím jen náhledy YouTube |
-| `tagy.json` | `tagy` | `data/tagy/dataset-tagy.json` | ruční vzorek 2 002 příspěvků z 3. 11. |
+| `tagy.json` | `tagy` | `data/tagy/dataset-tagy.json` | ruční vzorek 3 002 příspěvků z archivu 3. 11. |
 | `trendwatcher.json` | `trendwatcher` | `data/trendwatcher/dashboard/trendwatcher-demo.json` | **modelová data, SYNTHETIC DEMO** |
 
 Je to stejný výběr, jaký čte osobní dashboard. `datasets.json` v balíku má ke každé sadě název a popis z osobního dashboardu, které stačí převzít. Ostatní sady v osobním úložišti (`weekly`, `competitors`, `sentiment`…) jsou z předchozí verze a stránka je nečte; nepřenášejí se.
