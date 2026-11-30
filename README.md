@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.54 z 30. 11. 2026
+- **Aktuální verze:** 0.54.1 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -243,7 +243,7 @@ Stahování nabídne soubor přes schopnost `downloads` prostředí claude.ai (u
 
 Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 
-**Denní běh** (skill [`denni-beh`](.claude/skills/denni-beh/SKILL.md)) je naplánovaná úloha „Rádia na sítích: denní běh“, každý den v 6:00. Běží jen při otevřené aplikaci Claude; když je zavřená, proběhne po jejím spuštění.
+**Denní běh** (skill [`denni-beh`](.claude/skills/denni-beh/SKILL.md)) je naplánovaná úloha „Rádia na sítích: denní běh“ (v 6:00), která je vypnutá: tento dashboard slouží k vývoji a aktuální data se nahrávají do firemní verze přes přenosový balík. Spustit se dá ručně („spusť denní běh“) nebo znovu zapnout v naplánovaných úlohách. Zapnutá běží jen při otevřené aplikaci Claude; když je zavřená, proběhne po jejím spuštění.
 
 1. `sber-dat` souběžně s `hlidac-konkurence`: stažení dat včetně komentářů příspěvků mladších 14 dní. Pak `rozbor-nalady` ohodnotí nové komentáře a `pipeline/komentare.py` uloží známky do `data/historie/komentare.json`; texty zbaví odkazů, e-mailů, telefonů a @zmínek a jména autorů neukládá. `normalize.py` z historie doplní počty a nejvýš dvě ukázky k příspěvku (ve výřezu ukázky jen za posledních 30 dní).
 2. `kontrola-dat`: spustí `pipeline/normalize.py`, který pevně převede surová data na čisté sady, ověří je proti schématu a zapíše verdikt do `kontrola.json`. Agent výsledek jen hodnotí, verdikt může zpřísnit, ne povolit.
@@ -350,6 +350,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.54.1 | 30. 11. 2026 | | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |
 | 0.54 | 30. 11. 2026 | `cb60247` | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
 | 0.53 | 30. 11. 2026 | `eeeb234` | Změny proti minulému období jen ze zralých dnů: dlaždice, karty stanic, tabulky stanic a sítí, Analytika, Listening a videa vynechají poslední 2 dny v obou obdobích, hlavička to připíše; stránka už nemá řádek pravidla jednoho zapisovatele, takže kontrola nehlásí zápis do `rn-meta` |
 | 0.52 | 30. 11. 2026 | `dd106e1` | Rozcestníky: první stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn; Analytika, Listening a Obsah mají otázku s odpovědí z čísel a karty Stojí za pozornost, Přehled, Analytika a Listening mapu podstránek s živým údajem; Analytika ukazuje jen čísla na příspěvek, Sentiment se ukáže až s daty |
