@@ -626,6 +626,22 @@ test('TrendWatcher: fáze, mapa trendů, bodové grafy a přenos', () => {
   const f = twFlow({transfers: [{key: 'a', name: 'A', market: 'SK', status: 'potential_transfer', worldFirst: '2026-10-20T10:00:00Z', localFirst: null}]});
   eq(f[0].SK.first, null); ok(twFlowSvg(f, '2026-11-04', 800).indexOf('rn-cbf-wait') > 0);
 });
+test('Grafy TW: rozbalovací tabulka se stejnými čísly jako graf', () => {
+  eq(twMapTable([]), '', 'prázdný výběr tabulku nemá');
+  const map = twMapTable([{name: 'Bez skóre', stage: 'unverified', emergence: null, confidence: null, creators: 2}, {name: 'A <b>', stage: 'breakout', emergence: 71.5, confidence: 80, creators: 12}, {name: 'B', stage: 'seed', emergence: 40, confidence: 55, creators: null}]);
+  ok(map.indexOf('<details class="rn-tw-tbl">') === 0 && map.indexOf('Čísla v tabulce (3)') > 0, 'tabulka je sbalená a uvádí počet řádků');
+  ok(map.indexOf('A &lt;b&gt;') > 0 && map.indexOf('<b>') < 0, 'názvy jsou escapované');
+  ok(map.indexOf('A &lt;b&gt;') < map.indexOf('>B<') && map.indexOf('>B<') < map.indexOf('Bez skóre'), 'řazení podle skóre vzniku, trend bez skóre na konci');
+  ok(map.indexOf('>71,5<') > 0 && map.indexOf('>Průlom<') > 0, 'čísla a fáze v češtině');
+  eq(map.split('<td>—</td>').length - 1, 3, 'chybějící skóre, důvěra a autoři jsou pomlčka, ne nula');
+  const out = twOutlierTable([{title: 'Video', creator: 'Autor', platform: 'TikTok', ageDays: 2, ratio: 14.4, views: 300000}]);
+  ok(out.indexOf('>14,4×<') > 0 && out.indexOf('>2,0<') > 0, 'neobvyklá videa: násobek normálu a stáří');
+  const cr = twCreatorTable([{name: 'X', platform: 'Instagram', followers: null, bestRatio: 3, posts: 4}]);
+  ok(cr.indexOf('<td>—</td>') > 0 && cr.indexOf('3,0× normál') > 0, 'autor bez sledujících má pomlčku');
+  const fl = twFlowTable([{name: 'T', world: '2026-10-22', CZ: {status: 'potential_transfer', first: null, lag: null}, SK: {status: 'early_local_adoption', first: '2026-10-25', lag: 3}}]);
+  ok(fl.indexOf('zatím ne') > 0 && fl.indexOf('(+3,0 d)') > 0, 'přenos: trh bez výskytu „zatím ne“, jinak datum a odstup');
+});
+
 test('Grafy TW a CB: popisky a klik zachytávají posluchače dokumentu', () => {
   const on = {}, add = document.addEventListener, byId = document.getElementById;
   document.addEventListener = (type, fn) => { on[type] = (on[type] || 0) + 1; on['_' + type] = fn; };

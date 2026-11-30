@@ -227,6 +227,23 @@
   }
   const flowLegend = () => `<div class="rn-legend"><span><i class="rn-dot" style="background:${TW_FLOW_COL.WORLD}"></i>Svět</span><span><i class="rn-dot" style="background:${TW_FLOW_COL.CZ}"></i>Česko</span><span><i class="rn-dot" style="background:${TW_FLOW_COL.SK}"></i>Slovensko</span><span><i class="rn-dot rn-dot-o" style="border-color:var(--fg2)"></i>ve vzorku trhu zatím není</span></div>`;
 
+  // Rozbalovací tabulka pod grafem: stejná čísla jako body grafu, pro čtečky obrazovky a kopírování
+  const dash_ = '—', num = (v, f) => (v == null || v === '' || Number.isNaN(+v) ? dash_ : f(+v));
+  function twTable(head, rows) {
+    if (!rows.length) return '';
+    return `<details class="rn-tw-tbl"><summary>Čísla v tabulce (${nf.format(rows.length)})</summary><div class="rn-tw-tblw"><table class="rn-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  }
+  // Mapa trendů: všechny trendy výběru, i ty bez skóre (graf je nekreslí), seřazené podle skóre vzniku
+  const twMapTable = (list) => twTable(['Trend', 'Fáze', 'Skóre vzniku', 'Důvěra', 'Autorů'],
+    list.slice().sort((a, b) => (b.emergence == null ? -1 : b.emergence) - (a.emergence == null ? -1 : a.emergence))
+      .map((t) => [esc(t.name), esc(TW_STAGE[t.stage] || t.stage || 'bez fáze'), num(t.emergence, pf1.format), num(t.confidence, pf1.format), num(t.creators, nf.format)]));
+  const twOutlierTable = (list) => twTable(['Video', 'Autor', 'Síť', 'Stáří (dny)', 'Nad normálem', 'Zhlédnutí'],
+    list.map((v) => [esc(v.title || v.url || ''), esc(v.creator || ''), esc(v.platform || ''), num(v.ageDays, pf1.format), num(v.ratio, (x) => `${pf1.format(x)}×`), num(v.views, fmtN)]));
+  const twCreatorTable = (list) => twTable(['Autor', 'Síť', 'Sledující', 'Nejlepší video', 'Příspěvků'],
+    list.map((c) => [esc(c.name), esc(c.platform || ''), num(c.followers, fmtN), num(c.bestRatio, (x) => `${pf1.format(x)}× normál`), num(c.posts, nf.format)]));
+  const flowCell = (m) => (!m ? dash_ : m.first ? `${esc(dShort(m.first))}${m.lag != null ? ` (+${pf1.format(m.lag)} d)` : ''}` : 'zatím ne');
+  const twFlowTable = (flows) => twTable(['Trend', 'Svět', 'Česko', 'Slovensko'], flows.map((f) => [esc(f.name), f.world ? esc(dShort(f.world)) : dash_, flowCell(f.CZ), flowCell(f.SK)]));
+
   // Společný popisek a zvýraznění sousedů: prvek s data-key zvýrazní prvky, jejichž data-hl (klíče oddělené „|“) ho obsahuje.
   // Graf si jen uloží stav (box.twViz); události zachytávají posluchače dokumentu, protože posluchače na prvcích tu nespolehlivě fungují.
   function twHover(box) {
@@ -329,7 +346,7 @@
       else {
         h = twSum([[nf.format(all.length), 'trendů ve vzorku'], [nf.format(scored.length), 'se skóre'], [nf.format(live), 'vznikající a průlom'], [scored.length ? pf1.format(Math.max(...scored.map((t) => t.emergence || 0))) : null, 'nejvyšší skóre vzniku']])
           + twStageBar(counts, stage)
-          + `<div class="rn-tw-card rn-cb-wide">${twHead('Mapa trendů', null)}${twNote(`Vpravo nahoře jsou trendy, které rostou a mají dost dokladů. Velikost bodu je počet autorů, barva fáze. Klik na bod otevře kartu.${out ? ` ${nf.format(out)} ${out === 1 ? 'trend' : out < 5 ? 'trendy' : 'trendů'} bez skóre nebo důvěry se nekreslí.` : ''}`)}${vizBox('rn-tw-map', 300)}</div>`
+          + `<div class="rn-tw-card rn-cb-wide">${twHead('Mapa trendů', null)}${twNote(`Vpravo nahoře jsou trendy, které rostou a mají dost dokladů. Velikost bodu je počet autorů, barva fáze. Klik na bod otevře kartu.${out ? ` ${nf.format(out)} ${out === 1 ? 'trend' : out < 5 ? 'trendy' : 'trendů'} bez skóre nebo důvěry se nekreslí.` : ''}`)}${vizBox('rn-tw-map', 300)}${twMapTable(list)}</div>`
           + twNote('Vizuální rozbor videí není k dispozici, zvuk je jen z metadat.')
           + `<div class="rn-cb-grid">${list.map((t, i) => twCard(t, cards[t.key], i)).join('')}</div>`;
         draw.push(['rn-tw-map', (W) => twMapSvg(list, W)]);
@@ -339,7 +356,7 @@
       h = twNote('Videa aspoň dvakrát nad normálem autora. Srovnání je se stejně starými videi téhož autora, aspoň pěti. Video bez této historie se tu neobjeví.');
       if (list.length) {
         h += twSum([[nf.format(list.length), 'neobvyklých videí'], [nf.format(new Set(list.map((x) => x.creator)).size), 'autorů'], [ratios.length ? `${pf1.format(median(ratios))}×` : null, 'medián nad normálem'], [ratios.length ? `${pf1.format(Math.max(...ratios))}×` : null, 'nejvíc nad normálem']])
-          + `<div class="rn-tw-card rn-cb-wide">${twHead('Stáří a síla videí', null)}${twNote('Čím výš, tím víc nad normálem autora (logaritmická osa). Velikost bodu jsou zhlédnutí, barva síť. Klik na bod otevře kartu.')}${netLegend(list)}${vizBox('rn-tw-osc', 280)}</div>`
+          + `<div class="rn-tw-card rn-cb-wide">${twHead('Stáří a síla videí', null)}${twNote('Čím výš, tím víc nad normálem autora (logaritmická osa). Velikost bodu jsou zhlédnutí, barva síť. Klik na bod otevře kartu.')}${netLegend(list)}${vizBox('rn-tw-osc', 280)}${twOutlierTable(list)}</div>`
           + `<div class="rn-cb-grid">${list.map((x, i) => `<article class="rn-tw-card rn-tw-tc" id="rn-tw-c${i}"><h2>${twLink(x.url, x.title || x.url)}<span class="rn-tw-big">${pf1.format(x.ratio)}× normál</span></h2><p>${esc(x.creator)} · ${esc(x.platform)} · stáří ${pf1.format(x.ageDays)} dne · ${fmtN(x.views)} zhlédnutí${x.viewsPerHour != null ? ` · ${fmtN(x.viewsPerHour)} za hodinu` : ''}</p><p>${x.trend ? `Trend: ${esc(x.trend)}. ` : ''}Původ: ${esc(TW_ORIGIN[x.origin] || x.origin)}. Srovnání s ${x.baseline} videi.</p></article>`).join('')}</div>`;
         draw.push(['rn-tw-osc', (W) => twScatterSvg(pts, {xMax: days, xLab: 'stáří (dny)', yLab: 'násobek normálu', xFmt: (v) => pf1.format(v), yFmt: (v) => `${nf.format(v)}×`, yGuide: 2, aria: 'Neobvyklá videa: stáří proti násobku normálu autora'}, W)]);
       } else h += twEmpty('V tomto období tu není žádné video s dost dlouhou historií autora.');
@@ -349,7 +366,7 @@
       if (list.length) {
         const best = list.filter((c) => c.bestRatio != null);
         h += twSum([[nf.format(list.length), 'sledovaných autorů'], [nf.format(new Set(list.map((c) => c.platform)).size), 'sítí'], [nf.format(best.filter((c) => c.bestRatio >= 2).length), 's videem aspoň 2× nad normálem'], [nf.format(list.reduce((a, c) => a + (c.posts || 0), 0)), 'příspěvků ve vzorku']])
-          + (pts.length ? `<div class="rn-tw-card rn-cb-wide">${twHead('Velikost účtu a nejlepší video', null)}${twNote(`Vlevo nahoře jsou malé účty, kterým se video povedlo nad jejich normál; tam trendy často začínají. Obě osy jsou logaritmické, velikost bodu je počet příspěvků.${list.length - pts.length ? ` ${nf.format(list.length - pts.length)} autorů bez velikosti účtu nebo neobvyklého videa se nekreslí.` : ''}`)}${netLegend(list)}${vizBox('rn-tw-csc', 280)}</div>` : '')
+          + (pts.length ? `<div class="rn-tw-card rn-cb-wide">${twHead('Velikost účtu a nejlepší video', null)}${twNote(`Vlevo nahoře jsou malé účty, kterým se video povedlo nad jejich normál; tam trendy často začínají. Obě osy jsou logaritmické, velikost bodu je počet příspěvků.${list.length - pts.length ? ` ${nf.format(list.length - pts.length)} autorů bez velikosti účtu nebo neobvyklého videa se nekreslí.` : ''}`)}${netLegend(list)}${vizBox('rn-tw-csc', 280)}${twCreatorTable(list)}</div>` : '')
           + `<div class="rn-cb-grid">${list.map((c, i) => `<article class="rn-tw-card rn-tw-tc" id="rn-tw-c${i}"><h2>${c.url ? twLink(c.url, c.name) : esc(c.name)}<span class="rn-tagc">${esc(c.platform)}</span></h2><p>${[c.topic, c.language, twSize(c.followers)].filter(Boolean).map(esc).join(' · ')}. Sledováno od ${twDate(c.since)}</p><p>Příspěvků ve vzorku: ${nf.format(c.posts)}${c.bestRatio != null ? `. Nejlepší video: ${pf1.format(c.bestRatio)}× normál` : ''}${c.lastPost ? `. Poslední: ${twDate(c.lastPost)}` : '.'}</p>${c.note ? `<p>${esc(c.note)}</p>` : ''}</article>`).join('')}</div>`;
         if (pts.length) draw.push(['rn-tw-csc', (W) => twScatterSvg(pts, {xLog: true, xLab: 'sledující', yLab: 'nejlepší video × normál', xFmt: fmtN, yFmt: (v) => `${nf.format(v)}×`, yGuide: 2, aria: 'Sledovaní autoři: velikost účtu proti nejlepšímu videu'}, W)]);
       } else h += twEmpty('Watchlist tohoto trhu je prázdný. Přidává se přes trendwatcher/examples/watchlist_template.csv.');
@@ -360,7 +377,7 @@
       h = market === 'WORLD' ? twNote('Časová osa ukazuje oba trhy. Karty s podrobnostmi jsou u Česka a Slovenska.')
         : twSum([[nf.format(list.length), 'sledovaných trendů'], [nf.format(of('early_local_adoption') + of('confirmed_local_spread')), 'už ve vzorku trhu'], [nf.format(of('potential_transfer')), 'zatím jen ve světě'], [lags.length ? `${pf1.format(median(lags))} dne` : null, 'medián odstupu za světem']]);
       if (flows.length) {
-        h += `<div class="rn-tw-card rn-cb-wide">${twHead('Časová osa přenosu', flows.length)}${twNote('První zachycení ve vzorku, ne skutečný vznik. Čárkovaná čára vede k trhu, kde trend ve vzorku zatím není.')}${flowLegend()}${vizBox('rn-tw-flow', 200)}</div>`;
+        h += `<div class="rn-tw-card rn-cb-wide">${twHead('Časová osa přenosu', flows.length)}${twNote('První zachycení ve vzorku, ne skutečný vznik. Čárkovaná čára vede k trhu, kde trend ve vzorku zatím není.')}${flowLegend()}${vizBox('rn-tw-flow', 200)}${twFlowTable(flows)}</div>`;
         draw.push(['rn-tw-flow', (W) => twFlowSvg(flows, d.meta ? String(d.meta.at).slice(0, 10) : null, W)]);
       }
       if (market !== 'WORLD') h += list.length ? `<div class="rn-cb-grid">${list.map((t) => `<article class="rn-tw-card"><h2>${esc(t.name)}<span class="rn-tagc">${esc(TW_TRANSFER[t.status] || t.status)}</span></h2><p>${esc(t.note)}${t.lagDays != null ? ` Rozestup prvních pozorování proti světu: ${pf1.format(t.lagDays)} dne.` : ''}${twPeer(t)}</p></article>`).join('')}</div>` : twEmpty('Zatím není co porovnat.');
@@ -382,6 +399,6 @@
   }
 
   // Horní menu přepíná nástroje.
-  globalThis.RNTW = {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins, twStageCounts, twStageBar, twMapSvg, twScatterSvg, twOutlierPts, twCreatorPts, twFlow, twFlowSvg, twHover, TW_TRANSFER_NOTE};
+  globalThis.RNTW = {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins, twStageCounts, twStageBar, twMapSvg, twScatterSvg, twOutlierPts, twCreatorPts, twFlow, twFlowSvg, twHover, twTable, twMapTable, twOutlierTable, twCreatorTable, twFlowTable, TW_TRANSFER_NOTE};
   if (dash.params().tool === 'tw') globalThis.RN.render();
 })();
