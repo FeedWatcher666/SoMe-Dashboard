@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.49 z 30. 11. 2026
+- **Aktuální verze:** 0.49.1 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -115,7 +115,7 @@ Měřítko z aktuálního výřezu není tehdejší historický stav a měření
 - **Animace:** `render()` obaluje vykreslení funkcemi `motionBefore()` a `motionAfter()`. Stránka se vždy vykreslí celá a hotová, Anime.js jen přehraje změnu: čísla doběhnou z předchozí hodnoty, čáry grafu se vykreslí nebo přejdou na nové hodnoty, karty stanic se přesunou, heatmapy se rozsvítí od nejsilnějšího času. Přehrává se jen při změně období, výběru, metriky nebo stránky (`moSig()`), ne při změně velikosti okna nebo hledání. Přerušená animace po sobě uklidí styly (`Mo.touched`). Bez knihovny, při omezeném pohybu v systému a na skryté stránce zůstává vzhled statický.
 - **Ovládání:** pohled se vybírá v bočním panelu (Pohledy: Přehled / Analytika / Listening / Obsah / Reporty, tlačítka s ikonou a `aria-current`). Každý pohled má v panelu tlačítka svých stránek (blok Stránky, tabulka `SUBS`, parametr `sub`, u „Jak číst čísla“ `about`): stránka ukazuje jen své sekce (`data-page` a `data-sub`, ostatní dostanou `hidden`) a začíná nahoře. Vykresluje se vybraný pohled. `subOf()` vrací platnou stránku; Detail příspěvku a Report se otevřou kliknutím na příspěvek nebo „Sestavit“ a bez nich vedou na první stránku pohledu. Stanice a síť se vybírají v rolovacím menu pod logem (`renderScope()`, tlačítka s `data-scope`): klik na stanici ji vybere a rozbalí její podstanice a sítě (`subTable()`, `stationNets()`), klik na podstanici vybere celý její dashboard (parametr `account`) a rozbalí její sítě, klik na síť menu zavře. Období se vybírá kalendářem pod nadpisem (`renderCal()`): první klik určí začátek, druhý konec, vedle mřížky jsou rychlé volby. Stejné období vznikne tažením přes týdny nebo kliknutím na týden v grafu Vývoj; vybraný účet je štítek vedle kalendáře. Ostatní přepínače jsou tlačítka s `data-set`.
 - **Filtry** jsou ve sdílených parametrech `dash/params`: `page` (`prehled`, `analytika`, `listening`, `obsah`, `reporty`), `sub` (stránka pohledu), `anet` (metrika srovnání sítí v Analytice), `ctype`, `csort`, `cq`, `cN` (záložka typu, řazení, hledání a počet příspěvků v Obsahu), `post` (otevřený detail příspěvku), `rep` (sestavený report), `period` (7, 28, 56, měsíc jako `m2026-10`, nebo rozsah z kalendáře jako `r2026-10-05_2026-10-19`), `station` (prázdná = celá skupina), `net`, `account`, `goal` (cíl příspěvku; prázdný = všechny cíle), `metric` (graf vývoje), `split` (vývoj celé skupiny po stanicích, nebo po sítích), `view` (stanice a sítě / účty), `asort` (řazení účtů), `rank` (řazení příspěvků), `q` (hledání), `feedN` (kolik příspěvků je vidět).
-- **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují.
+- **Kliknutí, psaní a najetí myší** zachytávají posluchače na úrovni dokumentu, protože posluchače na jednotlivých prvcích v tomto prostředí nespolehlivě fungují. Platí to i pro popisky a klik na body v grafech TrendWatcheru a ContentBrainu.
 - **Pravidlo jednoho zapisovatele:** stránka začíná `<meta name="dash-one-writer">`.
 
 ## Obsah dashboardu
@@ -343,6 +343,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.49.1 | 30. 11. 2026 | `5ee68fe` | Pojistka pro grafy: popisky a klik na bod v grafech TrendWatcheru a ContentBrainu zachytávají posluchače dokumentu místo posluchačů na grafu |
 | 0.49 | 30. 11. 2026 | `98aa1f0` | Přehled přehledněji: stránky v bočním panelu v pěti sbalitelných skupinách, rozcestník „Kam se podívat“ pod souhrnem (upozornění, nejlepší příspěvek, co dělá hity), vysvětlivka pod čísly sbalená |
 | 0.48.1 | 30. 11. 2026 | `c7ed419` | Opravy po kontrole: popisek grafů se ukáže i při ovládání klávesnicí, bod v grafu neobvyklých videí otevře správnou kartu, logaritmická osa s úzkým rozsahem má popisky, gramatika a barvy legendy v ContentBrainu |
 | 0.48 | 11. 11. 2026 | `5597c3b` | TrendWatcher s grafy: souhrn trhu, pruh fází jako filtr, mapa trendů, stáří a síla neobvyklých videí, velikost účtu a nejlepší video autorů, časová osa přenosu; kompaktní karty v mřížce s rozbalovacími příklady, společná upozornění jednou nahoře |
