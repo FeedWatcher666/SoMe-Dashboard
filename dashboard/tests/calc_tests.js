@@ -614,6 +614,10 @@ test('TrendWatcher: fáze, mapa trendů, bodové grafy a přenos', () => {
   ok(twMapSvg([{name: '<i>', stage: 'seed', emergence: 99, confidence: 99, creators: 1}], 800).indexOf('<i>') < 0, 'název se escapuje');
   const op = twOutlierPts([{ratio: 3, ageDays: 2, views: 100, platform: 'TikTok', title: 'a'}, {ratio: 0, ageDays: 1}, {ratio: 5, ageDays: null}]);
   eq(op.length, 1); eq(op[0].col, '#199e70', 'barva podle sítě');
+  const op2 = twOutlierPts([{ratio: 0, ageDays: 1}, {ratio: 3, ageDays: 2, title: 'b'}]);
+  eq(op2[0].i, 1, 'bod odkazuje na kartu podle pořadí v seznamu, i když se video před ním nekreslí');
+  const narrow = twScatterSvg([{i: 0, x: 1, y: 3, r: 1, col: 'red', label: 'a', tip: 'a'}], {xMax: 7, xLab: 'x', yLab: 'y', xFmt: String, yFmt: String, aria: 'a'}, 800);
+  ok(narrow.indexOf('>2.4<') > 0 && narrow.indexOf('>4.6<') > 0, 'úzký rozsah má popsané okraje osy');
   const cp = twCreatorPts([{name: 'a', followers: 1000, bestRatio: 4, posts: 3}, {name: 'b', followers: null, bestRatio: 4}, {name: 'c', followers: 5, bestRatio: null}]);
   eq(cp.length, 1); eq(cp[0].i, 0);
   const svg = twScatterSvg(cp.concat([{i: 1, x: 2000000, y: 30, r: 1, col: 'red', label: 'b', tip: 'b'}]), {xLog: true, xLab: 'x', yLab: 'y', xFmt: String, yFmt: String, yGuide: 2, aria: 'a'}, 800);
