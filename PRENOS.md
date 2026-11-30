@@ -1,55 +1,74 @@
-# Přenos aktuálního dashboardu do firemního Claude
+# Přenos dashboardu do firemního Claude
 
-Platí pro **main od verze 0.38.1**. Typovaný artifact se nepřesouvá: se svolením správce vznikne nový Dashboard, do kterého se přenesou stránka a schválená data. Tento postup sám publikaci nepovoluje.
+Platí pro **main od verze 0.50**. Artifact typu Dashboard se mezi účty nepřesouvá: se svolením správce firemního Claude vznikne nový Dashboard a do něj se nahraje stránka a schválená data. Kód, pravidla (`CLAUDE.md`), agenti a skilly (`.claude/`) jdou s repozitářem. Tento postup sám publikaci nepovoluje.
 
 ## Předpoklady
 
-- Přístup k aktuálnímu kódu a Python 3.
-- Firemní prostředí podporující typ Dashboard a jeho rozhraní `dash` a d3 v7.
-- Schválené soubory skutečných dat. Nejsou v gitu; ukázkové JSON nejsou náhradou skutečného archivu.
-- Ověření, že se firemní data smějí do zvoleného prostředí nahrát. Klíče se do balíčku nevkládají.
+- Souhlas správce, že se data rádií smějí nahrát do firemního prostředí.
+- Přístup k repozitáři a Python 3. Testy běží přes Node, nebo bez něj přes JavaScriptCore (`osascript`, jen macOS).
+- Firemní prostředí s typem Dashboard (rozhraní `dash`, d3 v7).
+- Složka `data/` se schválenými daty. V gitu není; na jiný počítač se přenáší ručně. Ukázková data ze `dashboard/ukazkova-data/` nejsou náhrada.
+- Klíče (`.env`) se do balíku ani do dashboardu nevkládají.
 
-## 1. Zabal všechny závislosti
+## 1. Balík
 
-V kořeni checkoutu vytvoř novou dočasnou složku a zkopíruj zdroje, které `pack.py` čte z pracovního adresáře:
-
-```bash
-BALIK=$(mktemp -d)
-cp dashboard/index.html dashboard/rn-viz.js dashboard/rn-tw.js dashboard/rn-cb.js dashboard/anime.js "$BALIK/"
-```
-
-Spusť balení v této složce (cesta ke skriptu se odvodí z kořene checkoutu):
+Hotový balík je v `data/prenos-firma/` a zabalený v `data/radia-na-sitich-prenos.zip`. Obsah popisuje `data/prenos-firma/MANIFEST.md` (verze, commit, velikosti). Balík znovu sestavíš takto:
 
 ```bash
-python3 - "$BALIK" <<'PY2'
-import pathlib, subprocess, sys
-subprocess.run([sys.executable, str(pathlib.Path('dashboard/pack.py').resolve())], cwd=sys.argv[1], check=True)
-PY2
+python3 dashboard/prenos_balik.py
 ```
 
-Vznikne **sedm** dokumentů: `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json` a `anime.json`. Každý musí být pod 256 kB. Pouhá kopie `index.html` nestačí. `d3-force.js` je jen pro lokální náhled; hostovaný Dashboard poskytuje d3 v7 sám.
+Skript zabalí stránku z aktuálního checkoutu (`git archive HEAD dashboard`, tedy bez necommitnutých změn), spustí výpočtové testy, zkontroluje limit 256 kB na dokument a zkopíruje datové sady uvedené níže.
 
-## 2. Připrav skutečná data
+### Stránka: osm dokumentů (`stranka/`)
 
-Z posledního schváleného `data/clean/<datum>/dashboard/` přenes `content.json`, `accounts.json`, `sources.json` a `runs.json`, pokud existují. Pro témata přenes také schválený snímek `tagy.json`; pro TrendWatcher odpovídající export `trendwatcher.json`. Chybějící doplňkové sady mají prázdný stav a nenahrazují se ukázkami.
+| Zabalený soubor | Dokument v úložišti | Obsah |
+|---|---|---|
+| `index.json` | `files/index.html` | kostra stránky a pořadí skriptů |
+| `rn.css.json` | `files/rn.css` | styly |
+| `rn.js.json` | `files/rn.js` | výpočty a vykreslení Rádií na sítích |
+| `rn-viz.js.json` | `files/rn-viz.js` | vizualizace Přehledu a Analytiky |
+| `rn-tw.js.json` | `files/rn-tw.js` | TrendWatcher |
+| `rn-cb.js.json` | `files/rn-cb.js` | ContentBrain |
+| `rn-rep.js.json` | `files/rn-rep.js` | reporty a export dat |
+| `anime.json` | `files/anime.js` | knihovna Anime.js 4.2.2 |
 
-Archiv lze znovu importovat příkazem `python3 pipeline/import_archiv.py <archiv.xlsx>` a normalizovat `python3 pipeline/normalize.py <datum>`. Před nahráním ověř `kontrola.json`: žádné doménové chyby, čerstvost po řádcích a skutečně schválený výřez. Stav `partial` není úplné čerstvé pokrytí.
+Do úložiště se zapisuje hodnota `text` každého souboru. Pořadí skriptů v `index.html` je pevné: Anime.js, hlavní skript (`rn.js`), `rn-viz.js`, `rn-tw.js`, `rn-cb.js`, `rn-rep.js`. `d3-force.js` je jen pro lokální náhled; Dashboard dává d3 v7 sám.
 
-Distribuci dodá archiv jen volitelným sloupcem „Placená podpora“ (ano/ne) nebo „Distribuce“ (organická/placená); bez něj zůstává neznámá. Dashboard takové příspěvky hodnotí s upozorněním, že organika není ověřená; z výkonu proti obvyklému vypadne jen prokazatelně placený obsah (`paid=true`). Tuto informaci nedoplňuj odhadem.
+### Data: sedm sad (`data/`)
 
-## 3. Se souhlasem založ artifact
+| Soubor | Datová sada | Zdroj v projektu | Stav |
+|---|---|---|---|
+| `content.json` | `content` | `data/clean/2026-11-03/dashboard/` | archiv 3. 11. 2026, posledních 120 dní |
+| `accounts.json` | `accounts` | tamtéž | sledující jen u Instagramu |
+| `sources.json` | `sources` | tamtéž | zdroje a čerstvost |
+| `runs.json` | `runs` | tamtéž | záznam stažení dat |
+| `nahledy.json` | `nahledy` | tamtéž | zatím jen náhledy YouTube |
+| `tagy.json` | `tagy` | `data/tagy/dataset-tagy.json` | ruční vzorek 2 002 příspěvků z 3. 11. |
+| `trendwatcher.json` | `trendwatcher` | `data/trendwatcher/dashboard/trendwatcher-demo.json` | **modelová data, SYNTHETIC DEMO** |
+
+Je to stejný výběr, jaký čte osobní dashboard. `datasets.json` v balíku má ke každé sadě název a popis z osobního dashboardu, které stačí převzít. Ostatní sady v osobním úložišti (`weekly`, `competitors`, `sentiment`…) jsou z předchozí verze a stránka je nečte; nepřenášejí se.
+
+Novější data vzniknou novým archivem: `python3 pipeline/import_archiv.py <archiv.xlsx>`, `python3 pipeline/normalize.py <datum>`, případně `python3 pipeline/nahledy.py <datum>`. Před nahráním zkontroluj `kontrola.json` (žádné doménové chyby; stav `partial` není úplné pokrytí). Distribuci (placená, organická) nedoplňuj odhadem.
+
+## 2. Založení dashboardu (se souhlasem)
 
 1. Vytvoř nový artifact typu Dashboard.
-2. Schválené datové soubory nahraj jako assets a pro každý vytvoř `datasets/<id>` se zdrojem souboru a datem aktualizace. Rozsahy dat a demo/real status přiznej.
-3. Hodnotu `text` z každého zabaleného dokumentu zapiš do příslušného souboru: `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/anime.js`. Při změnách existujících dokumentů používej aktuální `if_version`.
-4. Zachovej pořadí skriptů v zabaleném HTML: Anime.js, hlavní skript, vizualizace (`rn-viz.js`), TrendWatcher, ContentBrain.
+2. Každý datový soubor nahraj jako asset a založ `datasets/<id>` se zdrojem souboru, názvem, popisem a datem aktualizace (podle `datasets.json`). TrendWatcher musí zůstat označený jako SYNTHETIC DEMO.
+3. Hodnotu `text` z osmi zabalených dokumentů zapiš do `files/…` podle tabulky. Při každé další změně existujícího dokumentu používej aktuální `if_version`.
+4. Zapsaný obsah přečti zpět a porovnej se zabalenými soubory.
 
-## 4. Ověř skutečný běh
+## 3. Ověření
 
-- Žádné chyby načtení ani chybějící externí skripty.
-- Počty a souhrny odpovídají přenesenému vstupu, ne číslům z ukázkové sady.
-- Fungují filtry, obsah, reporty a mobilní rozložení; doplňkové nástroje mají data nebo pravdivý prázdný stav.
-- Neznámá distribuce a různá data měření jsou viditelná. Výběr historického období neslibuje historické snímky, které neexistují.
-- Nedostupný typ Dashboard, runtime nebo zdrojová data jsou překážka k dořešení; samotné zabalení neprokazuje úspěšný přenos.
+- Žádné chyby načtení ani chybějící skripty; stránka Reporty se vykreslí (závisí na `rn-rep.js`).
+- Počty odpovídají přeneseným datům (675 příspěvků za 28. 10. – 3. 11. 2026 v celé skupině), ne ukázkové sadě.
+- Fungují filtry, Obsah, Reporty a export, TrendWatcher, ContentBrain a mobilní rozložení.
+- Neznámá distribuce a různá data měření jsou na stránce přiznané.
 
-Lokální náhled: `python3 dashboard/nahled.py <složka_s_datovými_sadami> <výstup.html>`. Jeho výstup obsahuje data a do gitu nepatří. Firemní artifact ani jeho oprávnění nebyly tímto návodem automaticky vytvořeny.
+Lokální náhled se stejnými daty: `python3 dashboard/nahled.py data/prenos-firma/data <výstup.html>`. Výstup obsahuje data a do gitu nepatří.
+
+## 4. Po přenosu
+
+- **Denní běh** (skill `denni-beh`) je naplánovaná úloha aplikace Claude v osobním účtu. Ve firemním účtu ji založ znovu (každé ráno); do dashboardu nahrává jen se souhlasem. V osobním účtu ji pak vypni.
+- Adresa osobního dashboardu je v `README.md`, v agentovi `.claude/agents/publikace-dashboardu.md` a v zadání naplánované úlohy. Po založení firemního dashboardu ji tam nahraď novou.
+- Osobní dashboard zůstává, dokud ho vlastník nesmaže.
