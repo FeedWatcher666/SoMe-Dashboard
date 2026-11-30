@@ -141,6 +141,13 @@
   .rn-nav button { font: inherit; display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 12px; border: 0; border-radius: 7px; background: none; text-align: left; cursor: pointer; color: var(--muted); font-size: 13px; }
   .rn-nav button:hover { background: var(--panel); color: var(--fg); }
   .rn-nav button[aria-current="page"] { background: var(--panel); color: var(--fg); box-shadow: inset 2px 0 0 var(--accent); }
+  .rn-nav-grp { font: inherit; display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 8px; padding: 4px 12px; border: 0; border-radius: 7px; background: none; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rn-nav-grp:first-child { margin-top: 0; }
+  .rn-nav-grp::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-right: 3px; transition: transform .15s; }
+  .rn-nav-grp[aria-expanded="false"]::after { transform: rotate(-45deg); }
+  .rn-nav-grp:hover { color: var(--fg); }
+  .rn-nav-grp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rn-nav button.rn-grp-shut { display: none; }
   .rn-nav svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .rn-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .rn-badge:empty { display: none; }
@@ -607,6 +614,19 @@
   .rn-recap > b { color: var(--fg); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; }
   .rn-recap > b i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; }
   .rn-recap > span b { color: var(--fg); font-family: var(--mono); }
+  .rn-kpi-how { font-size: 12px; color: var(--muted); }
+  .rn-kpi-how summary { cursor: pointer; width: max-content; max-width: 100%; color: var(--fg2); font-weight: 600; }
+  .rn-kpi-how p { margin: 6px 0 0; max-width: 90ch; line-height: 1.5; }
+  .rn-next { display: grid; gap: 10px; }
+  .rn-next h2 { margin: 6px 0 0; font-size: 14px; color: var(--fg2); }
+  .rn-next-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+  .rn-next-grid button { font: inherit; text-align: left; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; color: var(--fg2); min-width: 0; }
+  .rn-next-grid button:hover { border-color: var(--fg2); }
+  .rn-next-grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rn-next-grid small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rn-next-grid b { color: var(--fg); font-size: 15px; overflow-wrap: anywhere; }
+  .rn-next-grid span { font-size: 12px; }
+  .rn-next-grid em { font-style: normal; font-size: 12px; color: var(--accent); }
   .rn-recap > span + span { padding-left: 22px; border-left: 1px solid var(--line); }
   .rn-pill { margin-left: auto; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; }
   .rn-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -709,6 +729,8 @@
     .rn-onpage .rn-side-lab { display: none; }
     .rn-nav { display: flex; overflow-x: auto; gap: 2px; }
     .rn-nav button { width: auto; white-space: nowrap; }
+    .rn-nav .rn-nav-grp { display: none; }
+    .rn-nav button.rn-grp-shut { display: flex; }
     .rn-scope { flex: 1 1 100%; }
     .rn-datewrap { width: 100%; }
     .rn-date { width: 100%; }
@@ -765,27 +787,32 @@
     <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
     <div class="rn-onpage"><span class="rn-side-lab">Stránky</span>
     <nav class="rn-nav" aria-label="Stránky pohledu">
-      <button type="button" data-set="sub" data-v="kpi" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
-      <button type="button" data-set="sub" data-v="group" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="rn-nav-group">Stanice ve skupině</span></button>
-      <button type="button" data-set="sub" data-v="trend" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Vývoj</button>
-      <button type="button" data-set="sub" data-v="nets" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</button>
-      <button type="button" data-set="sub" data-v="types" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
-      <button type="button" data-set="sub" data-v="top5" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
-      <button type="button" data-set="sub" data-v="race" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Žebříček účtů</button>
-      <button type="button" data-set="sub" data-v="rank" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7l6 5 6-7 6 4M3 17l6-3 6 3 6-4"/></svg>Vývoj pořadí</button>
-      <button type="button" data-set="sub" data-v="map" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="2"/><circle cx="13" cy="7" r="2"/><circle cx="13" cy="16" r="2"/><circle cx="19" cy="11" r="2"/></svg>Mapa příspěvků</button>
-      <button type="button" data-set="sub" data-v="freq" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M12 4v16M4 12h16"/></svg>Frekvence × výkon</button>
-      <button type="button" data-set="sub" data-v="dist" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M9 4v6M15 14v6"/></svg>Rozdělení výkonu</button>
-      <button type="button" data-set="sub" data-v="struct" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM13 4v16M13 11h7M4 14h9"/></svg>Struktura skupiny</button>
-      <button type="button" data-set="sub" data-v="hit" data-page="prehled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
-      <button type="button" data-set="sub" data-v="tone" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
-      <button type="button" data-set="sub" data-v="same" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6"/></svg>Stejný obsah</button>
-      <button type="button" data-set="sub" data-v="kv" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendář výkonu</button>
-      <button type="button" data-set="sub" data-v="heat" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
-      <button type="button" data-set="sub" data-v="alerts" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
-      <button type="button" data-set="sub" data-v="story" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
-      <button type="button" data-set="sub" data-v="table" data-page="prehled"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Stanice a účty</button>
-      <button type="button" data-set="sub" data-v="feed" data-page="prehled"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky</button>
+      <button type="button" class="rn-nav-grp" data-grp="zaklad" data-page="prehled" aria-expanded="true">Základ</button>
+      <button type="button" data-set="sub" data-v="kpi" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
+      <button type="button" data-set="sub" data-v="group" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="rn-nav-group">Stanice ve skupině</span></button>
+      <button type="button" data-set="sub" data-v="trend" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Vývoj</button>
+      <button type="button" data-set="sub" data-v="nets" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Sítě a stanice</button>
+      <button type="button" data-set="sub" data-v="types" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>Typy obsahu</button>
+      <button type="button" data-set="sub" data-v="top5" data-page="prehled" data-grp="zaklad"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/></svg>Nejlepší příspěvky</button>
+      <button type="button" class="rn-nav-grp" data-grp="ucty" data-page="prehled" aria-expanded="true">Účty a stanice</button>
+      <button type="button" data-set="sub" data-v="race" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Žebříček účtů</button>
+      <button type="button" data-set="sub" data-v="rank" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><path d="M3 7l6 5 6-7 6 4M3 17l6-3 6 3 6-4"/></svg>Vývoj pořadí</button>
+      <button type="button" data-set="sub" data-v="map" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="2"/><circle cx="13" cy="7" r="2"/><circle cx="13" cy="16" r="2"/><circle cx="19" cy="11" r="2"/></svg>Mapa příspěvků</button>
+      <button type="button" data-set="sub" data-v="freq" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M12 4v16M4 12h16"/></svg>Frekvence × výkon</button>
+      <button type="button" data-set="sub" data-v="dist" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M9 4v6M15 14v6"/></svg>Rozdělení výkonu</button>
+      <button type="button" data-set="sub" data-v="struct" data-page="prehled" data-grp="ucty"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM13 4v16M13 11h7M4 14h9"/></svg>Struktura skupiny</button>
+      <button type="button" class="rn-nav-grp" data-grp="funguje" data-page="prehled" aria-expanded="true">Co funguje</button>
+      <button type="button" data-set="sub" data-v="hit" data-page="prehled" data-grp="funguje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Anatomie hitu</button>
+      <button type="button" data-set="sub" data-v="tone" data-page="prehled" data-grp="funguje"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Témata a zabarvení</button>
+      <button type="button" data-set="sub" data-v="same" data-page="prehled" data-grp="funguje"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6"/></svg>Stejný obsah</button>
+      <button type="button" data-set="sub" data-v="kv" data-page="prehled" data-grp="funguje"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendář výkonu</button>
+      <button type="button" data-set="sub" data-v="heat" data-page="prehled" data-grp="funguje"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2"/></svg>Čas publikace</button>
+      <button type="button" class="rn-nav-grp" data-grp="hlidani" data-page="prehled" aria-expanded="true">Hlídání</button>
+      <button type="button" data-set="sub" data-v="alerts" data-page="prehled" data-grp="hlidani"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Upozornění <i class="rn-badge" id="rn-badge"></i></button>
+      <button type="button" data-set="sub" data-v="story" data-page="prehled" data-grp="hlidani"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
+      <button type="button" class="rn-nav-grp" data-grp="data" data-page="prehled" aria-expanded="true">Data</button>
+      <button type="button" data-set="sub" data-v="table" data-page="prehled" data-grp="data"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Stanice a účty</button>
+      <button type="button" data-set="sub" data-v="feed" data-page="prehled" data-grp="data"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky</button>
       <button type="button" data-set="sub" data-v="kpi" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Hlavní čísla</button>
       <button type="button" data-set="sub" data-v="parts" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Skladba interakcí</button>
       <button type="button" data-set="sub" data-v="nets" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4"/></svg>Sítě a typy obsahu</button>
@@ -828,6 +855,7 @@
 
 <section data-page="prehled" data-sub="kpi" class="rn-kpis" id="rn-kpis" aria-label="Hlavní čísla"></section>
 <section data-page="prehled" data-sub="kpi" class="rn-recap" id="rn-recap"></section>
+<section data-page="prehled" data-sub="kpi" class="rn-next" id="rn-next" aria-label="Kam se podívat"></section>
 <section data-page="prehled" data-sub="group" class="rn-card" id="rn-s-group">
       <div><h2 id="rn-group-title">Stanice ve skupině</h2><p class="rn-sub" id="rn-group-sub"></p></div>
       <div id="rn-group"></div>
@@ -1944,7 +1972,7 @@
       ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp), `${nf.format(m.counts.evaluated)} hodnocených příspěvků`),
       ringTile('Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', `${k.active.v}/${k.active.of}`, `${k.active.v} <small>z ${k.active.of}</small>`, '', 'publikovaly v období'),
       tile('Sledující', fmtN(k.followers.v), null, folNote, ''),
-    ].join('') + `<p class="rn-na" style="grid-column:1/-1">Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p>`;
+    ].join('') + `<details class="rn-kpi-how" style="grid-column:1/-1"><summary>Jak číst tato čísla</summary><p>Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
   }
 
   function renderNets(m) {
@@ -1994,6 +2022,40 @@
       <span>Příspěvky: <b>${nf.format(k.posts.v)}</b></span><span>Interakce: <b>${fmtN(k.inter.v)}</b></span><span>Běžný příspěvek: <b>${fmtN(k.med.v)}</b></span>
       ${best ? `<span>Nejsilnější síť: <b style="color:${NET_COL[best.platform]}">${esc(best.platform)} (${fmtX(best.medIdx)})</b></span>` : ''}
       ${st ? `<span class="rn-pill rn-pill-${st[0]}">${st[1]}</span>` : ''}`;
+  }
+
+  // Rozcestník pod souhrnem: tři konkrétní zjištění z výřezu s odkazem na stránku, kde jsou podrobnosti
+  function nextCards(m) {
+    const A = m.alerts, out = [];
+    const al = [[A.rising.length, 'rozjíždí se'], [A.silent.length, 'ztichlé účty'], [A.weaker.length, 'slabší výkon'], [A.fewer.length, 'méně příspěvků']].filter(([n]) => n);
+    out.push({sub: 'alerts', lab: 'Upozornění', title: al.length ? ((n) => `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu`)(al.reduce((x, [n]) => x + n, 0)) : 'Nic neobvyklého', text: al.length ? al.map(([n, l]) => `${l} ${nf.format(n)}`).join(' · ') : 'Účty publikují ve svém rytmu a výkonu.'});
+    const t = m.top[0];
+    if (t) out.push({sub: 'top5', lab: 'Nejlepší příspěvek', title: `${fmtX(t.idx)} obvyklého výkonu`, text: `${t.r.account} · ${t.r.platform} · ${dShort(t.r.date)}`});
+    const H = globalThis.RN && globalThis.RN.hitStats, b = H ? (H(m.scoped, m.base, m.dataDay).best || [])[0] : null;
+    if (b) out.push({sub: 'hit', lab: 'Co dělá hity', title: `${MT[b.mt] || b.mt} na síti ${b.net}`, text: `${globalThis.RN.hitSlotName(b.slot)} h · hitů ${Math.round(b.rate * 100)} % (${nf.format(b.hits)} z ${nf.format(b.n)})`});
+    return out;
+  }
+  function renderNext(m) {
+    const cards = nextCards(m);
+    $('rn-next').innerHTML = `<h2>Kam se podívat</h2><div class="rn-next-grid">${cards.map((c) => `<button type="button" data-set="sub" data-v="${c.sub}"><small>${esc(c.lab)}</small><b>${esc(c.title)}</b><span>${esc(c.text)}</span><em>Otevřít →</em></button>`).join('')}</div>`;
+  }
+
+  // Skupiny stránek Přehledu v bočním panelu: otevřená je skupina aktuální stránky, ostatní jdou rozbalit ručně
+  let navOpen = null, navSub = '';
+  function renderNavGroups(page, sub) {
+    const cur = document.querySelector(`.rn-nav [data-set="sub"][data-v="${sub}"][data-page="${page}"]`), grp = cur && cur.dataset ? cur.dataset.grp : '';
+    if (!navOpen || navSub !== `${page}/${sub}`) { navOpen = new Set(grp ? [grp] : []); navSub = `${page}/${sub}`; }
+    document.querySelectorAll('.rn-nav .rn-nav-grp').forEach((h) => {
+      h.hidden = h.dataset.page !== page;
+      h.setAttribute('aria-expanded', String(navOpen.has(h.dataset.grp)));
+    });
+    document.querySelectorAll('.rn-nav [data-grp][data-set="sub"]').forEach((btn) => btn.classList.toggle('rn-grp-shut', !navOpen.has(btn.dataset.grp)));
+  }
+  function toggleNavGroup(g) {
+    if (!navOpen) navOpen = new Set();
+    if (navOpen.has(g)) navOpen.delete(g); else navOpen.add(g);
+    const p = params();
+    renderNavGroups(p.page, navSub.split('/')[1] || p.sub);
   }
 
   const stCol = (m, radio) => STATION_COL[Math.max(0, m.stations.indexOf(radio)) % STATION_COL.length];
@@ -3169,6 +3231,7 @@
       b.setAttribute('aria-current', 'page');
       if (moved && b.scrollIntoView) b.scrollIntoView({block: 'nearest', inline: 'center'});
     });
+    renderNavGroups(m.page, sub);
     lastM = m;
     $('rn-headline').innerHTML = m.insights.headline;
     $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
@@ -3198,6 +3261,7 @@
     renderShare(m);
     renderTop(m);
     renderRecap(m);
+    if (m.page === 'prehled' && sub === 'kpi') renderNext(m);
     renderTrend(m, METRICS[p.metric] ? p.metric : 'inter');
     renderTypes(m);
     renderHeat(m);
@@ -3246,6 +3310,8 @@
     }
     const ex = e.target.closest && e.target.closest('[data-export]');
     if (ex) { const f = exportFile(ex.dataset.export, lastM, lastRep); if (f) saveFile(f); return; }
+    const grpBtn = e.target.closest && e.target.closest('.rn-nav-grp');
+    if (grpBtn) { toggleNavGroup(grpBtn.dataset.grp); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b) {
       const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};

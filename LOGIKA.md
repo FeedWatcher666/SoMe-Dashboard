@@ -109,6 +109,15 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 
 ## 6. Přehled
 
+Stránky Přehledu jsou v bočním panelu v pěti skupinách: Základ (Hlavní čísla až Nejlepší příspěvky), Účty a stanice (Žebříček účtů až Struktura skupiny), Co funguje (Anatomie hitu až Čas publikace), Hlídání (Upozornění, Co se stalo) a Data (Stanice a účty, Všechny příspěvky). `renderNavGroups()` otevře skupinu aktuální stránky a ostatní sbalí; záhlaví skupiny (`toggleNavGroup()`) ji rozbalí nebo sbalí do příští změny stránky. Na šířce do 900 px jsou stránky ve vodorovném pruhu bez skupin.
+
+Pod souhrnem Hlavních čísel je rozcestník „Kam se podívat“ (`nextCards()`, `renderNext()`), počítaný jen na této stránce:
+- Upozornění: součet položek ze `alerts()` (rozjíždí se, ztichlé účty, slabší výkon, méně příspěvků), jinak „Nic neobvyklého“;
+- Nejlepší příspěvek: první z `rankPosts()` s výkonem proti obvyklému, účtem, sítí a dnem;
+- Co dělá hity: první kombinace z `hitStats().best` (stejné pořadí jako Anatomie hitu).
+
+Karta bez dat se vynechá. Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
+
 | Stránka | Funkce | Logika |
 |---|---|---|
 | Hlavní čísla | `model().kpi`, `renderKpis()` | příspěvky, interakce, běžný příspěvek, zhlédnutí se změnou a 16týdenní křivkou; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |

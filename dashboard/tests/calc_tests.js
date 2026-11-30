@@ -626,6 +626,14 @@ test('TrendWatcher: fáze, mapa trendů, bodové grafy a přenos', () => {
   const f = twFlow({transfers: [{key: 'a', name: 'A', market: 'SK', status: 'potential_transfer', worldFirst: '2026-10-20T10:00:00Z', localFirst: null}]});
   eq(f[0].SK.first, null); ok(twFlowSvg(f, '2026-11-04', 800).indexOf('rn-cbf-wait') > 0);
 });
+test('Přehled: rozcestník pod souhrnem', () => {
+  const none = {alerts: {rising: [], silent: [], weaker: [], fewer: []}, top: [], scoped: [], base: {}, dataDay: '2026-11-03'};
+  const c0 = nextCards(none);
+  eq(c0.length, 1, 'bez příspěvků a hitů zůstane jen upozornění'); eq(c0[0].title, 'Nic neobvyklého');
+  const m = Object.assign({}, none, {alerts: {rising: [1, 2], silent: [1], weaker: [], fewer: []}, top: [{idx: 3.2, r: {account: 'A', platform: 'TikTok', date: '2026-11-01'}}]});
+  const c = nextCards(m);
+  eq(c[0].title, '3 věci k pohledu'); eq(c[0].text, 'rozjíždí se 2 · ztichlé účty 1'); eq(c[1].sub, 'top5'); ok(c[1].text.indexOf('A · TikTok') === 0, 'účet a síť nejlepšího příspěvku');
+});
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
   ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
