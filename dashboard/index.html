@@ -95,6 +95,13 @@
   @media (max-width: 600px) { .rn-cb-viz text { font-size: 10px; } }
   .rn-cb-tables { display: grid; gap: 12px; overflow-x: auto; min-width: 0; }
   .rn-cb-tables .rn-table { min-width: 520px; }
+  .rn-cb-ci { color: var(--muted); }
+  @media (max-width: 600px) {
+    .rn-tw-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rn-cb-tables .rn-table { min-width: 0; }
+    .rn-cb-tables .rn-table th, .rn-cb-tables .rn-table td { white-space: normal; }
+    .rn-cb-ci { display: block; font-size: 11px; }
+  }
   .rn-cb-wide, .rn-cb-viz { min-width: 0; }
   .rn-cbn-e { fill: none; stroke: var(--muted); stroke-opacity: .35; }
   .rn-cbn-e[data-tone="up"] { stroke: var(--ok); stroke-opacity: .6; }

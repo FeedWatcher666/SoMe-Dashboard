@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.49.3 z 30. 11. 2026
+- **Aktuální verze:** 0.49.4 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -345,6 +345,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.49.4 | 30. 11. 2026 | | Úpravy pro telefon: grafy TrendWatcheru a ContentBrainu se kreslí ve skutečné šířce (od 280 px), názvy fází v grafu životního cyklu ve dvou řádcích, tabulky spojení bez posunu do strany, čísla v kartě trendu ve dvou sloupcích |
 | 0.49.3 | 30. 11. 2026 | `fa8acf0` | Barvy fází v TrendWatcheru ověřené na barvoslepost: zárodek, vznikající, nasycený a klesající mají nové barvy, všech 21 dvojic je odlišitelných a kontrast proti kartě je aspoň 3,5 : 1 |
 | 0.49.2 | 30. 11. 2026 | `9b4727c` | Reporty a export v samostatném souboru `rn-rep.js`; `rn.js` má znovu rezervu do limitu 256 kB (168 kB) |
 | 0.49.1 | 30. 11. 2026 | `5ee68fe` | Pojistka pro grafy: popisky a klik na bod v grafech TrendWatcheru a ContentBrainu zachytávají posluchače dokumentu místo posluchačů na grafu |

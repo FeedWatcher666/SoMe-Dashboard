@@ -181,10 +181,12 @@
     return {pts, out: trends.length - pts.length};
   }
   function cbLifeSvg(life, W) {
-    const small = W < 600, H = small ? 300 : 340, L = 36, B = 40, T = 14, cw = (W - L - 8) / CB_LIFE.length;
+    const small = W < 600, H = small ? 312 : 340, L = 36, B = small ? 52 : 40, T = 14, cw = (W - L - 8) / CB_LIFE.length;
+    // Když se názvy fází nevejdou vedle sebe (méně než 70 px na sloupec), sudé jdou o řádek níž
+    const two = cw < 70, axY = (i) => H - B + 16 + (two && i % 2 ? 13 : 0);
     const y = (e) => T + (H - T - B) * (1 - Math.max(0, Math.min(100, e)) / 100);
     const maxC = Math.max(1, ...life.pts.map((p) => p.creators || 0));
-    const bands = CB_LIFE.map((s, i) => `${CB_LIVE.includes(s) ? `<rect class="rn-cbl-live" x="${(L + i * cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H - T - B}"/>` : ''}<text class="rn-cbl-ax" x="${(L + (i + 0.5) * cw).toFixed(1)}" y="${H - B + 16}" text-anchor="middle">${esc(CB_STAGE[s])}</text>`).join('');
+    const bands = CB_LIFE.map((s, i) => `${CB_LIVE.includes(s) ? `<rect class="rn-cbl-live" x="${(L + i * cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H - T - B}"/>` : ''}<text class="rn-cbl-ax" x="${(L + (i + 0.5) * cw).toFixed(1)}" y="${axY(i)}" text-anchor="middle">${esc(CB_STAGE[s])}</text>`).join('');
     const grid = [0, 50, 100].map((e) => `<line class="rn-cbf-grid" x1="${L}" x2="${W - 8}" y1="${y(e).toFixed(1)}" y2="${y(e).toFixed(1)}"/><text class="rn-cbl-ax" x="${L - 6}" y="${(y(e) + 4).toFixed(1)}" text-anchor="end">${e}</text>`).join('');
     const live = `<text class="rn-cbl-note" x="${(L + 1.5 * cw + cw).toFixed(1)}" y="${H - 6}" text-anchor="middle">okno pro zapojení</text>`;
     const per = new Map();
@@ -252,7 +254,7 @@
   }
   const vizBox = (id, h) => `<div class="rn-cb-viz" id="${id}" style="min-height:${h}px"></div>`;
   const legend = (items) => `<div class="rn-legend">${items.map(([col, label, cls]) => `<span>${col ? `<i class="rn-dot${cls ? ` ${cls}` : ''}" style="background:${col}"></i>` : ''}${esc(label)}</span>`).join('')}</div>`;
-  const vizWidth = (id) => { const el = $(id); return Math.max(320, (el && el.clientWidth) || 900); };
+  const vizWidth = (id) => { const el = $(id); return Math.max(280, (el && el.clientWidth) || 900); };
   // SVG se kreslí až po vložení karty, aby znalo šířku; popisek je společný pro všechny vizualizace
   const fill = (id, svg) => { const el = $(id); if (!el) return; el.innerHTML = svg ? `${svg}<div class="rn-tip" hidden></div>` : '<p class="rn-empty">Pro tento výběr nejsou data.</p>'; el.style.minHeight = ''; cbHover(el); };
 
@@ -285,7 +287,7 @@
     const plus = net ? net.links.filter((l) => l.sure && l.or > 1).sort((a, b) => b.or - a.or).slice(0, 6) : [];
     const minus = net ? net.links.filter((l) => l.sure && l.or < 1).sort((a, b) => a.or - b.or).slice(0, 4) : [];
     const pairName = (l) => `${l.a.split(/:(.*)/s)[1]} + ${l.b.split(/:(.*)/s)[1]}`;
-    const table = (list, title) => (list.length ? `<table class="rn-table"><thead><tr><th>${esc(title)}</th><th>Příspěvků</th><th>Hitů</th><th>Poměr šancí</th></tr></thead><tbody>${list.map((l) => `<tr><td>${esc(pairName(l))}</td><td>${nf.format(l.n)}</td><td>${nf.format(l.hits)}</td><td>${pf1.format(l.or)}× (${ci(l.lo)}–${ci(l.hi)})</td></tr>`).join('')}</tbody></table>` : '');
+    const table = (list, title) => (list.length ? `<table class="rn-table"><thead><tr><th>${esc(title)}</th><th>Příspěvků</th><th>Hitů</th><th>Poměr šancí</th></tr></thead><tbody>${list.map((l) => `<tr><td>${esc(pairName(l))}</td><td>${nf.format(l.n)}</td><td>${nf.format(l.hits)}</td><td>${pf1.format(l.or)}× <span class="rn-cb-ci">(${ci(l.lo)}–${ci(l.hi)})</span></td></tr>`).join('')}</tbody></table>` : '');
     const tagPart = net ? `<article class="rn-tw-card rn-cb-wide"><h2>Co se v našich příspěvcích spojuje<span class="rn-cb-seg rn-seg">${segHtml('cbn', CB_NET_MODES, mode)}</span></h2>
       <p>Téma, zabarvení, spouštěč a výzva, které se objevují ve stejném příspěvku. ${nf.format(net.n)} otagovaných příspěvků ${useGroup ? 'celé skupiny (za stanici jich je málo)' : m.station ? `stanice ${esc(m.station)}` : 'celé skupiny'}, polovina z nich hity. Najetím na uzel uvidíte jeho spojení.</p>
       ${legend(Object.keys(CB_NET_COL).map((k) => [CB_NET_COL[k], CB_DIM[k]]).concat([['var(--ok)', 'spojení častější u hitů'], ['var(--bad)', 'spojení vzácnější u hitů'], [null, 'šedá: rozdíl není spolehlivý; tloušťka: počet příspěvků']]))}

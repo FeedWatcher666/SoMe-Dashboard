@@ -293,7 +293,8 @@
     });
   }
   const vizBox = (id, h) => `<div class="rn-cb-viz" id="${id}" style="min-height:${h}px"></div>`;
-  const vizWidth = (id) => { const el = $(id); return Math.max(320, (el && el.clientWidth) || 900); };
+  // Spodní mez 280 px: na telefonu (obal kolem 309 px) se graf kreslí ve skutečné šířce a písmo se nezmenší
+  const vizWidth = (id) => { const el = $(id); return Math.max(280, (el && el.clientWidth) || 900); };
   // SVG se kreslí až po vložení do stránky, aby znalo šířku
   const fill = (id, make) => {
     const el = $(id); if (!el) return;
