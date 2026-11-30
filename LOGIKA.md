@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak dashboard „Rádia na sítích“ počítá každé číslo a co přesně kreslí. Popisuje aktuální stav kódu, ne historii změn. Popis souborů, agentů a provozu je v [README.md](README.md), metodika skóre TrendWatcheru v [trendwatcher/docs/METODIKA.md](trendwatcher/docs/METODIKA.md).
 
-Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`). Vizualizace Přehledu a Analytiky (mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, síť hashtagů, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, vývoj pořadí a žebříček účtů) jsou i se svými výpočty v `dashboard/rn-viz.js`, TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`. Každý soubor běží ve vlastním rozsahu: `rn.js` dá sdílené pomůcky do `globalThis.RN`, `rn-viz.js` vrátí vykreslení v `globalThis.RNVIZ` a do `RN` přidá `hitSlotName`, `hitStats`, `sameStats`, `tagScope` a `tagStats`. Dokud se `rn-viz.js` nenačte, zůstanou jeho pohledy prázdné; po načtení si vyžádá nové vykreslení. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
+Výpočty jsou v `dashboard/index.html` (po zabalení `files/rn.js`). Vizualizace Přehledu a Analytiky (mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, síť hashtagů, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, vývoj pořadí a žebříček účtů) jsou i se svými výpočty v `dashboard/rn-viz.js`, TrendWatcher v `dashboard/rn-tw.js`, ContentBrain v `dashboard/rn-cb.js`, vykreslení reportů a export dat v `dashboard/rn-rep.js`. Každý soubor běží ve vlastním rozsahu: `rn.js` dá sdílené pomůcky do `globalThis.RN`, `rn-viz.js` vrátí vykreslení v `globalThis.RNVIZ` a do `RN` přidá `hitSlotName`, `hitStats`, `sameStats`, `tagScope` a `tagStats`. Dokud se `rn-viz.js` nenačte, zůstanou jeho pohledy prázdné; po načtení si vyžádá nové vykreslení. Názvy funkcí v textu odpovídají kódu. Dokument se aktualizuje s každou schválenou změnou, viz `CLAUDE.md`.
 
 ## 1. Cesta dat
 
@@ -265,6 +265,8 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 | Měsíční výkon | vybraný měsíc, jinak poslední celý měsíc |
 | Týdenní souhrn | posledních 7 dní |
 | Srovnání sítí, Srovnání stanic, Audit obsahu, Manažerské shrnutí | zvolené období |
+
+Výpočet reportu (`reportPeriod()`, `reportData()`, `recommendations()`) je v `rn.js`. Vykreslení šablon, reportu na stránce i ve staženém souboru (`renderReports()`, `reportHtml()`, `reportDoc()`), export (`exportFile()`) a uložení souboru (`saveFile()`) jsou v `rn-rep.js` a stránka je volá přes `globalThis.RNREP`. Dokud se `rn-rep.js` nenačte, zůstane stránka Reporty prázdná a tlačítka stažení nic nedělají; po načtení si soubor vyžádá nové vykreslení.
 
 `reportData()` sestaví model pro období šablony. Výkon typů obsahu dává `typePerf()`, nejlepší typ na síti `bestType()`.
 

@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.49.1 z 30. 11. 2026
+- **Aktuální verze:** 0.49.2 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -40,6 +40,7 @@ SoMe Dashboard/
 │  ├─ rn-viz.js                   vizualizace Přehledu a Analytiky s jejich výpočty: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ rn-tw.js                    TrendWatcher: samostatný soubor kvůli limitu 256 kB, pomůcky bere z globalThis.RN
 │  ├─ rn-cb.js                    ContentBrain: doporučení obsahu z vlastních dat a trendů a grafy souvislostí, běží po rn-tw.js
+│  ├─ rn-rep.js                   reporty a export dat: šablony, report na stránce i ke stažení, CSV, běží po rn-cb.js
 │  ├─ d3-force.js                 moduly D3 jen pro lokální náhled: d3-force 3.0.0 se závislostmi (ISC); dashboard má d3 v7 sám
 │  ├─ nahled.py                   sestaví lokální náhled se skutečnými daty, řádky dává ve tvaru jako runtime (výstup nepatří do gitu)
 │  ├─ pack.py                     rozdělí a zhustí zdroj na soubory pro nahrání
@@ -79,10 +80,11 @@ Dashboard je artifact typu Dashboard na claude.ai. Stránka i data jsou dokument
 |---|---|---|
 | `files/index.html` | HTML kostra, boční panel, pevné nadpisy a vysvětlivky všech pěti pohledů | ~26 kB |
 | `files/rn.css` | styly (tmavě modrý vzhled podle šablony) | ~41 kB |
-| `files/rn.js` | výpočty, vykreslování, animace, ovládání, sestavení reportů a export | ~166 kB |
+| `files/rn.js` | výpočty (včetně dat reportů), vykreslování, animace, ovládání | ~165 kB |
 | `files/rn-viz.js` | vizualizace Přehledu a Analytiky (vývoj pořadí, žebříček účtů, mapa příspěvků, frekvence, rozdělení výkonu, struktura skupiny, anatomie hitu, témata a zabarvení, stejný obsah, kalendář, síť hashtagů), běží po `rn.js` | ~73 kB |
 | `files/rn-tw.js` | TrendWatcher včetně grafů a sdíleného popisku a časové osy přenosu pro ContentBrain, běží po `rn-viz.js` | ~33 kB |
 | `files/rn-cb.js` | ContentBrain, běží po `rn-tw.js` | ~37 kB |
+| `files/rn-rep.js` | reporty a export dat (šablony, report na stránce i ke stažení, CSV, uložení souboru), běží po `rn-cb.js` | ~20 kB |
 | `files/anime.js` | knihovna animací Anime.js 4.2.2 | ~90 kB |
 
 Každý dokument má limit 256 kB. Nahrávají se zhuštěné kopie z `dashboard/pack.py`, čitelný zdroj je `dashboard/index.html`. Knihovnu d3 v7 dává dashboard jako globální `d3`, proto se nenahrává.
@@ -288,10 +290,10 @@ Podrobnosti o agentech jsou v [AGENTI.md](AGENTI.md).
 
 ## Jak upravit a nahrát stránku
 
-1. Uprav `dashboard/index.html` (hlavní stránka) nebo samostatné skripty `dashboard/rn-viz.js`, `rn-tw.js` a `rn-cb.js`.
-2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
-3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, `rn-viz.js`, `rn-tw.js` a `rn-cb.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
-4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
+1. Uprav `dashboard/index.html` (hlavní stránka) nebo samostatné skripty `dashboard/rn-viz.js`, `rn-tw.js`, `rn-cb.js` a `rn-rep.js`.
+2. Spusť `python3 pack.py` ve složce se zdrojem. Vzniknou `index.json`, `rn.css.json`, `rn.js.json`, `rn-viz.js.json`, `rn-tw.js.json`, `rn-cb.js.json`, `rn-rep.js.json` a `anime.json` a vypíšou se jejich velikosti, každá musí být pod 256 kB.
+3. Spusť `python3 dashboard/tests/run_calc_tests.py` a zkontroluj syntaxi zhuštěného `rn.js`, `rn-viz.js`, `rn-tw.js`, `rn-cb.js` a `rn-rep.js`, třeba `new Function` v JavaScriptCore (`osascript -l JavaScript`).
+4. Nahraj dokumenty `files/index.html`, `files/rn.css`, `files/rn.js`, `files/rn-viz.js`, `files/rn-tw.js`, `files/rn-cb.js`, `files/rn-rep.js`, `files/anime.js` do úložiště dashboardu (ArtifactData, vždy s `if_version`).
 5. Při změně dat nahraj výřez `content.json` jako asset (Artifact publish s `asset: true`) a v dokumentu `datasets/content` přepiš `source.url` na nový `/_blob/…`.
 6. Otevři dashboard a projdi ho na šířce počítače i mobilu. Bez nasazení jde stránka prohlédnout přes `python3 dashboard/nahled.py <složka s daty> <výstup.html>`.
 
@@ -343,6 +345,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.49.2 | 30. 11. 2026 | `9b4727c` | Reporty a export v samostatném souboru `rn-rep.js`; `rn.js` má znovu rezervu do limitu 256 kB (168 kB) |
 | 0.49.1 | 30. 11. 2026 | `5ee68fe` | Pojistka pro grafy: popisky a klik na bod v grafech TrendWatcheru a ContentBrainu zachytávají posluchače dokumentu místo posluchačů na grafu |
 | 0.49 | 30. 11. 2026 | `98aa1f0` | Přehled přehledněji: stránky v bočním panelu v pěti sbalitelných skupinách, rozcestník „Kam se podívat“ pod souhrnem (upozornění, nejlepší příspěvek, co dělá hity), vysvětlivka pod čísly sbalená |
 | 0.48.1 | 30. 11. 2026 | `c7ed419` | Opravy po kontrole: popisek grafů se ukáže i při ovládání klávesnicí, bod v grafu neobvyklých videí otevře správnou kartu, logaritmická osa s úzkým rozsahem má popisky, gramatika a barvy legendy v ContentBrainu |
