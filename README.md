@@ -348,7 +348,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.51 | 30. 11. 2026 | — | Unikátní dosah účtů: volitelný list „Dosah účtů“ v archivu nebo doplňkové tabulce (ruční vstup z přehledů sítí), import ho kontroluje a ukládá k účtu; Analytika má dlaždici Unikátní dosah a tabulka účtů sloupec, jen pro jeden účet a přesně zadané období, nic se nesčítá |
+| 0.51 | 30. 11. 2026 | `f946e19` | Unikátní dosah účtů: volitelný list „Dosah účtů“ v archivu nebo doplňkové tabulce (ruční vstup z přehledů sítí), import ho kontroluje a ukládá k účtu; Analytika má dlaždici Unikátní dosah a tabulka účtů sloupec, jen pro jeden účet a přesně zadané období, nic se nesčítá |
 | 0.50.2 | 30. 11. 2026 | `6475dc1` | Přístupnost: body grafů TrendWatcheru a ContentBrain, které jdou fokusovat, mají roli a popis pro čtečky obrazovky; text poklesů má barvu `--bad-text` s kontrastem 5,35 : 1 |
 | 0.50.1 | 30. 11. 2026 | `0ccc2ed` | Přenos do firemního Claude: `PRENOS.md` přepsaný pro verzi 0.50 (osm dokumentů stránky, sedm datových sad), skript `prenos_balik.py` sestaví ověřený balík; pravidla spolupráce v `CLAUDE.md` |
 | 0.50 | 30. 11. 2026 | `46f68a5` | Tabulky ke grafům TrendWatcheru: pod mapou trendů, grafem neobvyklých videí, grafem autorů a časovou osou přenosu sbalená tabulka se stejnými čísly, chybějící hodnota jako pomlčka |
