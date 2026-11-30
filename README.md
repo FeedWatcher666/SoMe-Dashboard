@@ -350,7 +350,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.54 | 30. 11. 2026 | | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
+| 0.54 | 30. 11. 2026 | `cb60247` | Malý vzorek: změny za období kratší než týden, z méně než 30 příspěvků nebo podíl nad obvyklým z méně než 100 hodnocených se ukazují bez barvy s poznámkou „malý vzorek, orientačně“ (Přehled, Analytika, Listening); souhrn je do hodnocení nepočítá a při samých orientačních změnách napíše Málo dat na srovnání |
 | 0.53 | 30. 11. 2026 | `eeeb234` | Změny proti minulému období jen ze zralých dnů: dlaždice, karty stanic, tabulky stanic a sítí, Analytika, Listening a videa vynechají poslední 2 dny v obou obdobích, hlavička to připíše; stránka už nemá řádek pravidla jednoho zapisovatele, takže kontrola nehlásí zápis do `rn-meta` |
 | 0.52 | 30. 11. 2026 | `dd106e1` | Rozcestníky: první stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn; Analytika, Listening a Obsah mají otázku s odpovědí z čísel a karty Stojí za pozornost, Přehled, Analytika a Listening mapu podstránek s živým údajem; Analytika ukazuje jen čísla na příspěvek, Sentiment se ukáže až s daty |
 | 0.51.1 | 30. 11. 2026 | `242447b` | Tagy: druhé kolo tagování přidalo 1 000 příspěvků (500 hitů, 500 běžných), sada `tagy` má 3 002 příspěvků; shoda kol na 40 kontrolních příspěvcích je v Známých limitech LOGIKA.md |
