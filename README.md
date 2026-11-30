@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.48.1 z 30. 11. 2026
+- **Aktuální verze:** 0.49 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md)
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -136,10 +136,11 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 
 | Část | Co ukazuje |
 |---|---|
-| Boční panel | název, počet stanic a účtů, rolovací menu stanic a sítí, pět pohledů, tlačítka stránek vybraného pohledu (u Upozornění počet), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
+| Boční panel | název, počet stanic a účtů, rolovací menu stanic a sítí, pět pohledů, tlačítka stránek vybraného pohledu (u Upozornění počet; stránky Přehledu v pěti sbalitelných skupinách Základ, Účty a stanice, Co funguje, Hlídání a Data, otevřená je skupina aktuální stránky, na mobilu bez skupin), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
 | Výběr dat | menu v bočním panelu: Celá skupina a jednotlivé stanice (u stanice tečka její barvy), pod nimi podstanice s typem a sítě; u stanice s více podstanicemi stránka Podstanice s kartou za každou a postavením ve skupině; kalendář pod nadpisem: dva měsíce s výběrem rozsahu (dny bez dat nejdou vybrat), rychlé volby posledních dní a měsíců; štítek vybraného účtu |
 | Hlavička | nadpis „Celá skupina“ nebo název stanice s obdobím, zdroj a datum dat; výběr období (7 / 28 / 56 dní nebo kalendářní měsíc) a sítě, vybraný účet jako štítek s křížkem |
-| Hlavní čísla (7 dlaždic) | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující |
+| Hlavní čísla (7 dlaždic) | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující; vysvětlivka o distribuci a měřítku je sbalená v „Jak číst tato čísla“ |
+| Kam se podívat | pod souhrnem tři karty s odkazem: počet upozornění podle druhu, nejlepší příspěvek období a nejsilnější kombinace z Anatomie hitu; karta bez dat se vynechá |
 | Stanice ve skupině (celá skupina) | pruh podílů stanic na interakcích a karta za každou stanici v pořadí podle interakcí: interakce se změnou a 16týdenní křivkou, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek; klik otevře stanici |
 | Postavení ve skupině (stanice) | pořadí a podíl stanice ve skupině, běžný příspěvek proti mediánu stanic a tabulka všech stanic se zvýrazněnou vybranou; klik na řádek přepne stanici |
 | Vývoj po týdnech | plochy a čáry za 16 týdnů, u celé skupiny po stanicích (přepínač Stanice / Sítě), u stanice po sítích; popisek dvou nejsilnějších týdnů (aspoň 3 týdny od sebe), přepínač metriky, popisek při najetí myší; tažením nebo kliknutím se vybere období pro celý dashboard, pod grafem je souhrn výběru a odkazy na Nejlepší příspěvky a Mapu příspěvků |
@@ -342,6 +343,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.49 | 30. 11. 2026 | `98aa1f0` | Přehled přehledněji: stránky v bočním panelu v pěti sbalitelných skupinách, rozcestník „Kam se podívat“ pod souhrnem (upozornění, nejlepší příspěvek, co dělá hity), vysvětlivka pod čísly sbalená |
 | 0.48.1 | 30. 11. 2026 | `c7ed419` | Opravy po kontrole: popisek grafů se ukáže i při ovládání klávesnicí, bod v grafu neobvyklých videí otevře správnou kartu, logaritmická osa s úzkým rozsahem má popisky, gramatika a barvy legendy v ContentBrainu |
 | 0.48 | 11. 11. 2026 | `5597c3b` | TrendWatcher s grafy: souhrn trhu, pruh fází jako filtr, mapa trendů, stáří a síla neobvyklých videí, velikost účtu a nejlepší video autorů, časová osa přenosu; kompaktní karty v mřížce s rozbalovacími příklady, společná upozornění jednou nahoře |
 | 0.47.1 | 11. 11. 2026 | `aee4cbc` | Sekce „Co chybí ke skutečnému provozu“ se jmenuje „Napojení API a dat“ |
