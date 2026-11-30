@@ -766,14 +766,64 @@
   .rn-x-probs { margin: 0; padding-left: 18px; font-size: 13px; color: var(--fg2); display: grid; gap: 4px; }
   .rn-x-table td small, .rn-x-matrix small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
   .rn-x-dec { color: var(--accent) !important; }
-  .rn-x-matrix td { white-space: nowrap; }
-  .rn-x-matrix td:nth-child(2) { white-space: normal; min-width: 180px; color: var(--fg2); font-size: 12px; }
-  .rn-x-ok { color: var(--ok); font-family: var(--mono); }
-  .rn-x-low { color: var(--warn); font-family: var(--mono); }
-  .rn-x-rec { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 4px; }
+  .rn-x-ok { color: var(--ok); }
+  .rn-x-low { color: var(--muted); }
+  .rn-x-ok small, .rn-x-low small { color: var(--muted); }
   .rn-x-rules ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; max-width: 85ch; color: var(--fg2); }
   .rn-x-rules b { color: var(--fg); }
   .rn-x-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .rn-x-kpis .rn-kpi-sub { font-size: 12px; color: var(--muted); }
+  .rn-x-res { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; white-space: nowrap; color: var(--fg2); background: var(--raised); }
+  .rn-x-res-win { color: var(--ok); background: rgba(76,195,138,.14); }
+  .rn-x-res-fail { color: var(--bad-text); background: rgba(229,72,77,.14); }
+  .rn-x-res-nodata { color: var(--warn); background: rgba(226,163,54,.14); }
+  .rn-x-table td small { display: block; }
+  .rn-x-num { font-family: var(--mono); white-space: nowrap; }
+  .rn-x-over, .rn-x-over small { color: var(--bad-text) !important; }
+  .rn-x-stop { grid-column: 1 / -1; display: grid; gap: 4px; border: 1px solid var(--bad); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--fg2); }
+  .rn-x-stop b { color: var(--bad-text); }
+  .rn-x-na { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); display: grid; gap: 2px; }
+  .rn-x-warn { color: var(--warn) !important; }
+  .rn-x-sec { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .rn-x-sec legend { font-size: 12px; color: var(--fg2); padding: 0 4px; }
+  .rn-x-sec label { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: start; font-size: 13px; color: var(--fg); }
+  .rn-x-sec label small { grid-column: 2; color: var(--muted); font-size: 11px; }
+  .rn-x-spread { margin: 0; font-size: 12px; color: var(--fg2); font-family: var(--mono); }
+  .rn-x-need { margin: 0; font-size: 13px; color: var(--warn); }
+  .rn-x-tlwrap { display: grid; gap: 4px; min-width: 0; }
+  .rn-x-tl { width: 100%; height: auto; max-width: 100%; }
+  .rn-x-ta { fill: var(--cyan); stroke: var(--panel); stroke-width: 2; }
+  .rn-x-tb { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+  .rn-x-young { fill: var(--panel); stroke-width: 2; }
+  .rn-x-ta.rn-x-young { stroke: var(--cyan); }
+  .rn-x-tb.rn-x-young { stroke: var(--accent); }
+  .rn-x-tready { stroke: var(--ok); stroke-dasharray: 4 3; }
+  .rn-x-tday { stroke: var(--muted); stroke-dasharray: 2 3; }
+  .rn-x-tlab { fill: var(--muted); font-size: 11px; }
+  .rn-x-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12px; color: var(--fg2); }
+  .rn-x-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .rn-x-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .rn-x-ka { background: var(--cyan); } .rn-x-kb { background: var(--accent); } .rn-x-ky { border: 2px solid var(--fg2); box-sizing: border-box; }
+  .rn-x-more summary { cursor: pointer; font-size: 13px; color: var(--fg2); }
+  .rn-x-more[open] summary { margin-bottom: 8px; }
+  .rn-x-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+  .rn-x-log small { display: block; color: var(--muted); font-size: 11px; }
+  .rn-x-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rn-x-learn { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .rn-x-lcard { display: grid; gap: 6px; align-content: start; }
+  .rn-x-lcard h3, .rn-x-lcard p { margin: 0; overflow-wrap: anywhere; }
+  .rn-x-lcard p { font-size: 13px; }
+  .rn-x-lhead { display: flex; gap: 8px; align-items: center; }
+  .rn-x-exp { font-size: 11px; color: var(--warn); }
+  .rn-x-no b { color: var(--muted); }
+  .rn-table.rn-x-text td, .rn-table.rn-x-text th { text-align: left; font-family: inherit; white-space: normal; min-width: 90px; }
+  .rn-table.rn-x-matrix td, .rn-table.rn-x-matrix th { vertical-align: top; text-align: left; font-family: inherit; }
+  .rn-x-matrix td div { display: grid; gap: 1px; margin-bottom: 6px; }
+  .rn-x-matrix td small { white-space: normal; max-width: 220px; }
+  .rn-x-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+  .rn-x-badge { font: inherit; font-size: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  .rn-x-badge:hover { border-color: var(--accent); }
+  .rn-x-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .rn-rtpls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .rn-rtpl { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
   .rn-rtpl[aria-current="true"] { border-color: var(--accent); }
@@ -907,6 +957,7 @@
       <button type="button" data-set="sub" data-v="list" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Experimenty</button>
       <button type="button" data-set="sub" data-v="new" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nový experiment</button>
       <button type="button" data-set="sub" data-v="detail" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg>Detail experimentu</button>
+      <button type="button" data-set="sub" data-v="learn" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg>Knihovna poznatků</button>
       <button type="button" data-set="sub" data-v="metrics" data-page="experimenty"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Dostupnost metrik</button>
       <button type="button" data-set="sub" data-v="rules" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Pravidla testů</button>
       <button type="button" data-set="sub" data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</button>
@@ -1226,22 +1277,24 @@
 <section data-page="experimenty" data-sub="list" class="rn-card" id="rn-s-x-list"><div class="rn-hub" id="rn-x-list"></div></section>
 <section data-page="experimenty" data-sub="new" class="rn-card" id="rn-s-x-new"><div class="rn-x-wrap" id="rn-x-new"></div></section>
 <section data-page="experimenty" data-sub="detail" class="rn-card" id="rn-s-x-detail"><div class="rn-x-wrap" id="rn-x-detail"></div></section>
+<section data-page="experimenty" data-sub="learn" class="rn-card" id="rn-s-x-learn"><div class="rn-x-wrap" id="rn-x-learn"></div></section>
 <section data-page="experimenty" data-sub="metrics" class="rn-card" id="rn-s-x-metrics">
-      <div><h2>Dostupnost metrik</h2><p class="rn-sub">Podíl příspěvků v archivu, u kterých jde metriku spočítat, podle sítě a formátu. Primární metrikou experimentu může být jen metrika s pokrytím aspoň 80 % (✓). Chybějící hodnota je N/A, ne nula.</p></div>
+      <div><h2>Dostupnost metrik</h2><p class="rn-sub">Povolený seznam primárních metrik ze zadání (síť × formát × cíl) a co z něj archiv rádií opravdu má. Vybrat jde jen metriku s ✓, tedy spočitatelnou aspoň u 80 % příspěvků formátu. Chybějící hodnota je N/A, ne nula.</p></div>
       <div class="rn-x-wrap" id="rn-x-metrics"></div>
     </section>
 <section data-page="experimenty" data-sub="rules" class="rn-card rn-x-rules" id="rn-s-x-rules">
       <h2>Pravidla testů</h2>
       <ol>
-        <li><b>Jedna hypotéza, dvě varianty.</b> Varianta A a B se liší v jedné věci; obě jsou z příspěvků stejného účtu, sítě a formátu. Fotka se nesrovnává s videem.</li>
-        <li><b>Primární metrika předem.</b> Vybírá se při založení a jen z metrik, které archiv má aspoň u 80 % příspěvků daného formátu.</li>
-        <li><b>Verdikt až po dozrání.</b> Příspěvek se hodnotí, až je mu aspoň 7 dní. Každá varianta potřebuje aspoň 3 dozrálé příspěvky se známou hodnotou; při N &lt; 3 verdikt nejde vydat.</li>
-        <li><b>Srovnání s obvyklým.</b> Vedle variant stojí referenční skupina: ostatní dozrálé příspěvky účtu ve stejném formátu, s mediánem a N (aspoň 10).</li>
-        <li><b>Organic a paid se nemíchá.</b> Prokazatelně placené příspěvky do srovnání nejdou. Archiv rádií ale distribuci nemá, takže dashboard placené příspěvky rozpoznat neumí; v návrhu verdiktu to říká.</li>
-        <li><b>Verdikt s důvodem a úkolem.</b> Návrh verdiktu vychází z mediánů obou variant; rozdíl pod 10 % je „bez jasného rozdílu“. Uzavřít experiment jde jen s jedním konkrétním úkolem pro redakci.</li>
-        <li><b>N/A není nula.</b> Co archiv nemá, se ukazuje jako N/A. Metriky, které Meta nedává (hloubka carouselu, Distribution Score, Sends), se nepočítají ani neodhadují.</li>
+        <li><b>Žádný test bez hypotézy.</b> Hypotéza → kontrola (A) a test (B) → primární cíl a metrika → referenční skupina → termín verdiktu → vlastník.</li>
+        <li><b>Fotka se nesrovnává s videem.</b> Obě varianty jsou ze stejného účtu, sítě, formátu a distribuce; účet, formát, cíl, distribuce a metrika jsou po založení zamčené.</li>
+        <li><b>Srovnání s obvyklým.</b> Referenční skupina jsou ostatní dozrálé příspěvky účtu ve stejném formátu a distribuci: medián, N a rozptyl (min–max, IQR); medián až od 10 příspěvků. Při N pod minimem (výchozí 3, u Stories 5) verdikt nejde vydat, jen prodloužit sběr.</li>
+        <li><b>Setrvačnost.</b> Fotka, carousel, Reels a video se hodnotí po 7 dnech, Stories po 3 dnech (48 h po doznění). Dřív žádný verdikt.</li>
+        <li><b>Žádný „shadowban“.</b> Verdikt WIN, FAIL nebo NEUTRAL má důvod z povoleného seznamu a jeden další krok. „Shadowban“, „algoritmus nás potlačil“ ani „nechytlo se“ dashboard nepřijme.</li>
+        <li><b>Jen měřitelné metriky.</b> Primární metrika je jen z povoleného seznamu pro síť × formát × cíl a jen taková, kterou archiv má. Carousel Depth, Distribution Score, Sends, Search Traffic, retenční křivku, Saves u Facebooku ani organický ThruPlay nabídka vůbec nemá. Kombinace bez měřitelné metriky se odmítne.</li>
+        <li><b>N/A není nula.</b> Co archiv nemá, je N/A s vysvětlením, nikdy 0. Coverage pod 80 % vybraných příspěvků se ukáže jako „slabá data“.</li>
+        <li><b>Jmenovatel vždy uvedený.</b> Share Rate je buď sdílení ÷ dosah, nebo sdílení ÷ zhlédnutí, a ty se mezi sebou nesrovnávají. Facebook má podle zadání organický dosah; archiv organický a placený dosah nerozlišuje. Test na Registraci vyžaduje UTM.</li>
       </ol>
-      <p class="rn-sub">Srovnání mediánů je orientační, ne statistický test. Zakládat, upravovat a uzavírat experimenty mohou editoři dashboardu; ostatní je vidí ke čtení.</p>
+      <p class="rn-sub">Srovnání mediánů je orientační, ne statistický test. Organický test vylučuje příspěvky označené jako placené; archiv rádií distribuci u příspěvků nemá. Zakládat, upravovat a vyhodnocovat experimenty mohou editoři dashboardu, ostatní je vidí ke čtení.</p>
     </section>
     <div class="rn-toast" id="rn-toast" role="status" aria-live="polite" hidden></div>
 
@@ -1302,7 +1355,7 @@
     listening: [['kpi', 'Souhrn'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
     reporty: [['tpl', 'Šablony reportů'], ['doc', 'Report'], ['exp', 'Export dat']],
-    experimenty: [['list', 'Experimenty'], ['new', 'Nový experiment'], ['detail', 'Detail experimentu'], ['metrics', 'Dostupnost metrik'], ['rules', 'Pravidla testů']],
+    experimenty: [['list', 'Experimenty'], ['new', 'Nový experiment'], ['detail', 'Detail experimentu'], ['learn', 'Knihovna poznatků'], ['metrics', 'Dostupnost metrik'], ['rules', 'Pravidla testů']],
   };
   const SHORT_FMT = [['story', 'Instagram', 'Stories Instagram'], ['story', 'Facebook', 'Stories Facebook'], ['reel', 'Instagram', 'Reels Instagram'], ['reel', 'Facebook', 'Reels a videa Facebook'], ['short', 'YouTube', 'Shorts YouTube']];
   const SUB_ABOUT = 'Jak číst čísla';
@@ -2975,7 +3028,7 @@
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
     const parts = PARTS.filter(([k]) => r[k] != null && r[k] > 0), tot = sum(parts.map(([k]) => r[k]));
     const ret = retHtml(r);
-    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p></div><button type="button" class="rn-more" data-set="post" data-v="">Zavřít ✕</button></div>
+    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p>${globalThis.RNEXP ? globalThis.RNEXP.badgeFor(r.key) : ''}</div><button type="button" class="rn-more" data-set="post" data-v="">Zavřít ✕</button></div>
       <div class="rn-cdet">
         <div class="rn-cdet-text">${previewHtml(r)}<div><p>${esc(r.title)}</p>
           ${r.tags.length ? `<div class="rn-tagrow">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}

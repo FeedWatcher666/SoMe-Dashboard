@@ -115,11 +115,12 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `MOOD_MIN` | 20 | položek potřebných pro skóre nálady |
 | `RET_MIN_S` | 3 s | video do této délky nemá modelovanou retenci |
 | `RET_SKIP_S` | 3 s | hranice míry přeskočení v modelu s přeskočením |
-| `MIN_N` (Experimenty) | 3 | dozrálých příspěvků s hodnotou v každé variantě pro verdikt |
-| `VERDICT_AGE` | 7 dní | příspěvek experimentu dozrává 7 dní od zveřejnění |
+| `MIN_N`, `MIN_N_STORY` (Experimenty) | 3, 5 | výchozí nejmenší N dozrálých příspěvků s hodnotou na variantu, u Stories |
+| `VERDICT_AGE`, `STORY_AGE` | 7 dní, 3 dny | dozrání příspěvku testu; Stories 48 h po doznění |
 | `REF_MIN` | 10 | příspěvků referenční skupiny, aby se ukázal její medián |
-| `COV_MIN` | 80 % | pokrytí metriky ve formátu, aby šla zvolit jako primární |
-| `DIFF_MIN` | 10 % | menší rozdíl mediánů variant je „Bez jasného rozdílu“ |
+| `COV_MIN` | 80 % | pokrytí metriky ve formátu, aby šla zvolit; pod ním u vybraných příspěvků „slabá data“ |
+| `DIFF_MIN` | 10 % | menší rozdíl mediánu B proti A je NEUTRAL |
+| `LEARN_DAYS`, `EXTEND_DAYS` | 90, 7 dní | platnost poznatku, prodloužení sběru |
 
 ## 5a. Rozcestníky pohledů
 
@@ -314,26 +315,42 @@ Výpočet reportu (`reportPeriod()`, `reportData()`, `recommendations()`) je v `
 
 ## 10a. Experimenty
 
-Záložka Experimenty (`rn-exp.js`, `renderExp()`) má podstránky Experimenty (seznam), Nový experiment (formulář), Detail experimentu, Dostupnost metrik a Pravidla testů. Ignoruje výběr stanice, sítě a období v bočním panelu: experiment má vlastní účet, síť a formát a hodnotí se nad celým výřezem příspěvků (`prepared(content)`) ke dni dat.
+Záložka Experimenty (`rn-exp.js`, `renderExp()`) podle zadání v8.2 má podstránky Experimenty (přehled a tabulka), Nový experiment (formulář), Detail experimentu, Knihovna poznatků, Dostupnost metrik a Pravidla testů. Ignoruje výběr stanice, sítě a období v bočním panelu: test má vlastní účet, síť, formát a distribuci a hodnotí se nad celým výřezem příspěvků (`prepared(content)`) ke dni dat. Termíny a „za 30 dní“ se počítají od dnešního data, dozrání příspěvků ode dne dat.
 
-**Záznam:** řádek v úložišti `data/redakce/experimenty` (čtou všichni, zakládají, upravují, uzavírají a mažou editoři dashboardu, `user.canEdit()`). Pole: `title`, `hyp` (hypotéza), `account`, `platform`, `mt` (formát), `metric` (primární metrika), `aLabel`, `bLabel` (popis variant), `a`, `b` (klíče příspěvků variant, tedy odkaz příspěvku), `status` (`open`, `closed`), `decision` (`a`, `b`, `none`), `reason` (zdůvodnění z dat v okamžiku uzavření), `task` (úkol pro redakci), `created`, `closed`.
+**Záznam:** řádek v úložišti `data/redakce/experimenty` (čtou všichni, zakládají, upravují, vyhodnocují a mažou editoři dashboardu, `user.canEdit()`). Pole: `title`, `hyp`, `account`, `platform`, `mt` (formát), `goal` (`discovery` Objevování, `attention` Pozornost, `traffic` Návštěvnost, `signup` Registrace), `dist` (`organic`, `paid`), `metric`, `den` (jmenovatel: `reach`, `views`, `organic_reach` u Facebooku, `duration`), `src` (`calc` odvozeno z archivu, `arch` sloupec archivu), `secondary` (nejvýš 2), `aLabel` (kontrola A), `bLabel` (test B), `a`, `b` (klíče příspěvků, bez duplicit, příspěvek nemůže být v obou variantách), `minN`, `due` (termín verdiktu), `owner`, `utm`, `status` (`open`, `closed`), `result` (`win`, `fail`, `neutral`), `reasonKey`, `reasonNote`, `reason` (věta z dat při verdiktu), `next` (další krok), `stats` (mediány a N variant a referenční skupiny při verdiktu), `coverage`, `created`, `closed`, `log` (audit: čas, id editora, co udělal; nejvýš 50 záznamů).
 
-**Formulář:** účet a síť, formát (fotka, carousel, video / reel… podle archivu), primární metrika a výběr příspěvků do variant A a B ze seznamu příspěvků toho účtu, sítě a formátu (nejnovější nahoře, po 40, hledání v textu). Fotka a video jsou různé formáty, takže je experiment nemůže smíchat. `draftErr()` vyžaduje název, hypotézu, účet a formát, metriku z nabídky a žádný příspěvek v obou variantách. Příspěvky lze doplnit později úpravou.
+**Povolený seznam primárních metrik (`ALLOWED`, `allowedFor()`):** síť × skupina formátu × cíl. Skupiny formátu (`FGROUP`): Instagram fotka, carousel, Reels, Stories; Facebook fotka / odkaz (`photo`, `link`, `text`), carousel, Reels (všechna videa, archiv Reels a dlouhé video nerozlišuje), dlouhé video; YouTube video (`short`, `long`).
 
-**Metriky (`METRICS`):** odvozené poměry Save Rate (uložení ÷ dosah), Share Rate (sdílení ÷ dosah), komentáře na dosah, míra interakce na dosah a Attention Rate (průměrná doba sledování ÷ délka videa); sloupce archivu interakce, komentáře, sdílení, uložení, prokliky, zhlédnutí, dosah, průměrná doba sledování a dokoukanost. Nabídka (`eligible()`) ukazuje jen metriky, které archiv má aspoň u `COV_MIN` příspěvků daného formátu na síti (`coverage()`); doporučené (`recommended()`, `PREF`) jsou pro Instagram poměry na dosah, pro Facebook interakce, prokliky, zhlédnutí a doba sledování, pro YouTube Attention Rate, doba sledování a zhlédnutí.
+| Síť · formát | Objevování | Pozornost | Návštěvnost | Registrace |
+|---|---|---|---|---|
+| IG fotka, carousel | Share Rate ÷ dosah | Save Rate | nelze (bez odkazu) | nelze (bez odkazu) |
+| IG Reels | Share Rate ÷ dosah, nebo ÷ zhlédnutí | Attention Rate | Link CTR | CTR + Registrace (UTM) |
+| IG Stories | nelze | Completion Rate, Reply Rate | Link CTR | CTR + Registrace (UTM) |
+| FB fotka / odkaz, carousel | Share Rate ÷ organický dosah | Comments / reach | CTR | CTR + Registrace (UTM) |
+| FB Reels | Share Rate ÷ organický dosah, nebo ÷ zhlédnutí | Attention Rate | Link CTR | CTR + Registrace (UTM) |
+| FB dlouhé video | Share Rate | 1min Hold Rate | CTR | CTR + Registrace (UTM) |
+| YouTube video (mimo zadání) | nelze | Attention Rate | nelze | nelze |
+
+Vzorce (`METRICS`): Share Rate = sdílení ÷ dosah (Facebook organický dosah), nebo ÷ zhlédnutí; Save Rate = uložení ÷ dosah; Attention Rate = průměrná doba sledování ÷ délka videa; Comments / reach; CTR a Link CTR = prokliky ÷ dosah; Completion Rate Stories = (zhlédnutí − odchody) ÷ zhlédnutí; Reply Rate = odpovědi ÷ dosah; 1min Hold = zhlédnutí 1 min ÷ zhlédnutí 3 s; CTR + Registrace = prokliky ÷ dosah a registrace z webu přes UTM. Metrika se dá vybrat, jen když ji archiv má aspoň u `COV_MIN` příspěvků formátu na síti (`coverage()`, `metricOptions()`); jinak je v nabídce zakázaná s důvodem (`naWhy()`: který vstup chybí a u kolika procent příspěvků je). Vstupy, které archiv vůbec nemá (odchody a odpovědi Stories, zhlédnutí 3 s a 1 min, registrace), dávají vždy N/A. Carousel Depth, Distribution Score, Sends, Search Traffic, retenční křivka, Saves u Facebooku ani organický ThruPlay v nabídce nejsou (tabulka `EXCLUDED` s náhradami).
+
+**Sekundární metriky (`secondaryOptions()`):** nejvýš 2 z povoleného seznamu (Save Rate jen Instagram, Non-follower %, 3s Retention, Completion Rate, Loop Rate, Profile Visits / reach, Follows / reach, Reply Rate a Exit Rate jen Stories, Comments / reach, Avg. Watch Time); videometriky jen u Reels a videa, nabízí se jen měřitelné (`COV_MIN`) a ne primární metrika. V detailu jsou až po rozbalení.
+
+**Formulář (`draftErr()`):** povinné jsou název, hypotéza, účet a síť, formát, cíl, primární metrika, vlastník a termín verdiktu. Kombinace bez povolené metriky se odmítne větou „Pro tuto kombinaci Meta neposkytuje měřitelnou primární metriku. Změň cíl nebo formát.“, metrika mimo seznam větou „Meta tuto metriku neposkytuje — vyber z povoleného seznamu“, metrika s N/A v archivu s důvodem. Test na Registraci vyžaduje UTM (`utm_…=`). Minimální N je aspoň `MIN_N` (Stories `MIN_N_STORY`). Termín je nejdřív den, kdy dozraje poslední vybraný příspěvek. Výběr příspěvků ukazuje jen příspěvky účtu, sítě a formátu s distribucí testu (organický test bez označených jako placené, placený jen označené); stejný příspěvek se nepřidá dvakrát. Po založení jsou účet, formát, cíl, distribuce a primární metrika zamčené, změny ostatních polí se zapisují do auditu.
 
 **Vyhodnocení (`evalExp()`):**
-- Do varianty jde vybraný příspěvek jen se stejným účtem, sítí a formátem, jaký má experiment, a bez `paid === true`. Ostatní se počítají jako „nepatří do srovnání“, chybějící v archivu jako „už v archivu není“.
-- Hodnotí se jen dozrálé příspěvky (aspoň `VERDICT_AGE` dní ke dni dat) se známou hodnotou metriky; hodnota varianty je medián.
-- **Referenční skupina:** ostatní dozrálé příspěvky stejného účtu, sítě a formátu mimo obě varianty, s hodnotou metriky; medián a N, medián jen od `REF_MIN` příspěvků.
-- **Termín verdiktu:** den posledního příspěvku variant + `VERDICT_AGE`.
-- **Stav:** Uzavřeno (`closed`); Verdikt možný, když obě varianty mají aspoň `MIN_N` hodnot, nic nepatří mimo srovnání a metrika je v nabídce; Sbíráme data, když něco chybí a některé příspěvky ještě zrají; jinak Chybí příspěvky. Seznam problémů se ukáže v detailu.
-- **Návrh verdiktu:** d = medián A ÷ medián B − 1. Při |d| < `DIFF_MIN` „Bez jasného rozdílu“, jinak vyhrává varianta s vyšším mediánem (při mediánu B 0 rozhoduje přímo vyšší medián). Zdůvodnění (`reasonText()`) uvádí oba mediány s N, referenční skupinu a větu o rozdílu.
-- **Uzavření:** editor vybere verdikt (návrh je předvybraný, může ho změnit) a musí napsat jeden úkol pro redakci. Uloží se i zdůvodnění z dat v tu chvíli. Uzavřený experiment lze znovu otevřít.
+- Do varianty jde vybraný příspěvek jen se stejným účtem, sítí, formátem a distribucí. Hodnotí se dozrálé (`VERDICT_AGE` dní, Stories `STORY_AGE`) se známou hodnotou metriky; N/A se nepočítá jako 0. Hodnota varianty je medián, k ní N, rozptyl min–max a IQR (lineární kvartily) a coverage (podíl dozrálých příspěvků s hodnotou).
+- **Referenční skupina:** ostatní dozrálé příspěvky stejného účtu, sítě, formátu a distribuce mimo obě varianty: medián (od `REF_MIN`), N, rozptyl a období. Cíl příspěvků archiv nemá, skupina ho nebere v úvahu.
+- **Stav:** Uzavřeno; Čeká na verdikt, když obě varianty mají aspoň minimální N hodnot, nic nepatří mimo srovnání a metrika je v seznamu; jinak Sbíráme data s počtem chybějících příspěvků (minimální N − hodnoty − ještě zrající) nebo datem dozrání. Výsledek otevřeného testu bez verdiktu je NEDOSTATEK DAT. Coverage pod `COV_MIN` je „slabá data“.
+- **Návrh verdiktu:** d = medián B ÷ medián A − 1 (A kontrola, B test). |d| < `DIFF_MIN` NEUTRAL, d > 0 WIN, d < 0 FAIL; při mediánu A 0 a kladném B WIN. Zdůvodnění (`reasonText()`): oba mediány s N, referenční skupina a rozdíl.
+- **Verdikt (`closeErr()`):** jen editor a jen při dostatku dat; při N pod minimem jde jen prodloužit sběr o `EXTEND_DAYS` dní (termín od pozdějšího z dneška a termínu). Výsledek WIN, FAIL nebo NEUTRAL (návrh je předvybraný), důvod z povoleného seznamu (`REASONS`; Save Rate jen u Instagramu; „Jiný“ s povinným textem; předvybírá se podle metriky a výsledku, při slabých datech „Nedostatek dat“) a další krok předvyplněný šablonou (`nextTemplate()`): WIN zařadit do playbooku 3× týdně s kontrolou metriky ≥ medián a review za 30 dní, FAIL stop a varianta C od data za týden, NEUTRAL prodloužit sběr nebo N 5. Neprojde text se „shadowban“, „algoritmus nás potlačil“ nebo „nechytlo“ ani další krok s nevyplněným místem v hranatých závorkách. Po verdiktu je test uzamčený (bez úprav); znovu otevřít ho jde s auditním záznamem.
 
-**Dostupnost metrik:** matice pokrytí metrik po síti a formátu z `coverage()` (✓ od `COV_MIN`), doporučené metriky formátu a tabulka metrik, které archiv nemá (`MISSING`: návštěvy profilu, Dwell Proxy, podíl nesledujících, hloubka carouselu, Stories, zhlédnutí 3 s a 1 min, doba sledování reels Instagramu, křivka retence, CTR Facebooku, prokliky karet, Sends, rychlost první hodiny, vyhledávání a registrace, organická a placená distribuce, Distribution Score), s důvodem. Chybějící hodnota je N/A, ne nula.
+**Přehled (`strip()`):** Běží, Čeká na verdikt, Vyhráno / prohráno za 30 dní (podle data verdiktu) a Test Velocity = testy založené za posledních 28 dní ÷ 4. Tabulka ukazuje u testu jen primární metriku, medián B, jeho rozdíl proti mediánu referenční skupiny a N; termín po uplynutí červeně.
 
-**Pravidla testů:** statický text s pravidly výše (dvě varianty jednoho účtu, sítě a formátu; primární metrika předem; verdikt až po dozrání a od N 3; srovnání s obvyklým; organic a paid se nemíchají; verdikt s důvodem a úkolem; N/A není nula).
+**Knihovna poznatků (`learnings()`, `learnText()`):** vyhodnocené testy (WIN, FAIL, NEUTRAL) jako karty: co jsme zjistili (věta z uložených mediánů, rozdílu a N), pro jakou síť, formát a cíl to platí, důvod, další krok a platnost `LEARN_DAYS` dní od verdiktu (pak „Expirováno“). Filtr sítě a výsledku a hledání v textu. „Znovu otestovat“ předvyplní nový test (bez příspěvků, nový termín).
+
+**Napojení:** detail příspěvku v Obsahu ukazuje odznak „Součást testu: název · kontrola A / test B“ (`badgeFor()`), klik otevře detail testu.
+
+**Dostupnost metrik:** matice povoleného seznamu po síti, skupině formátu a cíli s dostupností v archivu (✓ a podíl příspěvků, nebo N/A s důvodem, nebo „nelze“ s vysvětlením), tabulka sekundárních metrik a tabulka vyřazených metrik s náhradami. **Pravidla testů:** statický text osmi pravidel zadání.
 
 ## 11. TrendWatcher
 
@@ -477,7 +494,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Souvislosti v ContentBrainu:** síť tagů stojí na vzorku, kde je polovina hitů, takže počty hitů u dvojic neodpovídají běžné produkci; spolehlivost ukazuje jen poměr šancí. Dvojice tagů nejsou kombinace ověřené experimentem. Grafy přenosu, cyklu a autorů mají zatím jen modelová data TrendWatcheru; s ostrými daty z ručního vzorku ukážou jen to, co redakce zachytila. Barvy dimenzí sítě nebyly ověřené nástrojem na barvoslepost, rozlišení proto nese i popisek a pořadí na kruhu.
 - **Grafy TrendWatcheru** ukazují jen ruční vzorek. Body na mapě trendů a v bodových grafech nejsou celý trh. Logaritmické osy zkreslují vzdálenosti u malých hodnot. Barvy fází jsou ověřené jen výpočtem (simulace barvosleposti a kontrast), ne testem s lidmi.
 - **Účty z různých sítí** se ve Struktuře skupiny sčítají přímo, i když interakce na sítích nejsou stejně hodnotné.
-- **Experimenty** srovnávají mediány, není to statistický test; při 3 příspěvcích na variantu rozhoduje i náhoda (téma, den, zpráva dne). Varianty nejsou náhodně přidělené, redakce je vybírá z už zveřejněných příspěvků. Archiv nemá distribuci, takže placené příspěvky jde vyloučit jen tam, kde je `paid` vyplněné. Facebook nemá dosah, proto u něj poměry na dosah v nabídce nejsou. Attention Rate se počítá z průměrné doby sledování a délky videa a může přesáhnout 100 % (opakované přehrání); dokoukanost jako metrika experimentu má stejný limit jako jinde (hodnoty přes 100 %).
+- **Experimenty** srovnávají mediány, není to statistický test; při 3 příspěvcích na variantu rozhoduje i náhoda (téma, den, zpráva dne). Varianty nejsou náhodně přidělené, redakce je vybírá z už zveřejněných příspěvků. Z povoleného seznamu archiv rádií pokrývá jen Share Rate a Save Rate u fotky a carouselu Instagramu, Share Rate ÷ dosah i ÷ zhlédnutí u Reels Instagramu a Attention Rate u YouTube. Facebook v archivu nemá dosah ani délku videa a sdílení má jen u 45–54 % příspěvků, takže test na Facebooku zatím založit nejde; Reels Instagramu nemají dobu sledování, prokliky ani registrace, Stories v archivu nejsou. Distribuci archiv nemá, organický test vylučuje jen příspěvky označené jako placené a placený test nemá z čeho vybírat. Facebook podle zadání počítá s organickým dosahem; archiv organický a placený dosah nerozlišuje. YouTube zadání nepokrývá, Attention Rate je u něj rozšíření dashboardu. Cíl testu se k příspěvkům nepřiřazuje, referenční skupina je bez ohledu na cíl. Jména v auditu se ukážou jen tam, kde je prostředí claude.ai vrátí.
 - **Unikátní dosah účtu** je jen to, co redakce opíše z přehledů sítí za konkrétní období. Ukáže se jen při přesné shodě období; období 7, 28 a 56 dní končí dnem dat, takže zadané období musí končit stejným dnem. Za skupinu a stanici se nepočítá, protože by se lidé sledující víc účtů počítali víckrát.
 
 ## 15. Kontrola
