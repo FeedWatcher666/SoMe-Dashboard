@@ -70,6 +70,16 @@ test('model: období 7 dní proti 7 dnům předtím', () => {
   eq(m.kpi.posts.v, 4); eq(m.kpi.posts.d, 1, '4 proti 2 = +100 %');
   eq(m.hasPrev, true);
 });
+test('změny jen ze zralých dnů: poslední 2 dny se vynechají v obou obdobích', () => {
+  const at = (d, likes, n) => many(n, {published: d, publishedAt: d + 'T10:00', likes, comments: 0, shares: null, saves: null});
+  const c = at('2026-11-05', 10, 3).concat(at('2026-11-10', 1, 2), at('2026-10-30', 10, 3), at('2026-11-03', 10, 2), at('2026-10-20', 10, 1));
+  const m = model(c, [], P());
+  eq(m.lag, 2); eq(m.kpi.inter.v, 32, 'hodnota je za celé období');
+  eq(m.kpi.inter.d, 0, '30 proti 30 bez posledních dvou dnů');
+  eq(m.kpi.posts.d, 0, 'počet příspěvků se srovnává celý');
+  eq(m.group[0].dInter, 0); eq(m.an.nets.find((n) => n.platform === 'Instagram').dInter, 0);
+  eq(model(c, [], P({period: 'm2026-10'})).lag, 0, 'uzavřený měsíc je celý zralý');
+});
 test('unikátní dosah: jen jeden účet a přesně zadané období, nic se nesčítá', () => {
   const c = many(4, {published: '2026-11-01', reach: 300}).concat(many(2, {radio: 'B', account: 'B', published: '2026-11-01'}));
   eq(model(c, [], P()).uniq, null, 'bez zadaného dosahu dlaždice není');
