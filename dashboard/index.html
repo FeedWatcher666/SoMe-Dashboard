@@ -46,6 +46,13 @@
   .rn-tw-more dd { margin: 0; color: var(--fg2); }
   .rn-tw-more[open] { display: grid; gap: 8px; }
   .rn-tw-more ul { margin: 0; }
+  .rn-tw-tbl summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--fg2); }
+  .rn-tw-tbl[open] summary { margin-bottom: 8px; }
+  .rn-tw-tbl { min-width: 0; }
+  .rn-tw-tblw { overflow-x: auto; min-width: 0; }
+  .rn-tw-tbl .rn-table { min-width: 0; }
+  .rn-tw-tbl td:first-child { white-space: normal; min-width: 160px; }
+  @media (max-width: 600px) { .rn-tw-tbl .rn-table th, .rn-tw-tbl .rn-table td { white-space: normal; padding: 8px 6px; } .rn-tw-tbl td:first-child { min-width: 110px; } }
   .rn-tw-note { margin: 0; font-size: 12px; color: var(--muted); max-width: 72ch; }
   .rn-tw-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: 10px; }
   .rn-tw-sum div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
