@@ -145,7 +145,7 @@
     const dots = pts.slice().sort((a, b) => (b.t.creators || 0) - (a.t.creators || 0)).map(({t, i}) => {
       const cx = x(t.emergence), cy = y(t.confidence), r = 5 + 9 * Math.sqrt((t.creators || 0) / maxC);
       const tip = `<b>${esc(t.name)}</b><div>${esc(TW_STAGE[t.stage] || t.stage)}, skóre vzniku ${pf1.format(t.emergence)}, důvěra ${pf1.format(t.confidence)}</div><div>${t.creators == null ? 'autoři neuvedeni' : `${nf.format(t.creators)} autorů`}${t.volume != null ? `, ${nf.format(t.volume)} příspěvků` : ''}</div>`;
-      return `<g class="rn-tw-pt" tabindex="0" data-card="${i}" data-tip="${esc(tip)}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${TW_STAGE_COL[t.stage] || 'var(--muted)'}"/></g>`;
+      return `<g class="rn-tw-pt" tabindex="0" data-card="${i}" data-tip="${esc(tip)}"${twAria(tip, 'button')}><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${TW_STAGE_COL[t.stage] || 'var(--muted)'}"/></g>`;
     }).join('') + labs;
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Mapa trendů: skóre vzniku proti důvěře, velikost podle počtu autorů">${grid}${axes}${dots}</svg>`;
   }
@@ -169,7 +169,7 @@
       + (o.yGuide && o.yGuide >= ylo && o.yGuide <= yhi ? `<line class="rn-tw-guide" x1="${L}" x2="${W - R}" y1="${y(o.yGuide).toFixed(1)}" y2="${y(o.yGuide).toFixed(1)}"/>` : '');
     const maxR = Math.max(1, ...pts.map((p) => p.r || 0)), rad = (p) => 4 + 8 * Math.sqrt((p.r || 0) / maxR);
     const labs = twLabels(pts.map((p) => ({i: p.i, cx: x(p.x), cy: y(p.y), r: rad(p), text: cut(p.label, small ? 14 : 24), pri: p.y})), W, small ? 2 : 5, T - 4);
-    const dots = pts.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).map((p) => `<g class="rn-tw-pt" tabindex="0" data-card="${p.i}" data-tip="${esc(p.tip)}"><circle cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${rad(p).toFixed(1)}" fill="${p.col}"/></g>`).join('') + labs;
+    const dots = pts.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).map((p) => `<g class="rn-tw-pt" tabindex="0" data-card="${p.i}" data-tip="${esc(p.tip)}"${twAria(p.tip, 'button')}><circle cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${rad(p).toFixed(1)}" fill="${p.col}"/></g>`).join('') + labs;
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.aria)}">${grid}${axes}${dots}</svg>`;
   }
   const netCol = (p) => (NET_COL && NET_COL[p]) || 'var(--cyan)';
@@ -204,7 +204,7 @@
     const x = (iso) => L + (W - L - Rp) * (Date.parse(iso) - t0) / (t1 - t0), end = W - Rp + 14;
     const ticks = [days[0], days[Math.floor(days.length / 2)], days[days.length - 1]].filter((v, i, a) => a.indexOf(v) === i)
       .map((v) => `<text class="rn-cbf-ax" x="${x(v).toFixed(1)}" y="14" text-anchor="middle">${esc(dShort(v))}</text><line class="rn-cbf-grid" x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="20" y2="${H - 6}"/>`).join('');
-    const mark = (cxv, cyv, mk, f, filled, note) => `<circle class="rn-cbf-m" tabindex="0" cx="${cxv.toFixed(1)}" cy="${cyv}" r="6" fill="${filled ? TW_FLOW_COL[mk] : 'var(--panel)'}" stroke="${TW_FLOW_COL[mk]}" stroke-width="2" data-tip="${esc(`<b>${esc(f.name)}</b><div>${esc(note)}</div>`)}"/>`;
+    const mark = (cxv, cyv, mk, f, filled, note) => `<circle class="rn-cbf-m" tabindex="0" cx="${cxv.toFixed(1)}" cy="${cyv}" r="6" fill="${filled ? TW_FLOW_COL[mk] : 'var(--panel)'}" stroke="${TW_FLOW_COL[mk]}" stroke-width="2" data-tip="${esc(`<b>${esc(f.name)}</b><div>${esc(note)}</div>`)}"${twAria(`<b>${esc(f.name)}</b><div>${esc(note)}</div>`)}/>`;
     const name = {CZ: 'Česko', SK: 'Slovensko'};
     const rows = flows.map((f, i) => {
       const y = top + i * row + row / 2, parts = [`<text class="rn-cbf-lab" x="${L - 12}" y="${y + 4}" text-anchor="end">${esc(small ? cut(f.name, 15) : f.name)}</text>`];
@@ -246,6 +246,10 @@
 
   // Společný popisek a zvýraznění sousedů: prvek s data-key zvýrazní prvky, jejichž data-hl (klíče oddělené „|“) ho obsahuje.
   // Graf si jen uloží stav (box.twViz); události zachytávají posluchače dokumentu, protože posluchače na prvcích tu nespolehlivě fungují.
+  // Popis pro čtečky z HTML popisku grafu: značky pryč, entity zpět, části oddělené tečkou.
+  const tipText = (h) => String(h).replace(/<\/(b|div)>(?=.)/g, '. ').replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const twAria = (tip, role = 'img') => ` role="${role}" aria-label="${esc(tipText(tip) + (role === 'button' ? '. Přejít na kartu níže' : ''))}"`;
   function twHover(box) {
     if (!box || !box.querySelector) return;
     const tip = box.querySelector('.rn-tip'), svg = box.querySelector('svg');
@@ -399,6 +403,6 @@
   }
 
   // Horní menu přepíná nástroje.
-  globalThis.RNTW = {renderTW, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins, twStageCounts, twStageBar, twMapSvg, twScatterSvg, twOutlierPts, twCreatorPts, twFlow, twFlowSvg, twHover, twTable, twMapTable, twOutlierTable, twCreatorTable, twFlowTable, TW_TRANSFER_NOTE};
+  globalThis.RNTW = {renderTW, tipText, twAria, httpUrl, twData, twTrends, twCard, twOutliers, twSpark, twDetail, twPeer, twSize, twOrigins, twStageCounts, twStageBar, twMapSvg, twScatterSvg, twOutlierPts, twCreatorPts, twFlow, twFlowSvg, twHover, twTable, twMapTable, twOutlierTable, twCreatorTable, twFlowTable, TW_TRANSFER_NOTE};
   if (dash.params().tool === 'tw') globalThis.RN.render();
 })();

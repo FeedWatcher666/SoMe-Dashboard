@@ -405,6 +405,8 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Čísla:** od 10 000 zkrácený zápis, procenta na 1 desetinné místo, změny se znaménkem, neznámá hodnota jako `—`.
 - **Animace:** přehrají se při změně období, výběru, metriky nebo stránky (`moSig()`). Stránka je vždy nejdřív vykreslená hotová. Bez knihovny, při omezeném pohybu a na skryté stránce zůstává statická.
 - **Parametry:** výběr je ve sdílených parametrech dashboardu, seznam je v `params()`.
+- **Přístupnost:** každý bod grafu, který jde fokusovat klávesnicí (TrendWatcher, ContentBrain, Síť hashtagů), má roli a popis pro čtečky obrazovky (`twAria()`). Popis je text popisku bodu bez značek HTML (`tipText()`). Body, které vedou na kartu pod grafem, mají roli tlačítka a popis končí „Přejít na kartu níže“; Enter nebo mezerník kartu zvýrazní a posune se na ni. Ostatní body mají roli obrázku. Fokus je vidět jako obrys bodu.
+- **Barva poklesu v textu:** malý text poklesů (`.rn-down`, štítky a stavy „down“, negativní tón tagu) má `--bad-text` #ec6166 s kontrastem 5,35 : 1 na `--panel` a aspoň 4,5 : 1 na tónovaném pozadí štítku. `--bad` #e5484d zůstává pro čáry, výplně a značky.
 
 ## 14. Známé limity
 

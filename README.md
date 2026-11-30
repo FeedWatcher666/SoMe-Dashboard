@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.50.1 z 30. 11. 2026
+- **Aktuální verze:** 0.50.2 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -346,6 +346,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.50.2 | 30. 11. 2026 | `6475dc1` | Přístupnost: body grafů TrendWatcheru a ContentBrain, které jdou fokusovat, mají roli a popis pro čtečky obrazovky; text poklesů má barvu `--bad-text` s kontrastem 5,35 : 1 |
 | 0.50.1 | 30. 11. 2026 | `0ccc2ed` | Přenos do firemního Claude: `PRENOS.md` přepsaný pro verzi 0.50 (osm dokumentů stránky, sedm datových sad), skript `prenos_balik.py` sestaví ověřený balík; pravidla spolupráce v `CLAUDE.md` |
 | 0.50 | 30. 11. 2026 | `46f68a5` | Tabulky ke grafům TrendWatcheru: pod mapou trendů, grafem neobvyklých videí, grafem autorů a časovou osou přenosu sbalená tabulka se stejnými čísly, chybějící hodnota jako pomlčka |
 | 0.49.4 | 30. 11. 2026 | `f5037ce` | Úpravy pro telefon: grafy TrendWatcheru a ContentBrainu se kreslí ve skutečné šířce (od 280 px), názvy fází v grafu životního cyklu ve dvou řádcích, tabulky spojení bez posunu do strany, čísla v kartě trendu ve dvou sloupcích |
