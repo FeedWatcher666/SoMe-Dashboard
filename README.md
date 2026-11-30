@@ -373,7 +373,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.57 | 30. 11. 2026 | | Mapa znalostí (`mapa-znalosti/`): 3D graf dokumentace, agentů, skillů, paměti a zmíněného kódu jako hvězdokupy se září, mlhovinami a detailem uzlu; hook ji přegeneruje po úpravě markdownu |
+| 0.57 | 30. 11. 2026 | `387eb78` | Mapa znalostí (`mapa-znalosti/`): 3D graf dokumentace, agentů, skillů, paměti a zmíněného kódu jako hvězdokupy se září, mlhovinami a detailem uzlu; hook ji přegeneruje po úpravě markdownu |
 | 0.56 | 30. 11. 2026 | `d919aa1` | Experimenty podle zadání v8.2: povolený seznam primárních a sekundárních metrik podle sítě, formátu a cíle s dostupností v archivu, kontrola A a test B, WIN / FAIL / NEUTRAL s důvodem a dalším krokem, prodloužení sběru, audit a zámek po verdiktu, knihovna poznatků, odznak testu v detailu příspěvku |
 | 0.55 | 30. 11. 2026 | `a4d6fde` | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
 | 0.54.1 | 30. 11. 2026 | `f78be6a` | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |
