@@ -62,6 +62,8 @@ Neplatné období spadne na 7 dní. Srovnání se ukáže, jen když data pokrý
 
 **Změny jen ze zralých dnů (`lag`):** když konec období leží blíž ke dni dat než `MIN_AGE` (2 dny), změny interakcí, mediánu, zhlédnutí, míry interakce, komentářů, sdílení a mediánu zhlédnutí videí se počítají bez posledních `lag` dnů v obou obdobích, takže se srovnávají stejně dlouhé úseky (`lag = max(0, dayDiff(to, dataDay − MIN_AGE))`, `ripe()`, `rip()`). Platí pro dlaždice Přehledu, karty stanic a podstanic (`stationTable()`), tabulku stanice × síť (`pairTable()`, změna míry interakce), sítě v Analytice (`netTable()`), průměry složek a míru interakce v Analytice, konverzaci v Listeningu (`ripeTalk()`), videa (`ripeVideo()`) a krátká videa (`shortStats()`). Hodnoty samotné jsou dál za celé období a počty příspěvků se srovnávají celé. Hlavička pod nadpisem pak připíše, že interakce a zhlédnutí jsou bez posledních dnů. Uzavřené období starší než 2 dny má `lag` 0. Tabulka účtů, upozornění a podíl nad obvyklým výkonem (ten už hodnotí jen příspěvky starší než `MIN_AGE`) tuto úpravu nemají.
 
+**Malý vzorek (`m.small`):** `small.d` platí, když je období kratší než `MIN_DAYS` dní (třeba rozběhnutý měsíc nebo krátký rozsah z kalendáře) nebo když má aktuální nebo předchozí období ve zralých dnech méně než `MIN_CMP` příspěvků; `small.hit`, když má některé z obou období méně než `MIN_HIT` hodnocených příspěvků. Orientační změna se ukáže bez barvy a místo popisku má „malý vzorek, orientačně“ (`kpiTile()`, dlaždice Přehledu). Týká se dlaždic Interakce, Běžný příspěvek, Zhlédnutí a Nad obvyklým v Přehledu, míry interakce a průměrů na příspěvek v Analytice a komentářů a sdílení v Listeningu. Zhlédnutí na video je orientační za období kratší než `MIN_DAYS` dní, nebo když má některé období méně než `MIN_CMP` videí se zhlédnutími (`ripeVideo().weak`). Počet příspěvků se jako orientační neoznačuje.
+
 Týdenní řady nepoužívají kalendářní týdny. Každý týden je 7 dní dozadu ode dne dat, kromě Kalendáře výkonu, který začíná pondělím.
 
 ## 4. Co se čím filtruje
@@ -86,6 +88,9 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 |---|---|---|
 | `WEEKS` | 16 | týdnů v grafech vývoje |
 | `MIN_AGE` | 2 dny | mladší příspěvek se nehodnotí, ukazuje se jako „zatím“ |
+| `MIN_DAYS` | 7 dní | změna za období kratší než 7 dní je orientační (dny v týdnu se nevyrovnají) |
+| `MIN_CMP` | 30 příspěvků | změna z menšího počtu příspěvků (ve zralých dnech) v některém z obou období je orientační |
+| `MIN_HIT` | 100 hodnocených | změna podílu nad obvyklým z menšího počtu hodnocených příspěvků v některém z obou období je orientační |
 | `MIN_BASE` | 10 | příspěvků účtu na síti potřebných pro měřítko |
 | `HEAT_MIN`, `HEAT_DAYS` | 5, 3 | příspěvků a dnů v buňce časové mapy |
 | `TIME_MIN` | 5 | příspěvků ve vrstvě účet × síť × typ × měsíc pro srovnání času |
@@ -215,7 +220,7 @@ Karta ukazuje 3 položky a odkaz na zbytek. Méně příspěvků a Slabší výk
 | Nejsilnější čas | buňka časové mapy s aspoň 10 příspěvky z 5 dnů, převahou dnů nad 1× (viz 6.6) a mediánem aspoň 1,2× |
 | Chybějící dosah | víc než 30 % příspěvků období nemá dosah ani zhlédnutí |
 
-`renderRecap()` ukáže stav Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky.
+`renderRecap()` ukáže stav Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky. Orientační změny (malý vzorek) se do stavu nepočítají; když jsou orientační všechny, ukáže Málo dat na srovnání.
 
 ### 6.6 Časové mapy (`timeIndex()`, `timeGrid()`)
 

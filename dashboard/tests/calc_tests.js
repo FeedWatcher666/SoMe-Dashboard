@@ -80,6 +80,20 @@ test('změny jen ze zralých dnů: poslední 2 dny se vynechají v obou obdobíc
   eq(m.group[0].dInter, 0); eq(m.an.nets.find((n) => n.platform === 'Instagram').dInter, 0);
   eq(model(c, [], P({period: 'm2026-10'})).lag, 0, 'uzavřený měsíc je celý zralý');
 });
+test('malý vzorek: změna z méně než 30 příspěvků a podíl z méně než 100 hodnocených jsou orientační', () => {
+  const at = (d, n) => many(n, {published: d, publishedAt: d + 'T10:00'});
+  const few = at('2026-11-05', 5).concat(at('2026-10-30', 5), at('2026-11-10', 1), at('2026-10-20', 1));
+  const s1 = model(few, [], P()).small;
+  eq(s1.d, true); eq(s1.hit, true);
+  const lots = at('2026-11-05', 120).concat(at('2026-10-30', 120), at('2026-11-10', 1), at('2026-10-20', 1));
+  const s2 = model(lots, [], P()).small;
+  eq(s2.d, false); eq(s2.hit, false); eq(s2.n, 120);
+  const oneDay = at('2026-11-01', 60).concat(at('2026-11-03', 1), at('2026-10-01', 60), at('2026-09-20', 1));
+  eq(model(oneDay, [], P({period: 'm2026-11'})).small.d, true, 'jeden zralý den je orientační i s dost příspěvky');
+  eq(kpiTile('X', '1', 0.5, fmtRel, 'průměr', true).includes('rn-up'), false, 'orientační změna je bez barvy');
+  eq(kpiTile('X', '1', 0.5, fmtRel, 'průměr', true).includes('orientačně'), true);
+  eq(kpiTile('X', '1', 0.5, fmtRel, 'průměr').includes('rn-up'), true);
+});
 test('unikátní dosah: jen jeden účet a přesně zadané období, nic se nesčítá', () => {
   const c = many(4, {published: '2026-11-01', reach: 300}).concat(many(2, {radio: 'B', account: 'B', published: '2026-11-01'}));
   eq(model(c, [], P()).uniq, null, 'bez zadaného dosahu dlaždice není');
