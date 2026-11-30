@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.56 z 30. 11. 2026
+- **Aktuální verze:** 0.57 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -60,9 +60,11 @@ SoMe Dashboard/
 │  ├─ schema.py                   smlouva datových sad (pole, typy, povolené hodnoty, N/A)
 │  ├─ config.json                 stanice, profily Ayrshare, štítky cílů a formátů
 │  └─ ayrshare_mapa.json          kde v odpovědích Ayrshare leží pole (zatím neověřené)
+├─ mapa-znalosti/                3D mapa dokumentace jako hvězdokupy: generuj.py, sablona.html; výstup mapa.html je mimo git
 ├─ trendwatcher/                  radar trendů WORLD, CZ a SK: cli.py, radar/, config/, examples/, docs/ (vlastní README.md)
 ├─ tests/                         regresní testy konektorů, převodu a importu (test_connectors.py, test_pipeline.py, test_archiv.py, test_nahledy.py)
 └─ .claude/
+   ├─ settings.json               hook: po úpravě souboru .md přegeneruje mapu znalostí
    ├─ agents/                     10 subagentů
    └─ skills/
       ├─ denni-beh/               denní ranní běh (koordinátor)
@@ -70,7 +72,11 @@ SoMe Dashboard/
       └─ unslop/                  pravidla vzhledu (převzato, viz ZDROJ.md)
 ```
 
-Do gitu se neukládají stažená data, výstupy z API, snímky, reporty ani klíče (`data/`, `reporty/`, `*/output/`, `*/snapshots/`, `.env`; viz `.gitignore`).
+Do gitu se neukládají stažená data, výstupy z API, snímky, reporty ani klíče (`data/`, `reporty/`, `*/output/`, `*/snapshots/`, `.env`; viz `.gitignore`), ani vygenerovaná mapa znalostí (obsahuje i texty paměti Clauda).
+
+### Mapa znalostí
+
+`python3 mapa-znalosti/generuj.py` sestaví `mapa-znalosti/mapa.html`: 3D graf dokumentace, který se otevře v prohlížeči (knihovny se načítají z CDN, je potřeba internet). Uzly jsou dokumenty (ty s víc kapitolami rozdělené na kapitoly H2), agenti, skilly, paměť Clauda tohoto projektu a soubory kódu, které dokumentace zmiňuje. Vazby tvoří `[[wikilinky]]`, odkazy na `.md` a zmínky jmen v textu. Každý dokument s kapitolami je hvězdokupa: k němu se stahují jeho kapitoly a uzly, se kterými má nejsilnější vazbu; kupy s aspoň pěti hvězdami mají mlhovinu a jméno. Velikost hvězdy roste s počtem vazeb. Klik na hvězdu ukáže výňatek textu a vazby, klik na kupu v panelu k ní přiletí. Hook v `.claude/settings.json` mapu přegeneruje po každé úpravě souboru `.md` přes Claude Code; úpravy mimo Clauda vyžadují ruční spuštění.
 
 ## Architektura dashboardu
 
@@ -367,6 +373,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.57 | 30. 11. 2026 | `387eb78` | Mapa znalostí (`mapa-znalosti/`): 3D graf dokumentace, agentů, skillů, paměti a zmíněného kódu jako hvězdokupy se září, mlhovinami a detailem uzlu; hook ji přegeneruje po úpravě markdownu |
 | 0.56 | 30. 11. 2026 | `d919aa1` | Experimenty podle zadání v8.2: povolený seznam primárních a sekundárních metrik podle sítě, formátu a cíle s dostupností v archivu, kontrola A a test B, WIN / FAIL / NEUTRAL s důvodem a dalším krokem, prodloužení sběru, audit a zámek po verdiktu, knihovna poznatků, odznak testu v detailu příspěvku |
 | 0.55 | 30. 11. 2026 | `a4d6fde` | Nová záložka Experimenty (`rn-exp.js`): formulář, varianty A/B z příspěvků archivu, referenční skupina, verdikt s úkolem, dostupnost metrik a pravidla testů; datová sada `experimenty` v úložišti |
 | 0.54.1 | 30. 11. 2026 | `f78be6a` | Denní běh vypnutý: tento dashboard je vývojový, aktuální data jdou do firemní verze přes přenosový balík |

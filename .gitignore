@@ -11,3 +11,6 @@ reporty/
 navrhy/
 .env
 .claude/settings.local.json
+# mapa znalostí: vygenerovaná stránka obsahuje i texty paměti Clauda
+mapa-znalosti/mapa.html
+mapa-znalosti/graph-data.json

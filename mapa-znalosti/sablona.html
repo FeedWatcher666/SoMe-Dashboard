@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa znalostí projektu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #02030a; --panel: rgba(8, 12, 26, .72); --line: rgba(140, 160, 210, .18); --fg: #e9eefb; --fg2: #a7b2cc; --muted: #6c7894; --accent: #ffcf7a;
+    --k-dokument: #f4f7ff; --k-kapitola: #7fa6ff; --k-agent: #ff9a5c; --k-skill: #ffd76a; --k-pamet: #7dffc4; --k-kod: #c79bff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; overflow: hidden; }
+  #graph { position: fixed; inset: 0; }
+  .card { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  #side { top: 16px; left: 16px; width: 290px; max-height: calc(100% - 32px); overflow-y: auto; padding: 16px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .sub { margin: 2px 0 0; color: var(--fg2); font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats div { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 9px; padding: 6px 7px; }
+  .stats b { display: block; font: 600 17px "IBM Plex Mono", monospace; }
+  .stats span { font-size: 11px; color: var(--muted); }
+  input[type=search] { width: 100%; font: inherit; color: var(--fg); background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+  input[type=search]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .lab { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+  .legend { display: grid; gap: 4px; }
+  .legend button, .list button { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; color: var(--fg); background: none; border: 0; border-radius: 7px; padding: 4px 6px; cursor: pointer; text-align: left; }
+  .legend button:hover, .list button:hover { background: rgba(255,255,255,.05); }
+  .legend button[aria-pressed=false] { opacity: .35; }
+  .legend i, .list i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; }
+  .legend em, .list em { margin-left: auto; font: 12px "IBM Plex Mono", monospace; color: var(--muted); font-style: normal; }
+  .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .row { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--fg2); }
+  .row label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  #info { top: 16px; right: 16px; width: 340px; max-height: calc(100% - 32px); overflow-y: auto; padding: 16px; display: grid; gap: 10px; }
+  #info[hidden] { display: none; }
+  #info h2 { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; padding-right: 24px; }
+  #info .meta { font: 12px "IBM Plex Mono", monospace; color: var(--fg2); overflow-wrap: anywhere; }
+  #info pre { margin: 0; white-space: pre-wrap; font: 12px/1.5 "IBM Plex Sans", sans-serif; color: var(--fg2); background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 9px; padding: 10px; max-height: 280px; overflow-y: auto; }
+  #close { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 16px; line-height: 1; color: var(--fg2); background: none; border: 0; cursor: pointer; padding: 6px; border-radius: 6px; }
+  #close:hover { color: var(--fg); background: rgba(255,255,255,.06); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg2); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; }
+  #hint { left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; color: var(--fg2); white-space: nowrap; }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+  .scene-tooltip { font: 13px "IBM Plex Sans", sans-serif !important; background: var(--panel) !important; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px !important; }
+  @media (max-width: 760px) {
+    #side { width: auto; right: 16px; max-height: 42%; }
+    #info { top: auto; bottom: 16px; left: 16px; width: auto; max-height: 45%; }
+    #hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "https://cdn.jsdelivr.net/npm/three@0.161.0/": "https://cdn.jsdelivr.net/npm/three@0.185.1/",
+    "https://cdn.jsdelivr.net/npm/three@0.162.0/": "https://cdn.jsdelivr.net/npm/three@0.185.1/"
+} }
+</script>
+</head>
+<body>
+<div id="graph" aria-label="3D mapa znalostí projektu jako hvězdokupy"></div>
+<div id="load">Zažehávám hvězdy…</div>
+<aside id="side" class="card">
+  <div><h1>Mapa znalostí projektu</h1><p class="sub">Každý dokument je hvězdokupa: jeho kapitoly, agenti, skilly, paměť a soubory kódu kolem něj obíhají.</p></div>
+  <div class="stats" id="stats"></div>
+  <input type="search" id="q" placeholder="Najít hvězdu…" aria-label="Najít uzel" list="names">
+  <datalist id="names"></datalist>
+  <div class="row"><label><input type="checkbox" id="spin" checked> Pomalu otáčet</label><label><input type="checkbox" id="neb" checked> Mlhoviny</label></div>
+  <div><p class="lab">Typy hvězd</p><div class="legend" id="legend"></div></div>
+  <div><p class="lab">Hvězdokupy</p><ul class="list" id="clusters"></ul></div>
+  <div><p class="lab">Nejjasnější hvězdy</p><ul class="list" id="hubs"></ul></div>
+  <div><p class="lab">Osamělé hvězdy</p><ul class="list" id="islands"></ul></div>
+</aside>
+<aside id="info" class="card" hidden aria-live="polite">
+  <button id="close" type="button" aria-label="Zavřít detail">✕</button>
+  <h2 id="i-title"></h2>
+  <div class="chip" id="i-kind"></div>
+  <div class="meta" id="i-meta"></div>
+  <pre id="i-text"></pre>
+  <div><p class="lab">Vazby</p><ul class="list" id="i-links"></ul></div>
+</aside>
+<div id="hint" class="card">Tažením otáčíš · kolečkem přibližuješ · klik na hvězdu přiletí k ní · klik do prázdna vrátí výběr</div>
+<script>window.DATA = /*DATA*/null;</script>
+<script type="module">
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.185.1/+esm';
+  import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/postprocessing/UnrealBloomPass.js/+esm';
+  import ForceGraph3D from 'https://cdn.jsdelivr.net/npm/3d-force-graph@1.73.3/+esm';
+
+  const DATA = window.DATA;
+  const KIND = {dokument: 'Dokument', kapitola: 'Kapitola', agent: 'Agent', skill: 'Skill', pamet: 'Paměť', kod: 'Soubor kódu'};
+  const css = getComputedStyle(document.documentElement);
+  const COL = Object.fromEntries(Object.keys(KIND).map((k) => [k, css.getPropertyValue('--k-' + k).trim()]));
+  const $ = (id) => document.getElementById(id);
+  const byId = new Map(DATA.nodes.map((n) => [n.id, n]));
+  const nb = new Map(DATA.nodes.map((n) => [n.id, []]));
+  DATA.links.forEach((l) => { nb.get(l.source).push([l.target, l]); nb.get(l.target).push([l.source, l]); });
+  const lid = (x) => (typeof x === 'object' ? x.id : x);
+
+  // Hvězdokupy: kapitola patří svému dokumentu; ostatní uzly dokumentu, se kterým mají nejsilnější vazbu.
+  const isDoc = (n) => n.kind === 'dokument' || n.kind === 'agent' || n.kind === 'skill';
+  const hasSecs = new Set(DATA.links.filter((l) => l.type === 'obsahuje').map((l) => l.source));
+  DATA.nodes.forEach((n) => {
+    if (n.kind === 'kapitola') n.cl = 'doc:' + n.path;
+    else if (hasSecs.has(n.id)) n.cl = n.id;
+  });
+  DATA.nodes.forEach((n) => {
+    if (n.cl) return;
+    const w = new Map();
+    nb.get(n.id).forEach(([o, l]) => { const on = byId.get(o); const c = on.cl || (isDoc(on) ? on.id : null); if (c && c !== n.id) w.set(c, (w.get(c) || 0) + l.weight + (on.kind === 'kapitola' ? 0 : 1)); });
+    const best = [...w].sort((a, b) => b[1] - a[1])[0];
+    n.cl = best && hasSecs.has(best[0]) ? best[0] : n.id;
+  });
+  const clusters = new Map();
+  DATA.nodes.forEach((n) => { if (!clusters.has(n.cl)) clusters.set(n.cl, []); clusters.get(n.cl).push(n.id); });
+  const bigCl = [...clusters].filter(([, m]) => m.length >= 5).sort((a, b) => b[1].length - a[1].length);
+  const HUE = ['#6f8cff', '#ff7ab6', '#5fe0ff', '#ffb35c', '#9d7bff', '#6dffb0', '#ff6b6b', '#e2ff6b', '#7bd3ff', '#ff9ef0'];
+  const clCol = new Map(bigCl.map(([id], i) => [id, HUE[i % HUE.length]]));
+
+  // Textura záře hvězdy
+  function glowTex(core) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(core, 'rgba(255,255,255,.85)'); r.addColorStop(core * 2.4, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const STAR = glowTex(0.1), NEB = glowTex(0.02);
+  function textSprite(text, color) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), f = '600 44px "IBM Plex Sans", sans-serif';
+    g.font = f; const w = Math.ceil(g.measureText(text).width) + 20; c.width = w; c.height = 64;
+    g.font = f; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(text, 10, 34);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, opacity: 0.55, depthWrite: false}));
+    s.scale.set(w / 6, 64 / 6, 1); return s;
+  }
+
+  const shown = new Set(Object.keys(KIND));
+  let sel = null, hover = null;
+  const near = () => { const s = new Set(); const c = sel || hover; if (c) { s.add(c.id); nb.get(c.id).forEach(([o]) => s.add(o)); } return s; };
+  const size = (n) => (n.kind === 'kapitola' ? 4 : 7) + Math.sqrt(n.deg) * (n.kind === 'kapitola' ? 1.6 : 3.2);
+  const sprites = new Map();
+
+  const Graph = ForceGraph3D({controlType: 'orbit'})($('graph'))
+    .backgroundColor(css.getPropertyValue('--bg').trim())
+    .graphData({nodes: DATA.nodes.map((n) => ({...n})), links: DATA.links.map((l) => ({...l}))})
+    .nodeId('id')
+    .nodeThreeObject((n) => {
+      const m = new THREE.SpriteMaterial({map: STAR, color: COL[n.kind], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+      const s = new THREE.Sprite(m); const k = size(n); s.scale.set(k, k, 1);
+      s.userData = {k, ph: Math.random() * Math.PI * 2, sp: 0.6 + Math.random() * 1.4};
+      sprites.set(n.id, s); return s;
+    })
+    .nodeLabel((n) => { const d = document.createElement('div'); d.textContent = `${n.label} · ${KIND[n.kind]} · ${n.deg} vazeb`; return d.innerHTML; })
+    .nodeVisibility((n) => shown.has(n.kind))
+    .linkVisibility((l) => shown.has(byId.get(lid(l.source)).kind) && shown.has(byId.get(lid(l.target)).kind))
+    .linkColor((l) => { const c = sel || hover; const on = c && [lid(l.source), lid(l.target)].includes(c.id);
+      return on ? '#ffd9a0' : l.type === 'obsahuje' ? 'rgba(120,150,255,0.08)' : l.type === 'wikilink' ? 'rgba(125,255,196,0.35)' : 'rgba(190,200,230,0.035)'; })
+    .linkWidth((l) => { const c = sel || hover; return c && [lid(l.source), lid(l.target)].includes(c.id) ? 0.9 : 0; })
+    .linkOpacity(0.5)
+    .linkDirectionalParticles((l) => (sel && [lid(l.source), lid(l.target)].includes(sel.id) ? Math.min(4, 1 + Math.round(Math.log2(l.weight + 1))) : 0))
+    .linkDirectionalParticleWidth(1.4)
+    .linkDirectionalParticleColor(() => '#ffe2b0')
+    .onNodeHover((n) => { hover = n || null; $('graph').style.cursor = n ? 'pointer' : ''; refresh(); })
+    .onNodeClick((n) => focus(n.id))
+    .onBackgroundClick(() => { sel = null; $('info').hidden = true; refresh(); });
+
+  // Síly: slabší odpuzování, krátké vazby uvnitř kupy, tah ke středu kupy
+  Graph.d3Force('charge').strength((n) => (n.kind === 'kapitola' ? -18 : -55));
+  Graph.d3Force('link').distance((l) => (lid(l.source).startsWith && byId.get(lid(l.source)).cl === byId.get(lid(l.target)).cl ? 14 : 120))
+    .strength((l) => (byId.get(lid(l.source)).cl === byId.get(lid(l.target)).cl ? 0.6 : 0.02));
+  let simNodes = [];
+  const clusterForce = (alpha) => {
+    const cen = new Map();
+    simNodes.forEach((n) => { const c = cen.get(n.cl) || {x: 0, y: 0, z: 0, k: 0}; c.x += n.x; c.y += n.y; c.z += n.z; c.k++; cen.set(n.cl, c); });
+    simNodes.forEach((n) => { const c = cen.get(n.cl); if (c.k < 2) return; const s = alpha * 0.25;
+      n.vx += (c.x / c.k - n.x) * s; n.vy += (c.y / c.k - n.y) * s; n.vz += (c.z / c.k - n.z) * s; });
+  };
+  clusterForce.initialize = (ns) => { simNodes = ns; };
+  Graph.d3Force('cluster', clusterForce);
+
+  // Záře
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.25, 0.7, 0.05);
+  Graph.postProcessingComposer().addPass(bloom);
+
+  // Hvězdné pozadí
+  const scene = Graph.scene();
+  {
+    const N = 4000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), tint = [new THREE.Color('#9fb7ff'), new THREE.Color('#ffffff'), new THREE.Color('#ffe2b8'), new THREE.Color('#ffb59a')];
+    for (let i = 0; i < N; i++) {
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = 1800 + Math.random() * 2400, q = Math.sqrt(1 - u * u);
+      pos.set([r * q * Math.cos(t), r * u, r * q * Math.sin(t)], i * 3);
+      const c = tint[Math.floor(Math.random() * tint.length)].clone().multiplyScalar(0.25 + Math.random() * 0.6); col.set([c.r, c.g, c.b], i * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({size: 5, map: STAR, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true})));
+  }
+
+  // Mlhoviny a jména kup
+  const nebGroup = new THREE.Group(); scene.add(nebGroup);
+  const nebs = bigCl.map(([id, mem]) => {
+    const head = byId.get(id);
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({map: NEB, color: clCol.get(id), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false}));
+    const label = textSprite(head.label, clCol.get(id));
+    nebGroup.add(m, label); return {id, mem, m, label};
+  });
+  Graph.onEngineTick(() => {
+    const live = new Map(Graph.graphData().nodes.map((n) => [n.id, n]));
+    nebs.forEach((b) => {
+      let x = 0, y = 0, z = 0; const ps = b.mem.map((i) => live.get(i)); ps.forEach((p) => { x += p.x; y += p.y; z += p.z; });
+      x /= ps.length; y /= ps.length; z /= ps.length;
+      const r = Math.sqrt(ps.reduce((a, p) => a + (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2, 0) / ps.length);
+      b.m.position.set(x, y, z); const s = r * 4 + 60; b.m.scale.set(s, s, 1);
+      b.label.position.set(x, y + r * 1.4 + 18, z);
+    });
+  });
+
+  // Mrkání hvězd, ztlumení mimo výběr, pomalá rotace
+  let ang = 0;
+  const ctr = Graph.controls();
+  (function loop(t) {
+    const s = near();
+    sprites.forEach((sp, id) => {
+      const u = sp.userData, tw = 1 + Math.sin(t / 1000 * u.sp + u.ph) * 0.12;
+      const hi = s.size && s.has(id), dim = s.size && !hi;
+      const k = u.k * tw * (hi && (sel || hover).id === id ? 1.6 : 1); sp.scale.set(k, k, 1);
+      sp.material.opacity = dim ? 0.12 : 1;
+    });
+    if ($('spin').checked && !sel && !hover) { ctr.autoRotate = true; ctr.autoRotateSpeed = 0.35; } else ctr.autoRotate = false;
+    requestAnimationFrame(loop);
+  })(0);
+  $('neb').addEventListener('change', (e) => { nebGroup.visible = e.target.checked; });
+
+  const refresh = () => Graph.linkColor(Graph.linkColor()).linkWidth(Graph.linkWidth()).linkDirectionalParticles(Graph.linkDirectionalParticles());
+
+  function li(n, extra, color, onClick) {
+    const b = document.createElement('button'); b.type = 'button';
+    const i = document.createElement('i'); i.style.background = color || COL[n.kind]; i.style.color = color || COL[n.kind];
+    const s = document.createElement('span'); s.textContent = n.label;
+    const e = document.createElement('em'); e.textContent = extra;
+    b.append(i, s, e); b.addEventListener('click', onClick || (() => focus(n.id)));
+    const l = document.createElement('li'); l.append(b); return l;
+  }
+  function fly(n, dist) {
+    const r = Math.hypot(n.x || 1, n.y || 1, n.z || 1), k = 1 + dist / r;
+    Graph.cameraPosition({x: (n.x || 1) * k, y: (n.y || 1) * k, z: (n.z || 1) * k}, n, 1600);
+  }
+  function focus(id) {
+    const n = Graph.graphData().nodes.find((x) => x.id === id); if (!n) return;
+    if (!shown.has(n.kind)) { shown.add(n.kind); legend(); Graph.nodeVisibility(Graph.nodeVisibility()).linkVisibility(Graph.linkVisibility()); }
+    sel = n; refresh(); fly(n, 170);
+    $('i-title').textContent = n.label;
+    $('i-kind').replaceChildren(Object.assign(document.createElement('i'), {style: `background:${COL[n.kind]}`}), document.createTextNode(`${KIND[n.kind]} · ${n.deg} vazeb · kupa ${byId.get(n.cl).label}`));
+    $('i-meta').textContent = n.path || '';
+    $('i-text').textContent = n.text || 'Bez textu: uzel je soubor kódu zmíněný v dokumentaci.';
+    const ls = nb.get(id).map(([o, l]) => [byId.get(o), l]).sort((a, b) => b[1].weight - a[1].weight || a[0].label.localeCompare(b[0].label, 'cs'));
+    $('i-links').replaceChildren(...ls.map(([o, l]) => li(o, l.type === 'zmínka' ? `${l.weight}×` : l.type)));
+    $('info').hidden = false;
+  }
+  function flyCluster(id) {
+    const live = Graph.graphData().nodes.filter((n) => n.cl === id); let x = 0, y = 0, z = 0;
+    live.forEach((p) => { x += p.x; y += p.y; z += p.z; }); const c = {x: x / live.length, y: y / live.length, z: z / live.length};
+    sel = null; $('info').hidden = true; refresh(); fly(c, 320);
+  }
+  function legend() {
+    const cnt = {}; DATA.nodes.forEach((n) => { cnt[n.kind] = (cnt[n.kind] || 0) + 1; });
+    $('legend').replaceChildren(...Object.keys(KIND).filter((k) => cnt[k]).map((k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', shown.has(k));
+      const i = document.createElement('i'); i.style.background = COL[k]; i.style.color = COL[k];
+      const e = document.createElement('em'); e.textContent = cnt[k];
+      b.append(i, document.createTextNode(KIND[k]), e);
+      b.addEventListener('click', () => { shown.has(k) ? shown.delete(k) : shown.add(k); legend(); Graph.nodeVisibility(Graph.nodeVisibility()).linkVisibility(Graph.linkVisibility()); });
+      return b;
+    }));
+  }
+  const islands = DATA.nodes.filter((n) => n.deg === 0);
+  $('stats').innerHTML = `<div><b>${DATA.nodes.length}</b><span>hvězd</span></div><div><b>${DATA.links.length}</b><span>vazeb</span></div><div><b>${bigCl.length}</b><span>kup</span></div><div><b>${islands.length}</b><span>osamělých</span></div>`;
+  legend();
+  $('clusters').replaceChildren(...bigCl.map(([id, m]) => li(byId.get(id), m.length, clCol.get(id), () => flyCluster(id))));
+  $('hubs').replaceChildren(...DATA.nodes.filter((n) => n.kind !== 'kapitola').sort((a, b) => b.deg - a.deg).slice(0, 6).map((n) => li(n, n.deg)));
+  $('islands').replaceChildren(...(islands.length ? islands.map((n) => li(n, KIND[n.kind])) : [Object.assign(document.createElement('li'), {textContent: 'Žádné, všechno je propojené.', className: 'sub'})]));
+  $('names').replaceChildren(...DATA.nodes.map((n) => Object.assign(document.createElement('option'), {value: n.label})));
+  $('q').addEventListener('change', (e) => { const v = e.target.value.trim().toLowerCase(); const n = DATA.nodes.find((x) => x.label.toLowerCase() === v) || DATA.nodes.find((x) => x.label.toLowerCase().includes(v)); if (n) focus(n.id); });
+  $('close').addEventListener('click', () => { sel = null; $('info').hidden = true; refresh(); });
+  window.addEventListener('resize', () => { Graph.width(innerWidth).height(innerHeight); bloom.setSize(innerWidth, innerHeight); });
+  Graph.cameraPosition({z: 900});
+  $('load').remove();
+</script>
+</body>
+</html>
