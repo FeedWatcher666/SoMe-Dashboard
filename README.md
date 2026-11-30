@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.51.1 z 30. 11. 2026
+- **Aktuální verze:** 0.52 z 30. 11. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
 - **Stav:** příspěvky, účty a zdroje jsou skutečná data z archivu z 3. 11. 2026 (4 stanice: Hitrádio, Rádio Blaník, Fajn rádio, Rock radio). Přehled čte jen skutečné sady (`content`, `accounts`, `sources`, `runs`); ostatní sady v úložišti jsou ukázkové a stránka je nepoužívá. Průběžná data přibudou po napojení API klíčů (viz [Napojení API a dat](#napojení-api-a-dat)).
@@ -142,8 +142,9 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Boční panel | název, počet stanic a účtů, rolovací menu stanic a sítí, pět pohledů, tlačítka stránek vybraného pohledu (u Upozornění počet; stránky Přehledu v pěti sbalitelných skupinách Základ, Účty a stanice, Co funguje, Hlídání a Data, otevřená je skupina aktuální stránky, na mobilu bez skupin), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
 | Výběr dat | menu v bočním panelu: Celá skupina a jednotlivé stanice (u stanice tečka její barvy), pod nimi podstanice s typem a sítě; u stanice s více podstanicemi stránka Podstanice s kartou za každou a postavením ve skupině; kalendář pod nadpisem: dva měsíce s výběrem rozsahu (dny bez dat nejdou vybrat), rychlé volby posledních dní a měsíců; štítek vybraného účtu |
 | Hlavička | nadpis „Celá skupina“ nebo název stanice s obdobím, zdroj a datum dat; výběr období (7 / 28 / 56 dní nebo kalendářní měsíc) a sítě, vybraný účet jako štítek s křížkem |
-| Hlavní čísla (7 dlaždic) | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující; vysvětlivka o distribuci a měřítku je sbalená v „Jak číst tato čísla“ |
+| Souhrn: 7 dlaždic | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující; vysvětlivka o distribuci a měřítku je sbalená v „Jak číst tato čísla“ |
 | Kam se podívat | pod souhrnem tři karty s odkazem: počet upozornění podle druhu, nejlepší příspěvek období a nejsilnější kombinace z Anatomie hitu; karta bez dat se vynechá |
+| Stránky v této části | mapa podstránek Přehledu ve skupinách jako v bočním panelu; každá karta má popis a živý údaj (počet stanic s příspěvky, změna interakcí, nejlepší příspěvek, počet upozornění…) a vede na stránku |
 | Stanice ve skupině (celá skupina) | pruh podílů stanic na interakcích a karta za každou stanici v pořadí podle interakcí: interakce se změnou a 16týdenní křivkou, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek; klik otevře stanici |
 | Postavení ve skupině (stanice) | pořadí a podíl stanice ve skupině, běžný příspěvek proti mediánu stanic a tabulka všech stanic se zvýrazněnou vybranou; klik na řádek přepne stanici |
 | Vývoj po týdnech | plochy a čáry za 16 týdnů, u celé skupiny po stanicích (přepínač Stanice / Sítě), u stanice po sítích; popisek dvou nejsilnějších týdnů (aspoň 3 týdny od sebe), přepínač metriky, popisek při najetí myší; tažením nebo kliknutím se vybere období pro celý dashboard, pod grafem je souhrn výběru a odkazy na Nejlepší příspěvky a Mapu příspěvků |
@@ -175,7 +176,7 @@ Grafy a funkce podle analytické části šablony Social Media Dashboard Kit (ht
 
 | Část | Co ukazuje |
 |---|---|
-| Hlavní čísla (7 dlaždic, s listem „Dosah účtů“ 8) | interakce, míra interakce (podle dosahu, u zhlédnutí zvlášť), reakce, komentáře, sdílení a uložení na příspěvek, zhlédnutí; unikátní dosah vybraného účtu za přesně zadané období se zdrojem a průměrným počtem zhlédnutí na člověka (za skupinu a stanici „—“, nesčítá se); změna proti minulému období |
+| Souhrn | otázka „Co a kdy funguje?“ s odpovědí z čísel (nejsilnější formát, čas a míra interakce na Instagramu); karty Stojí za pozornost: nejlepší čas (bez něj nejsilnější den), nejsilnější formát, hashtag nad obvyklým, podíl videí; 7 dlaždic na příspěvek (s listem „Dosah účtů“ 8): míra interakce (podle dosahu, u zhlédnutí zvlášť), reakce, komentáře, sdílení a uložení na příspěvek, medián zhlédnutí videa, unikátní dosah vybraného účtu za přesně zadané období se zdrojem a průměrným počtem zhlédnutí na člověka (za skupinu a stanici „—“, nesčítá se); mapa podstránek ve skupinách Výkon, Kdy publikovat, Srovnání, Hashtagy, Video s živým údajem |
 | Skladba interakcí po týdnech | vrstvené plochy za 16 týdnů: reakce, komentáře, sdílení, uložení, s podíly v popisu |
 | Sítě | srovnání sítí s přepínačem metriky (interakce, zhlédnutí, dosah, příspěvky) a změnou |
 | Typy obsahu po sítích | seskupené sloupce mediánu interakcí podle typu |
@@ -194,7 +195,7 @@ Archiv nemá texty komentářů ani zmínky, proto se konverzace počítá z po�
 
 | Část | Co ukazuje |
 |---|---|
-| Hlavní čísla | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment |
+| Souhrn | otázka „O čem a kde lidé mluví?“ s odpovědí z čísel; karty Stojí za pozornost: průběh komentářů za 16 týdnů s nejsilnějším týdnem, nejdiskutovanější příspěvek, kde se diskutuje; dlaždice komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment až s ohodnocenými komentáři; mapa podstránek ve skupinách Nálada, Objem a místo, Příspěvky |
 | Sentiment | budík −1 až +1 a prstenec z hodnocených komentářů, podíl pozitivních a negativních po týdnech, nálada po stanicích nebo účtech a po sítích, reakce na Facebooku s vlastním skóre (srdíčko a objetí proti smutku a hněvu), ukázky bez jmen autorů, příspěvky s nejhorší náladou |
 | Komentáře po týdnech | čáry za 16 týdnů po stanicích (celá skupina) nebo po sítích (stanice) |
 | Kde se diskutuje | prstenec podílů sítí na komentářích |
@@ -207,6 +208,7 @@ Podle stránky Content šablony. Archiv má jen zveřejněné příspěvky, prot
 
 | Část | Co ukazuje |
 |---|---|
+| Shrnutí nad seznamem | otázka „Co jsme publikovali a jak to dopadlo?“ s odpovědí (počet příspěvků se změnou, podíl nad obvyklým, nejčastější typ); karty nejlepší a nejslabší příspěvek (otevřou detail), nejsilnější formát, příspěvky, které ještě sbírají |
 | Příspěvky | seznam příspěvků období po 30 se záložkami typu (Vše, Videa, Fotky, Carousely, Odkazy, Text, jen neprázdné, s počty), hledáním v textu, účtu i hashtagu a řazením (nejnovější, nejlepší, nejvíc interakcí, nejvíc komentářů); u řádku stav (nad obvyklým, pod obvyklým, zatím sbírá, bez měřítka), síť, reakce, komentáře, sdílení a výkon |
 | Detail příspěvku | otevře se kliknutím: text, hashtagy a odkaz; výkon proti obvyklému příspěvku účtu s pruhy a pořadím mezi příspěvky účtu; dlaždice všech známých metrik s hodnotou „obvykle“; náhled příspěvku (sada `nahledy`, jinak síť, formát a důvod, i když se náhled kvůli limitu sady nevešel); poměry formátu podle sítě (např. uložení a sdílení na dosah u carouselu, podíl prokliků u odkazu, zhlédnutá část u videa) s mediánem příspěvků účtu ve stejném formátu; skladba interakcí; u videa retence: modelovaná křivka (štítek „MODELOVANÁ“, třída Model s přeskočením nebo Model z průměru) s podílem diváků ve 3. s a ve čtvrtinách délky, jinak důvod a co doplnit (do listu archivu nebo do doplňkové tabulky); 5 dalších příspěvků účtu. Na záložce Videa v seznamu je tabulka retence síť × formát a filtr třídy |
 
@@ -348,6 +350,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.52 | 30. 11. 2026 | | Rozcestníky: první stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn; Analytika, Listening a Obsah mají otázku s odpovědí z čísel a karty Stojí za pozornost, Přehled, Analytika a Listening mapu podstránek s živým údajem; Analytika ukazuje jen čísla na příspěvek, Sentiment se ukáže až s daty |
 | 0.51.1 | 30. 11. 2026 | `242447b` | Tagy: druhé kolo tagování přidalo 1 000 příspěvků (500 hitů, 500 běžných), sada `tagy` má 3 002 příspěvků; shoda kol na 40 kontrolních příspěvcích je v Známých limitech LOGIKA.md |
 | 0.51 | 30. 11. 2026 | `f946e19` | Unikátní dosah účtů: volitelný list „Dosah účtů“ v archivu nebo doplňkové tabulce (ruční vstup z přehledů sítí), import ho kontroluje a ukládá k účtu; Analytika má dlaždici Unikátní dosah a tabulka účtů sloupec, jen pro jeden účet a přesně zadané období, nic se nesčítá |
 | 0.50.2 | 30. 11. 2026 | `6475dc1` | Přístupnost: body grafů TrendWatcheru a ContentBrain, které jdou fokusovat, mají roli a popis pro čtečky obrazovky; text poklesů má barvu `--bad-text` s kontrastem 5,35 : 1 |

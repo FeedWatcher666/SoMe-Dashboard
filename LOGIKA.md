@@ -109,20 +109,33 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 | `RET_MIN_S` | 3 s | video do této délky nemá modelovanou retenci |
 | `RET_SKIP_S` | 3 s | hranice míry přeskočení v modelu s přeskočením |
 
+## 5a. Rozcestníky pohledů
+
+První stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn, u Obsahu je rozcestník nad seznamem Příspěvky. `renderHub()` skládá:
+- **Otázku a odpověď:** otázka pohledu (`HUB_Q`) a jedna věta z čísel výběru. Analytika (`analyticsAnswer()`): nejsilnější formát z `bestType()`, je-li aspoň 1×, nejsilnější čas z `bestSlots()` a míra interakce na Instagramu se změnou. Listening (`listeningAnswer()`): komentáře se změnou, podíl příspěvků s komentářem a síť s nejvíc komentáři. Obsah (`contentAnswer()`): počet příspěvků se změnou, podíl hodnocených nad obvyklým výkonem účtu a nejčastější typ obsahu. Přehled odpověď nemá, roli plní souhrnný pruh.
+- **Karty „Stojí za pozornost“:** zjištění se stejnými výpočty a prahy jako stránka, na kterou karta vede. Karta bez dat se vynechá.
+  - Analytika (`analyticsCards()`): první doporučený čas z `bestSlots()`, bez něj nejsilnější den z aspoň 5 příspěvků; nejsilnější formát z `bestType()`; hashtag s aspoň 3 použitími a výkonem aspoň 1,2× (stejné pravidlo jako doporučení v reportech); podíl videí a medián jejich zhlédnutí z `videoStats()`.
+  - Listening (`listeningCards()`): týden s nejvíc komentáři z 16týdenního grafu (součet všech řad, `weeklyTotals()`) s malým průběhem; nejkomentovanější příspěvek z `talk().top`; síť s největším podílem komentářů a další dvě.
+  - Obsah (`contentCards()`): nejlepší a nejslabší hodnocený příspěvek z `rankPosts()` (nejslabší jen pod 1×), karta otevře detail; nejsilnější formát z `bestType()`; počet příspěvků mladších než 2 dny, které ještě sbírají.
+  - Přehled má dál „Kam se podívat“ (viz 6).
+- **Mapu podstránek** (`hubMap()`) u Přehledu, Analytiky a Listeningu: karty seskupené jako v bočním panelu (Přehled bere skupiny z `data-grp`, ostatní z `HUB_GROUPS`), s popisem (`SUB_DESC`) a živým údajem (`subStat()`), například počet stanic s příspěvky, první doporučený čas nebo podíl sítě na komentářích. Údaj chybí, když pro něj nejsou data.
+
+Dlaždice Analytiky jsou jen čísla na příspěvek; celkové interakce a zhlédnutí jsou v Přehledu. Dlaždice Sentiment v Listeningu se ukáže, až jsou ohodnocené komentáře.
+
 ## 6. Přehled
 
-Stránky Přehledu jsou v bočním panelu v pěti skupinách: Základ (Hlavní čísla až Nejlepší příspěvky), Účty a stanice (Žebříček účtů až Struktura skupiny), Co funguje (Anatomie hitu až Čas publikace), Hlídání (Upozornění, Co se stalo) a Data (Stanice a účty, Všechny příspěvky). `renderNavGroups()` otevře skupinu aktuální stránky a ostatní sbalí; záhlaví skupiny (`toggleNavGroup()`) ji rozbalí nebo sbalí do příští změny stránky. Na šířce do 900 px jsou stránky ve vodorovném pruhu bez skupin.
+Stránky Přehledu jsou v bočním panelu v pěti skupinách: Základ (Souhrn až Nejlepší příspěvky), Účty a stanice (Žebříček účtů až Struktura skupiny), Co funguje (Anatomie hitu až Čas publikace), Hlídání (Upozornění, Co se stalo) a Data (Stanice a účty, Všechny příspěvky). `renderNavGroups()` otevře skupinu aktuální stránky a ostatní sbalí; záhlaví skupiny (`toggleNavGroup()`) ji rozbalí nebo sbalí do příští změny stránky. Na šířce do 900 px jsou stránky ve vodorovném pruhu bez skupin.
 
-Pod souhrnem Hlavních čísel je rozcestník „Kam se podívat“ (`nextCards()`, `renderNext()`), počítaný jen na této stránce:
+Na stránce Souhrn je pod souhrnným pruhem rozcestník „Kam se podívat“ (`nextCards()`, `renderNext()`), počítaný jen na této stránce:
 - Upozornění: součet položek ze `alerts()` (rozjíždí se, ztichlé účty, slabší výkon, méně příspěvků), jinak „Nic neobvyklého“;
 - Nejlepší příspěvek: první z `rankPosts()` s výkonem proti obvyklému, účtem, sítí a dnem;
 - Co dělá hity: první kombinace z `hitStats().best` (stejné pořadí jako Anatomie hitu).
 
-Karta bez dat se vynechá. Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
+Karta bez dat se vynechá. Pod ním je mapa podstránek (viz 5a). Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
 
 | Stránka | Funkce | Logika |
 |---|---|---|
-| Hlavní čísla | `model().kpi`, `renderKpis()` | příspěvky, interakce, běžný příspěvek, zhlédnutí se změnou a 16týdenní křivkou; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |
+| Souhrn | `model().kpi`, `renderKpis()` | příspěvky, interakce, běžný příspěvek, zhlédnutí se změnou a 16týdenní křivkou; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |
 | Stanice ve skupině | `stationTable()`, `renderGroup()` | za každou stanici: podíl na interakcích, příspěvky, běžný příspěvek, Nad obvyklým, aktivní a ztichlé účty, nejlepší příspěvek a 16 týdnů interakcí; nejsilnější síť = nejvyšší medián výkonu z aspoň 5 hodnocených příspěvků; platí filtr sítě, ne výběr stanice; řazení podle interakcí, u stanice stejný výpočet pro podstanice |
 | Vývoj | `weeklySeries()`, `renderTrend()` | 16 týdnů za každou stanici, nebo síť; metrika interakce, příspěvky, medián, zhlédnutí; popisky mají nejvyšší bod a další nejvyšší bod aspoň 3 týdny od něj; tažení vybere období |
 | Sítě a stanice | `netPerf()`, `shareBy()`, `renderNets()`, `renderShare()` | sloupce podílu Nad obvyklým po sítích s čarou 50 %; podíl stanic, nebo účtů na interakcích a typů obsahu na počtu příspěvků; nad 5 skupin jde zbytek do Ostatní |
@@ -217,7 +230,7 @@ Test nezohledňuje počet buněk mapy. Za 120 dní má den × hodina nejvýš 17
 
 | Stránka | Funkce | Logika |
 |---|---|---|
-| Hlavní čísla | `avgOf()`, `renderAKpis()`, `uniqTile()` | průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech; dlaždice Unikátní dosah, jen když data mají aspoň jedno zadané období: u vybraného účtu a sítě číslo, zdroj a kolikrát průměrně člověk obsah viděl, jinak „—“ s důvodem (celá skupina nebo stanice: nesčítá se; jiné období: nezadáno, s nejvýš dvěma zadanými obdobími) |
+| Souhrn | `avgOf()`, `renderAKpis()`, `uniqTile()`, `renderHub()` | rozcestník (viz 5a); průměr složky na příspěvek ze známých hodnot; míra interakce podle dosahu se změnou v procentních bodech; medián zhlédnutí videa z `videoStats()` se změnou; dlaždice Unikátní dosah, jen když data mají aspoň jedno zadané období: u vybraného účtu a sítě číslo, zdroj a kolikrát průměrně člověk obsah viděl, jinak „—“ s důvodem (celá skupina nebo stanice: nesčítá se; jiné období: nezadáno, s nejvýš dvěma zadanými obdobími) |
 | Skladba interakcí | `partWeeks()` | součet reakcí, komentářů, sdílení a uložení po 16 týdnech |
 | Sítě | `netTable()` | příspěvky, interakce, medián, zhlédnutí, dosah, sledující a změna interakcí; přepínač metriky; u dosahu popisek vyjmenuje sítě, které mají v datech aspoň jeden dosah (`m.reachNets`) |
 | Typy obsahu po sítích | `typeNet()` | medián interakcí z aspoň 3 příspěvků v buňce |
@@ -236,7 +249,7 @@ Archiv nemá texty komentářů, proto se konverzace počítá z počtů.
 
 | Stránka | Funkce | Logika |
 |---|---|---|
-| Hlavní čísla | `talk()`, `renderLKpis()` | komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení; počítají se jen příspěvky se známým počtem komentářů |
+| Souhrn | `talk()`, `renderLKpis()`, `renderHub()` | rozcestník (viz 5a); komentáře, komentáře na příspěvek, podíl příspěvků s komentářem, sdílení, nejvíc diskutující stanice nebo účet, sentiment jen s ohodnocenými komentáři; počítají se jen příspěvky se známým počtem komentářů |
 | Sentiment | `moodOf()`, `mood()`, `renderLSent()` | skóre = (pozitivní − negativní) ÷ všechny hodnocené komentáře, od 20 položek; od +0,2 spíš pozitivní, do −0,2 spíš negativní; pokrytí = hodnocené ÷ všechny komentáře |
 | Reakce | `reactOf()` | srdíčko a objetí proti smutku a hněvu, smích a údiv se do skóre nepočítají; od 20 emočních reakcí |
 | Nejhorší nálada | `mood().worst` | příspěvky s aspoň 5 hodnocenými komentáři a negativním komentářem, podle podílu negativních, nejvýš 5 |
@@ -248,6 +261,7 @@ Bez známek z denního běhu ukazuje Sentiment „Čeká na data“.
 
 ## 9. Obsah
 
+- **Rozcestník:** nad seznamem otázka, odpověď a karty (viz 5a).
 - **Příspěvky (`contentList()`):** záložky typu se ukážou jen neprázdné, hledání prochází text, účet a hashtag, úvodní `#` se ignoruje. Stav řádku vychází z výkonu proti obvyklému a stáří příspěvku.
 - **Detail (`postDetail()`):** příspěvek se najde podle klíče `key` (odkaz, jinak účet, síť, čas a začátek textu). Pole „obvykle“ u základních metrik je medián dané metriky přes všechny příspěvky účtu na síti. Pořadí je mezi příspěvky účtu podle interakcí. Míra interakce používá dosah, jinak zhlédnutí. Dole je 5 nejnovějších dalších příspěvků účtu.
 - **Náhled (`previewHtml()`):** obrázek z datové sady `nahledy` podle odkazu příspěvku. Stránka přijme jen obrázek jako data URI (`THUMB_RE`), jiný obsah zahodí. Bez náhledu ukáže síť, formát a důvod: příspěvek je starší než datum `od` zkrácené sady (náhled se nevešel), u YouTube se obrázek nepodařilo stáhnout, u Facebooku a Instagramu nemá archiv ani doplňková tabulka odkaz na obrázek.
