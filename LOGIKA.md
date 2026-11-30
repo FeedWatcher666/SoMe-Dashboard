@@ -298,7 +298,7 @@ Výpočet reportu (`reportPeriod()`, `reportData()`, `recommendations()`) je v `
 | YouTube: objevování | — | — | nejvýš 50 položek žebříčku trhu, do skóre nevstupují |
 | Zdroje a pokrytí | — | — | stav zdrojů a počet příspěvků po trzích |
 
-Karty jsou v mřížce. Karta trendu ukazuje fázi, skóre vzniku, důvěru, autory, zrychlení, graf nových příspěvků a varování; první pozorování, počet příspěvků, původ, příklady a kreativní rozbor jsou pod „Příklady“. Společná upozornění (vizuální rozbor chybí, zvuk jen z metadat, ověřit práva u nápadů) jsou jednou nad kartami.
+Karty jsou v mřížce. Karta trendu ukazuje fázi, skóre vzniku, důvěru, autory, zrychlení (čtyři čísla jsou na šířce do 600 px ve dvou sloupcích), graf nových příspěvků a varování; první pozorování, počet příspěvků, původ, příklady a kreativní rozbor jsou pod „Příklady“. Společná upozornění (vizuální rozbor chybí, zvuk jen z metadat, ověřit práva u nápadů) jsou jednou nad kartami.
 
 ### 11.1 Grafy
 
@@ -376,10 +376,10 @@ Trendy se řadí podle verdiktu a pak podle skóre vzniku. Karta použitelného 
 |---|---|---|
 | Co se v našich příspěvcích spojuje (`cbTagNet()`, `cbTagNetSvg()`) | otagovaný vzorek výběru stanice; pod 200 příspěvky celá skupina, pod 200 ani tam se nekreslí | uzel je hodnota tématu, zabarvení, spouštěče nebo výzvy s aspoň 20 příspěvky („bez výzvy“ je chybějící hodnota a uzel nemá), hrana dvojice hodnot z různých dimenzí ve stejném příspěvku s aspoň 30 příspěvky. Uzly jsou na kruhu po dimenzích, velikost podle počtu příspěvků. Poměr šancí hrany je `tagOdds()` uvnitř účtu, sítě a typu obsahu; zelená nad 1 a červená pod 1 jen tam, kde interval neobsahuje 1, jinak šedá. Přepínač (parametr `cbn`): Spolehlivá spojení ukáže jen zelené a červené hrany, Nejčastější spojení 40 nejčastějších dvojic. Pod grafem tabulky 6 nejsilnějších dvojic nad 1 a 4 pod 1 |
 | Jak trendy přecházejí mezi trhy (`twFlow()`, `twFlowSvg()` z `rn-tw.js`) | řádky `transfer` všech trhů | řádek na trend, seřazené podle nejdřívějšího výskytu. Kolečko je první výskyt ve světě, v Česku a na Slovensku na časové ose, čára vede od světa k místnímu trhu. Trh se stavem „možný přenos“ (bez místního výskytu) má čárkovanou čáru k prázdnému kolečku u data dat TrendWatcheru. Místní vznik nemá světový bod |
-| Kde jsou trendy v životním cyklu (`cbLife()`, `cbLifeSvg()`) | trendy vybraného trhu za 7 dní s verdiktem | sloupec podle fáze (zárodek až klesající), výška podle skóre vzniku 0–100, velikost podle počtu autorů, barva podle verdiktu. Pásmo vznikající a průlom je „okno pro zapojení“. Trend bez fáze (neověřeno) nebo bez skóre se nekreslí a počet se uvede |
+| Kde jsou trendy v životním cyklu (`cbLife()`, `cbLifeSvg()`) | trendy vybraného trhu za 7 dní s verdiktem | sloupec podle fáze (zárodek až klesající), výška podle skóre vzniku 0–100, velikost podle počtu autorů, barva podle verdiktu. Pásmo vznikající a průlom je „okno pro zapojení“. Když na sloupec připadá méně než 70 px (telefon), názvy fází se střídají ve dvou řádcích. Trend bez fáze (neověřeno) nebo bez skóre se nekreslí a počet se uvede |
 | Kdo trendy táhne (`cbAuthors()`, `cbAuthorsSvg()`) | řádky `outlier` vybraného trhu s autorem i trendem | autoři vlevo, trendy vpravo, seřazené podle počtu neobvyklých videí; tloušťka čáry je počet videí autora v trendu. Trend s varováním `jeden_autor` je červený s vykřičníkem |
 
-Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku. Popisek a zvýraznění obstarává `twHover()` z `rn-tw.js` přes posluchače dokumentu. Klik na prvek grafu v ContentBrainu kartu neotevírá.
+Popisek po najetí (nebo po přechodu klávesnicí) ukáže počty a poměr šancí; u sítě tagů a autorů zvýrazní hrany a sousední uzly. Grafy jsou SVG kreslené až po vložení karty, aby znaly šířku; nejmenší šířka je 280 px (TrendWatcher i ContentBrain), takže se na telefonu graf nezmenšuje. Tabulky spojení pod sítí tagů se na šířce do 600 px zalamují a interval poměru šancí je na vlastním řádku, aby nebylo potřeba posouvat do strany. Popisek a zvýraznění obstarává `twHover()` z `rn-tw.js` přes posluchače dokumentu. Klik na prvek grafu v ContentBrainu kartu neotevírá.
 
 ### 12.6 Pohledy
 
