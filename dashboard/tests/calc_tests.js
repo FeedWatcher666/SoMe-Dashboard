@@ -736,6 +736,18 @@ test('Přehled: rozcestník pod souhrnem', () => {
   eq(c[0].title, '3 věci k pohledu'); eq(c[0].text, 'rozjíždí se 2 · ztichlé účty 1'); eq(c[1].sub, 'top5'); ok(c[1].text.indexOf('A · TikTok') === 0, 'účet a síť nejlepšího příspěvku');
   eq(c[0].rows.length, 2, 'řádek za každý druh s položkami'); eq(c[0].rows[0].join('|'), 'up|Rozjíždí se|Hit dne|4,0×'); eq(c[0].rows[1].join('|'), 'warn|Ztichlý účet|S|před 9 dny');
   eq(c[1].next.length, 1, '2. a 3. příspěvek'); eq(c[1].next[0].r.account, 'B');
+  const mf = Object.assign({}, none, {bestType: {platform: 'YouTube', mt: 'short', med: 3, n: 19}, typePerf: [{mt: 'photo', n: 300, share: 0.8, idx: 1.1}, {mt: 'short', n: 19, share: 0.05, idx: 3}, {mt: 'reel', n: 3, share: 0.01, idx: 9}]});
+  const cf = nextCards(mf), f = cf.find((x) => x.sub === 'types');
+  ok(f && f.big === '3,0×', 'karta Formáty s nejsilnějším formátem'); eq(f.types.map((x) => x.mt).join(','), 'short,photo', 'typy s aspoň 5 příspěvky podle výkonu');
+});
+test('Mapa stránek: živé údaje Přehledu', () => {
+  const m = {accts: [{posts: 3, inter: 60}, {posts: 2, inter: 30}, {posts: 1, inter: 10}, {posts: 0, inter: 0}], group: [{posts: 5}, {posts: 0}], netPerf: [{platform: 'Facebook', n: 10, hit: 0.4}, {platform: 'YouTube', n: 6, hit: 0.7}, {platform: 'TikTok', n: 2, hit: 0.9}], counts: {evaluated: 12}, daily: [{date: '2026-11-01', inter: 5}, {date: '2026-11-02', inter: 9}], insights: [1, 2]};
+  eq(subStat('prehled', 'struct', m), 'polovinu interakcí dělá 1 z 3 účtů');
+  eq(subStat('prehled', 'nets', m), 'nejvíc nad obvyklým YouTube 70 %', 'jen sítě s aspoň 5 hodnocenými');
+  eq(subStat('prehled', 'table', m), '1 stanice × 3 sítě');
+  eq(subStat('prehled', 'map', m), '12 hodnocených příspěvků');
+  eq(subStat('prehled', 'kv', m), 'nejsilnější den 2. 11. · 9 interakcí');
+  eq(subStat('prehled', 'story', m), '2 postřehy');
 });
 test('Rozcestníky: karty bez dat se vynechají, mapa bere skupiny', () => {
   const an = {slots: [], dow: [], tags: [], video: {n: 0}, er: {v: null}};
