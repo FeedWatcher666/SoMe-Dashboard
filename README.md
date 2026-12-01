@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.67 | 1. 12. 2026 | — | Grafy ve vzhledu velínu v celém projektu: záře čar, sloupců, výsečí, bodů a radaru ve vlastní barvě, přerušovaná azurová mřížka, přechod pod čarami ve Vývoji po týdnech, přerušovaný kurzor a popisek bodu se září; výpočty beze změny |
+| 0.67 | 1. 12. 2026 | `4605817` | Grafy ve vzhledu velínu v celém projektu: záře čar, sloupců, výsečí, bodů a radaru ve vlastní barvě, přerušovaná azurová mřížka, přechod pod čarami ve Vývoji po týdnech, přerušovaný kurzor a popisek bodu se září; výpočty beze změny |
 | 0.66 | 1. 12. 2026 | `6bba645` | Vzhled velínu v celém projektu: rohové zaměřovače a mřížka na kartách všech stránek, TrendWatcheru, ContentBrainu a šablon reportů, kódy karet 01, 02…, kódy v mapách všech rozcestníků, jednotné tabulky a přepínače; oprava smrštěných karet rozcestníků Analytiky, Listeningu a Obsahu; výpočty beze změny |
 | 0.65 | 1. 12. 2026 | `820d226` | Kam se podívat rozšířené: karta Formáty, graf podílu hitů po časových oknech, karty ve dvou sloupcích; mapa stránek s živými údaji u dalších sedmi stránek |
 | 0.64 | 1. 12. 2026 | `bbbf9c1` | Spodek velínu: karty Kam se podívat s kódy, řádky s první položkou každého upozornění, 2. a 3. nejlepší příspěvek, srovnání hitů s běžnou úrovní sítě; mapa stránek s kódy, počty a živými údaji jako odečty |
