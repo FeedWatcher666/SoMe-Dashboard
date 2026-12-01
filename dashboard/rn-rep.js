@@ -100,8 +100,9 @@
     const groupT = G.length > 1 ? tbl(['Stanice', 'Interakce', 'Podíl', 'Změna', 'Příspěvky', 'Běžný příspěvek', 'Nad obvyklým', 'Aktivní účty'],
       G.map((t) => [`${t.rank}. ${esc(t.radio)}`, fmtN(t.inter), pctR(t.share), dch(t.dInter), nf.format(t.posts), fmtN(t.med), pctR(t.hit), `${t.active} z ${t.of}`])) : '';
     const shareBars = bars(G.map((t) => ({label: esc(t.radio), v: t.share, color: stCol(m, t.radio), txt: `${pctR(t.share)} · ${fmtN(t.inter)}`})));
-    const netsT = tbl(['Síť', 'Sledující', 'Příspěvky', 'Interakce', 'Změna', 'Zhlédnutí', 'Dosah', 'Míra interakce'],
-      m.an.nets.map((n) => [esc(n.platform), fmtN(n.followers), nf.format(n.posts), fmtN(n.inter), dch(n.dInter), fmtN(n.views), fmtN(n.reach), n.er == null ? na : `${fmtPct(n.er)} (${n.erBasis})`]));
+    const erB = (n, b) => (n.er != null && n.erBasis === b ? fmtPct(n.er) : na);
+    const netsT = tbl(['Síť', 'Sledující', 'Příspěvky', 'Interakce', 'Změna', 'Zhlédnutí', 'Dosah', 'Míra z dosahu', 'Míra ze zhlédnutí'],
+      m.an.nets.map((n) => [esc(n.platform), fmtN(n.followers), nf.format(n.posts), fmtN(n.inter), dch(n.dInter), fmtN(n.views), fmtN(n.reach), erB(n, 'dosah'), erB(n, 'zhlédnutí')]));
     const story = `<p class="rp-lead">${m.insights.headline}</p>${list(m.insights.items.map((x) => x.html))}`, recs = list(rep.recs);
     const best = 'Podle výkonu proti obvyklému příspěvku stejného účtu.';
     let body = '';
@@ -118,7 +119,7 @@
         ['Nad obvyklým', (n) => (perf.get(n.platform) || {}).hit, pctR], ['Sledující', (n) => n.followers, fmtN]];
       const max = AX.map(([, f]) => Math.max(0, ...N.map((n) => f(n) || 0)));
       const cmp = tbl(['Metrika'].concat(N.map((n) => esc(n.platform))), AX.map(([l, f, fm]) => [l].concat(N.map((n) => (f(n) == null ? na : fm(f(n))))))
-        .concat([['Míra interakce'].concat(N.map((n) => (n.er == null ? na : `${fmtPct(n.er)} ${n.erBasis}`)))], [['Změna interakcí'].concat(N.map((n) => dch(n.dInter)))]));
+        .concat(['dosah', 'zhlédnutí'].map((b) => [`Míra ${b === 'dosah' ? 'z dosahu' : 'ze zhlédnutí'}`].concat(N.map((n) => erB(n, b)))), [['Změna interakcí'].concat(N.map((n) => dch(n.dInter)))]));
       const radar = N.length > 1 ? radarSvg(AX.map(([l]) => l), N.map((n) => ({color: NET_COL[n.platform] || '#888', title: n.platform, vals: AX.map(([, f], i) => (max[i] ? (f(n) || 0) / max[i] : 0))})))
         + `<div class="rp-legend">${N.map((n) => `<span><i style="background:${NET_COL[n.platform] || '#888'}"></i>${esc(n.platform)}</span>`).join('')}</div>` : '';
       const types = tbl(['Typ'].concat(N.map((n) => esc(n.platform))), m.an.types.slice(0, 6).map((t) => [esc(MT[t.mt] || t.mt)].concat(N.map((n) => { const b = t.by.find((z) => z.platform === n.platform); return b && b.med != null ? `${fmtN(b.med)} <em>${b.n}×</em>` : na; }))));
@@ -156,7 +157,7 @@
     $('rn-r-tpls').innerHTML = REPORTS.map(([id, title, kind, desc]) => {
       const on = rep && rep.id === id;
       return `<div class="rn-rtpl"${on ? ' aria-current="true"' : ''}><div class="rn-rtpl-head">${RP_ICON}<div><b>${title}</b><small>${kind}</small></div></div><p>${desc}</p>
-        <span class="rn-rtpl-when">Období: ${esc(cap(periodRange(reportPeriod(id, m), m.dataDay).label))}</span>
+        <span class="rn-rtpl-when">Období: ${esc(cap(periodRange(reportPeriod(id, m), m.endDay).label))}</span>
         <button type="button" class="rn-btn${on ? ' rn-btn-ghost' : ''}" data-set="rep" data-v="${on ? '' : id}">${on ? 'Zavřít report' : 'Sestavit'}</button></div>`;
     }).join('');
     if (nl) nl.hidden = !rep;
