@@ -1303,6 +1303,19 @@
   .rn-v-dist { border-radius: 14px 7px 7px 14px; }
   .rn-v-dist .rn-v-dseg:first-child, .rn-sh-strip i:first-child { border-top-left-radius: 11px; border-bottom-left-radius: 11px; }
   .rn-g-bar { border-left: 12px solid var(--cyan); border-radius: 16px 10px 10px 16px; }
+  /* Nejlepší příspěvky: řádek LCARS s titulkem, údaji, výkonem a odkazem na detail */
+  .rn-tps { counter-reset: none; }
+  .rn-mr.rn-tp { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r t v" "r m g" "r b b"; gap: 4px 14px; align-items: center; padding-block: 8px 9px; }
+  .rn-tp-t { grid-area: t; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; }
+  .rn-tp-t a { color: var(--accent); text-decoration: none; }
+  .rn-tp-t a:hover { text-decoration: underline; }
+  .rn-tp-m { grid-area: m; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .rn-tp-m .rn-who { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); color: var(--fg2); margin-right: 6px; vertical-align: baseline; }
+  .rn-tp .rn-mr-v { font-size: 17px; }
+  .rn-tp .rn-mr-t { grid-area: b; }
+  .rn-tp-go { grid-area: g; justify-self: end; font: inherit; font-size: 11.5px; font-family: var(--mono); letter-spacing: .06em; color: var(--cyan); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+  .rn-tp-go:hover, .rn-tp-go:focus-visible { color: var(--fg); text-shadow: 0 0 10px var(--cyan); outline: none; }
+  @media (max-width: 520px) { .rn-tp-t, .rn-tp-m { white-space: normal; } .rn-mr.rn-tp { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r t t" "r m m" "r v g" "r b b"; } .rn-tp .rn-mr-v { text-align: left; } }
   @media (max-width: 520px) { .rn-mr { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r n v" "r s s" "r t t"; } .rn-mr-s { text-align: left; } .rn-lc-rule { display: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-mr { transition: none; } .rn-mr-t i { animation: none; } .rn-mr:hover::after, .rn-mr:focus-visible::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }
@@ -1464,7 +1477,7 @@
       </section>
 <section data-page="prehled" data-sub="top5" class="rn-card" id="rn-s-top5">
         <div><h2>Nejlepší příspěvky</h2><p class="rn-sub">Podle výkonu proti obvyklému příspěvku stejného účtu, za zvolené období.</p></div>
-        <div class="rn-tablewrap" id="rn-top5"></div>
+        <div id="rn-top5"></div>
         <p class="rn-foot" id="rn-top5-foot"></p>
       </section>
 <section data-page="prehled" data-sub="race" class="rn-card" id="rn-s-race">
@@ -2761,13 +2774,22 @@
     $('rn-mix').innerHTML = m.mix.map((x, i) => meterRow({i, rank: x.other ? '+' : String(i + 1).padStart(2, '0'), sh: 'm' + i, c: mxCol(x), w: ((x.share || 0) / mxM * 100).toFixed(1), name: x.key, val: x.share == null ? '—' : Math.round(x.share * 100) + ' %', meta: `${nf.format(x.posts)} přísp.`, read: mxRead(x)})).join('');
   }
 
+  // Nejlepší příspěvky: řádky LCARS s pořadím, titulkem (odkaz na příspěvek), údaji a výkonem jako světelný meč (výkon ÷ nejlepší výkon)
   function renderTop(m) {
     if (!m.top.length) { $('rn-top5').innerHTML = '<p class="rn-empty">V období nejsou hodnotitelné příspěvky (starší než 2 dny).</p>'; $('rn-top5-foot').textContent = ''; return; }
-    $('rn-top5').innerHTML = `<table class="rn-table rn-compact"><thead><tr><th>Příspěvek</th><th>Síť</th><th>Zhl.</th><th>Inter.</th><th>Výkon</th></tr></thead><tbody>${m.top.map(({r, idx}) => `<tr>
-      <td class="rn-t5title">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}<small>${esc(r.account)} · ${esc(MT[r.mt] || r.mt || '')} · ${dShort(r.date)}</small></td>
-      <td class="rn-txt"><span class="rn-who" title="${esc(r.platform)}">${dot(r.platform)}${esc(NET_SHORT[r.platform] || r.platform)}</span></td>
-      <td>${fmtC(r.views)}</td><td>${fmtC(r.inter)}</td><td class="rn-good">${fmtX(idx)}</td></tr>`).join('')}</tbody></table>`;
-    $('rn-top5-foot').textContent = `Zobrazeno ${m.top.length} z ${nf.format(m.counts.evaluated)} hodnocených příspěvků ${m.period.span}.`;
+    const mx = Math.max(0.0001, ...m.top.map((x) => x.idx || 0));
+    $('rn-top5').innerHTML = `<ol class="rn-mrs rn-tps">${m.top.map(({r, idx}, i) => {
+      const c = NET_COL[r.platform] || 'var(--cyan)', title = esc(r.title || 'Bez popisku');
+      const stats = [r.views != null ? `${fmtC(r.views)} zhl.` : '', `${fmtC(r.inter)} inter.`].filter(Boolean).join(' · ');
+      return `<li><div class="rn-mr rn-tp" data-sh="p${i}" style="--c:${c};--w:${(100 * (idx || 0) / mx).toFixed(1)}%;--i:${i}">
+        <span class="rn-mr-r" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+        <span class="rn-tp-t">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
+        <small class="rn-tp-m"><span class="rn-who" title="${esc(r.platform)}">${dot(r.platform)}${esc(NET_SHORT[r.platform] || r.platform)}</span> ${esc(r.account)} · ${esc(MT[r.mt] || r.mt || '')} · ${dShort(r.date)} · ${stats}</small>
+        <span class="rn-mr-v rn-good" title="výkon proti obvyklému příspěvku účtu">${fmtX(idx)}</span>
+        <button type="button" class="rn-tp-go" data-go='${esc(JSON.stringify({page: 'obsah', post: r.key, sub: 'detail'}))}'>Detail →</button>
+        <span class="rn-mr-t" aria-hidden="true"><i></i></span></div></li>`;
+    }).join('')}</ol>`;
+    $('rn-top5-foot').textContent = `Zobrazeno ${m.top.length} z ${nf.format(m.counts.evaluated)} hodnocených příspěvků ${m.period.span}. Pruh = výkon ÷ nejlepší výkon v seznamu.`;
   }
 
   // Anatomie hitu pro výřez, spočítaná jednou na model (karty Kam se podívat i mapa stránek)
@@ -4047,7 +4069,7 @@
     moPaths();
     moHeat('#rn-heat .rn-heat', 8);
     moHeat('#rn-a-hours .rn-heat24', 24);
-    const lists = moAll('#rn-top5 tbody tr, #rn-callouts > li, #rn-alerts > *');
+    const lists = moAll('#rn-callouts > li, #rn-alerts > *');
     if (lists.length) moGo(lists, {opacity: [0, 1], translateY: [8, 0], delay: moStag(45, {start: 120}), duration: 380, ease: 'outQuart', onComplete: () => moClear(lists)});
     moAll('.rn-gc').forEach((el) => {
       const a = Mo.rects.get(moKeyOf(el));

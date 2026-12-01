@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.71.1 z 1. 12. 2026
+- **Aktuální verze:** 0.72 z 1. 12. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Katalog funkcí s napojením:** [FUNKCE.md](FUNKCE.md), u každé funkce z čeho se skládá, jak se počítá, odkud jsou data a co je potřeba napojit
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
@@ -160,7 +160,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Vývoj po týdnech | konzole vývoje ve vzhledu velínu: lišta s datem odečteného týdne; plochy a čáry za 16 týdnů, u celé skupiny po stanicích (přepínač Stanice / Sítě), u stanice po sítích; popisek dvou nejsilnějších týdnů (aspoň 3 týdny od sebe), přepínač metriky, pulzující poslední body; při odečtu body na čarách a panel řad pod grafem (kód S1…/N1…, pořadí, hodnota, pruh, podíl a změna proti předchozímu týdnu, živě přeřazený; týden, který ještě roste, změnu interakcí neukazuje); najetí zvýrazní řadu, klik ji připne; tažením nebo kliknutím se vybere období pro celý dashboard, pod grafem je souhrn výběru a odkazy na Nejlepší příspěvky a Mapu příspěvků |
 | Sítě: příspěvky nad obvyklým | řádky sítí ve vzhledu velínu (LCARS koncovka s pořadím, pruh jako světelný meč, který se při načtení rozsvítí) seřazené podle podílu: název, „nad běžnou“ / „pod běžnou“, počet příspěvků, číslo a pruh 0–100 % s čárkovanou ryskou 50 % = běžná úroveň; klik nastaví filtr sítě, druhý klik ho zruší |
 | Podíl na interakcích | tenký pruh rozložení a řádky stanic ve stejném vzhledu (LCARS koncovka s pořadím, světelný meč) (při výběru stanice nebo účtu účtů) v barvách stanic s počtem příspěvků, podílem a pruhem; najetí zvýrazní řádek i jeho díl v pruhu, klik na stanici nastaví filtr stanice; pod tím mix obsahu podle typu stejnými řádky, každý typ s pevnou barvou |
-| Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
+| Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému jako řádky ve vzhledu velínu: LCARS koncovka s pořadím v barvě sítě, titulek s odkazem na příspěvek, síť, účet, typ, datum, zhlédnutí a interakce, výkon a pruh světelného meče (výkon ÷ nejlepší v seznamu); „Detail →“ otevře detail příspěvku |
 | Žebříček účtů | 12 nejsilnějších účtů podle interakcí, běžného příspěvku nebo počtu příspěvků (parametr `rmet`); řádky zůstávají na stránce a při změně se přeskupí; barva pruhu je stanice (legenda nad žebříčkem), síť je napsaná textem; změna odpovídá vybrané metrice a počítá se od 3 příspěvků v obou obdobích; kliknutím se vybere účet |
 | Vývoj pořadí | 10 nejlepších účtů posledního týdne a jejich pořadí za 12 týdnů (po 7 dnech zpět ode dne dat) podle interakcí nebo běžného příspěvku; bere celou historii ve výběru stanice, sítě a účtu; řadí se účet s aspoň 3 příspěvky v týdnu, týden mimo první desítku nebo s málo příspěvky čáru přeruší; seznam největších posunů za 4 týdny, klik vybere účet |
 | Mapa příspěvků | každý hodnocený příspěvek (starší než 2 dny) jako tečka podle výkonu proti obvyklému příspěvku účtu, po stanicích nebo sítích (parametr `pmap`); rozložení počítá `d3-force`, kreslí se do canvasu, nad 4 000 příspěvků jen nejvýraznější; popisek po najetí, klik otevře detail; pod grafem 5 příspěvků nejvíc nad a pod obvyklým bez opakovaných textů |
@@ -374,6 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.72 | 1. 12. 2026 | — | Nejlepší příspěvky ve vzhledu velínu: místo tabulky LCARS řádky s pořadím, titulkem, údaji, výkonem jako světelný meč a odkazem na detail příspěvku; na mobilu výkon a Detail na vlastním řádku; výpočty beze změny |
 | 0.71.1 | 1. 12. 2026 | `c658187` | Jednotný vzhled velínu na schválených stránkách: kódy jako LCARS koncovky všude, světelné meče i v panelu řad Vývoje a v podílu na kartách stanic, zaoblené pruhy rozložení, lišty konzolí s koncovkou; výpočty beze změny |
 | 0.71 | 1. 12. 2026 | `b2df8fa` | Typy obsahu ve vzhledu velínu: panel LCARS za každou síť s typem, který vede, typy seřazené od nejsilnějšího s pořadím a světelnými meči, srozumitelný doplněk „přísp. · % sítě“; na mobilu se doplněk u všech řádků s pruhy zalamuje pod název; výpočty beze změny |
 | 0.70.2 | 1. 12. 2026 | `2df405b` | Sítě a stanice s víc sci-fi: LCARS koncovky s pořadím, pruhy jako světelné meče s rozsvícením a stupnicí po 10 %, snímací paprsek při najetí; na mobilu doplněk u sítí na vlastním řádku; výpočty beze změny |
