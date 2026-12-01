@@ -681,9 +681,11 @@
   // hodnocených příspěvků je málo a buňka zůstane šrafovaná, jinak by den určil jeden příspěvek. Týdny začínají pondělím.
   const KV_MIN = 3, KV_MET = [['idx', 'Výkon'], ['inter', 'Interakce'], ['posts', 'Příspěvky']];
   const kvDow = (d) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
-  function kvStats(rows, base, dataDay) {
+  // end = poslední celý den dat (neúplný den exportu se do kalendáře nekreslí); stáří příspěvků se měří od dataDay
+  function kvStats(rows, base, dataDay, end = dataDay) {
     const map = new Map();
     rows.forEach((r) => {
+      if (r.date > end) return;
       if (!map.has(r.date)) map.set(r.date, {date: r.date, posts: 0, inter: 0, idxs: [], rows: []});
       const d = map.get(r.date), v = dayDiff(dataDay, r.date) >= MIN_AGE ? indexOf(r, base) : null;
       d.posts++; d.inter += r.inter || 0; d.rows.push(r);
@@ -692,7 +694,7 @@
     if (!map.size) return {days: [], weeks: [], max: {idx: 0, inter: 0, posts: 0}};
     const days = [...map.values()].map((d) => Object.assign(d, {idx: d.idxs.length >= KV_MIN ? median(d.idxs) : null, rated: d.idxs.length, rows: d.rows.slice().sort((a, b) => (b.inter || 0) - (a.inter || 0))})).sort((a, b) => a.date.localeCompare(b.date));
     const first = days[0].date, start = addDays(first, -kvDow(first)), weeks = [];
-    for (let w = start; w <= dataDay; w = addDays(w, 7)) weeks.push({from: w, days: Array.from({length: 7}, (_, i) => { const day = addDays(w, i); return day < first || day > dataDay ? null : map.get(day) || {date: day, posts: 0, inter: 0, idx: null, rated: 0, rows: []}; })});
+    for (let w = start; w <= end; w = addDays(w, 7)) weeks.push({from: w, days: Array.from({length: 7}, (_, i) => { const day = addDays(w, i); return day < first || day > end ? null : map.get(day) || {date: day, posts: 0, inter: 0, idx: null, rated: 0, rows: []}; })});
     return {days, weeks, max: {idx: Math.max(0, ...days.map((d) => d.idx || 0)), inter: Math.max(...days.map((d) => d.inter)), posts: Math.max(...days.map((d) => d.posts))}};
   }
   const KV = {sel: '', byDay: new Map(), top: []};
@@ -705,7 +707,7 @@
   }
   function renderKv(m, met0) {
     if (typeof window === 'undefined') return;
-    const met = KV_MET.some(([k]) => k === met0) ? met0 : 'idx', S = kvStats(m.scoped, m.base, m.dataDay), box = $('rn-kv');
+    const met = KV_MET.some(([k]) => k === met0) ? met0 : 'idx', S = kvStats(m.scoped, m.base, m.dataDay, m.endDay), box = $('rn-kv');
     $('rn-f-kv').innerHTML = segHtml('kmet', KV_MET, met);
     $('rn-kv-sub').textContent = `Každý čtvereček je jeden den od ${dShort(m.firstDay)}, bez ohledu na zvolené období. Klik ukáže příspěvky dne.`;
     if (!S.days.length) { box.innerHTML = '<p class="rn-empty">Pro tento výběr nejsou příspěvky.</p>'; ['rn-kv-key', 'rn-kv-best', 'rn-kv-top'].forEach((id) => { $(id).innerHTML = ''; }); return; }
@@ -771,7 +773,7 @@
   }
   function renderRank(m, met0) {
     if (typeof window === 'undefined') return;
-    const box = $('rn-rk'), met = RK_MET.some(([k]) => k === met0) ? met0 : 'inter', S = rankStats(m.scoped, m.dataDay, met);
+    const box = $('rn-rk'), met = RK_MET.some(([k]) => k === met0) ? met0 : 'inter', S = rankStats(m.scoped, m.endDay, met);
     const name = RK_MET.find(([k]) => k === met)[1].toLowerCase(), short = {Facebook: 'FB', Instagram: 'IG', YouTube: 'YT'};
     $('rn-f-rank2').innerHTML = segHtml('rkm', RK_MET, met);
     $('rn-rk-sub').textContent = `Pořadí účtů po týdnech podle ukazatele ${name} za posledních ${RK_WEEKS} týdnů, bez ohledu na zvolené období. Řadí se účet s aspoň ${RK_MIN} příspěvky v týdnu; teď ${nf.format(S.ranked)} účtů. Přerušená čára znamená týden mimo ${RK_TOP} nejlepších nebo s málo příspěvky.`;

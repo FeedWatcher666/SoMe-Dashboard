@@ -63,6 +63,19 @@ test('summarize: dosah a zhlédnutí se nesčítají, Facebook bez jmenovatele j
 });
 
 // 3. Období a srovnání
+test('neúplný poslední den: den exportu s málo příspěvky se do období nepočítá', () => {
+  let c = [];
+  for (let i = 1; i <= 14; i++) { const d = addDays('2026-11-03', -i); c = c.concat(many(10, {published: d, publishedAt: d + 'T10:00'})); }
+  const part = c.concat(many(2, {published: '2026-11-03', publishedAt: '2026-11-03T06:50'}));
+  const m = model(part, [], P());
+  eq(m.dataDay, '2026-11-03'); eq(m.endDay, '2026-11-02'); eq(m.part.n, 2); eq(m.part.time, '06:50');
+  eq(m.from, '2026-10-27'); eq(m.to, '2026-11-02'); eq(m.kpi.posts.v, 70); eq(m.kpi.posts.d, 0, '7 celých dní proti 7 celým dnům');
+  eq(m.trend[0].points[WEEKS - 1].to, '2026-11-02'); eq(m.lag, 1, 'stáří se dál měří od dne dat');
+  eq(m.periods.find((o) => o.key === 'm2026-11').label, 'Listopad 2026 (zatím 2 dny)', 'rozběhnutý měsíc počítá jen celé dny');
+  const full = model(part.concat(many(4, {published: '2026-11-03', publishedAt: '2026-11-03T20:00'})), [], P());
+  eq(full.part, null, '6 příspěvků proti obvyklým 10 už je celý den'); eq(full.endDay, '2026-11-03'); eq(full.kpi.posts.v, 66);
+  eq(model(many(3, {}), [], P()).part, null, 'bez předchozích dní se nic neodhaduje');
+});
 test('model: období 7 dní proti 7 dnům předtím', () => {
   const c = many(4, {published: '2026-11-01'}).concat(many(2, {published: '2026-10-25'}), many(1, {published: '2026-10-10'}));
   const m = model(c, [], P());
@@ -135,6 +148,12 @@ test('model: prázdná data vrací null a render nespadne', () => {
 });
 
 // 4. Tabulka stanic a sítí
+test('pairTable: změna mediánu z malého vzorku je označená, pod 3 příspěvky v období chybí', () => {
+  const cur = many(5, {likes: 20, comments: 0}).map(prep), prev = many(5, {likes: 10, comments: 0, published: '2026-10-25'}).map(prep);
+  const t = pairTable(cur, prev, [])[0]; eq(t.dMed, 1); eq(t.small, true);
+  eq(pairTable(cur.slice(0, 2), prev, [])[0].dMed, null);
+  eq(pairTable(many(MIN_CMP, {likes: 20, comments: 0}).map(prep), many(MIN_CMP, {likes: 10, comments: 0}).map(prep), [])[0].small, false);
+});
 test('pairTable: řazení podle interakcí, ER podle sítě, Facebook bez ER', () => {
   const cur = many(2, {likes: 10}).concat(many(3, {radio: 'B', platform: 'Facebook', reach: null, likes: 1}), many(1, {platform: 'YouTube', reach: null, views: 200, likes: 20})).map(prep);
   const t = pairTable(cur, [], [{radio: 'A', platform: 'Instagram', followers: 50}]);
@@ -204,14 +223,20 @@ test('weeklySeries: 16 týdnů, poslední končí dnem dat, prázdný týden má
 
 // 7. Postřehy
 test('insights: zlepšení a zhoršení stanic, nejlepší příspěvek', () => {
-  const up = many(6, {radio: 'A', account: 'A', likes: 100, comments: 0, published: '2026-11-01'}).concat(many(6, {radio: 'A', account: 'A', likes: 10, comments: 0, published: '2026-10-24'}));
-  const down = many(6, {radio: 'B', account: 'B', likes: 10, comments: 0, published: '2026-11-01'}).concat(many(6, {radio: 'B', account: 'B', likes: 100, comments: 0, published: '2026-10-24'}));
+  const up = many(MIN_CMP, {radio: 'A', account: 'A', likes: 100, comments: 0, published: '2026-11-01'}).concat(many(MIN_CMP, {radio: 'A', account: 'A', likes: 10, comments: 0, published: '2026-10-24'}));
+  const down = many(MIN_CMP, {radio: 'B', account: 'B', likes: 10, comments: 0, published: '2026-11-01'}).concat(many(MIN_CMP, {radio: 'B', account: 'B', likes: 100, comments: 0, published: '2026-10-24'}));
   const m = model(up.concat(down, [post({radio: "C", account: "C", published: "2026-10-15"})]), [], P());  // C jen kvůli pokrytí předchozího období
   const html = m.insights.items.map((x) => x.html).join('\n');
   ok(/polepšil <b>Instagram · A/.test(html), "UP " + html);
   ok(/ztratil <b>Instagram · B/.test(html), "DOWN " + html);
   ok(m.insights.items.length <= 5);
   ok(/220 interakcí|1 320|interakcí/.test(m.insights.headline));
+});
+test('insights: posun dvojice stanice × síť z malého vzorku se do postřehů nedostane', () => {
+  const up = many(6, {radio: 'A', account: 'A', likes: 100, comments: 0, published: '2026-11-01'}).concat(many(6, {radio: 'A', account: 'A', likes: 10, comments: 0, published: '2026-10-24'}));
+  const m = model(up.concat([post({radio: 'C', account: 'C', published: '2026-10-15'})]), [], P());
+  const html = m.insights.items.map((x) => x.html).join('\n');
+  ok(!/polepšil|ztratil/.test(html), html);
 });
 test('insights: málo dat nedává žádné postřehy, jen větu', () => {
   const m = model(many(2, {}), [], P());
@@ -464,12 +489,12 @@ test('postDetail: obvyklý příspěvek účtu, pořadí, míra interakce, dalš
   eq(d.base, 10); eq(d.idx, 4); eq(d.rank, 1); eq(d.ranked, 12); eq(d.er, 0.2); eq(d.erBasis, 'dosah'); eq(d.fresh, true); eq(d.more.length, 5); eq(d.usual.reach, 100);
   eq(postDetail(rs, baselines(rs), '2026-11-02', 'nic'), null); eq(postDetail(rs, baselines(rs), '2026-11-02', ''), null);
 });
-test('typePerf a bestType: typ s nejvyšším výkonem potřebuje 5 příspěvků', () => {
-  const rs = many(10, {likes: 10, comments: 0}).concat(many(5, {mediaType: 'reel', likes: 30, comments: 0}), many(4, {mediaType: 'carousel', likes: 90, comments: 0})).map(prep), b = baselines(rs);
+test('typePerf a bestType: typ s nejvyšším výkonem potřebuje MIN_CMP hodnocených příspěvků', () => {
+  const rs = many(40, {likes: 10, comments: 0}).concat(many(MIN_CMP, {mediaType: 'reel', likes: 30, comments: 0}), many(MIN_CMP - 1, {mediaType: 'carousel', likes: 90, comments: 0})).map(prep), b = baselines(rs);
   const t = typePerf(rs, b);
-  eq(t[0].mt, 'photo'); eq(t[0].n, 10); eq(t.find((x) => x.mt === 'reel').med, 30);
+  eq(t[0].mt, 'photo'); eq(t[0].n, 40); eq(t.find((x) => x.mt === 'reel').med, 30);
   const bt = bestType(rs, b);
-  eq(bt.mt, 'reel', 'carousel má jen 4'); eq(bt.platform, 'Instagram'); eq(bt.n, 5);
+  eq(bt.mt, 'reel', 'carousel má o jeden méně než MIN_CMP'); eq(bt.platform, 'Instagram'); eq(bt.n, MIN_CMP);
   eq(bestType([], b), null);
 });
 test('reportData: měsíc = poslední celý měsíc, týden = 7 dní, neznámá šablona = null; doporučení jsou texty', () => {
@@ -741,9 +766,9 @@ test('Přehled: rozcestník pod souhrnem', () => {
   ok(f && f.big === '3,0×', 'karta Formáty s nejsilnějším formátem'); eq(f.types.map((x) => x.mt).join(','), 'short,photo', 'typy s aspoň 5 příspěvky podle výkonu');
 });
 test('Mapa stránek: živé údaje Přehledu', () => {
-  const m = {accts: [{posts: 3, inter: 60}, {posts: 2, inter: 30}, {posts: 1, inter: 10}, {posts: 0, inter: 0}], group: [{posts: 5}, {posts: 0}], netPerf: [{platform: 'Facebook', n: 10, hit: 0.4}, {platform: 'YouTube', n: 6, hit: 0.7}, {platform: 'TikTok', n: 2, hit: 0.9}], counts: {evaluated: 12}, daily: [{date: '2026-11-01', inter: 5}, {date: '2026-11-02', inter: 9}], insights: [1, 2]};
+  const m = {accts: [{posts: 3, inter: 60}, {posts: 2, inter: 30}, {posts: 1, inter: 10}, {posts: 0, inter: 0}], group: [{posts: 5}, {posts: 0}], netPerf: [{platform: 'Facebook', n: 40, hit: 0.4}, {platform: 'YouTube', n: MIN_CMP, hit: 0.7}, {platform: 'TikTok', n: MIN_CMP - 1, hit: 0.9}], counts: {evaluated: 12}, daily: [{date: '2026-11-01', inter: 5}, {date: '2026-11-02', inter: 9}], insights: [1, 2]};
   eq(subStat('prehled', 'struct', m), 'polovinu interakcí dělá 1 z 3 účtů');
-  eq(subStat('prehled', 'nets', m), 'nejvíc nad obvyklým YouTube 70 %', 'jen sítě s aspoň 5 hodnocenými');
+  eq(subStat('prehled', 'nets', m), 'nejvíc nad obvyklým YouTube 70 %', 'jen sítě s aspoň MIN_CMP hodnocenými');
   eq(subStat('prehled', 'table', m), '1 stanice × 3 sítě');
   eq(subStat('prehled', 'map', m), '12 hodnocených příspěvků');
   eq(subStat('prehled', 'kv', m), 'nejsilnější den 2. 11. · 9 interakcí');
@@ -946,6 +971,8 @@ test('Kalendář: den bez příspěvků je prázdný, čerstvý příspěvek se 
   const empty = s.weeks[0].days.find((d) => d && d.date === '2026-10-31');
   eq(empty.posts, 0);
   eq(kvStats([], kvBase, '2026-11-03').days.length, 0);
+  const cut = kvStats([kvPost('2026-11-02', 10), kvPost('2026-11-03', 10)], kvBase, '2026-11-03', '2026-11-02');
+  eq(cut.days.length, 1, 'neúplný den exportu se nekreslí'); eq(cut.weeks[cut.weeks.length - 1].days[1], null);
 });
 
 const rkPost = (account, published, likes, platform = 'Facebook') => prep({radio: 'R', account, platform, mediaType: 'photo', published, title: 'X', likes, comments: 0});

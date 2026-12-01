@@ -89,16 +89,17 @@ Tyto výpočty používá většina funkcí. Je dobré je znát dřív, než se 
 |---|---|---|
 | **Interakce příspěvku** | reakce nebo lajky + komentáře + sdílení + uložení; neznámá složka se bere jako 0, a když neznáme žádnou, je to N/A | archiv: Reakce celkem / To se mi líbí, Komentáře, Sdílení, Uložení |
 | **Běžný příspěvek** | medián interakcí na příspěvek ve výběru | interakce |
-| **Míra interakce** | součet interakcí ÷ součet dosahu (jen příspěvky se známým dosahem); bez dosahu ÷ zhlédnutí | dosah má jen Instagram, zhlédnutí videa a YouTube |
+| **Míra interakce** | součet interakcí ÷ součet dosahu (jen příspěvky se známým dosahem); bez dosahu ÷ zhlédnutí. Tabulky mají zvlášť sloupec Míra z dosahu a Míra ze zhlédnutí, aby se nesrovnávaly různé jmenovatele | dosah má jen Instagram, zhlédnutí videa a YouTube |
 | **Obvyklý příspěvek účtu** | medián interakcí příspěvků stejného účtu na stejné síti (a se stejným cílem, je-li známý) za celý výřez, bez prokazatelně placených; vzniká od 10 příspěvků | celý výřez 120 dní |
 | **Výkon proti obvyklému** | interakce příspěvku ÷ obvyklý příspěvek účtu; 1× je běžná úroveň | z předchozích dvou |
 | **Hodnocený příspěvek** | starší než 2 dny a s výkonem proti obvyklému; mladší „zatím sbírá“ | datum publikace a den dat |
 | **Nad obvyklým** | podíl hodnocených příspěvků s výkonem aspoň 1× (běžně kolem 50 %) | výkon |
 | **Hit** | výkon aspoň 3× a zároveň aspoň 20 interakcí | výkon a interakce |
 | **Den dat** | nejnovější den publikace v datech, ne dnešek | archiv |
-| **Období a srovnání** | 7, 28 nebo 56 dní, kalendářní měsíc nebo rozsah z kalendáře; srovnává se se stejně dlouhým úsekem těsně předtím; srovnání jen když data pokrývají celé předchozí období | den dat |
+| **Neúplný den exportu** | když má den dat méně než polovinu obvyklého počtu příspěvků (medián předchozích 7 dní), je to jen začátek dne, kdy vznikl export. Do období se nepočítá a období končí posledním celým dnem; stav dat, řádek pod nadpisem a kalendář to napíšou | archiv |
+| **Období a srovnání** | 7, 28 nebo 56 dní do posledního celého dne, kalendářní měsíc nebo rozsah z kalendáře; srovnává se se stejně dlouhým úsekem těsně předtím; srovnání jen když data pokrývají celé předchozí období | den dat |
 | **Zralé dny** | když období končí méně než 2 dny před dnem dat, změny vynechají poslední dny v obou obdobích, protože nové příspěvky ještě sbírají | den dat |
-| **Malý vzorek** | změna za období kratší než 7 dní, z méně než 30 příspěvků nebo u podílu nad obvyklým z méně než 100 hodnocených je bez barvy a „orientačně“ | počty |
+| **Malý vzorek** | změna za období kratší než 7 dní, z méně než 30 příspěvků nebo u podílu nad obvyklým z méně než 100 hodnocených je bez barvy a „orientačně“. Totéž platí pro změny v tabulkách (medián, míra, interakce sítě) s poznámkou pod tabulkou. Vítěz a postřeh (nejsilnější síť, největší posun, nejlepší typ obsahu) potřebují aspoň 30 hodnocených příspěvků | počty |
 
 **Platí všude:** chybějící údaj je N/A, ne 0. Distribuce (placená/organická) v archivu chybí, proto stránka u hlavních čísel píše, že organika není ověřená a výkon může zahrnovat placenou podporu. **Co napojit:** sloupec „Placená podpora“ nebo „Distribuce“ v archivu.
 
@@ -131,7 +132,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - 16týdenní průběh zvolené metriky s odečtem týdne, který se ukáže ve všech kartách naráz;
   - stupnice Nad obvyklým z dílků a aktivní a ztichlé účty jako tečky;
   - srovnávací řádky ostatních metrik a běžného příspěvku: najetí zvýrazní stejný řádek ve všech kartách s pořadím;
-  - nejsilnější síť: nejvyšší medián výkonu z aspoň 5 hodnocených příspěvků;
+  - nejsilnější síť: nejvyšší medián výkonu z aspoň 30 hodnocených příspěvků;
   - nejlepší příspěvek.
   
   U vybrané stanice to samé za podstanice (kódy P1…).
@@ -151,7 +152,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Sítě a stanice
 
 - **Ukazuje:**
-  - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků;
+  - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků; síť s méně než 30 hodnocenými je až za ostatními, bez barvy a s poznámkou „malý vzorek, orientačně“;
   - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic;
   - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu.
   
@@ -300,7 +301,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Co se stalo
 
 - **Ukazuje:** větu o období a nejvýš 5 automatických postřehů:
-  - kdo si nejvíc polepšil a kdo nejvíc ztratil;
+  - kdo si nejvíc polepšil a kdo nejvíc ztratil (dvojice s aspoň 30 příspěvky v obou obdobích);
   - největší stanice a největší změna;
   - nejlepší příspěvek;
   - nejlepší typ obsahu;
@@ -311,8 +312,11 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 ### Stanice a účty
 
-- **Ukazuje:** tabulku dvojic stanice × síť, nebo účtů: příspěvky, interakce, medián, míra interakce, změny a rytmus publikace.
-- **Skládá se:** sloupec Unikátní dosah se ukáže, jen když data mají zadané období.
+- **Ukazuje:** tabulku dvojic stanice × síť, nebo účtů: příspěvky, interakce, medián, míru interakce z dosahu a ze zhlédnutí ve dvou sloupcích, změny a rytmus publikace.
+- **Skládá se:**
+  - sloupec Unikátní dosah se ukáže, jen když data mají zadané období;
+  - změna mediánu z méně než 30 příspěvků je bez barvy a pod tabulkou je to vysvětlené;
+  - dvojice bez příspěvků v období jsou na konci; účty bez příspěvků v obou obdobích se skryjí a poznámka pod tabulkou je vyjmenuje.
 - **Data:** archiv; unikátní dosah z listu „Dosah účtů“.
 - **Stav:** ✅. Míra interakce u Facebooku a Unikátní dosah jsou ⏳. **Co doplnit:** sloupec „Dosah“ u Facebooku a list „Dosah účtů“ (čísla z Meta Business Suite, Přehledy → Dosah, nebo z YouTube Studia, Unikátní diváci).
 
@@ -405,7 +409,7 @@ Analytika odpovídá na otázku „co funguje a proč“. Ukazuje čísla na př
 
 ### Souhrn podle sítí
 
-- **Ukazuje:** hlavní čísla z tabulky Sítě.
+- **Ukazuje:** hlavní čísla z tabulky Sítě; míra interakce z dosahu a ze zhlédnutí ve dvou sloupcích, změna interakcí sítě s méně než 30 příspěvky je bez barvy.
 - **Stav:** ✅.
 
 ## 5. Rádia na sítích: Listening
@@ -667,7 +671,7 @@ ContentBrain nic nového neměří. Skládá doporučení z výpočtů Rádií n
 | Prvek | Co dělá | Stav |
 |---|---|---|
 | Horní menu | přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain; filtry zůstávají | ✅ |
-| Boční panel | pohledy, stránky, výběr stanice, podstanice a sítě, Stav dat (den dat, zdroj, datum načtení, počet příspěvků, podíl s dosahem nebo zhlédnutími) | ✅ |
+| Boční panel | pohledy, stránky, výběr stanice, podstanice a sítě, Stav dat (den dat, neúplný den exportu, zdroj, datum načtení, počet příspěvků, podíl s dosahem nebo zhlédnutími) | ✅ |
 | Kalendář období | rychlé volby 7, 28, 56 dní a měsíce, vlastní rozsah; vedle je, s čím se srovnává | ✅ |
 | Filtr cíle | zúží všechna čísla na jeden cíl příspěvku | ⏳ sloupec „Cíl“ v archivu; bez něj se filtr nezobrazí |
 | Upozornění na stáří dat | skutečná data starší než 3 dny označí nahoře a ve Stavu dat | ✅ (dnes svítí, archiv je z 3. 11.) |
