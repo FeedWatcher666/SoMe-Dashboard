@@ -151,12 +151,12 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Sítě a stanice
 
 - **Ukazuje:**
-  - konzoli sítí: za každou síť svítící ukazatel z 20 dílků (dílek = 5 % příspěvků nad obvyklým) s ryskou 50 %, číslem a štítkem nad / pod 50 %;
-  - rozvod interakcí: podíl stanic nebo účtů na interakcích jako pruh rozložení s kódy S1… (U1…) a řádky s pruhy v barvách stanic;
-  - mix obsahu: podíl typů na počtu příspěvků jako pruh rozložení s kódy T1… a legendou, každý typ má pevnou barvu.
+  - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků;
+  - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic;
+  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu.
   
   Víc než 5 skupin se slučuje do „Ostatní“.
-- **Ovládání:** najetí na síť, díl pruhu, řádek nebo položku legendy ukáže odečet v liště karty a zvýrazní stejnou položku v pruhu i v seznamu. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice.
+- **Ovládání:** najetí na řádek ho zvýrazní i s jeho dílem v pruhu rozložení. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅.
 
