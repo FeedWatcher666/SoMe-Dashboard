@@ -125,7 +125,7 @@ Sada `tagy` se filtruje podle stanice, sítě a účtu, ne podle období (`tagSc
 ## 5a. Rozcestníky pohledů
 
 První stránka Přehledu, Analytiky a Listeningu se jmenuje Souhrn, u Obsahu je rozcestník nad seznamem Příspěvky. `renderHub()` skládá:
-- **Otázku a odpověď:** otázka pohledu (`HUB_Q`) a jedna věta z čísel výběru. Analytika (`analyticsAnswer()`): nejsilnější formát z `bestType()`, je-li aspoň 1×, nejsilnější čas z `bestSlots()` a míra interakce na Instagramu se změnou. Listening (`listeningAnswer()`): komentáře se změnou, podíl příspěvků s komentářem a síť s nejvíc komentáři. Obsah (`contentAnswer()`): počet příspěvků se změnou, podíl hodnocených nad obvyklým výkonem účtu a nejčastější typ obsahu. Přehled odpověď nemá, roli plní souhrnný pruh.
+- **Otázku a odpověď:** otázka pohledu (`HUB_Q`) a jedna věta z čísel výběru. Analytika (`analyticsAnswer()`): nejsilnější formát z `bestType()`, je-li aspoň 1×, nejsilnější čas z `bestSlots()` a míra interakce na Instagramu se změnou. Listening (`listeningAnswer()`): komentáře se změnou, podíl příspěvků s komentářem a síť s nejvíc komentáři. Obsah (`contentAnswer()`): počet příspěvků se změnou, podíl hodnocených nad obvyklým výkonem účtu a nejčastější typ obsahu. Přehled odpověď nemá, roli plní stav období v hlavní kartě velínu (viz 6).
 - **Karty „Stojí za pozornost“:** zjištění se stejnými výpočty a prahy jako stránka, na kterou karta vede. Karta bez dat se vynechá.
   - Analytika (`analyticsCards()`): první doporučený čas z `bestSlots()`, bez něj nejsilnější den z aspoň 5 příspěvků; nejsilnější formát z `bestType()`; hashtag s aspoň 3 použitími a výkonem aspoň 1,2× (stejné pravidlo jako doporučení v reportech); podíl videí a medián jejich zhlédnutí z `videoStats()`.
   - Listening (`listeningCards()`): týden s nejvíc komentáři z 16týdenního grafu (součet všech řad, `weeklyTotals()`) s malým průběhem; nejkomentovanější příspěvek z `talk().top`; síť s největším podílem komentářů a další dvě.
@@ -139,18 +139,25 @@ Dlaždice Analytiky jsou jen čísla na příspěvek; celkové interakce a zhlé
 
 Stránky Přehledu jsou v bočním panelu v pěti skupinách: Základ (Souhrn až Nejlepší příspěvky), Účty a stanice (Žebříček účtů až Struktura skupiny), Co funguje (Anatomie hitu až Čas publikace), Hlídání (Upozornění, Co se stalo) a Data (Stanice a účty, Všechny příspěvky). `renderNavGroups()` otevře skupinu aktuální stránky a ostatní sbalí; záhlaví skupiny (`toggleNavGroup()`) ji rozbalí nebo sbalí do příští změny stránky. Na šířce do 900 px jsou stránky ve vodorovném pruhu bez skupin.
 
-Na stránce Souhrn je pod souhrnným pruhem rozcestník „Kam se podívat“ (`nextCards()`, `renderNext()`), počítaný jen na této stránce:
+Stránka Souhrn je velín (`renderKpis()`), rozvržený jako mřížka o dvou sloupcích (na šířce do 1 100 px jeden sloupec):
+- **Hlavní karta (dvě třetiny šířky):** celkové interakce výběru velkým číslem se změnou proti minulému období; nad číslem rozsah (celá skupina, stanice nebo účet, síť) a datum. Vpravo stav období (`recapState()`, viz 6.5) a nejsilnější síť: síť s aspoň 5 hodnocenými příspěvky a nejvyšším mediánem výkonu proti obvyklému (`m.netPerf`). Barva okraje karty odpovídá stavu.
+- **Graf interakcí (`heroChart()`):** součet interakcí po týdnech za 16 týdnů (`sumSeries(m.trend, 'inter')`), čára s plochou v barvě vybrané sítě, bez ní tyrkysově. Šedý pás označuje týdny, které zasahují do vybraného období; popisek nahoře uvádí nejvyšší týden s daty. Každý týden má při najetí hodnotu. Graf se nevykreslí, když mají známou hodnotu méně než 2 týdny.
+- **Malá čísla pod grafem:** Příspěvky, Běžný příspěvek (medián interakcí) a Zhlédnutí, každé se změnou.
+- **Boční sloupec:** prstenec Nad obvyklým, prstenec Aktivní účty a Sledující (výpočty viz tabulka 6.1).
+- **Pás stanic:** karta za každou stanici s příspěvky z `stationTable()` (`m.group`); při vybrané stanici, která má podstanice, karty podstanic (`m.subGroup`). Karta ukazuje pořadí a podíl na interakcích, interakce se změnou, počet příspěvků a 16týdenní průběh v barvě stanice (`stCol()`). Klik vybere stanici nebo podstanici; vybraná je zvýrazněná.
+
+Pod velínem je rozcestník „Kam se podívat“ (`nextCards()`, `renderNext()`), počítaný jen na této stránce:
 - Upozornění: součet položek ze `alerts()` (rozjíždí se, ztichlé účty, slabší výkon, méně příspěvků), jinak „Nic neobvyklého“;
 - Nejlepší příspěvek: první z `rankPosts()` s výkonem proti obvyklému, účtem, sítí a dnem;
 - Co dělá hity: první kombinace z `hitStats().best` (stejné pořadí jako Anatomie hitu).
 
 Karta bez dat se vynechá. Karta Upozornění kreslí poměr druhů upozornění jako dělený pruh s legendou (rozjíždí se zeleně, ztichlé účty šedě, slabší výkon červeně, méně příspěvků žlutě), Nejlepší příspěvek ukazuje výkon velkým číslem a Co dělá hity podíl hitů kombinace jako ukazatel 0–100 %. Pod ním je mapa podstránek (viz 5a).
 
-Souhrnný pruh (`renderRecap()`) má barevný levý okraj a ikonu podle stavu: Lepší než minule zeleně (↑), Horší než minule červeně (↓), Smíšené výsledky žlutě (±), Málo dat na srovnání šedě. Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
+Stav období se ukazuje jako štítek v hlavní kartě: Lepší než minule zeleně, Horší než minule červeně, Smíšené výsledky a Málo dat na srovnání žlutě; okraj karty má barvu stavu (šedý u Málo dat). Vysvětlivka o stavu, distribuci a měřítku je pod velínem v rozbalovacím „Jak číst tato čísla“.
 
 | Stránka | Funkce | Logika |
 |---|---|---|
-| Souhrn | `model().kpi`, `renderKpis()` | příspěvky, interakce, běžný příspěvek, zhlédnutí se změnou a 16týdenní křivkou; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |
+| Souhrn | `model().kpi`, `renderKpis()`, `heroChart()`, `stationTable()` | velín: interakce se změnou a 16týdenním grafem, příspěvky, běžný příspěvek a zhlédnutí se změnou; pás stanic nebo podstanic s podílem, změnou a průběhem; prstenec Nad obvyklým se změnou v procentních bodech; prstenec Aktivní účty = účty s aspoň 1 příspěvkem ÷ účty ve výběru; sledující jsou součet aktuálního snímku bez historie |
 | Stanice ve skupině | `stationTable()`, `renderGroup()` | za každou stanici: podíl na interakcích, příspěvky, běžný příspěvek, Nad obvyklým, aktivní a ztichlé účty, nejlepší příspěvek a 16 týdnů interakcí; nejsilnější síť = nejvyšší medián výkonu z aspoň 5 hodnocených příspěvků; platí filtr sítě, ne výběr stanice; řazení podle interakcí, u stanice stejný výpočet pro podstanice |
 | Vývoj | `weeklySeries()`, `renderTrend()` | 16 týdnů za každou stanici, nebo síť; metrika interakce, příspěvky, medián, zhlédnutí; popisky mají nejvyšší bod a další nejvyšší bod aspoň 3 týdny od něj; tažení vybere období |
 | Sítě a stanice | `netPerf()`, `shareBy()`, `renderNets()`, `renderShare()` | sloupce podílu Nad obvyklým po sítích s čarou 50 %; podíl stanic, nebo účtů na interakcích a typů obsahu na počtu příspěvků; nad 5 skupin jde zbytek do Ostatní |
@@ -168,7 +175,7 @@ Souhrnný pruh (`renderRecap()`) má barevný levý okraj a ikonu podle stavu: L
 | Kalendář výkonu | `kvStats()`, `renderKv()` | den = medián výkonu z aspoň 3 hodnocených příspěvků, nebo součet interakcí, nebo počet příspěvků; interakce patří ke dni publikace; týden začíná pondělím |
 | Kdy publikovat | `heatGrid()`, `timeGrid()`, `renderHeat()` | den × tříhodinový blok, viz 6.6; bere všech 120 dní výběru a potřebuje 5 příspěvků ze 3 dnů |
 | Upozornění | `alerts()`, `cadence()` | viz 6.4 |
-| Co se stalo | `insights()`, `renderRecap()` | viz 6.5 |
+| Co se stalo | `insights()` | viz 6.5 |
 | Stanice a účty | `pairTable()`, `accountTable()` | řádek za dvojici stanice × síť, nebo účet; změna mediánu účtu vyžaduje aspoň 3 příspěvky v obou obdobích; sloupec Unikátní dosah se ukáže, jen když data mají aspoň jedno zadané období, a má číslo jen u účtu se záznamem pro přesně vybrané období |
 | Všechny příspěvky | `feedPosts()` | řazení nejnovější, nejlepší, nejslabší, nejvíc interakcí; nejlepší a nejslabší vynechávají čerstvé příspěvky; hledání v textu a účtu |
 
@@ -228,7 +235,7 @@ Karta ukazuje 3 položky a odkaz na zbytek. Méně příspěvků a Slabší výk
 | Nejsilnější čas | buňka časové mapy s aspoň 10 příspěvky z 5 dnů, převahou dnů nad 1× (viz 6.6) a mediánem aspoň 1,2× |
 | Chybějící dosah | víc než 30 % příspěvků období nemá dosah ani zhlédnutí |
 
-`renderRecap()` ukáže stav Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky. Orientační změny (malý vzorek) se do stavu nepočítají; když jsou orientační všechny, ukáže Málo dat na srovnání.
+Stav období ve velínu (`recapState()`) je Lepší než minule, když interakce, medián i Nad obvyklým neklesly. Horší než minule ukáže, když žádná z nich nestoupla. Jinak ukáže Smíšené výsledky. Orientační změny (malý vzorek) se do stavu nepočítají; když jsou orientační všechny, ukáže Málo dat na srovnání.
 
 ### 6.6 Časové mapy (`timeIndex()`, `timeGrid()`)
 
@@ -470,7 +477,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Rozhodnutí o obsahu:** `renderView()` vybere nástroj, spočítá `model()`, nastaví hlavičku, skryje ostatní stránky přes `data-sub` a `data-page` a zavolá kresby vybraného pohledu.
 - **Boční panel:** `renderScope()` kreslí menu stanic, podstanic (`subTable()`) a sítí (`stationNets()`), `renderSide()` stav dat: den dat, zdroj, datum načtení, počet příspěvků a podíl příspěvků s dosahem nebo zhlédnutími. `renderCal()` kreslí kalendář období, `subOf()` vrací platnou stránku pohledu.
 - **Součet křivek:** dlaždice se součtem řad používají `sumSeries()`, u mediánu medián řad.
-- **Grafy:** ruční SVG, Mapa příspěvků je canvas. Průběh v dlaždicích a kartách stanic (`spark()`) je čára s plochou s přechodem dolů a tečkou na posledním týdnu se známou hodnotou; změna v dlaždici je štítek se šipkou, zelený při růstu, červený při poklesu a šedý u orientační změny. Rozložení Mapy a Sítě hashtagů počítá d3. Barvy sítí jsou v `NET_COL`, stanic ve `STATION_COL` podle abecedního pořadí stanic.
+- **Grafy:** ruční SVG, Mapa příspěvků je canvas. Průběh v dlaždicích a kartách stanic (`spark()`) i hlavní graf velínu (`heroChart()`) je čára s plochou s přechodem dolů a tečkou na posledním týdnu se známou hodnotou; změna v dlaždici je štítek se šipkou, zelený při růstu, červený při poklesu a šedý u orientační změny. Rozložení Mapy a Sítě hashtagů počítá d3. Barvy sítí jsou v `NET_COL`, stanic ve `STATION_COL` podle abecedního pořadí stanic.
 - **Teplotní barvy:** `heatColor()` má střed 1×, modrou nad a červenou pod ním, logaritmicky do 2× a 0,5×.
 - **Čísla:** od 10 000 zkrácený zápis, procenta na 1 desetinné místo, změny se znaménkem, neznámá hodnota jako `—`.
 - **Animace:** přehrají se při změně období, výběru, metriky nebo stránky (`moSig()`). Stránka je vždy nejdřív vykreslená hotová. Bez knihovny, při omezeném pohybu a na skryté stránce zůstává statická.
