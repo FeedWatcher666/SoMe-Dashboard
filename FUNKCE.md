@@ -179,6 +179,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 - **Ukazuje:** 12 účtů podle interakcí, běžného příspěvku nebo počtu příspěvků, se změnou.
 - **Počítá se:** změna jen u účtu s aspoň 3 příspěvky v obou obdobích.
+- **Vzhled:** řádky LCARS s pořadím v barvě stanice a pruhem hodnoty jako světelný meč.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -189,6 +190,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - řadí se účet s aspoň 3 příspěvky v týdnu;
   - ukazuje se prvních 10 posledního týdne;
   - posun je pořadí před 4 týdny minus pořadí teď.
+- **Vzhled:** seznamy Polepšili si a Pohoršili si jako řádky LCARS s pořadím v barvě stanice; posun zeleně, nebo červeně.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -196,6 +198,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 - **Ukazuje:** plošný graf účtů po stanicích podle interakcí, nebo příspěvků.
 - **Počítá se:** kolik největších účtů dá dohromady polovinu, podíl největšího účtu a podíl tří největších.
+- **Vzhled:** čísla velkým neproporcionálním písmem se září, popisky stanic s azurovou koncovkou, dlaždice účtů se září v barvě stanice.
 - **Data:** archiv.
 - **Stav:** ✅. Interakce různých sítí se sčítají přímo, i když nemají stejnou hodnotu.
 
@@ -207,6 +210,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - nad 4 000 příspěvků zůstanou ty s největší odchylkou od 1×;
   - souhrn počítá příspěvky aspoň 2× a nejvýš 0,5×;
   - seznamy 5 nejvyšších a 5 nejnižších.
+- **Vzhled:** seznamy jako řádky LCARS s pořadím 01–05 v barvě stanice.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -216,6 +220,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Počítá se:**
   - účty s aspoň 3 příspěvky;
   - od 4 účtů dělí graf mediány na čtyři pole: Zkusit přidat, Držet, Prověřit a Ubrat a zlepšit.
+- **Vzhled:** seznamy Zkusit přidat a Ubrat a zlepšit jako řádky LCARS s pořadím v barvě stanice.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -226,6 +231,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - kvantily výkonu 10, 25, 50, 75 a 90 %;
   - kolísání = Q75 ÷ Q25;
   - Top 3 = podíl tří nejsilnějších příspěvků na interakcích účtu.
+- **Vzhled:** řádky LCARS s pořadím v barvě stanice; pásmo Q25–Q75 jako světelný meč.
   
   Jen účty s aspoň 5 hodnocenými příspěvky.
 - **Data:** archiv.
