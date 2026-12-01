@@ -118,8 +118,8 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - Sledující;
   - pruh rozložení zvolené metriky mezi stanice (klik otevře sken);
   - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, kurzor odečtu je synchronní ve všech grafech velínu; klik rozbalí sken stanice (sítě, výkon, účty, nejlepší příspěvek) s tlačítkem pro přepnutí dashboardu na stanici;
-  - karty „Kam se podívat“: počet upozornění (klik na druh otevře Upozornění na jeho kartě), nejlepší příspěvek s textem a odkazem na detail, co dělá hity s přepínačem až tří kombinací;
-  - mapa podstránek s živým údajem a hledáním (klávesa /).
+  - karty „Kam se podívat“ (K1–K3): počet upozornění s první položkou každého druhu (klik otevře Upozornění na jeho kartě), nejlepší příspěvek s textem, odkazem na detail a 2. a 3. místem, co dělá hity se srovnáním proti běžné úrovni sítě a přepínačem až tří kombinací;
+  - mapa podstránek s kódy skupin a stránek, živým údajem a hledáním (klávesa /).
 - **Data:** příspěvky z archivu; sledující ze sady `accounts`.
 - **Stav:** ✅. Sledující ◐: jen Instagram a jen jeden snímek z 3. 11., takže bez změny a průběhu. Facebook a YouTube sledující v archivu nemají. **Co napojit:** pravidelný export archivu, ze kterého vzniká historie sledujících v `data/historie/sledujici.csv`.
 

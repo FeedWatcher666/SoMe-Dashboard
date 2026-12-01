@@ -839,6 +839,23 @@
   .rn-nc-post { margin: 0; color: var(--fg); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; transition: color .15s; }
   .rn-nc:hover .rn-nc-post, .rn-nc:focus-within .rn-nc-post { -webkit-line-clamp: 4; }
   .rn-nc-stats { font-family: var(--mono); color: var(--cyan); }
+  /* Karty Kam se podívat: kódy K1–K3, řádky s odečtem, srovnání hitů s běžnou úrovní sítě */
+  .rn-next-grid .rn-nc > small { display: flex; align-items: center; gap: 8px; padding-right: 22px; }
+  .rn-next-grid .rn-nc .rn-v-code { --hud: color-mix(in srgb, var(--cyan) 60%, transparent); }
+  .rn-nc-rows { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; border-top: 1px dashed color-mix(in srgb, var(--cyan) 22%, var(--line)); padding-top: 8px; }
+  .rn-nc-rows button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 5px 8px; border-radius: 6px; text-align: left; box-shadow: inset 2px 0 0 var(--k, var(--cyan)); }
+  .rn-nc-rows button:hover { background: color-mix(in srgb, var(--cyan) 9%, var(--raised)); }
+  .rn-nc-rows small { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rn-nc-rows span { font-size: 12.5px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-nc-rows b { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .rn-nc-next b { color: var(--accent); }
+  .rn-nc-meter { overflow: visible; }
+  .rn-nc-meter u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--fg); border-radius: 1px; box-shadow: 0 0 6px var(--fg); }
+  .rn-nc-cmp { margin: 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px dashed color-mix(in srgb, var(--cyan) 22%, var(--line)); padding-top: 10px; }
+  .rn-nc-cmp div { display: grid; gap: 2px; min-width: 0; }
+  .rn-nc-cmp dt { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-nc-cmp dd { margin: 0; font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .rn-nc-cmp div:first-child dd { color: var(--accent); }
   .rn-nc-link { justify-self: start; font-size: 12px; color: var(--accent); }
   .rn-nc-link:hover { text-decoration: underline; }
   .rn-flash { animation: rnFlash 1.6s ease-out; }
@@ -856,6 +873,19 @@
   #rn-map-prehled { --hud: color-mix(in srgb, var(--cyan) 45%, transparent); }
   #rn-map-prehled .rn-hubgrp h3 { font-family: var(--mono); letter-spacing: .14em; color: color-mix(in srgb, var(--cyan) 55%, var(--muted)); }
   #rn-map-prehled .rn-hubgrp button:hover { background: color-mix(in srgb, var(--cyan) 10%, var(--panel)); box-shadow: inset 2px 0 0 var(--cyan); }
+  /* Mapa stránek: kód skupiny a stránky, počet stránek, živý údaj jako odečet s kontrolkou, šipka při najetí */
+  .rn-hubgrp h3 { display: flex; align-items: center; gap: 8px; }
+  .rn-hubgrp h3 small { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .08em; }
+  .rn-hubgrp h3 .rn-v-code, .rn-hub-c { display: none; }
+  #rn-map-prehled .rn-hubgrp h3 .rn-v-code { display: inline-block; --hud: color-mix(in srgb, var(--cyan) 60%, transparent); }
+  #rn-map-prehled .rn-hubgrp button b { display: flex; align-items: baseline; gap: 8px; }
+  #rn-map-prehled .rn-hub-c { display: inline-block; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .06em; color: color-mix(in srgb, var(--cyan) 65%, var(--muted)); min-width: 20px; }
+  #rn-map-prehled .rn-hubgrp button b u { margin-left: auto; text-decoration: none; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .15s; }
+  #rn-map-prehled .rn-hubgrp button:hover b u, #rn-map-prehled .rn-hubgrp button:focus-visible b u { opacity: 1; transform: none; }
+  #rn-map-prehled .rn-hubgrp button span { padding-left: 28px; }
+  #rn-map-prehled .rn-hubgrp button em { justify-self: start; margin-left: 28px; margin-top: 3px; display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--cyan); background: color-mix(in srgb, var(--cyan) 9%, var(--deep)); border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent); border-radius: 5px; padding: 2px 8px; }
+  #rn-map-prehled .rn-hubgrp button em::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  #rn-map-prehled .rn-hubgrp button + button { border-top: 1px dashed color-mix(in srgb, var(--cyan) 12%, transparent); border-radius: 0 0 8px 8px; }
   .rn-next > h2, #rn-map-prehled h2 { display: inline-flex; align-items: center; align-self: start; justify-self: start; min-height: 26px; padding: 0 16px 0 18px; border-radius: 999px 6px 6px 999px; background: color-mix(in srgb, var(--cyan) 75%, var(--panel)); color: var(--bg); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 8px 0 0; }
   .rn-hub, .rn-hubmap { display: grid; gap: 10px; }
   .rn-hub-q h2 { margin: 0; font-size: 19px; color: var(--fg); text-wrap: balance; }
@@ -2532,25 +2562,28 @@
   function nextCards(m) {
     const A = m.alerts, out = [];
     const al = [[A.rising.length, 'rozjíždí se'], [A.silent.length, 'ztichlé účty'], [A.weaker.length, 'slabší výkon'], [A.fewer.length, 'méně příspěvků']].filter(([n]) => n);
-    out.push({sub: 'alerts', lab: 'Upozornění', segs: al, title: al.length ? ((n) => `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu`)(al.reduce((x, [n]) => x + n, 0)) : 'Nic neobvyklého', text: al.length ? al.map(([n, l]) => `${l} ${nf.format(n)}`).join(' · ') : 'Účty publikují ve svém rytmu a výkonu.'});
+    const rows = [A.rising[0] && ['up', 'Rozjíždí se', cut(A.rising[0].r.title, 60) || A.rising[0].r.account, fmtX(A.rising[0].idx)], A.silent[0] && ['warn', 'Ztichlý účet', A.silent[0].account, ago(A.silent[0].silentDays)], A.weaker[0] && ['down', 'Slabší výkon', A.weaker[0].account, fmtRel(A.weaker[0].d)], A.fewer[0] && ['info', 'Méně příspěvků', A.fewer[0].account, `${A.fewer[0].postsPrev} → ${A.fewer[0].posts}`]].filter(Boolean);
+    out.push({sub: 'alerts', lab: 'Upozornění', segs: al, rows, title: al.length ? ((n) => `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu`)(al.reduce((x, [n]) => x + n, 0)) : 'Nic neobvyklého', text: al.length ? al.map(([n, l]) => `${l} ${nf.format(n)}`).join(' · ') : 'Účty publikují ve svém rytmu a výkonu.'});
     const t = m.top[0];
-    if (t) out.push({sub: 'top5', lab: 'Nejlepší příspěvek', big: fmtX(t.idx), rest: 'obvyklého výkonu', title: `${fmtX(t.idx)} obvyklého výkonu`, text: `${t.r.account} · ${t.r.platform} · ${dShort(t.r.date)}`, post: t.r, n: m.top.length});
-    const H = globalThis.RN && globalThis.RN.hitStats, bs = H ? (H(m.scoped, m.base, m.dataDay).best || []).slice(0, 3) : [], b = bs[0];
+    if (t) out.push({sub: 'top5', lab: 'Nejlepší příspěvek', big: fmtX(t.idx), rest: 'obvyklého výkonu', title: `${fmtX(t.idx)} obvyklého výkonu`, text: `${t.r.account} · ${t.r.platform} · ${dShort(t.r.date)}`, post: t.r, n: m.top.length, next: m.top.slice(1, 3)});
+    const H = globalThis.RN && globalThis.RN.hitStats, HS = H ? H(m.scoped, m.base, m.dataDay) : null, bs = HS ? (HS.best || []).slice(0, 3) : [], b = bs[0];
+    const netRate = (net) => { const P = HS && (HS.panels || []).find((q) => q.net === net); return P ? P.rate : null; };
     if (b) out.push({sub: 'hit', lab: 'Co dělá hity', rate: b.rate, title: `${MT[b.mt] || b.mt} na síti ${b.net}`, text: `${globalThis.RN.hitSlotName(b.slot)} h · hitů ${Math.round(b.rate * 100)} % (${nf.format(b.hits)} z ${nf.format(b.n)})`,
-      hits: bs.map((x) => ({rate: x.rate, title: `${MT[x.mt] || x.mt} na síti ${x.net}`, text: `${globalThis.RN.hitSlotName(x.slot)} h · hitů ${Math.round(x.rate * 100)} % (${nf.format(x.hits)} z ${nf.format(x.n)})`}))});
+      hits: bs.map((x) => ({rate: x.rate, base: netRate(x.net), lift: x.lift, net: x.net, accs: x.accs, title: `${MT[x.mt] || x.mt} na síti ${x.net}`, text: `${globalThis.RN.hitSlotName(x.slot)} h · hitů ${Math.round(x.rate * 100)} % (${nf.format(x.hits)} z ${nf.format(x.n)})`}))});
     return out;
   }
   function renderNext(m) {
     const cards = nextCards(m);
     const SEG = {'rozjíždí se': ['var(--ok)', 'up'], 'ztichlé účty': ['var(--muted)', 'warn'], 'slabší výkon': ['var(--bad)', 'down'], 'méně příspěvků': ['var(--warn)', 'info']};
-    const meter = (rate) => `<div class="rn-nc-meter" aria-hidden="true"><i style="width:${(Math.min(1, rate) * 100).toFixed(1)}%"></i></div>`;
+    const meter = (rate, base) => `<div class="rn-nc-meter" aria-hidden="true"><i style="width:${(Math.min(1, rate) * 100).toFixed(1)}%"></i>${base != null ? `<u style="left:${(Math.min(1, base) * 100).toFixed(1)}%"></u>` : ''}</div>`;
+    const AL = {up: 'var(--ok)', warn: 'var(--muted)', down: 'var(--bad)', info: 'var(--warn)'};
     const viz = (c) => {
-      if (c.segs && c.segs.length) return `<div class="rn-nc-segs" aria-hidden="true">${c.segs.map(([n, l]) => `<i data-k="${SEG[l][1]}" style="flex:${n};background:${SEG[l][0]}"></i>`).join('')}</div><div class="rn-nc-legend">${c.segs.map(([n, l]) => `<button type="button" class="rn-nc-in" data-k="${SEG[l][1]}" data-set="sub" data-v="alerts" data-flash="rn-al-${SEG[l][1]}" title="Ukázat na stránce Upozornění"><i style="background:${SEG[l][0]}"></i>${esc(l)} <b>${nf.format(n)}</b></button>`).join('')}</div>`;
-      if (c.hits && c.hits.length) return `${c.hits.map((h, i) => `<div class="rn-nc-hit"${i ? ' hidden' : ''}><b class="rn-nc-t">${esc(h.title)}</b>${meter(h.rate)}<span>${esc(h.text)}</span></div>`).join('')}${c.hits.length > 1 ? `<div class="rn-nc-tabs" role="group" aria-label="Pořadí kombinace">${c.hits.map((_, i) => `<button type="button" class="rn-nc-in" data-nctab="${i}" aria-pressed="${String(!i)}">#${i + 1}</button>`).join('')}</div>` : ''}`;
-      if (c.post) return `<span>${esc(c.text)}</span><p class="rn-nc-post">„${esc(cut(c.post.title, 140) || 'Bez popisku')}“</p><span class="rn-nc-stats">${fmtN(c.post.inter)} interakcí${c.post.views != null ? ` · ${fmtN(c.post.views)} zhlédnutí` : ''}</span><button type="button" class="rn-nc-in rn-nc-link" data-go='${esc(JSON.stringify({page: 'obsah', post: c.post.key, sub: 'detail'}))}'>Detail příspěvku →</button>`;
+      if (c.segs && c.segs.length) return `<div class="rn-nc-segs" aria-hidden="true">${c.segs.map(([n, l]) => `<i data-k="${SEG[l][1]}" style="flex:${n};background:${SEG[l][0]}"></i>`).join('')}</div><div class="rn-nc-legend">${c.segs.map(([n, l]) => `<button type="button" class="rn-nc-in" data-k="${SEG[l][1]}" data-set="sub" data-v="alerts" data-flash="rn-al-${SEG[l][1]}" title="Ukázat na stránce Upozornění"><i style="background:${SEG[l][0]}"></i>${esc(l)} <b>${nf.format(n)}</b></button>`).join('')}</div>${c.rows && c.rows.length ? `<ul class="rn-nc-rows">${c.rows.map(([k, l, who, v]) => `<li><button type="button" class="rn-nc-in" data-set="sub" data-v="alerts" data-flash="rn-al-${k}" style="--k:${AL[k]}"><small>${esc(l)}</small><span>${esc(who)}</span><b>${esc(v)}</b></button></li>`).join('')}</ul>` : ''}`;
+      if (c.hits && c.hits.length) return `${c.hits.map((h, i) => `<div class="rn-nc-hit"${i ? ' hidden' : ''}><b class="rn-nc-t">${esc(h.title)}</b>${meter(h.rate, h.base)}<span>${esc(h.text)}</span>${h.base != null ? `<dl class="rn-nc-cmp"><div><dt>Kombinace</dt><dd>${Math.round(h.rate * 100)} %</dd></div><div title="${esc(`Podíl hitů na síti ${h.net}`)}"><dt>Běžně</dt><dd>${Math.round(h.base * 100)} %</dd></div>${h.lift != null ? `<div><dt>Rozdíl</dt><dd>${fmtX(h.lift)}</dd></div>` : ''}</dl>` : ''}</div>`).join('')}${c.hits.length > 1 ? `<div class="rn-nc-tabs" role="group" aria-label="Pořadí kombinace">${c.hits.map((_, i) => `<button type="button" class="rn-nc-in" data-nctab="${i}" aria-pressed="${String(!i)}">#${i + 1}</button>`).join('')}</div>` : ''}`;
+      if (c.post) return `<span>${esc(c.text)}</span><p class="rn-nc-post">„${esc(cut(c.post.title, 140) || 'Bez popisku')}“</p><span class="rn-nc-stats">${fmtN(c.post.inter)} interakcí${c.post.views != null ? ` · ${fmtN(c.post.views)} zhlédnutí` : ''}</span><button type="button" class="rn-nc-in rn-nc-link" data-go='${esc(JSON.stringify({page: 'obsah', post: c.post.key, sub: 'detail'}))}'>Detail příspěvku →</button>${c.next && c.next.length ? `<ol class="rn-nc-rows rn-nc-next" start="2">${c.next.map(({r, idx}, i) => `<li><button type="button" class="rn-nc-in" data-go='${esc(JSON.stringify({page: 'obsah', post: r.key, sub: 'detail'}))}'><small>#${i + 2}</small><span>${esc(cut(r.title, 60) || r.account)}</span><b>${fmtX(idx)}</b></button></li>`).join('')}</ol>` : ''}`;
       return c.rate != null ? `${meter(c.rate)}<span>${esc(c.text)}</span>` : `<span>${esc(c.text)}</span>`;
     };
-    $('rn-next').innerHTML = `<h2>Kam se podívat</h2><div class="rn-next-grid">${cards.map((c) => `<div class="rn-nc${c.hits ? ' rn-nc-h' : ''}"><small>${esc(c.lab)}</small>${c.hits ? '' : `<b>${c.big ? `<strong>${esc(c.big)}</strong>${esc(c.rest)}` : esc(c.title)}</b>`}${viz(c)}<button type="button" class="rn-nc-go" data-set="sub" data-v="${c.sub}" aria-label="${esc(`Otevřít stránku: ${c.lab}`)}"><em aria-hidden="true">→</em></button></div>`).join('')}</div>`;
+    $('rn-next').innerHTML = `<h2>Kam se podívat</h2><div class="rn-next-grid">${cards.map((c, i) => `<div class="rn-nc${c.hits ? ' rn-nc-h' : ''}"><small><i class="rn-v-code">K${i + 1}</i>${esc(c.lab)}</small>${c.hits ? '' : `<b>${c.big ? `<strong>${esc(c.big)}</strong>${esc(c.rest)}` : esc(c.title)}</b>`}${viz(c)}<button type="button" class="rn-nc-go" data-set="sub" data-v="${c.sub}" aria-label="${esc(`Otevřít stránku: ${c.lab}`)}"><em aria-hidden="true">→</em></button></div>`).join('')}</div>`;
   }
 
 
@@ -2643,10 +2676,10 @@
   function hubMap(page, m) {
     const groups = hubGroups(page).filter(([, subs]) => subs.length);
     if (!groups.length) return '';
-    return `<div class="rn-hub-top"><h2>Stránky v této části</h2><label class="rn-hub-find"><span class="rn-sr">Hledat stránku</span><input type="search" placeholder="Hledat stránku…" autocomplete="off" spellcheck="false"><kbd title="Klávesová zkratka">/</kbd></label></div><p class="rn-hub-none" hidden>Žádná stránka neodpovídá.</p><div class="rn-hubmap-grid">${groups.map(([title, subs]) => `<div class="rn-hubgrp"><h3>${esc(title)}</h3>${subs.map((sub) => {
+    return `<div class="rn-hub-top"><h2>Stránky v této části</h2><label class="rn-hub-find"><span class="rn-sr">Hledat stránku</span><input type="search" placeholder="Hledat stránku…" autocomplete="off" spellcheck="false"><kbd title="Klávesová zkratka">/</kbd></label></div><p class="rn-hub-none" hidden>Žádná stránka neodpovídá.</p><div class="rn-hubmap-grid">${groups.map(([title, subs], gi) => { const L = String.fromCharCode(65 + gi); return `<div class="rn-hubgrp"><h3><i class="rn-v-code">${L}</i>${esc(title)}<small>${subs.length}</small></h3>${subs.map((sub, si) => {
       const st = subStat(page, sub, m);
-      return `<button type="button" data-set="sub" data-v="${sub}" data-q="${esc(fold(subName(page, sub) + ' ' + (SUB_DESC[page + ':' + sub] || '') + ' ' + title))}"><b>${esc(subName(page, sub))}</b><span>${esc(SUB_DESC[page + ':' + sub] || '')}</span>${st ? `<em>${esc(st)}</em>` : ''}</button>`;
-    }).join('')}</div>`).join('')}</div>`;
+      return `<button type="button" data-set="sub" data-v="${sub}" data-q="${esc(fold(subName(page, sub) + ' ' + (SUB_DESC[page + ':' + sub] || '') + ' ' + title))}"><b><i class="rn-hub-c">${L}${si + 1}</i>${esc(subName(page, sub))}<u aria-hidden="true">→</u></b><span>${esc(SUB_DESC[page + ':' + sub] || '')}</span>${st ? `<em>${esc(st)}</em>` : ''}</button>`;
+    }).join('')}</div>`; }).join('')}</div>`;
   }
   // Karty zjištění: {sub nebo post, lab, title, text}; post otevře detail příspěvku
   const hubCard = (c) => `<button type="button" data-set="${c.post ? 'post' : 'sub'}" data-v="${esc(c.post || c.sub)}"><small>${esc(c.lab)}</small><b>${esc(c.title)}</b><span>${esc(c.text)}</span>${c.spark || ''}<em>Otevřít →</em></button>`;
