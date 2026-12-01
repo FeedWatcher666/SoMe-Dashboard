@@ -156,6 +156,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu.
   
   Víc než 5 skupin se slučuje do „Ostatní“.
+- **Vzhled:** řádky s barevnou koncovkou a pořadím jako ovládací panel ze Star Treku a pruhy jako světelné meče, které se při načtení rozsvítí.
 - **Ovládání:** najetí na řádek ho zvýrazní i s jeho dílem v pruhu rozložení. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅.

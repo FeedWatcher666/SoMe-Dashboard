@@ -1259,17 +1259,24 @@
   /* Sítě a stanice: jednotné řádky s pruhem (název, hodnota, doplněk, pruh), tenký pruh rozložení nad seznamem; najetí zvýrazní řádek i díl pruhu */
   .rn-nets { display: grid; gap: 10px; }
   .rn-mrs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .rn-mr { font: inherit; color: inherit; text-align: left; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n s v" "t t t"; gap: 6px 12px; align-items: baseline; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: none; transition: opacity .2s, border-color .15s, background .15s; }
+  .rn-mr { position: relative; overflow: hidden; font: inherit; color: inherit; text-align: left; width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto auto; grid-template-areas: "r n s v" "r t t t"; gap: 6px 12px; align-items: baseline; padding: 6px 10px 7px 0; border: 1px solid transparent; border-radius: 18px 8px 8px 18px; background: none; transition: opacity .2s, border-color .15s, background .15s; }
   button.rn-mr { cursor: pointer; }
+  /* LCARS: zaoblená barevná koncovka s pořadím přes oba řádky */
+  .rn-mr-r { grid-area: r; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; border-radius: 16px 3px 3px 16px; background: var(--c); color: var(--bg); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; box-shadow: 0 0 14px -6px var(--c); }
   .rn-mr-n { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .rn-mr-n b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rn-mr-v { grid-area: v; font-family: var(--mono); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rn-mr-n b { font-weight: 600; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-mr-v { grid-area: v; font-family: var(--mono); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; text-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
   .rn-mr-s { grid-area: s; font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
-  .rn-mr-v { min-width: 58px; text-align: right; }
-  .rn-mr-t { grid-area: t; position: relative; display: block; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 10%, var(--panel)); }
-  .rn-mr-t i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 4px; background: var(--c); box-shadow: 0 0 10px -2px var(--c); }
+  /* Světelný meč: bílé jádro, barevná záře, zapálení zleva; jemná stupnice po 10 % */
+  .rn-mr-t { grid-area: t; position: relative; display: block; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), color-mix(in srgb, var(--fg) 14%, transparent) calc(10% - 1px) 10%), color-mix(in srgb, var(--c) 8%, var(--panel)); }
+  .rn-mr-t i { position: absolute; left: 0; top: 1px; bottom: 1px; width: var(--w); border-radius: 0 4px 4px 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff) 0%, #fff 45%, #fff 55%, color-mix(in srgb, var(--c) 55%, #fff) 100%); box-shadow: 0 0 4px 1px var(--c), 0 0 12px 1px color-mix(in srgb, var(--c) 70%, transparent); animation: rnSaber .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 70ms); }
   .rn-mr-t em { position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 2px dashed var(--cyan); }
+  @keyframes rnSaber { from { width: 0; } }
+  .rn-mr::after { content: ""; position: absolute; top: 0; bottom: 0; left: -30%; width: 30%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 18%, transparent), transparent); }
+  .rn-mr:hover::after, .rn-mr:focus-visible::after { animation: rnMrScan 1.4s ease-in-out infinite; }
+  @keyframes rnMrScan { 0% { left: -30%; opacity: 0; } 20% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
   .rn-mr:hover, .rn-mr:focus-visible, .rn-mr.rn-v-hl { border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent); outline: none; }
+  .rn-mr:hover .rn-mr-t i, .rn-mr.rn-v-hl .rn-mr-t i { box-shadow: 0 0 5px 1px var(--c), 0 0 18px 3px color-mix(in srgb, var(--c) 75%, transparent); }
   .rn-mr[aria-current="true"] { border-color: var(--accent); }
   .rn-mrs:has(.rn-v-hl) .rn-mr:not(.rn-v-hl) { opacity: .5; }
   .rn-mr-foot { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
@@ -1277,7 +1284,8 @@
   .rn-sh-strip { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
   .rn-sh-strip i { display: block; min-width: 3px; background: var(--c); opacity: .85; transition: opacity .15s; }
   .rn-sh-strip:has(.rn-v-hl) i:not(.rn-v-hl) { opacity: .3; }
-  @media (prefers-reduced-motion: reduce) { .rn-mr { transition: none; } }
+  @media (max-width: 520px) { .rn-mr-nets .rn-mr { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r n v" "r s s" "r t t"; } .rn-mr-nets .rn-mr-s { text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .rn-mr { transition: none; } .rn-mr-t i { animation: none; } .rn-mr:hover::after, .rn-mr:focus-visible::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }
   .rn-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 </style>
@@ -2700,16 +2708,16 @@
   const mtCol = (key) => { const i = Object.values(MT).indexOf(key); return i < 0 ? 'var(--muted)' : STATION_COL[i % STATION_COL.length]; };
   const meterRow = (o) => {
     const tag = o.set ? 'button' : 'div';
-    return `<li><${tag}${tag === 'button' ? ` type="button" data-set="${o.set}" data-v="${esc(o.v)}"` : ''} class="rn-mr${o.cls || ''}" data-sh="${o.sh}" style="--c:${o.c};--w:${o.w}%" title="${esc(o.read)}" aria-label="${esc(o.read)}${o.act ? '. ' + o.act : ''}"${o.cur ? ' aria-current="true"' : ''}>
-      <span class="rn-mr-n"><i class="rn-dot" style="background:var(--c)"></i><b>${esc(o.name)}</b></span><span class="rn-mr-v">${o.val}</span><small class="rn-mr-s">${o.meta}</small><span class="rn-mr-t" aria-hidden="true"><i></i>${o.mark ? '<em></em>' : ''}</span></${tag}></li>`;
+    return `<li><${tag}${tag === 'button' ? ` type="button" data-set="${o.set}" data-v="${esc(o.v)}"` : ''} class="rn-mr${o.cls || ''}" data-sh="${o.sh}" style="--c:${o.c};--w:${o.w}%;--i:${o.i || 0}" title="${esc(o.read)}" aria-label="${esc(o.read)}${o.act ? '. ' + o.act : ''}"${o.cur ? ' aria-current="true"' : ''}>
+      <span class="rn-mr-r" aria-hidden="true">${o.rank}</span><span class="rn-mr-n"><b>${esc(o.name)}</b></span><span class="rn-mr-v">${o.val}</span><small class="rn-mr-s">${o.meta}</small><span class="rn-mr-t" aria-hidden="true"><i></i>${o.mark ? '<em></em>' : ''}</span></${tag}></li>`;
   };
   function renderNets(m) {
     const el = $('rn-nets'), list = [...m.netPerf].sort((a, b) => (b.hit ?? -1) - (a.hit ?? -1));
     if (!list.length) { el.innerHTML = '<p class="rn-empty">Ve výběru nejsou žádné příspěvky.</p>'; return; }
-    el.innerHTML = `<ul class="rn-mrs rn-mr-nets">${list.map((n) => {
+    el.innerHTML = `<ul class="rn-mrs rn-mr-nets">${list.map((n, i) => {
       const on = m.net === n.platform;
       const st = n.hit == null ? 'bez hodnocení' : n.hit >= 0.5 ? '<span class="rn-up">nad běžnou</span>' : '<span class="rn-down">pod běžnou</span>';
-      return meterRow({set: 'net', v: on ? '' : n.platform, cur: on, sh: 'n' + n.platform, c: NET_COL[n.platform] || 'var(--cyan)', w: n.hit == null ? 0 : (n.hit * 100).toFixed(1), mark: true,
+      return meterRow({i, rank: String(i + 1).padStart(2, '0'), set: 'net', v: on ? '' : n.platform, cur: on, sh: 'n' + n.platform, c: NET_COL[n.platform] || 'var(--cyan)', w: n.hit == null ? 0 : (n.hit * 100).toFixed(1), mark: true,
         name: n.platform, val: n.hit == null ? '—' : pf1.format(n.hit * 100) + ' %', meta: `${st} · ${nf.format(n.posts)} přísp.`,
         read: n.hit == null ? `${n.platform}: bez hodnocených příspěvků` : `${n.platform}: ${pf1.format(n.hit * 100)} % z ${nf.format(n.n)} hodnocených příspěvků nad obvyklým, medián výkonu ${fmtX(n.medIdx)}`,
         act: on ? 'Zrušit filtr sítě' : 'Filtrovat na tuto síť'});
@@ -2728,10 +2736,10 @@
     const mxRead = (x) => `${x.key}: ${pc(x)} příspěvků (${nf.format(x.posts)})`;
     const mxS = Math.max(0.0001, ...m.share.map((x) => x.share || 0)), mxM = Math.max(0.0001, ...m.mix.map((x) => x.share || 0));
     $('rn-share-bar').innerHTML = strip(m.share, 's', shCol, shRead);
-    $('rn-share').innerHTML = m.share.length ? m.share.map((x, i) => meterRow({set: isSt && !x.other ? 'station' : '', v: x.key, sh: 's' + i, c: shCol(x, i), w: ((x.share || 0) / mxS * 100).toFixed(1),
-      name: x.key, val: pc(x), meta: `${x.other ? '' : '#' + (i + 1) + ' · '}${nf.format(x.posts)} přísp.`, read: shRead(x), act: 'Filtrovat na stanici'})).join('') : '<li class="rn-empty">Žádné příspěvky.</li>';
+    $('rn-share').innerHTML = m.share.length ? m.share.map((x, i) => meterRow({i, rank: x.other ? '+' : String(i + 1).padStart(2, '0'), set: isSt && !x.other ? 'station' : '', v: x.key, sh: 's' + i, c: shCol(x, i), w: ((x.share || 0) / mxS * 100).toFixed(1),
+      name: x.key, val: pc(x), meta: `${nf.format(x.posts)} přísp.`, read: shRead(x), act: 'Filtrovat na stanici'})).join('') : '<li class="rn-empty">Žádné příspěvky.</li>';
     $('rn-mix-bar').innerHTML = strip(m.mix, 'm', mxCol, mxRead);
-    $('rn-mix').innerHTML = m.mix.map((x, i) => meterRow({sh: 'm' + i, c: mxCol(x), w: ((x.share || 0) / mxM * 100).toFixed(1), name: x.key, val: x.share == null ? '—' : Math.round(x.share * 100) + ' %', meta: `${nf.format(x.posts)} přísp.`, read: mxRead(x)})).join('');
+    $('rn-mix').innerHTML = m.mix.map((x, i) => meterRow({i, rank: x.other ? '+' : String(i + 1).padStart(2, '0'), sh: 'm' + i, c: mxCol(x), w: ((x.share || 0) / mxM * 100).toFixed(1), name: x.key, val: x.share == null ? '—' : Math.round(x.share * 100) + ' %', meta: `${nf.format(x.posts)} přísp.`, read: mxRead(x)})).join('');
   }
 
   function renderTop(m) {
