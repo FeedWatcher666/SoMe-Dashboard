@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.73 | 1. 12. 2026 | — | Účty a stanice ve vzhledu velínu: Žebříček účtů, seznamy Vývoje pořadí, Mapy příspěvků a Frekvence × výkon a Rozdělení výkonu jako řádky LCARS s pořadím v barvě stanice, pruhy jako světelné meče, posun pořadí zeleně a červeně; Struktura skupiny se zářícími čísly a dlaždicemi; výpočty beze změny |
+| 0.73 | 1. 12. 2026 | `d5b0f32` | Účty a stanice ve vzhledu velínu: Žebříček účtů, seznamy Vývoje pořadí, Mapy příspěvků a Frekvence × výkon a Rozdělení výkonu jako řádky LCARS s pořadím v barvě stanice, pruhy jako světelné meče, posun pořadí zeleně a červeně; Struktura skupiny se zářícími čísly a dlaždicemi; výpočty beze změny |
 | 0.72 | 1. 12. 2026 | `fca6fd8` | Nejlepší příspěvky ve vzhledu velínu: místo tabulky LCARS řádky s pořadím, titulkem, údaji, výkonem jako světelný meč a odkazem na detail příspěvku; na mobilu výkon a Detail na vlastním řádku; výpočty beze změny |
 | 0.71.1 | 1. 12. 2026 | `c658187` | Jednotný vzhled velínu na schválených stránkách: kódy jako LCARS koncovky všude, světelné meče i v panelu řad Vývoje a v podílu na kartách stanic, zaoblené pruhy rozložení, lišty konzolí s koncovkou; výpočty beze změny |
 | 0.71 | 1. 12. 2026 | `b2df8fa` | Typy obsahu ve vzhledu velínu: panel LCARS za každou síť s typem, který vede, typy seřazené od nejsilnějšího s pořadím a světelnými meči, srozumitelný doplněk „přísp. · % sítě“; na mobilu se doplněk u všech řádků s pruhy zalamuje pod název; výpočty beze změny |
