@@ -489,7 +489,7 @@
 
   .rn-chart { position: relative; }
   #rn-trend svg { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-  #rn-tband { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-opacity: .55; pointer-events: none; }
+  #rn-tband { fill: var(--cyan); fill-opacity: .08; stroke: var(--cyan); stroke-opacity: .6; stroke-dasharray: 4 4; pointer-events: none; }
   .rn-tsel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 13px; color: var(--fg2); }
   .rn-tsel b { color: var(--fg); font-weight: 600; }
   .rn-tacts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1229,6 +1229,33 @@
   .rn-g-dist .rn-v-dseg { min-width: 34px; }
   @media (max-width: 600px) { .rn-g-wk { margin-left: 0; flex-basis: 100%; } .rn-g-seg { flex: 1 1 100%; } .rn-g-seg button { flex: 1; } }
   @media (prefers-reduced-motion: reduce) { .rn-g-led, .rn-gc:hover .rn-gc-spk:not(.on) .rn-gc-scan { animation: none; } .rn-gc, .rn-gc-row, .rn-gc-go { transition: none; } }
+  /* Konzole vývoje (Vývoj po týdnech): lišta s odečtem, body na čarách, pulzující poslední body, panel řad a zvýraznění řady */
+  #rn-trend-bar { margin-bottom: 4px; }
+  #rn-trend-bar:empty, #rn-trend-legend:empty { display: none; }
+  .rn-t-halo { transform-box: fill-box; transform-origin: center; animation: rnHalo 2.4s ease-out infinite; pointer-events: none; }
+  @keyframes rnHalo { 0% { transform: scale(.6); opacity: .9; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+  .rn-t-mk { pointer-events: none; filter: url(#rn-glow-s); }
+  #rn-trend [data-s] { transition: opacity .2s; }
+  #rn-trend g[data-s] { cursor: pointer; }
+  .rn-t-hl #rn-trend [data-s]:not(.on) { opacity: .12; }
+  .rn-t-hl #rn-trend path[data-s].on { stroke-width: 3; }
+  .rn-trail { display: grid; gap: 6px; margin-top: 12px; }
+  .rn-trail:empty { display: none; }
+  .rn-trail-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--cyan) 55%, var(--muted)); padding: 0 2px 2px; }
+  .rn-trow2 { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(60px, 2fr) auto minmax(92px, auto); gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, var(--deep)) 0%, var(--deep) 45%); transition: opacity .2s, border-color .15s, box-shadow .15s; min-width: 0; }
+  .rn-trow2 .rn-v-code { background: var(--c); color: var(--bg); }
+  .rn-trow2-n { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-trow2-n em { font-style: normal; font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--cyan); margin-right: 8px; }
+  .rn-trow2-b { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
+  .rn-trow2-b i { display: block; height: 100%; border-radius: 3px; background: var(--c); box-shadow: 0 0 8px var(--c); transition: width .25s ease-out; }
+  .rn-trow2 > b { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+  .rn-trow2-x { font-family: var(--mono); font-size: 11.5px; color: var(--fg2); text-align: right; white-space: nowrap; }
+  .rn-trow2:hover, .rn-trow2.on, .rn-trow2[aria-pressed="true"] { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); box-shadow: 0 0 18px -8px var(--c); }
+  .rn-trow2[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--c), 0 0 18px -8px var(--c); }
+  .rn-trow2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rn-t-hl .rn-trow2:not(.on) { opacity: .5; }
+  @media (max-width: 600px) { .rn-trow2 { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; } .rn-trow2-b { grid-column: 1 / -1; grid-row: 2; } .rn-trow2-x { grid-column: 2 / -1; text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .rn-t-halo { animation: none; opacity: 0; } .rn-trow2, #rn-trend [data-s], .rn-trow2-b i { transition: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }
   .rn-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 </style>
@@ -1361,8 +1388,10 @@
           <div><h2>Vývoj po týdnech</h2><p class="rn-sub" id="rn-trend-sub">Posledních 16 celých týdnů podle sítí; vyznačené jsou dva nejsilnější týdny.</p></div>
           <div class="rn-segs"><span class="rn-seg" id="rn-f-split"></span><span class="rn-seg" id="rn-f-metric"></span></div>
         </div>
+        <div class="rn-g-bar" id="rn-trend-bar"></div>
         <div class="rn-chart" id="rn-trend"></div>
         <div class="rn-legend" id="rn-trend-legend"></div>
+        <div class="rn-trail" id="rn-trend-rail"></div>
         <div class="rn-tsel" id="rn-trend-sel"></div>
       </section>
 <div class="rn-row2" data-page="prehled" data-sub="nets">
@@ -3179,14 +3208,16 @@
       s.vals.forEach((v, i) => { if (v == null) return; d += (d && s.vals[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
       const area = s.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v || 0).toFixed(1)).join('') + `L${x(s.vals.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
       const gid = 'rn-tg' + (++sparkN), go = series.length > 1 ? 0.22 : 0.4;
-      areas += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${s.color};stop-opacity:${go}"/><stop offset="1" style="stop-color:${s.color};stop-opacity:0"/></linearGradient><path data-k="a:${esc(s.platform)}" d="${area}" fill="url(#${gid})"/>`;
-      lines += `<path data-k="l:${esc(s.platform)}" d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      areas += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${s.color};stop-opacity:${go}"/><stop offset="1" style="stop-color:${s.color};stop-opacity:0"/></linearGradient><path data-k="a:${esc(s.platform)}" data-s="${esc(s.platform)}" d="${area}" fill="url(#${gid})"/>`;
+      lines += `<path data-k="l:${esc(s.platform)}" data-s="${esc(s.platform)}" d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
       const li = s.vals.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
       if (li != null) labels.push({y: y(s.vals[li]), x: x(li), text: s.platform, color: s.color, v: s.vals[li]});
     });
     labels.sort((a, b) => a.y - b.y);
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-    const lab = labels.map((l) => `<circle cx="${l.x}" cy="${y(l.v)}" r="3.5" fill="${l.color}" stroke="var(--panel)" stroke-width="2"/><text class="rn-endlab" x="${l.x + 10}" y="${l.y + 4}">${esc(l.text)}</text>`).join('');
+    const lab = labels.map((l) => `<g data-s="${esc(l.text)}"><circle class="rn-t-halo" cx="${l.x}" cy="${y(l.v)}" r="6" fill="none" stroke="${l.color}" stroke-width="1.5"/><circle cx="${l.x}" cy="${y(l.v)}" r="3.5" fill="${l.color}" stroke="var(--panel)" stroke-width="2"/><text class="rn-endlab" x="${l.x + 10}" y="${l.y + 4}">${esc(l.text)}</text></g>`).join('');
+    const wkGrid = pts.map((_, i) => `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--cyan)" stroke-opacity=".06"/>`).join('');
+    const wkMarks = series.map((s) => `<circle class="rn-t-mk" data-s="${esc(s.platform)}" cx="-99" cy="-99" r="4.5" fill="${s.color}" stroke="var(--fg)" stroke-width="1.5" visibility="hidden"/>`).join('');
     // Dvě nejsilnější hodnoty grafu (různé týdny) dostanou popisek
     const peaks = series.flatMap((s) => s.vals.map((v, i) => ({v, i, pl: s.platform, color: s.color}))).filter((p) => p.v != null).sort((a, b) => b.v - a.v);
     const marks = peaks.length ? [peaks[0]].concat(peaks.filter((p) => Math.abs(p.i - peaks[0].i) >= 3).slice(0, 1)) : [];
@@ -3195,9 +3226,15 @@
     const inSel = pts.map((p, i) => (p.to > m.from && p.from <= m.to ? i : -1)).filter((i) => i >= 0), hs = (W - L - R) / (WEEKS - 1) / 2;
     const bx = (i) => Math.max(L, x(i) - hs), bw = (a, b) => Math.min(W - R, x(b) + hs) - bx(a), showBand = inSel.length > 0;
     const band = `<rect id="rn-tband" x="${showBand ? bx(inSel[0]) : L}" y="${T}" width="${showBand ? bw(inSel[0], inSel[inSel.length - 1]) : 0}" height="${H - T - B}"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech podle ${m.split === 'stations' ? 'stanic' : 'sítí'}">${band}${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
-    $('rn-trend-legend').innerHTML = series.length > 1 ? series.map((s) => `<span><i class="rn-dot" style="background:${s.color}"></i>${esc(s.platform)}</span>`).join('') : '';
-    trendState = {series, pts, metric, x, W, L, R, bx, bw};
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech podle ${m.split === 'stations' ? 'stanic' : 'sítí'}">${wkGrid}${band}${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${wkMarks}${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
+    $('rn-trend-legend').innerHTML = '';
+    // Kódy řad podle součtu za 16 týdnů (S1… stanice, N1… sítě); během odečtu se nemění
+    const codeL = m.split === 'stations' ? 'S' : 'N', tot = (s) => sum(s.vals.map((v) => v || 0));
+    series.slice().sort((a, b) => tot(b) - tot(a)).forEach((s, i) => { s.code = codeL + (i + 1); });
+    trendState = {series, pts, metric, x, y, W, L, R, bx, bw, dataDay: m.dataDay};
+    $('rn-trend-bar').innerHTML = `<span class="rn-g-tag"><i class="rn-g-led" aria-hidden="true"></i>Konzole vývoje · ${series.length} ${series.length === 1 ? 'řada' : series.length < 5 ? 'řady' : 'řad'} · ${pts.length} týdnů</span><span class="rn-g-wk" id="rn-t-wk" aria-hidden="true">Najeď na graf: odečet týdne</span>`;
+    trendRail(-1);
+    trendHl(trendPin);
     const k = m.kpi, range = m.period.kind === 'range';
     $('rn-trend-sel').innerHTML = range
       ? `<span><b>${esc(m.period.label)}</b>: ${nf.format(k.posts.v)} příspěvků · ${fmtN(k.inter.v)} interakcí · běžný příspěvek ${fmtN(k.med.v)}</span><span class="rn-tacts"><button type="button" data-set="sub" data-v="top5">Nejlepší příspěvky</button><button type="button" data-set="sub" data-v="map">Mapa příspěvků</button><button type="button" data-set="period" data-v="7">Zrušit výběr</button></span>`
@@ -3216,6 +3253,7 @@
     if (!p) return;
     hideTip(); tipOn = true;
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+    if (id === 'trend') { trendRail(i); return; }
     tip.innerHTML = `<b>${dShort(p.from)} – ${dLong(p.to)}</b>` + series.map((s) => `<div><i class="rn-dot" style="background:${s.color}"></i>${esc(s.platform)}: ${st.fmt(s.vals[i])}</div>`).join('');
     tip.hidden = false;
     const box = $(st.el).getBoundingClientRect();
@@ -3224,8 +3262,45 @@
     tip.style.top = Math.max(0, evt.clientY - box.top - 20) + 'px';
   }
   function hideTip() {
+    const was = tipOn;
     tipOn = false;
     Object.keys(tips).forEach((id) => { const t = $('rn-tip-' + id), c = $('rn-cross-' + id); if (t) t.hidden = true; if (c) c.setAttribute('visibility', 'hidden'); });
+    if (was && trendState) trendRail(-1);
+  }
+  // Konzole vývoje: panel řad pro odečtený týden (bez odečtu poslední týden se známou hodnotou), body na čarách a datum v liště
+  let trendPin = '';
+  function trendRail(i) {
+    const st = trendState, el = $('rn-trend-rail');
+    if (!st || !el) return;
+    const live = i >= 0, n = st.pts.length;
+    const wi = live ? i : Math.max(...st.series.map((s) => s.vals.map((v, j) => (v == null ? -1 : j)).reduce((a, b) => Math.max(a, b), -1)));
+    const svg = $('rn-trend').querySelector('svg');
+    if (svg) svg.querySelectorAll('.rn-t-mk').forEach((c) => {
+      const s = st.series.find((q) => q.platform === c.dataset.s), v = s && live ? s.vals[i] : null;
+      c.setAttribute('visibility', v == null ? 'hidden' : 'visible');
+      if (v != null) { c.setAttribute('cx', st.x(i)); c.setAttribute('cy', st.y(v)); }
+    });
+    const wk = $('rn-t-wk');
+    if (wk) { wk.textContent = live && st.pts[i] ? `Týden ${dShort(st.pts[i].from)} – ${dShort(st.pts[i].to)}` : 'Najeď na graf: odečet týdne'; wk.classList.toggle('on', live); }
+    if (wi < 0 || !st.pts[wi]) { el.innerHTML = ''; return; }
+    const p = st.pts[wi], rows = st.series.map((s) => ({s, v: s.vals[wi], pv: wi > 0 ? s.vals[wi - 1] : null})).sort((a, b) => (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v));
+    const max = Math.max(0, ...rows.map((r) => r.v || 0)), total = sum(rows.map((r) => r.v || 0)), fmt = METRICS[st.metric] && st.metric === 'posts' ? (v) => nf.format(v) : fmtN;
+    const share = st.metric !== 'med' && total;
+    // Týden s dny mladšími než MIN_AGE ještě roste: změnu proti předchozímu týdnu u interakcí, zhlédnutí a mediánu neukazujeme
+    const grow = st.metric !== 'posts' && p.to > addDays(st.dataDay, -MIN_AGE);
+    el.innerHTML = `<div class="rn-trail-h"><span>${live ? 'Odečet' : 'Poslední týden'} · ${dShort(p.from)} – ${dLong(p.to)}${grow ? ' · ještě roste' : ''}</span><span>${share ? `Celkem ${fmt(total)}` : 'Medián na příspěvek'}</span></div>` + rows.map((r, k) => {
+      const d = !grow && r.v != null && r.pv ? r.v / r.pv - 1 : null;
+      return `<button type="button" class="rn-trow2" data-s="${esc(r.s.platform)}" aria-pressed="${String(trendPin === r.s.platform)}" style="--c:${r.s.color}" title="Kliknutím zvýrazníte řadu v grafu"><i class="rn-v-code">${r.s.code}</i><span class="rn-trow2-n"><em>#${k + 1}</em>${esc(r.s.platform)}</span><span class="rn-trow2-b"><i style="width:${max && r.v ? (r.v / max * 100).toFixed(1) : 0}%"></i></span><b>${r.v == null ? '—' : fmt(r.v)}</b><span class="rn-trow2-x">${share && r.v != null ? Math.round(r.v / total * 100) + ' %' : ''}${d == null ? '' : ` <span class="rn-d ${tone(d)}">${fmtRel(d)}</span>`}</span></button>`;
+    }).join('');
+    if (trendPin) trendHl(trendPin);
+  }
+  // Zvýraznění řady: čára, plocha, koncový bod a řádek panelu; ostatní řady ztlumené
+  function trendHl(name) {
+    const sec = $('rn-s-trend');
+    if (!sec) return;
+    sec.querySelectorAll('[data-s].on').forEach((x) => x.classList.remove('on'));
+    sec.classList.toggle('rn-t-hl', !!name);
+    if (name) sec.querySelectorAll('[data-s]').forEach((x) => { if (x.dataset.s === name) x.classList.add('on'); });
   }
 
   function renderTypes(m) {
@@ -4170,6 +4245,15 @@
     if (!h) return;
     const [a, b] = calStart < h.dataset.day ? [calStart, h.dataset.day] : [h.dataset.day, calStart];
     document.querySelectorAll('.rn-day').forEach((el) => el.classList.toggle('is-in', el.dataset.day > a && el.dataset.day < b));
+  });
+  document.addEventListener('mouseover', (e) => { const r = e.target.closest && e.target.closest('#rn-s-trend .rn-trow2, #rn-trend g[data-s]'); if (r) trendHl(r.dataset.s); });
+  document.addEventListener('mouseout', (e) => { const r = e.target.closest && e.target.closest('#rn-s-trend .rn-trow2, #rn-trend g[data-s]'); if (r && !(e.relatedTarget && r.contains(e.relatedTarget))) trendHl(trendPin); });
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest && e.target.closest('#rn-s-trend .rn-trow2');
+    if (!r) return;
+    trendPin = trendPin === r.dataset.s ? '' : r.dataset.s;
+    document.querySelectorAll('#rn-s-trend .rn-trow2').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === trendPin)));
+    trendHl(trendPin);
   });
   document.addEventListener('mousemove', (e) => {
     const hit = !tDrag && e.target.closest && e.target.closest('[data-wk]');
