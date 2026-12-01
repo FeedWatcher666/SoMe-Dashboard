@@ -318,16 +318,19 @@
   @media (max-width: 900px) { .rn-times, .rn-sent { grid-template-columns: minmax(0, 1fr); } .rn-donutwrap { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
   .rn-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   @media (min-width: 1300px) { .rn-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); } .rn-kpis:has(> .rn-kpi:nth-child(8)) { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-  .rn-kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
-  .rn-kpi-lab { color: var(--fg2); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
-  .rn-kpi-val { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .rn-kpi-val small { font-size: 12px; font-weight: 400; color: var(--fg2); }
-  .rn-kpi-d { font-size: 12px; color: var(--muted); }
-  .rn-kpi-d b { font-weight: 600; }
-  .rn-kpi > svg { width: 100%; height: 30px; display: block; margin-top: 4px; }
-  .rn-kpi-ring { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 4px; }
-  .rn-kpi-ring svg { width: 54px; height: 54px; }
-  .rn-kpi-ring .rn-kpi-val { font-size: 22px; white-space: nowrap; }
+  .rn-kpi { background: linear-gradient(180deg, var(--raised) 0%, var(--panel) 46px); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; transition: border-color .15s; }
+  .rn-kpi:hover { border-color: var(--axis); }
+  .rn-kpi-lab { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  .rn-kpi-val { font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .rn-kpi-val small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--fg2); }
+  .rn-kpi-d { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .rn-kpi-d b { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; margin-right: 4px; border-radius: 999px; background: var(--raised); color: var(--fg2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rn-kpi-d b.rn-up { color: var(--ok); background: rgba(76,195,138,.14); }
+  .rn-kpi-d b.rn-down { color: var(--bad-text); background: rgba(229,72,77,.14); }
+  .rn-kpi > svg { display: block; width: calc(100% + 36px); height: 48px; margin: auto -18px -16px; padding-top: 6px; overflow: visible; }
+  .rn-kpi-ring { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 2px; }
+  .rn-kpi-ring svg { width: 60px; height: 60px; }
+  .rn-kpi-ring .rn-kpi-val { font-size: 26px; white-space: nowrap; }
   .rn-kpi-ring text { font-family: var(--mono); font-size: 12px; fill: var(--fg); font-weight: 600; }
   .rn-up { color: var(--ok); } .rn-down { color: var(--bad-text); }
 
@@ -625,10 +628,18 @@
   .rn-idx.rn-fresh { opacity: .65; }
   .rn-more { font: inherit; font-size: 13px; color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; cursor: pointer; }
 
-  .rn-recap { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 13px; color: var(--fg2); }
-  .rn-recap > b { color: var(--fg); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; }
-  .rn-recap > b i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; }
-  .rn-recap > span b { color: var(--fg); font-family: var(--mono); }
+  .rn-recap { --st: var(--muted); background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--st); border-radius: 14px; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: 13px; color: var(--fg2); }
+  .rn-recap[data-state="up"] { --st: var(--ok); } .rn-recap[data-state="down"] { --st: var(--bad-text); } .rn-recap[data-state="mid"] { --st: var(--warn); }
+  .rn-recap-head { display: flex; align-items: center; gap: 12px; }
+  .rn-recap-head i { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 700; color: var(--st); background: color-mix(in srgb, var(--st) 14%, transparent); }
+  .rn-recap-head small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .rn-recap-head b { color: var(--fg); font-size: 15px; white-space: nowrap; }
+  .rn-recap-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+  .rn-recap-stats div { display: grid; gap: 1px; }
+  .rn-recap-stats div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+  .rn-recap-stats dt { font-size: 11px; color: var(--muted); }
+  .rn-recap-stats dd { margin: 0; color: var(--fg); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rn-recap-stats dd span { font-size: 13px; color: var(--fg2); margin-left: 6px; }
   .rn-kpi-how { font-size: 12px; color: var(--muted); }
   .rn-kpi-how summary { cursor: pointer; width: max-content; max-width: 100%; color: var(--fg2); font-weight: 600; }
   .rn-kpi-how p { margin: 6px 0 0; max-width: 90ch; line-height: 1.5; }
@@ -642,6 +653,20 @@
   .rn-next-grid b { color: var(--fg); font-size: 15px; overflow-wrap: anywhere; }
   .rn-next-grid span { font-size: 12px; }
   .rn-next-grid em { font-style: normal; font-size: 12px; color: var(--accent); }
+  .rn-next-grid .rn-nc { position: relative; padding: 16px 18px; gap: 8px; border-radius: 14px; transition: border-color .15s, background .15s; }
+  .rn-next-grid .rn-nc:hover { border-color: var(--axis); background: var(--raised); }
+  .rn-nc > b { font-size: 17px; line-height: 1.3; }
+  .rn-nc > b strong { font-variant-numeric: tabular-nums; font-size: 26px; color: var(--accent); letter-spacing: -.02em; margin-right: 6px; }
+  .rn-nc > em { position: absolute; top: 14px; right: 16px; font-size: 16px; transition: transform .15s; }
+  .rn-nc:hover > em { transform: translateX(3px); }
+  .rn-nc-segs { display: flex; gap: 3px; height: 8px; border-radius: 4px; overflow: hidden; }
+  .rn-nc-segs i { display: block; min-width: 4px; }
+  .rn-nc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+  .rn-nc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .rn-nc-legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .rn-nc-legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .rn-nc-meter { position: relative; height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+  .rn-nc-meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); }
   .rn-hub, .rn-hubmap { display: grid; gap: 10px; }
   .rn-hub-q h2 { margin: 0; font-size: 19px; color: var(--fg); text-wrap: balance; }
   .rn-hub-q p { margin: 4px 0 0; max-width: 78ch; font-size: 14px; line-height: 1.5; color: var(--fg2); }
@@ -657,7 +682,6 @@
   .rn-hubgrp b { color: var(--fg); font-size: 13px; }
   .rn-hubgrp span { font-size: 12px; line-height: 1.4; }
   .rn-hubgrp em { font-style: normal; font-size: 12px; color: var(--cyan); font-variant-numeric: tabular-nums; }
-  .rn-recap > span + span { padding-left: 22px; border-left: 1px solid var(--line); }
   .rn-pill { margin-left: auto; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; }
   .rn-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .rn-pill-up { color: var(--ok); background: rgba(76,195,138,.14); }
@@ -861,7 +885,7 @@
     .rn-main { padding: 14px 16px 40px; }
     .rn-about dl { grid-template-columns: 1fr; }
     .rn-pill { margin-left: 0; }
-    .rn-recap > span + span { padding-left: 0; border-left: 0; }
+    .rn-recap-stats div + div { padding-left: 0; border-left: 0; }
   }
 </style>
 <div class="rn">
@@ -2108,6 +2132,7 @@
   const sideNav = (key, items, cur, icons) => items.map(([v, label]) => `<button type="button" data-set="${key}" data-v="${esc(v)}"${String(cur) === String(v) ? ' aria-current="page"' : ''}>${icons && icons[v] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[v]}</svg>` : ''}${esc(label)}</button>`).join('');
   const segHtml = (key, items, cur) => items.map(([v, label, color]) => `<button type="button" data-set="${key}" data-v="${esc(v)}" aria-pressed="${String(String(cur) === String(v))}">${color ? `<i class="rn-dot" style="background:${color}"></i>` : ''}${esc(label)}</button>`).join('');
 
+  let sparkN = 0;
   function spark(points, key, color) {
     const vals = points.map((p) => p[key]);
     const known = vals.filter((v) => v != null);
@@ -2116,7 +2141,9 @@
     const x = (i) => (i / (vals.length - 1)) * W, y = (v) => H - 2 - ((v - min) / ((max - min) || 1)) * (H - 4);
     let d = '';
     vals.forEach((v, i) => { if (v == null) return; d += (d && vals[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+    const idx = vals.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0), f = idx[0], l = idx[idx.length - 1], id = 'rn-sg' + (++sparkN);
+    const area = idx.map((i, j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(vals[i]).toFixed(1)).join('') + `L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.32"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs><path d="${area}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M${x(l).toFixed(1)} ${y(vals[l]).toFixed(1)}h0" stroke="${color}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function sumSeries(trend, key) {
     if (!trend.length) return [];
@@ -2136,7 +2163,7 @@
     const prevTxt = m.hasPrev ? 'vs minule' : 'srovnání chybí';
     const delta = (d, fmt, weak) => (d != null ? `<b class="${weak ? '' : tone(d)}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${fmt(d)}</b> ` : '');
     const tile = (label, val, d, extra, sp, weak) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><span class="rn-kpi-val">${val}</span><span class="rn-kpi-d">${delta(d, fmtRel, weak)}${d != null && weak ? WEAK_TXT : extra}</span>${sp || ''}</div>`;
-    const ringTile = (label, frac, color, rtext, val, dHtml, extra) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><div class="rn-kpi-ring">${ring(frac, color, rtext)}<div><span class="rn-kpi-val">${val}</span><div class="rn-kpi-d">${dHtml}</div></div></div><span class="rn-kpi-d">${extra}</span></div>`;
+    const ringTile = (label, frac, color, rtext, val, dHtml, extra) => `<div class="rn-kpi"><span class="rn-kpi-lab">${label}</span><div class="rn-kpi-ring">${ring(frac, color, rtext)}<span class="rn-kpi-val">${val}</span></div><span class="rn-kpi-d">${dHtml}${extra}</span></div>`;
     const medTrend = m.trend.length === 1 ? m.trend[0].points : sumSeries(m.trend, 'med');
     const folNote = m.account ? 'jen za celou stanici' : k.followers.v == null ? 'archiv sledující nemá' : `jen ${k.followers.nets.join(', ')} · bez historie`;
     const hitPct = k.hit.v == null ? '—' : Math.round(k.hit.v * 100) + ' %';
@@ -2145,7 +2172,7 @@
       tile('Interakce', fmtN(k.inter.v), k.inter.d, prevTxt, spark(sumSeries(m.trend, 'inter'), 'inter', col), m.small.d),
       tile('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', spark(medTrend, 'med', col), m.small.d),
       tile('Zhlédnutí', fmtN(k.views.v), k.views.d, prevTxt, spark(sumSeries(m.trend, 'views'), 'views', col), m.small.d),
-      ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp, m.small.hit), `${nf.format(m.counts.evaluated)} hodnocených příspěvků${m.small.hit ? ' · malý vzorek, orientačně' : ''}`),
+      ringTile('Nad obvyklým', k.hit.v, 'var(--accent)', hitPct, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp, m.small.hit), `${nf.format(m.counts.evaluated)} hodnocených${m.small.hit ? ' · malý vzorek, orientačně' : ''}`),
       ringTile('Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', `${k.active.v}/${k.active.of}`, `${k.active.v} <small>z ${k.active.of}</small>`, '', 'publikovaly v období'),
       tile('Sledující', fmtN(k.followers.v), null, folNote, ''),
     ].join('') + `<details class="rn-kpi-how" style="grid-column:1/-1"><summary>Jak číst tato čísla</summary><p>Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
@@ -2194,9 +2221,11 @@
     const k = m.kpi, best = m.netPerf.filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0];
     const ds = [[k.inter.d, m.small.d], [k.med.d, m.small.d], [k.hit.d, m.small.hit]].filter(([d]) => d != null), ups = ds.filter(([, w]) => !w).map(([d]) => d);
     const st = !ds.length ? null : !ups.length ? ['mid', 'Málo dat na srovnání'] : ups.every((d) => d >= 0) ? ['up', 'Lepší než minule'] : ups.every((d) => d <= 0) ? ['down', 'Horší než minule'] : ['mid', 'Smíšené výsledky'];
-    $('rn-recap').innerHTML = `<b><i>✓</i>Shrnutí ${dShort(m.from)} – ${dLong(m.to)}</b>
-      <span>Příspěvky: <b>${nf.format(k.posts.v)}</b></span><span>Interakce: <b>${fmtN(k.inter.v)}</b></span><span>Běžný příspěvek: <b>${fmtN(k.med.v)}</b></span>
-      ${best ? `<span>Nejsilnější síť: <b style="color:${NET_COL[best.platform]}">${esc(best.platform)} (${fmtX(best.medIdx)})</b></span>` : ''}
+    const el = $('rn-recap'), icon = !st ? '·' : st[0] === 'up' ? '↑' : st[0] === 'down' ? '↓' : st[1] === 'Smíšené výsledky' ? '±' : '·';
+    el.dataset.state = st ? (st[1] === 'Málo dat na srovnání' ? 'none' : st[0]) : 'none';
+    el.innerHTML = `<div class="rn-recap-head"><i aria-hidden="true">${icon}</i><div><small>Shrnutí</small><b>${dShort(m.from)} – ${dLong(m.to)}</b></div></div>
+      <dl class="rn-recap-stats"><div><dt>Příspěvky</dt><dd>${nf.format(k.posts.v)}</dd></div><div><dt>Interakce</dt><dd>${fmtN(k.inter.v)}</dd></div><div><dt>Běžný příspěvek</dt><dd>${fmtN(k.med.v)}</dd></div>
+      ${best ? `<div><dt>Nejsilnější síť</dt><dd><i class="rn-dot" style="background:${NET_COL[best.platform]}"></i> ${esc(best.platform)}<span>${fmtX(best.medIdx)}</span></dd></div>` : ''}</dl>
       ${st ? `<span class="rn-pill rn-pill-${st[0]}">${st[1]}</span>` : ''}`;
   }
 
@@ -2204,16 +2233,19 @@
   function nextCards(m) {
     const A = m.alerts, out = [];
     const al = [[A.rising.length, 'rozjíždí se'], [A.silent.length, 'ztichlé účty'], [A.weaker.length, 'slabší výkon'], [A.fewer.length, 'méně příspěvků']].filter(([n]) => n);
-    out.push({sub: 'alerts', lab: 'Upozornění', title: al.length ? ((n) => `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu`)(al.reduce((x, [n]) => x + n, 0)) : 'Nic neobvyklého', text: al.length ? al.map(([n, l]) => `${l} ${nf.format(n)}`).join(' · ') : 'Účty publikují ve svém rytmu a výkonu.'});
+    out.push({sub: 'alerts', lab: 'Upozornění', segs: al, title: al.length ? ((n) => `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu`)(al.reduce((x, [n]) => x + n, 0)) : 'Nic neobvyklého', text: al.length ? al.map(([n, l]) => `${l} ${nf.format(n)}`).join(' · ') : 'Účty publikují ve svém rytmu a výkonu.'});
     const t = m.top[0];
-    if (t) out.push({sub: 'top5', lab: 'Nejlepší příspěvek', title: `${fmtX(t.idx)} obvyklého výkonu`, text: `${t.r.account} · ${t.r.platform} · ${dShort(t.r.date)}`});
+    if (t) out.push({sub: 'top5', lab: 'Nejlepší příspěvek', big: fmtX(t.idx), rest: 'obvyklého výkonu', title: `${fmtX(t.idx)} obvyklého výkonu`, text: `${t.r.account} · ${t.r.platform} · ${dShort(t.r.date)}`});
     const H = globalThis.RN && globalThis.RN.hitStats, b = H ? (H(m.scoped, m.base, m.dataDay).best || [])[0] : null;
-    if (b) out.push({sub: 'hit', lab: 'Co dělá hity', title: `${MT[b.mt] || b.mt} na síti ${b.net}`, text: `${globalThis.RN.hitSlotName(b.slot)} h · hitů ${Math.round(b.rate * 100)} % (${nf.format(b.hits)} z ${nf.format(b.n)})`});
+    if (b) out.push({sub: 'hit', lab: 'Co dělá hity', rate: b.rate, title: `${MT[b.mt] || b.mt} na síti ${b.net}`, text: `${globalThis.RN.hitSlotName(b.slot)} h · hitů ${Math.round(b.rate * 100)} % (${nf.format(b.hits)} z ${nf.format(b.n)})`});
     return out;
   }
   function renderNext(m) {
     const cards = nextCards(m);
-    $('rn-next').innerHTML = `<h2>Kam se podívat</h2><div class="rn-next-grid">${cards.map((c) => `<button type="button" data-set="sub" data-v="${c.sub}"><small>${esc(c.lab)}</small><b>${esc(c.title)}</b><span>${esc(c.text)}</span><em>Otevřít →</em></button>`).join('')}</div>`;
+    const SEG = {'rozjíždí se': 'var(--ok)', 'ztichlé účty': 'var(--muted)', 'slabší výkon': 'var(--bad)', 'méně příspěvků': 'var(--warn)'};
+    const viz = (c) => (c.segs && c.segs.length ? `<div class="rn-nc-segs" aria-hidden="true">${c.segs.map(([n, l]) => `<i style="flex:${n};background:${SEG[l]}"></i>`).join('')}</div><div class="rn-nc-legend">${c.segs.map(([n, l]) => `<span><i style="background:${SEG[l]}"></i>${esc(l)} <b>${nf.format(n)}</b></span>`).join('')}</div>`
+      : c.rate != null ? `<div class="rn-nc-meter" aria-hidden="true"><i style="width:${(Math.min(1, c.rate) * 100).toFixed(1)}%"></i></div><span>${esc(c.text)}</span>` : `<span>${esc(c.text)}</span>`);
+    $('rn-next').innerHTML = `<h2>Kam se podívat</h2><div class="rn-next-grid">${cards.map((c) => `<button type="button" class="rn-nc" data-set="sub" data-v="${c.sub}" aria-label="${esc(`${c.lab}: ${c.title}. ${c.text}`)}"><small>${esc(c.lab)}</small><b>${c.big ? `<strong>${esc(c.big)}</strong>${esc(c.rest)}` : esc(c.title)}</b>${viz(c)}<em aria-hidden="true">→</em></button>`).join('')}</div>`;
   }
 
   // ---------- rozcestníky pohledů ----------
