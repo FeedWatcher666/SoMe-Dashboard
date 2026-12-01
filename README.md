@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.60 | 1. 12. 2026 | | Velín ve vzhledu řídicího pultu: rohové zaměřovače, mřížka a kódy panelů, zářící graf se zaměřovačem nejvyššího týdne a pulzujícím posledním týdnem, osa se 4 daty, ciferníky z dílků místo prstenců (značka 50 % u Nad obvyklým), pruh podílu a kódy S1–S4 u stanic; výpočty beze změny |
+| 0.60 | 1. 12. 2026 | `858b945` | Velín ve vzhledu řídicího pultu: rohové zaměřovače, mřížka a kódy panelů, zářící graf se zaměřovačem nejvyššího týdne a pulzujícím posledním týdnem, osa se 4 daty, ciferníky z dílků místo prstenců (značka 50 % u Nad obvyklým), pruh podílu a kódy S1–S4 u stanic; výpočty beze změny |
 | 0.59 | 1. 12. 2026 | `0555c95` | Souhrn Přehledu jako velín: hlavní karta s interakcemi, stavem období, nejsilnější sítí a 16týdenním grafem s vyznačeným obdobím; boční sloupec s prstenci a sledujícími; pás stanic a podstanic s průběhy a výběrem kliknutím; samostatný souhrnný pruh je sloučený do hlavní karty; výpočty beze změny |
 | 0.58 | 1. 12. 2026 | `7020875` | Nový vzhled Souhrnu Přehledu: dlaždice se štítky změn a plošnými průběhy, souhrnný pruh s barvou a ikonou podle stavu, karty Kam se podívat s děleným pruhem upozornění, velkým číslem výkonu a ukazatelem podílu hitů; výpočty beze změny |
 | 0.57.1 | 30. 11. 2026 | `3e6ade5` | Katalog funkcí `FUNKCE.md`: každá funkce Rádií na sítích, TrendWatcheru a ContentBrainu s tím, z čeho se skládá, jak se počítá, odkud jsou data, stav a co napojit; souhrn napojení podle toho, co odemknou |
