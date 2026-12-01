@@ -317,6 +317,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - sloupec Unikátní dosah se ukáže, jen když data mají zadané období;
   - změna mediánu z méně než 30 příspěvků je bez barvy a pod tabulkou je to vysvětlené;
   - dvojice bez příspěvků v období jsou na konci; účty bez příspěvků v obou obdobích se skryjí a poznámka pod tabulkou je vyjmenuje.
+  - klik na účet vybere účet i jeho stanici a síť; ✕ u štítku účtu nebo druhý klik výběr zruší a vrátí stanici a síť, které byly vybrané předtím.
 - **Data:** archiv; unikátní dosah z listu „Dosah účtů“.
 - **Stav:** ✅. Míra interakce u Facebooku a Unikátní dosah jsou ⏳. **Co doplnit:** sloupec „Dosah“ u Facebooku a list „Dosah účtů“ (čísla z Meta Business Suite, Přehledy → Dosah, nebo z YouTube Studia, Unikátní diváci).
 
@@ -488,6 +489,7 @@ Obsah odpovídá na otázku „jak dopadl konkrétní příspěvek“.
   - míru interakce (dosah, jinak zhlédnutí);
   - 5 dalších příspěvků účtu;
   - odznak, pokud je příspěvek součástí experimentu.
+- **Zavřít:** vrátí se tam, odkud uživatel detail otevřel (Nejlepší příspěvky, Mapa, Anatomie hitu, Upozornění…), i s posunem stránky; bez historie na seznam příspěvků.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -673,8 +675,11 @@ ContentBrain nic nového neměří. Skládá doporučení z výpočtů Rádií n
 | Horní menu | přepíná nástroje Rádia na sítích, TrendWatcher a ContentBrain; filtry zůstávají | ✅ |
 | Boční panel | pohledy, stránky, výběr stanice, podstanice a sítě, Stav dat (den dat, neúplný den exportu, zdroj, datum načtení, počet příspěvků, podíl s dosahem nebo zhlédnutími) | ✅ |
 | Kalendář období | rychlé volby 7, 28, 56 dní a měsíce, vlastní rozsah; vedle je, s čím se srovnává | ✅ |
+| Zpět | tlačítko v hlavičce vrátí předchozí pohled, stránku, detail, výběr nebo období i s posunem stránky; pamatuje si 30 míst; na počítači ukazuje, kam vede | ✅ jen uvnitř stránky; tlačítko Zpět prohlížeče a obnovení stránky historii nemají |
+| Rychlost přepínání | přepnutí pohledu nebo stránky jen překreslí, čísla se přepočítají jen při změně dat nebo filtrů (v náhledu většinou 7–20 ms, nejdéle Mapa 70 ms; dřív 104–229 ms) | ✅ |
+| Mobilní hlavička | značka a výběr skupiny v jednom řádku, varování o stáří dat jako štítek; první číslo Souhrnu na 375 px začíná na 545. pixelu | ✅ |
 | Filtr cíle | zúží všechna čísla na jeden cíl příspěvku | ⏳ sloupec „Cíl“ v archivu; bez něj se filtr nezobrazí |
-| Upozornění na stáří dat | skutečná data starší než 3 dny označí nahoře a ve Stavu dat | ✅ (dnes svítí, archiv je z 3. 11.) |
+| Upozornění na stáří dat | skutečná data starší než 3 dny označí nahoře (na mobilu krátkým štítkem) a ve Stavu dat | ✅ (dnes svítí, archiv je z 3. 11.) |
 | Vzhled velínu (HUD) | všechny nástroje a stránky: rohové zaměřovače a mřížka na kartách, kódy karet 01, 02…, kódy skupin a stránek v mapách všech rozcestníků, jednotné záhlaví tabulek a přepínače; grafy se zářícími čarami, sloupci a body, přerušovanou mřížkou, přechodem pod čarami a popiskem bodu ve stylu velínu; na stránkách velínu jednotné kódy jako koncovky LCARS, pruhy hodnot jako světelné meče a lišty konzolí s koncovkou; stejné koncovky s pořadím, světelné meče, buňky heatmap, upozornění, tabulky a tlačítka na všech stránkách Přehledu, Analytiky, Listeningu, Obsahu, Reportů, Experimentů, TrendWatcheru a ContentBrainu | ✅ |
 | Animace | čísla a grafy doběhnou při změně výběru; při omezeném pohybu statické | ✅ |
 | Přístupnost | body grafů jdou ovládat klávesnicí a mají popis pro čtečky; pod grafy TrendWatcheru tabulky | ✅ |

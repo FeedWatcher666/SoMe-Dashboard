@@ -1158,3 +1158,57 @@ test('experimenty: kontrola formuláře a uzavření verdiktu', () => {
   const st = strip([{e: closed, ev: {status: 'closed'}}, {e: {created: '2026-11-25'}, ev: {status: 'due'}}], '2026-11-30');
   eq([st.due, st.fail, st.velocity], [1, 0, 0.25], 'uzavřené před víc než 30 dny se do Prohráno nepočítá');
 });
+
+// Navigace (balík B): Zpět, Zavřít na místo původu, paměť výběru účtu, mezipaměť modelu
+test('navigace: Zpět vrací předchozí místo i s posunem, Zavřít detailu vede na místo původu', () => {
+  navStack = []; navLast = null; navBack = null; navY = null;
+  const at = (o) => Object.assign({page: 'prehled', sub: 'kpi', post: '', rep: '', exp: '', station: '', net: '', account: '', accFrom: '', period: '7'}, o);
+  navY0 = 0; navTrack(at({}));
+  navY0 = 640; navTrack(at({sub: 'top5'}));
+  navY0 = 1200; navTrack(at({page: 'obsah', sub: 'detail', post: 'u1'}));
+  navY0 = 0; navTrack(at({page: 'obsah', sub: 'detail', post: 'u1'}));
+  eq(navStack.map((e) => [e.nav.sub, e.y]), [['kpi', 640], ['top5', 1200]], 'obnovení dat bez změny místa nic nepřidá');
+  navY0 = 300; navTrack(at({page: 'obsah', sub: 'detail', post: 'u2'}));
+  eq(navStack.length, 3);
+  navClose();
+  eq([PARAMS.page, PARAMS.sub, PARAMS.post], ['prehled', 'top5', ''], 'Zavřít přeskočí předchozí detail a vrátí se na Nejlepší příspěvky');
+  navTrack(at({sub: 'top5'}));
+  eq(navStack.length, 1); eq(navY, 1200, 'posun stránky z doby odchodu');
+  navY = null; navGo(0); navTrack(at({}));
+  eq([navStack.length, navY, PARAMS.sub], [0, 640, 'kpi']);
+  navY = null; PARAMS = {}; navClose();
+  eq([PARAMS.post, PARAMS.sub], ['', 'list'], 'bez historie Zavřít vede na seznam příspěvků');
+  for (let i = 0; i < 40; i++) navTrack(at({period: String(i)}));
+  eq(navStack.length, NAV_MAX);
+  eq(navLabel(at({sub: 'top5'}), at({page: 'obsah', sub: 'detail'})), 'Přehled · Nejlepší příspěvky');
+  eq(navLabel(at({station: 'Fajn rádio', net: 'Instagram'}), at({})), 'Fajn rádio · Instagram');
+  eq(navLabel(at({period: '30'}), at({})), 'předchozí období');
+});
+test('výběr účtu: zrušení vrátí stanici a síť z doby před výběrem', () => {
+  PARAMS = {station: 'Hitrádio', net: ''};
+  setP({station: 'Fajn rádio', net: 'Instagram', account: 'fajnradio'});
+  eq(PARAMS.accFrom, 'Hitrádio|');
+  setP({station: 'Fajn rádio', net: 'Facebook', account: 'Fajn rádio FB'});
+  eq(PARAMS.accFrom, 'Hitrádio|', 'přepnutí na jiný účet paměť nechá');
+  setP({account: ''});
+  eq([PARAMS.station, PARAMS.net, PARAMS.account, PARAMS.accFrom], ['Hitrádio', '', '', '']);
+  PARAMS = {};
+  setP({station: 'A', net: 'Instagram', account: 'a1'}); eq(PARAMS.accFrom, '|');
+  setP({account: ''}); eq([PARAMS.station, PARAMS.net], ['', ''], 'z celé skupiny zpět na celou skupinu');
+  setP({station: 'A', net: 'Instagram', account: 'a1'}); setP({station: 'B', account: ''});
+  eq([PARAMS.station, PARAMS.accFrom], ['B', ''], 'přímá volba stanice paměť smaže');
+  PARAMS = {station: 'A', net: 'Instagram', account: 'a1'}; setP({account: ''});
+  eq([PARAMS.station, PARAMS.net, PARAMS.account], ['A', 'Instagram', ''], 'bez paměti stanice a síť zůstanou');
+  eq(accBackTo({accFrom: '|Instagram'}), 'celou skupinu · Instagram'); eq(accBackTo({accFrom: ''}), '');
+});
+test('model se přepočítá jen při změně dat nebo filtrů, ne při změně stránky', () => {
+  modelCache = [];
+  const rows = many(12, {likes: 10, comments: 0}), acc = [];
+  const a = modelFor(rows, acc, P({page: 'prehled'})), b = modelFor(rows, acc, P({page: 'obsah', sub: 'list', metric: 'views', vmet: 'reach'}));
+  ok(a === b, 'změna stránky a metriky grafu použije stejný model'); eq(b.page, 'obsah');
+  ok(modelFor(rows, acc, P({station: 'A'})) !== a, 'změna stanice přepočítá');
+  ok(modelFor(rows.slice(), acc, P({page: 'prehled'})) !== a, 'nová data přepočítají');
+  eq(modelFor(rows, acc, P({page: 'prehled'})).page, 'prehled');
+  const read = [...new Set((model.toString().match(/\bp\.[a-zA-Z]+/g) || []).map((x) => x.slice(2)))];
+  eq(read.filter((k) => k !== 'page' && !MODEL_KEYS.includes(k)), [], 'každý parametr, který model čte, je v klíči mezipaměti');
+});
