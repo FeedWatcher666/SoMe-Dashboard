@@ -457,7 +457,7 @@
     const rows = HIT.sel ? HIT.top.filter((x) => x.r.platform === net && x.r.mt === mt && hitSlot(x.r.hour) === slot) : HIT.top;
     const seen = new Set(), list = rows.filter((x) => !seen.has(x.r.title) && seen.add(x.r.title)).slice(0, 6);
     $('rn-hit-lt').textContent = HIT.sel ? `Hity: ${net} · ${MT[mt] || mt} · ${hitSlotName(slot)} h` : 'Nejsilnější hity';
-    $('rn-hit-top').innerHTML = list.map((x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)} · ${fmtX(x.idx)} obvyklého</small></span><em>${fmtN(x.r.inter)}</em></button>`).join('') || '<p class="rn-empty">V této kombinaci žádný hit není.</p>';
+    $('rn-hit-top').innerHTML = list.map((x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}" style="--c:${NET_COL[x.r.platform] || 'var(--cyan)'}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)} · ${fmtX(x.idx)} obvyklého</small></span><em>${fmtN(x.r.inter)}</em></button>`).join('') || '<p class="rn-empty">V této kombinaci žádný hit není.</p>';
     document.querySelectorAll('[data-hit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hit === HIT.sel)));
   }
   function renderHit(m) {
@@ -565,7 +565,7 @@
   function toneDraw() {
     const pick = TONE.sel ? tonePick(TONE.sel, TONE.rows) : {name: '', rows: TONE.rows};
     const seen = new Set(), take = (hit) => pick.rows.filter((e) => Boolean(e.hit) === hit).map((e) => TONE.posts.get(e.url)).filter((r) => r && !seen.has(r.title) && seen.add(r.title)).sort((a, b) => b.inter - a.inter).slice(0, 3);
-    const row = (r, lab) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(lab)} · ${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+    const row = (r, lab) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}" style="--c:${NET_COL[r.platform] || 'var(--cyan)'}"><span><b>${esc(r.title)}</b><small>${esc(lab)} · ${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
     const list = take(true).map((r) => row(r, 'hit')).concat(take(false).map((r) => row(r, 'běžný')));
     $('rn-tone-lt').textContent = TONE.sel ? `Příklady: ${pick.name}` : 'Příklady ze vzorku';
     $('rn-tone-ex').innerHTML = list.join('') || '<p class="rn-empty">Příspěvky k tomuto výběru už v dashboardu nejsou.</p>';
@@ -696,7 +696,7 @@
     return {days, weeks, max: {idx: Math.max(0, ...days.map((d) => d.idx || 0)), inter: Math.max(...days.map((d) => d.inter)), posts: Math.max(...days.map((d) => d.posts))}};
   }
   const KV = {sel: '', byDay: new Map(), top: []};
-  const kvRow = (r) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}"><span><b>${esc(r.title)}</b><small>${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
+  const kvRow = (r) => `<button type="button" class="rn-pmrow" data-pm="${esc(r.key)}" style="--c:${NET_COL[r.platform] || 'var(--cyan)'}"><span><b>${esc(r.title)}</b><small>${esc(r.account)} · ${esc(r.platform)} · ${dShort(r.date)}</small></span><em>${fmtN(r.inter)}</em></button>`;
   function kvDraw() {
     const d = KV.sel ? KV.byDay.get(KV.sel) : null, seen = new Set(), rows = (d ? d.rows : KV.top).filter((r) => !seen.has(r.title) && seen.add(r.title)).slice(0, 5);
     $('rn-kv-lt').textContent = d ? `Příspěvky ${dShort(d.date)}` : 'Nejsilnější příspěvky';
