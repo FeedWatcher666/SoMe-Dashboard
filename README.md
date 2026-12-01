@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.64 | 1. 12. 2026 | `—` | Spodek velínu: karty Kam se podívat s kódy, řádky s první položkou každého upozornění, 2. a 3. nejlepší příspěvek, srovnání hitů s běžnou úrovní sítě; mapa stránek s kódy, počty a živými údaji jako odečty |
+| 0.64 | 1. 12. 2026 | `bbbf9c1` | Spodek velínu: karty Kam se podívat s kódy, řádky s první položkou každého upozornění, 2. a 3. nejlepší příspěvek, srovnání hitů s běžnou úrovní sítě; mapa stránek s kódy, počty a živými údaji jako odečty |
 | 0.63 | 1. 12. 2026 | `81f50c3` | Velín čitelnější: stupnice, linka běžného týdne a body týdnů v hlavním grafu, odečet proti běžnému týdnu, malé průběhy pod metrikami, pruh rozložení stanic, náběh panelů; oprava střetu záložek hitů v Kam se podívat s Anatomií hitu |
 | 0.62 | 1. 12. 2026 | `847651d` | Velín dál interaktivní: synchronní kurzor v hlavním grafu i průbězích stanic, sken stanice po kliknutí na kartu (sítě, výkon, účty, nejlepší příspěvek), živé karty Kam se podívat (druhy upozornění, náhled nejlepšího příspěvku, přepínač kombinací hitů), hledání v mapě stránek se zkratkou /; nově rozpad stanice po sítích (`byNet`) |
 | 0.61 | 1. 12. 2026 | `2930893` | Interaktivní velín: ovládací lišta s přepínačem metriky (interakce, zhlédnutí, příspěvky) pro velké číslo, graf i stanice, odečet týdne v grafu myší, klepnutím nebo šipkami, průběh stanice v hlavním grafu při najetí na kartu; nově změna zhlédnutí u stanic (`dViews`) |
