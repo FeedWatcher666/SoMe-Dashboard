@@ -731,9 +731,11 @@ test('Přehled: rozcestník pod souhrnem', () => {
   const none = {alerts: {rising: [], silent: [], weaker: [], fewer: []}, top: [], scoped: [], base: {}, dataDay: '2026-11-03'};
   const c0 = nextCards(none);
   eq(c0.length, 1, 'bez příspěvků a hitů zůstane jen upozornění'); eq(c0[0].title, 'Nic neobvyklého');
-  const m = Object.assign({}, none, {alerts: {rising: [1, 2], silent: [1], weaker: [], fewer: []}, top: [{idx: 3.2, r: {account: 'A', platform: 'TikTok', date: '2026-11-01'}}]});
+  const m = Object.assign({}, none, {alerts: {rising: [{idx: 4, r: {title: 'Hit dne', account: 'A'}}, {idx: 3, r: {title: 'Druhý', account: 'B'}}], silent: [{account: 'S', silentDays: 9}], weaker: [], fewer: []}, top: [{idx: 3.2, r: {account: 'A', platform: 'TikTok', date: '2026-11-01'}}, {idx: 2.5, r: {account: 'B', platform: 'Facebook', date: '2026-11-02'}}]});
   const c = nextCards(m);
   eq(c[0].title, '3 věci k pohledu'); eq(c[0].text, 'rozjíždí se 2 · ztichlé účty 1'); eq(c[1].sub, 'top5'); ok(c[1].text.indexOf('A · TikTok') === 0, 'účet a síť nejlepšího příspěvku');
+  eq(c[0].rows.length, 2, 'řádek za každý druh s položkami'); eq(c[0].rows[0].join('|'), 'up|Rozjíždí se|Hit dne|4,0×'); eq(c[0].rows[1].join('|'), 'warn|Ztichlý účet|S|před 9 dny');
+  eq(c[1].next.length, 1, '2. a 3. příspěvek'); eq(c[1].next[0].r.account, 'B');
 });
 test('Rozcestníky: karty bez dat se vynechají, mapa bere skupiny', () => {
   const an = {slots: [], dow: [], tags: [], video: {n: 0}, er: {v: null}};
