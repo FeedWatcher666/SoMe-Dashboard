@@ -116,9 +116,9 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
   - ciferník Nad obvyklým se změnou v procentních bodech a značkou běžné úrovně 50 %;
   - ciferník Aktivní účty (účty s aspoň 1 příspěvkem ÷ účty ve výběru);
   - Sledující;
-  - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, klik stanici vybere;
-  - karty „Kam se podívat“: počet upozornění, nejlepší příspěvek, co dělá hity;
-  - mapa podstránek s živým údajem.
+  - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, kurzor odečtu je synchronní ve všech grafech velínu; klik rozbalí sken stanice (sítě, výkon, účty, nejlepší příspěvek) s tlačítkem pro přepnutí dashboardu na stanici;
+  - karty „Kam se podívat“: počet upozornění (klik na druh otevře Upozornění na jeho kartě), nejlepší příspěvek s textem a odkazem na detail, co dělá hity s přepínačem až tří kombinací;
+  - mapa podstránek s živým údajem a hledáním (klávesa /).
 - **Data:** příspěvky z archivu; sledující ze sady `accounts`.
 - **Stav:** ✅. Sledující ◐: jen Instagram a jen jeden snímek z 3. 11., takže bez změny a průběhu. Facebook a YouTube sledující v archivu nemají. **Co napojit:** pravidelný export archivu, ze kterého vzniká historie sledujících v `data/historie/sledujici.csv`.
 
