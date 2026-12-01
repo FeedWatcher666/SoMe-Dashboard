@@ -125,14 +125,16 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 ### Stanice ve skupině
 
-- **Ukazuje:** karty stanic vedle sebe.
+- **Ukazuje:** konzoli stanic ve vzhledu velínu: lištu s přepínačem metriky (interakce, zhlédnutí, příspěvky), pruh rozložení a karty stanic vedle sebe.
 - **Skládá se:** za každou stanici:
-  - podíl na interakcích skupiny, počet příspěvků, běžný příspěvek a Nad obvyklým;
-  - aktivní a ztichlé účty;
+  - kód S1… v pořadí podle zvolené metriky, podíl na jejím součtu a hodnota se změnou;
+  - 16týdenní průběh zvolené metriky s odečtem týdne, který se ukáže ve všech kartách naráz;
+  - stupnice Nad obvyklým z dílků a aktivní a ztichlé účty jako tečky;
+  - srovnávací řádky ostatních metrik a běžného příspěvku: najetí zvýrazní stejný řádek ve všech kartách s pořadím;
   - nejsilnější síť: nejvyšší medián výkonu z aspoň 5 hodnocených příspěvků;
-  - nejlepší příspěvek a 16 týdnů interakcí.
+  - nejlepší příspěvek.
   
-  U vybrané stanice to samé za podstanice.
+  U vybrané stanice to samé za podstanice (kódy P1…).
 - **Počítá se:** se filtrem sítě, ale bez výběru stanice, aby šly stanice srovnat.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅.
