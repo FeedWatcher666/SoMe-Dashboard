@@ -174,6 +174,13 @@
 
   .rn-main { min-width: 0; padding: 18px 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
   .rn-head h1 { font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+  .rn-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+  .rn-back { font: inherit; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; height: 32px; padding: 0 12px 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--raised); color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .rn-back svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rn-back small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 8px; border-left: 1px solid var(--line); font-size: 12px; font-weight: 400; color: var(--fg2); }
+  .rn-back:hover { border-color: color-mix(in srgb, var(--cyan) 30%, var(--line)); }
+  .rn-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rn-back[hidden] { display: none; }
   .rn-meta { color: var(--fg2); font-size: 14px; }
   .rn-headrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
   .rn-datewrap { position: relative; }
@@ -375,6 +382,7 @@
   .rn-stale { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; font-size: 13px; color: var(--fg); }
   .rn-stale svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: var(--warn); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .rn-stale[hidden] { display: none; }
+  .rn-stale-short { display: none; }
   .rn-hitbars { display: grid; gap: 6px; margin: 12px 0 16px; }
   .rn-hitbar { display: grid; grid-template-columns: 84px minmax(0, 1fr) 48px; align-items: center; gap: 10px; font-size: 12px; color: var(--fg2); }
   .rn-hitbar div { height: 10px; border-radius: 4px; background: var(--mid); overflow: hidden; }
@@ -1104,7 +1112,19 @@
     .rn-nav button { width: auto; white-space: nowrap; }
     .rn-nav .rn-nav-grp { display: none; }
     .rn-nav button.rn-grp-shut { display: flex; }
-    .rn-scope { flex: 1 1 100%; }
+    /* Mobil: značka a výběr skupiny v jednom řádku, bez popisků sekcí; varování o stáří dat jako krátký štítek */
+    .rn-logo { flex: none; padding: 6px 10px; gap: 8px; }
+    .rn-logo svg { width: 22px; height: 22px; }
+    .rn-logo b { font-size: 12px; }
+    .rn-logo small { display: none; }
+    .rn-scope { flex: 1 1 0; min-width: 0; }
+    .rn-viewswrap { flex: 1 1 100%; min-width: 0; }
+    .rn-viewswrap .rn-side-lab { display: none; }
+    .rn-back small { display: none; }
+    .rn-stale { width: fit-content; max-width: 100%; align-items: center; margin-top: 8px; padding: 5px 10px; border-radius: 999px; font-size: 12px; }
+    .rn-stale svg { margin-top: 0; }
+    .rn-stale-long { display: none; }
+    .rn-stale-short { display: inline; }
     .rn-datewrap { width: 100%; }
     .rn-date { width: 100%; }
     .rn-date .rn-chev { margin-left: auto; }
@@ -1422,7 +1442,7 @@
       <button type="button" class="rn-scope-btn" id="rn-scope-btn" aria-expanded="false" aria-controls="rn-scope-menu" aria-label="Výběr stanice a sítě"></button>
       <div class="rn-scope-menu" id="rn-scope-menu" hidden></div>
     </div>
-    <div><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
+    <div class="rn-viewswrap"><span class="rn-side-lab">Pohledy</span><nav class="rn-views" id="rn-pages" aria-label="Pohledy"></nav></div>
     <div class="rn-onpage"><span class="rn-side-lab">Stránky</span>
     <nav class="rn-nav" aria-label="Stránky pohledu">
       <button type="button" class="rn-nav-grp" data-grp="zaklad" data-page="prehled" aria-expanded="true">Základ</button>
@@ -1484,7 +1504,10 @@
 
   <main class="rn-main">
     <header class="rn-head" id="rn-s-top">
-      <h1 id="rn-title">Přehled</h1>
+      <div class="rn-titlerow">
+        <button type="button" class="rn-back" id="rn-back" data-back hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Zpět<small id="rn-back-to"></small></button>
+        <h1 id="rn-title">Přehled</h1>
+      </div>
       <div class="rn-headrow">
         <div class="rn-datewrap">
           <button type="button" class="rn-date" id="rn-date" aria-haspopup="dialog" aria-expanded="false" aria-controls="rn-cal"></button>
@@ -2470,11 +2493,22 @@
     }
     return m.period.key;
   }
+  // Model se přepočítá jen při změně dat nebo parametrů, které čte (MODEL_KEYS). Přepnutí pohledu, podstránky
+  // nebo metriky grafu jen překreslí. Data se poznají podle identity polí, které vrací dash.data.
+  const MODEL_KEYS = ['period', 'station', 'net', 'account', 'goal', 'post', 'asort', 'rank', 'q', 'split', 'ctype', 'csort', 'cq', 'cret'], MODEL_MAX = 4, NO_ACC = [];
+  let modelCache = [];
+  function modelFor(content, accounts, p) {
+    const key = MODEL_KEYS.map((k) => (p[k] == null ? '' : String(p[k]))).join('\u0001');
+    let hit = modelCache.find((x) => x.content === content && x.accounts === accounts && x.key === key);
+    if (!hit) { hit = {content, accounts, key, m: model(content, accounts, p)}; modelCache = [hit].concat(modelCache).slice(0, MODEL_MAX); }
+    if (hit.m) hit.m.page = PAGES.some(([k]) => k === p.page) ? p.page : 'prehled';
+    return hit.m;
+  }
   function reportData(content, accounts, p, m) {
     const def = REPORTS.find(([id]) => id === p.rep);
     if (!def || !m) return null;
     const period = reportPeriod(def[0], m);
-    const rm = String(period) === String(m.period.key) ? m : model(content, accounts, Object.assign({}, p, {period}));
+    const rm = String(period) === String(m.period.key) ? m : modelFor(content, accounts, Object.assign({}, p, {period}));
     return {id: def[0], title: def[1], kind: def[2], m: rm, recs: recommendations(rm)};
   }
 
@@ -2635,7 +2669,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', vmet: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', accFrom: '', metric: 'inter', vmet: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -3257,7 +3291,7 @@
     $('rn-side-sub').textContent = `${m.stations.length} stanice · ${m.accountCount} účtů`;
     const cov = m.counts.all ? m.counts.withDen / m.counts.all : 0, old = realSrc ? staleDays(m.dataDay, todayIso()) : null, stale = $('rn-stale');
     stale.hidden = old == null;
-    stale.innerHTML = old == null ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.01"/></svg><span><b>Data nejsou aktuální.</b> Poslední jsou z ${dLong(m.dataDay)}, tedy před ${nf.format(old)} dny. Co se stalo od té doby, tu není vidět.</span>`;
+    stale.innerHTML = old == null ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.01"/></svg><span><b>Data nejsou aktuální.</b> <span class="rn-stale-long">Poslední jsou z ${dLong(m.dataDay)}, tedy před ${nf.format(old)} dny. Co se stalo od té doby, tu není vidět.</span><span class="rn-stale-short">Poslední z ${dShort(m.dataDay)}</span></span>`;
     $('rn-databox').innerHTML = `<b>Stav dat</b><span>Data k ${dLong(m.dataDay)}${old == null ? '' : ` (před ${nf.format(old)} dny)`}</span>${m.part ? `<span class="rn-part">${esc(partTxt(m))}</span>` : ''}<span>${esc(realSrc || 'ukázková data')}</span>
       <span>Příspěvků ve výřezu</span><big>${nf.format(m.counts.all)}</big>
       <span>S dosahem nebo zhlédnutím</span><div class="rn-prog"><i style="width:${Math.round(cov * 100)}%"></i></div><span class="rn-up">${Math.round(cov * 100)} % příspěvků</span>
@@ -3849,7 +3883,7 @@
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
     const parts = PARTS.filter(([k]) => r[k] != null && r[k] > 0), tot = sum(parts.map(([k]) => r[k]));
     const ret = retHtml(r);
-    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p>${globalThis.RNEXP ? globalThis.RNEXP.badgeFor(r.key) : ''}</div><button type="button" class="rn-more" data-set="post" data-v="">Zavřít ✕</button></div>
+    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p>${globalThis.RNEXP ? globalThis.RNEXP.badgeFor(r.key) : ''}</div><button type="button" class="rn-more" data-close="post">Zavřít ✕</button></div>
       <div class="rn-cdet">
         <div class="rn-cdet-text">${previewHtml(r)}<div><p>${esc(r.title)}</p>
           ${r.tags.length ? `<div class="rn-tagrow">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
@@ -4054,6 +4088,51 @@
   }
 
   let lastM = null, lastRep = null, shownPage = '';
+  // Navigace uvnitř stránky: zásobník míst, odkud uživatel přišel (pohled, podstránka, detail, výběr, období), pro Zpět a Zavřít.
+  // Místo se ukládá při vykreslení, takže zachytí každou změnu bez ohledu na to, které tlačítko ji udělalo.
+  const NAV_KEYS = ['page', 'sub', 'post', 'rep', 'exp', 'station', 'net', 'account', 'accFrom', 'period'], NAV_MAX = 30;
+  const navKey = (nv) => NAV_KEYS.map((k) => nv[k]).join('\u0001');
+  let navStack = [], navLast = null, navBack = null, navY = null, navY0 = 0;
+  function navTrack(nv) {
+    const key = navKey(nv);
+    const back = navBack; navBack = null;
+    if (back && back.key === key) navY = back.y;
+    // Rozepsaný formulář experimentu se do historie neukládá: Zpět po uložení nemá otevřít prázdný formulář
+    else if (navLast && navLast.key !== key && !(navLast.nav.page === 'experimenty' && navLast.nav.sub === 'new')) {
+      navStack.push({nav: navLast.nav, key: navLast.key, y: navY0});
+      if (navStack.length > NAV_MAX) navStack.shift();
+    }
+    navLast = {nav: nv, key};
+  }
+  // Návrat na záznam i: záznam a všechno nad ním ze zásobníku zmizí (dopředu se nejde)
+  function navGo(i) {
+    const e = navStack[i];
+    navStack = navStack.slice(0, i);
+    navBack = {key: e.key, y: e.y};
+    dash.setParams(Object.assign({}, e.nav));
+  }
+  // Zavřít detail: zpět na poslední místo, které nebylo detailem příspěvku; bez historie na seznam příspěvků
+  function navClose() {
+    for (let i = navStack.length - 1; i >= 0; i--) { const nv = navStack[i].nav; if (!(nv.page === 'obsah' && nv.sub === 'detail')) { navGo(i); return; } }
+    dash.setParams({post: '', sub: 'list'});
+  }
+  function navLabel(nv, cur) {
+    const pg = PAGES.find(([k]) => k === nv.page), sb = (SUBS[nv.page] || []).find(([k]) => k === nv.sub);
+    if (nv.page !== cur.page || nv.sub !== cur.sub) return `${pg ? pg[1] : 'Přehled'} · ${nv.sub === 'about' ? SUB_ABOUT : sb ? sb[1] : ''}`;
+    if (nv.station !== cur.station || nv.net !== cur.net || nv.account !== cur.account) return nv.account || [nv.station || 'Celá skupina', nv.net].filter(Boolean).join(' · ');
+    return nv.period !== cur.period ? 'předchozí období' : 'předchozí výběr';
+  }
+  // Výběr účtu si pamatuje stanici a síť před ním (accFrom); zrušení účtu je vrátí. Přímá volba stanice nebo sítě paměť smaže.
+  function setP(patch) {
+    const p = params(), q = Object.assign({}, patch), scope = 'station' in q || 'net' in q;
+    if ('account' in q && q.account && !p.account) q.accFrom = `${p.station}|${p.net}`;
+    else if ('account' in q && !q.account && p.account && !scope && p.accFrom) {
+      const [station = '', net = ''] = p.accFrom.split('|');
+      Object.assign(q, {station, net, accFrom: ''});
+    } else if (scope && !q.account && p.accFrom) q.accFrom = '';
+    dash.setParams(q);
+  }
+  const accBackTo = (p) => { if (!p.accFrom) return ''; const [st, n] = p.accFrom.split('|'); return [st || 'celou skupinu', n].filter(Boolean).join(' · '); };
   // TrendWatcher je v rn-tw.js: každý soubor dashboardu běží ve vlastním rozsahu, proto sdílené pomůcky jdou přes globalThis.RN
   globalThis.RN = {$, dShort, esc, fmtN, jsonCell, jsonList, nf, pf1, rel, segHtml, sideNav, render: () => render()};
   let shownTool = null;
@@ -4175,9 +4254,13 @@
   }
 
   function render() {
+    const win = typeof window !== 'undefined' ? window : null;
+    navY0 = (win && win.scrollY) || 0;
     motionBefore();
     renderView();
     motionAfter();
+    // Po Zpět nebo Zavřít vrátit stránku na místo, kde uživatel byl (po vykreslení a ještě jednou po dalším snímku kvůli grafům)
+    if (navY != null && win && win.scrollTo) { const y = navY; navY = null; win.scrollTo(0, y); if (win.requestAnimationFrame) win.requestAnimationFrame(() => win.scrollTo(0, y)); }
   }
   function renderView() {
     const tool = renderTool(params().tool);
@@ -4185,7 +4268,7 @@
     if (tool === 'cb') {
       if (!globalThis.RNCB) return;
       const data = dash.data('content'), acc = dash.data('accounts'), cp = params();
-      const cm = data.status === 'ok' ? model(data.data, acc.status === 'ok' ? acc.data : [], {...cp, station: cp.cbs, net: '', account: '', goal: '', post: '', period: '7'}) : null;
+      const cm = data.status === 'ok' ? modelFor(data.data, acc.status === 'ok' ? acc.data : NO_ACC, {...cp, station: cp.cbs, net: '', account: '', goal: '', post: '', period: '7'}) : null;
       globalThis.RNCB.renderCB(cm, cp);
       return;
     }
@@ -4193,7 +4276,7 @@
     try { setThumbs(dash.data('nahledy')); } catch (e) { setThumbs(null); }
     if (c.status !== 'ok') { $('rn-meta').textContent = c.status === 'error' ? 'Data se nepodařilo načíst.' : 'Načítám data…'; return; }
     const p = params();
-    const m = model(c.data, a.status === 'ok' ? a.data : [], p);
+    const m = modelFor(c.data, a.status === 'ok' ? a.data : NO_ACC, p);
     if (!m) { $('rn-headline').textContent = 'V datech nejsou žádné příspěvky.'; return; }
     const real = src.status === 'ok' ? src.data.filter((r) => r.real).map((r) => r.label) : [];
     const lastRun = runs.status === 'ok' && runs.data.length ? runs.data.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] : null;
@@ -4204,10 +4287,13 @@
     const rank = RANKS.some(([k]) => k === p.rank) ? p.rank : 'new', view = p.view === 'accounts' ? 'accounts' : 'pairs';
     $('rn-f-rank').innerHTML = segHtml('rank', RANKS, rank);
     $('rn-f-view').innerHTML = segHtml('view', [['pairs', 'Stanice a sítě'], ['accounts', `Účty (${m.accts.length})`]], view);
-    $('rn-f-account').innerHTML = m.account ? `<span class="rn-chip">${esc(m.account)}<button type="button" data-set="account" data-v="" aria-label="Zrušit výběr účtu">✕</button></span>` : '';
+    const accTo = accBackTo(p), accLab = `Zrušit výběr účtu${accTo ? `, zpět na ${accTo}` : ''}`;
+    $('rn-f-account').innerHTML = m.account ? `<span class="rn-chip">${esc(m.account)}<button type="button" data-set="account" data-v="" aria-label="${esc(accLab)}" title="${esc(accLab)}">✕</button></span>` : '';
+    // Bez cílů v datech filtr cílů nezobrazujeme vůbec; chybějící cíle hlásí Kontrola dat
+    $('rn-f-goal').hidden = !m.goals.length;
     $('rn-f-goal').innerHTML = m.goals.length
       ? `<span class="rn-seg" title="Bez cíle: ${nf.format(m.goalLess)} příspěvků">${segHtml('goal', [['', 'Všechny cíle']].concat(m.goals.map((x) => [x.k, `${GOAL[x.k]} (${nf.format(x.n)})`])), m.goal)}</span>`
-      : '<span class="rn-meta">Cíle příspěvků v datech nejsou</span>';
+      : '';
     const q = $('rn-q');
     if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
@@ -4218,6 +4304,11 @@
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
     $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}${m.goal ? ' · cíl ' + GOAL[m.goal] : ''} · ${m.hasPrev ? 'změny ' + m.period.vs + (m.lag ? `, interakce a zhlédnutí bez ${m.lag === 1 ? 'posledního dne' : 'posledních ' + m.lag + ' dnů'} (ještě rostou)` : '') : 'bez srovnání s minulým obdobím'}${m.part && m.to === m.endDay ? ` · ${dShort(m.part.date)} je neúplný den exportu, nepočítá se` : ''}`;
     $('rn-pages').innerHTML = PAGES.map(([k, label]) => `<button type="button" data-set="page" data-v="${k}"${k === m.page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICON[k]}</svg>${label}</button>`).join('');
+    const nav = {page: m.page, sub, post: String(p.post || ''), rep: String(p.rep || ''), exp: String(p.exp || ''), station: m.station, net: m.net, account: m.account, accFrom: String(p.accFrom || ''), period: String(p.period)};
+    navTrack(nav);
+    const backTo = navStack[navStack.length - 1], backBtn = $('rn-back');
+    backBtn.hidden = !backTo;
+    if (backTo) { const lab = navLabel(backTo.nav, nav); $('rn-back-to').textContent = lab; backBtn.setAttribute('aria-label', `Zpět na ${lab}`); }
     const place = m.page + '/' + sub, moved = shownPage && shownPage !== place;
     if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
     shownPage = place;
@@ -4246,7 +4337,7 @@
       return;
     }
     if (m.page === 'reporty') {
-      lastRep = reportData(c.data, a.status === 'ok' ? a.data : [], p, m);
+      lastRep = reportData(c.data, a.status === 'ok' ? a.data : NO_ACC, p, m);
       // Reporty a export jsou v rn-rep.js; než se načte, zůstane stránka prázdná a rn-rep.js si vyžádá nové vykreslení
       if (globalThis.RNREP) globalThis.RNREP.renderReports(m, lastRep);
       return;
@@ -4293,7 +4384,7 @@
       const [station, net, account] = sc.dataset.scope.split('|');
       scopeExp = station; scopeSub = account;
       if (net) scopeOpen = false;
-      dash.setParams({station, net, account, feedN: FEED_STEP, cN: FEED_STEP});
+      setP({station, net, account, feedN: FEED_STEP, cN: FEED_STEP});
       return;
     }
     const nav = near('[data-calnav]');
@@ -4314,7 +4405,9 @@
     const vs = e.target.closest && e.target.closest('[data-scan],[data-scanclose]');
     if (vs) { velScan(vs.dataset.scan || '', true); return; }
     const go = e.target.closest && e.target.closest('[data-go]');
-    if (go) { try { dash.setParams(JSON.parse(go.dataset.go)); } catch (err) { /* neplatný cíl */ } return; }
+    if (go) { let to = null; try { to = JSON.parse(go.dataset.go); } catch (err) { /* neplatný cíl */ } if (to) setP(to); return; }
+    if (near('[data-back]')) { if (navStack.length) navGo(navStack.length - 1); return; }
+    if (near('[data-close]')) { navClose(); return; }
     const ht = e.target.closest && e.target.closest('[data-nctab]');
     if (ht) { const box = ht.closest('.rn-nc'); box.querySelectorAll('[data-nctab]').forEach((x) => x.setAttribute('aria-pressed', String(x === ht))); box.querySelectorAll('.rn-nc-hit').forEach((x, i) => { x.hidden = String(i) !== ht.dataset.nctab; }); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
@@ -4322,19 +4415,20 @@
     if (b) {
       const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' || k === 'exp' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
       if (k === 'period') setCal(false);
-      dash.setParams(Object.assign({[k]: b.dataset.v}, extra)); return;
+      setP(Object.assign({[k]: b.dataset.v}, extra)); return;
     }
     if (e.target.closest && e.target.closest('a')) return;
     const row = e.target.closest && e.target.closest('[data-pick]');
     if (row) {
       const [radio, platform] = row.dataset.pick.split('|'), p = params();
-      dash.setParams(p.station === radio && p.net === platform && !p.account ? {station: '', net: '', account: ''} : {station: radio, net: platform, account: ''});
+      setP(p.station === radio && p.net === platform && !p.account ? {station: '', net: '', account: ''} : {station: radio, net: platform, account: ''});
       return;
     }
     const acc = e.target.closest && e.target.closest('[data-acc]');
     if (acc) {
       const [radio, platform, account] = acc.dataset.acc.split('|'), p = params();
-      dash.setParams(p.account === account && p.net === platform ? {account: '', net: '', station: ''} : {station: radio, net: platform, account, feedN: FEED_STEP});
+      // Druhý klik na vybraný účet výběr zruší a vrátí stanici a síť z doby před ním
+      setP(p.account === account && p.net === platform ? {account: ''} : {station: radio, net: platform, account, feedN: FEED_STEP});
     }
   });
   let qTimer = null;
