@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.70 | 1. 12. 2026 | — | Sítě a stanice ve vzhledu velínu: konzole sítí se svítícími ukazateli z dílků a ryskou 50 %, odečet v liště, klik filtruje síť; rozvod interakcí v barvách stanic s kódy, propojeným zvýrazněním pruhu a řádků a filtrem stanice; mix obsahu s pevnými barvami typů; výpočty beze změny |
+| 0.70 | 1. 12. 2026 | `fef44b5` | Sítě a stanice ve vzhledu velínu: konzole sítí se svítícími ukazateli z dílků a ryskou 50 %, odečet v liště, klik filtruje síť; rozvod interakcí v barvách stanic s kódy, propojeným zvýrazněním pruhu a řádků a filtrem stanice; mix obsahu s pevnými barvami typů; výpočty beze změny |
 | 0.69 | 1. 12. 2026 | `6ef0fea` | Vývoj po týdnech jako konzole velínu: lišta s odečtem, body na čarách, pulzující poslední body, panel řad s kódy, pořadím, podílem a změnou proti předchozímu týdnu (bez změny u týdne, který ještě roste), zvýraznění a připnutí řady, azurově vybrané období |
 | 0.68 | 1. 12. 2026 | `e70e189` | Stanice ve skupině jako konzole velínu: přepínač metriky sdílený s velínem, pruh rozložení s kódy, karty s odečtem týdne ve všech stanicích naráz, stupnice Nad obvyklým z dílků, aktivní účty jako tečky, srovnávací řádky s pořadím; stejně podstanice; výpočty beze změny |
 | 0.67 | 1. 12. 2026 | `4605817` | Grafy ve vzhledu velínu v celém projektu: záře čar, sloupců, výsečí, bodů a radaru ve vlastní barvě, přerušovaná azurová mřížka, přechod pod čarami ve Vývoji po týdnech, přerušovaný kurzor a popisek bodu se září; výpočty beze změny |
