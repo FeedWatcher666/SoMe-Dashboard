@@ -151,11 +151,12 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Sítě a stanice
 
 - **Ukazuje:**
-  - sloupce podílu Nad obvyklým po sítích s čarou 50 %;
-  - podíl stanic nebo účtů na interakcích;
-  - podíl typů obsahu na počtu příspěvků.
+  - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků;
+  - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic;
+  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu.
   
   Víc než 5 skupin se slučuje do „Ostatní“.
+- **Ovládání:** najetí na řádek ho zvýrazní i s jeho dílem v pruhu rozložení. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅.
 
