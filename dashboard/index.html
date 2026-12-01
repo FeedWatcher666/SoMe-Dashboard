@@ -638,7 +638,7 @@
   .rn-next-grid span { font-size: 12px; }
   .rn-next-grid em { font-style: normal; font-size: 12px; color: var(--accent); }
   /* Velín: rozhraní řídicího pultu. Rohové zaměřovače (--hud), jemná mřížka, záře čar, ciferníky z dílků */
-  .rn-velin { --hud: color-mix(in srgb, var(--cyan) 60%, transparent); --hudgrid: rgba(34,184,207,.045); display: grid; gap: 12px; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); grid-template-areas: "hero side" "st st" "how how"; }
+  .rn-velin { --hud: color-mix(in srgb, var(--cyan) 60%, transparent); --hudgrid: rgba(34,184,207,.045); display: grid; gap: 12px; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); grid-template-areas: "bar bar" "hero side" "st st" "how how"; }
   .rn-velin .rn-kpi, .rn-v-hero, .rn-v-stc, .rn-next-grid .rn-nc { position: relative; }
   .rn-velin .rn-kpi::after, .rn-v-hero::after, .rn-v-stc::after, .rn-next-grid .rn-nc::after { content: ""; position: absolute; inset: 5px; pointer-events: none; z-index: 2; --k: var(--hud); --s: 12px; --t: 1.5px;
     background: linear-gradient(var(--k), var(--k)) 0 0 / var(--s) var(--t), linear-gradient(var(--k), var(--k)) 0 0 / var(--t) var(--s), linear-gradient(var(--k), var(--k)) 100% 0 / var(--s) var(--t), linear-gradient(var(--k), var(--k)) 100% 0 / var(--t) var(--s), linear-gradient(var(--k), var(--k)) 0 100% / var(--s) var(--t), linear-gradient(var(--k), var(--k)) 0 100% / var(--t) var(--s), linear-gradient(var(--k), var(--k)) 100% 100% / var(--s) var(--t), linear-gradient(var(--k), var(--k)) 100% 100% / var(--t) var(--s); background-repeat: no-repeat; opacity: .75; transition: opacity .15s; }
@@ -683,8 +683,8 @@
   .rn-v-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .rn-v-axis span:first-child { transform: none; } .rn-v-axis span:last-child { transform: translateX(-100%); }
   .rn-v-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -24px; border-top: 1px solid color-mix(in srgb, var(--cyan) 22%, var(--line)); background: color-mix(in srgb, var(--deep) 70%, transparent); }
-  .rn-v-mini > div { padding: 14px 24px 16px; display: grid; gap: 3px; align-content: start; min-width: 0; }
-  .rn-v-mini > div + div { border-left: 1px solid var(--line); }
+  .rn-v-mini > * { padding: 14px 24px 16px; display: grid; gap: 3px; align-content: start; min-width: 0; }
+  .rn-v-mini > * + * { border-left: 1px solid var(--line); }
   .rn-v-mini .rn-kpi-val { font-size: 24px; }
   .rn-v-side { grid-area: side; display: grid; gap: 12px; grid-template-rows: auto auto 1fr; align-content: stretch; }
   .rn-v-side .rn-kpi { justify-content: center; background: linear-gradient(var(--hudgrid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--hudgrid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(180deg, var(--raised) 0%, var(--panel) 60px); }
@@ -717,12 +717,41 @@
   .rn-v-stc-h small { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .rn-v-stc .rn-kpi-val { font-size: 26px; }
   .rn-v-stc > svg { display: block; width: calc(100% + 32px); height: 42px; margin: auto -16px 0; padding-top: 4px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); }
+  .rn-v-bar { grid-area: bar; display: flex; align-items: stretch; gap: 6px; min-height: 34px; min-width: 0; }
+  .rn-v-cap { display: inline-flex; align-items: center; padding: 0 16px 0 18px; border-radius: 999px 6px 6px 999px; background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+  .rn-v-cap-r { border-radius: 6px 999px 999px 6px; padding: 0 18px 0 16px; background: color-mix(in srgb, var(--info) 70%, var(--panel)); }
+  .rn-v-seg { display: flex; gap: 4px; }
+  .rn-v-seg button { font: inherit; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; border: 0; border-radius: 6px; padding: 0 14px; min-height: 34px; color: var(--fg2); background: var(--raised); transition: background .15s, color .15s, box-shadow .15s; }
+  .rn-v-seg button:hover { color: var(--fg); background: color-mix(in srgb, var(--cyan) 22%, var(--raised)); }
+  .rn-v-seg button[aria-pressed="true"] { color: var(--bg); background: var(--cyan); box-shadow: 0 0 16px -2px var(--cyan); }
+  .rn-v-seg button:focus-visible, .rn-v-mi:focus-visible, .rn-v-chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rn-v-fill { flex: 1; align-self: center; height: 10px; border-radius: 3px; min-width: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--cyan) 45%, var(--panel)) 0 38%, transparent 38% calc(38% + 4px), color-mix(in srgb, var(--warn) 45%, var(--panel)) calc(38% + 4px) 62%, transparent 62% calc(62% + 4px), color-mix(in srgb, var(--info) 40%, var(--panel)) calc(62% + 4px)); opacity: .75; }
+  .rn-v-st-head h2 { display: flex; align-items: center; gap: 10px; }
+  .rn-v-st-head h2 .rn-v-cap { min-height: 26px; background: color-mix(in srgb, var(--cyan) 75%, var(--panel)); }
+  .rn-v-chart { cursor: crosshair; outline: none; }
+  .rn-v-ov { fill: none; stroke-width: 2.2; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
+  .rn-v-ov.on { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+  .rn-velin.rn-v-cmp .rn-v-line, .rn-velin.rn-v-cmp .rn-v-area { opacity: .35; transition: opacity .2s; }
+  .rn-v-line, .rn-v-area { transition: opacity .2s; }
+  .rn-v-cur { top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--fg) 55%, transparent); z-index: 3; }
+  .rn-v-cur i { position: absolute; left: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid var(--fg); background: var(--lc); box-shadow: 0 0 10px var(--lc); }
+  .rn-v-chart.rn-v-on .rn-v-ret b, .rn-v-chart.rn-v-on .rn-v-band { opacity: .25; }
+  .rn-v-tip { top: 8px; margin-left: 12px; z-index: 4; display: block; padding: 6px 10px; border-radius: 6px; background: color-mix(in srgb, var(--deep) 92%, transparent); border: 1px solid color-mix(in srgb, var(--lc) 60%, transparent); box-shadow: 0 0 18px -6px var(--lc); color: var(--fg2) !important; font-family: var(--mono); font-size: 11px !important; letter-spacing: .04em !important; text-transform: none !important; line-height: 1.45; }
+  .rn-v-tip.rn-v-tl { margin-left: 0; transform: translateX(calc(-100% - 12px)); }
+  .rn-v-tip small { display: block; color: var(--cyan); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  .rn-v-tip b { color: var(--fg); font-size: 15px; font-family: var(--font-anthropic-sans, system-ui, sans-serif); }
+  .rn-v-hint { bottom: 6px; left: 24px; color: color-mix(in srgb, var(--cyan) 55%, var(--muted)) !important; transition: opacity .15s; }
+  .rn-v-chart.rn-v-on .rn-v-hint { opacity: 0; }
+  .rn-v-mini > .rn-v-mi { font: inherit; text-align: left; color: inherit; cursor: pointer; border: 0; background: none; transition: background .15s; }
+  .rn-v-mini > .rn-v-mi:hover { background: color-mix(in srgb, var(--cyan) 7%, transparent); }
+  .rn-v-mini > .rn-v-mi::after { content: "↗ do grafu"; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--muted); opacity: 0; transition: opacity .15s; }
+  .rn-v-mini > .rn-v-mi:hover::after, .rn-v-mini > .rn-v-mi:focus-visible::after { opacity: 1; }
   .rn-velin > .rn-kpi-how { grid-area: how; }
   .rn-next-grid .rn-nc { --hud: color-mix(in srgb, var(--cyan) 45%, transparent); background: linear-gradient(var(--hudgrid, rgba(34,184,207,.045)) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--hudgrid, rgba(34,184,207,.045)) 1px, transparent 1px) 0 0 / 28px 28px, var(--panel); }
   .rn-next-grid .rn-nc small { font-family: var(--mono); letter-spacing: .12em; color: color-mix(in srgb, var(--cyan) 55%, var(--muted)); }
   @media (prefers-reduced-motion: reduce) { .rn-v-led, .rn-v-now::after, .rn-v-scan, .rn-v-gauge line.on { animation: none; } .rn-v-scan { display: none; } }
-  @media (max-width: 1100px) { .rn-velin { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "side" "st" "how"; } .rn-v-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); grid-template-rows: none; } }
-  @media (max-width: 600px) { .rn-v-hero { padding: 18px 16px 0; } .rn-v-big.rn-kpi-val { font-size: 44px; } .rn-v-chart, .rn-v-mini { margin: 0 -16px; } .rn-v-mini { grid-template-columns: minmax(0, 1fr); } .rn-v-mini > div { padding: 12px 16px; } .rn-v-mini > div + div { border-left: 0; border-top: 1px solid var(--line); } .rn-v-read, .rn-v-read div { justify-items: start; text-align: left; } .rn-v-gw { grid-template-columns: 92px minmax(0, 1fr); } .rn-v-gauge { width: 92px; height: 92px; } }
+  @media (max-width: 1100px) { .rn-velin { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "hero" "side" "st" "how"; } .rn-v-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); grid-template-rows: none; } }
+  @media (max-width: 600px) { .rn-v-hero { padding: 18px 16px 0; } .rn-v-big.rn-kpi-val { font-size: 44px; } .rn-v-chart, .rn-v-mini { margin: 0 -16px; } .rn-v-mini { grid-template-columns: minmax(0, 1fr); } .rn-v-mini > * { padding: 12px 16px; } .rn-v-mini > * + * { border-left: 0; border-top: 1px solid var(--line); } .rn-v-bar { flex-wrap: wrap; } .rn-v-fill { display: none; } .rn-v-seg { flex: 1 1 100%; order: 3; } .rn-v-seg button { flex: 1; padding: 0 6px; letter-spacing: .06em; } .rn-v-hint { display: none; } .rn-v-cap-r { margin-left: auto; } .rn-v-read, .rn-v-read div { justify-items: start; text-align: left; } .rn-v-gw { grid-template-columns: 92px minmax(0, 1fr); } .rn-v-gauge { width: 92px; height: 92px; } }
   .rn-next-grid .rn-nc { position: relative; padding: 16px 18px; gap: 8px; border-radius: 14px; transition: border-color .15s, background .15s; }
   .rn-next-grid .rn-nc:hover { border-color: var(--axis); background: var(--raised); }
   .rn-nc > b { font-size: 17px; line-height: 1.3; }
@@ -1759,7 +1788,7 @@
       const hit = hitRate(evaluated(cr, base, dataDay)), hitPrev = hasPrev ? hitRate(evaluated(of(prev), base, dataDay)) : null;
       const bestNet = netPerf(cr, base, dataDay, nets).filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0] || null;
       return {radio, posts: c.posts, inter: c.inter, med: c.med, hit, er: c.erReach, views: c.views, share: total && c.inter != null ? c.inter / total : null,
-        dPosts: hasPrev ? rel(c.posts, pv.posts) : null, dInter: hasPrev ? rel(cR.inter, pR.inter) : null, dMed: hasPrev ? rel(cR.med, pR.med) : null,
+        dPosts: hasPrev ? rel(c.posts, pv.posts) : null, dInter: hasPrev ? rel(cR.inter, pR.inter) : null, dMed: hasPrev ? rel(cR.med, pR.med) : null, dViews: hasPrev ? rel(cR.views, pR.views) : null,
         dHit: hit != null && hitPrev != null ? hit - hitPrev : null,
         active: acc.filter((a) => a.posts > 0).length, of: acc.length, silent: acc.filter((a) => a.silent).length,
         bestNet, top: rankPosts(cr, base, dataDay, 'best')[0] || null, weeks: weeklySeries(of(rows), dataDay, [radio], field)[0].points};
@@ -2192,7 +2221,7 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', metric: 'inter', vmet: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -2227,14 +2256,20 @@
     const k = m.kpi, ds = [[k.inter.d, m.small.d], [k.med.d, m.small.d], [k.hit.d, m.small.hit]].filter(([d]) => d != null), ups = ds.filter(([, w]) => !w).map(([d]) => d);
     return !ds.length ? null : !ups.length ? ['none', 'Málo dat na srovnání'] : ups.every((d) => d >= 0) ? ['up', 'Lepší než minule'] : ups.every((d) => d <= 0) ? ['down', 'Horší než minule'] : ['mid', 'Smíšené výsledky'];
   }
-  // Hlavní graf velínu: interakce po 16 týdnech, pás vybraného období, zaměřovač na nejvyšším týdnu
-  function heroChart(m, col) {
+  // Hlavní graf velínu: zvolená metrika po 16 týdnech, pás vybraného období, zaměřovač na nejvyšším týdnu,
+  // skryté průběhy stanic (ukážou se při najetí na kartu) a body pro odečet hodnot (velPts)
+  const VMET = {inter: ['Interakce', 'interakcí'], views: ['Zhlédnutí', 'zhlédnutí'], posts: ['Příspěvky', 'příspěvků']};
+  let velPts = [];
+  function heroChart(m, col, key, S) {
     const T = m.trend || [];
+    velPts = [];
     if (!T.length) return '';
-    const dates = T[0].points, vals = sumSeries(T, 'inter').map((p) => p.inter), known = vals.filter((v) => v != null);
+    const dates = T[0].points, vals = sumSeries(T, key).map((p) => p[key]), known = vals.filter((v) => v != null);
     if (known.length < 2) return '';
+    const posts = sumSeries(T, 'posts').map((p) => p.posts), inter = sumSeries(T, 'inter').map((p) => p.inter);
     const W = 600, H = 170, top = 34, max = Math.max(...known) || 1, n = vals.length;
     const x = (i) => (i / (n - 1)) * W, y = (v) => H - 4 - (v / max) * (H - top - 4), pc = (v, of) => (v / of * 100).toFixed(2) + '%';
+    const pathOf = (vs) => { let d = ''; vs.forEach((v, i) => { if (v == null) return; d += (d && vs[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }); return d; };
     const idx = vals.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0), f = idx[0], l = idx[idx.length - 1], id = 'rn-hg' + (++sparkN);
     const line = idx.map((i, j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(vals[i]).toFixed(1)).join('');
     const inP = dates.map((d, i) => (d.to > m.from && d.from <= m.to ? i : -1)).filter((i) => i >= 0);
@@ -2242,14 +2277,31 @@
     const vline = (xx, c, o, dash) => `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="0" y2="${H}" stroke="${c}" stroke-opacity="${o}"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke"/>`;
     const grid = [0.25, 0.5, 0.75].map((g) => `<line x1="0" x2="${W}" y1="${y(max * g).toFixed(1)}" y2="${y(max * g).toFixed(1)}" stroke="var(--grid)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('') + dates.map((_, i) => vline(x(i), 'var(--cyan)', 0.07)).join('');
     const band = inP.length ? `<rect x="${b0.toFixed(1)}" y="0" width="${(b1 - b0).toFixed(1)}" height="${H}" fill="var(--cyan)" fill-opacity=".07"/>${vline(b0, 'var(--cyan)', 0.55, '4 4')}${vline(b1, 'var(--cyan)', 0.55, '4 4')}` : '';
-    const hits = dates.map((d, i) => `<rect x="${(x(i) - step / 2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" fill="transparent"><title>${dShort(d.from)} – ${dShort(d.to)}: ${vals[i] == null ? '—' : fmtN(vals[i]) + ' interakcí'}</title></rect>`).join('');
+    const ov = (S || []).map((s, j) => { const d = pathOf(s.weeks.map((p) => p[key])); return d ? `<path class="rn-v-ov" data-i="${j}" d="${d}" stroke="${s.c}" style="color:${s.c}" vector-effect="non-scaling-stroke"/>` : ''; }).join('');
+    const [name, unit] = VMET[key];
+    velPts = dates.map((d, i) => ({x: x(i) / W, y: vals[i] == null ? null : y(vals[i]) / H, lab: `${dShort(d.from)} – ${dShort(d.to)}`, v: vals[i], unit, other: key === 'posts' ? [inter[i], 'interakcí'] : [posts[i], 'příspěvků'], inP: inP.includes(i)}));
     const peak = vals.indexOf(max), px = x(peak) / W * 100, side = px > 70 ? ' rn-v-r' : '';
     const ticks = [0, 5, 10, n - 1].filter((i, j, a) => i >= 0 && a.indexOf(i) === j).map((i) => `<span style="left:${pc(x(i), W)}">${dShort(dates[i].from)}</span>`).join('');
-    return `<div class="rn-v-chart" style="--lc:${col}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Interakce po týdnech za 16 týdnů, nejvyšší týden ${fmtN(max)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.4"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>${grid}${band}<path d="${line}L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${hits}</svg>
+    return `<div class="rn-v-chart" style="--lc:${col}" tabindex="0" role="img" aria-label="${name} po týdnech za 16 týdnů, nejvyšší týden ${fmtN(max)}. Šipkami vlevo a vpravo odečtete jednotlivé týdny."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.4"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>${grid}${band}<path class="rn-v-area" d="${line}L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z" fill="url(#${id})"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${ov}</svg>
       <i class="rn-v-scan" aria-hidden="true"></i>
       <span class="rn-v-ret${side}" style="left:${px.toFixed(2)}%;top:${pc(y(max), H)}" aria-hidden="true"><i></i><b>Nejvyšší týden ${fmtN(max)}<small>${dShort(dates[peak].from)} – ${dShort(dates[peak].to)}</small></b></span>
       <span class="rn-v-now" style="left:${pc(x(l), W)};top:${pc(y(vals[l]), H)}" aria-hidden="true"></span>
+      <span class="rn-v-hint" aria-hidden="true">Najeď myší nebo šipkami: odečet týdne</span><span class="rn-v-cur" hidden aria-hidden="true"><i></i></span><span class="rn-v-tip" hidden aria-live="polite"></span>
       ${inP.length ? `<span class="rn-v-band${(b0 + b1) / 2 / W > 0.85 ? ' rn-v-r' : ''}" style="left:${pc((b0 + b1) / 2, W)}">Vybrané období</span>` : ''}</div><div class="rn-v-axis">${ticks}</div>`;
+  }
+  // Odečet týdne v hlavním grafu: svislý kurzor, bod a údaj; myš, dotyk i šipky
+  function velCursor(chart, i) {
+    const cur = chart.querySelector('.rn-v-cur'), tip = chart.querySelector('.rn-v-tip'), pt = velPts[i];
+    if (!cur || !tip) return;
+    if (!pt) { cur.hidden = true; tip.hidden = true; chart.classList.remove('rn-v-on'); return; }
+    chart.dataset.ci = i;
+    chart.classList.add('rn-v-on');
+    cur.hidden = false; tip.hidden = false;
+    cur.style.left = (pt.x * 100).toFixed(2) + '%';
+    cur.firstChild.style.top = pt.y == null ? '-99px' : (pt.y * 100).toFixed(2) + '%';
+    tip.innerHTML = `<small>${pt.lab}${pt.inP ? ' · vybrané období' : ''}</small><b>${pt.v == null ? '—' : fmtN(pt.v)}</b> ${pt.unit}<br><span>${pt.other[0] == null ? '—' : fmtN(pt.other[0])} ${pt.other[1]}</span>`;
+    tip.classList.toggle('rn-v-tl', pt.x > 0.6);
+    tip.style.left = (pt.x * 100).toFixed(2) + '%';
   }
   // Ciferník velínu: 240° oblouk z dílků, rozsvícené do hodnoty, delší dílek u srovnávací úrovně
   function gauge(frac, color, ref) {
@@ -2275,22 +2327,29 @@
     const hitPct = k.hit.v == null ? '—' : Math.round(k.hit.v * 100) + ' %';
     const st = recapState(m), best = m.netPerf.filter((n) => n.n >= 5 && n.medIdx != null).sort((a, b) => b.medIdx - a.medIdx)[0];
     const scope = m.account ? esc(m.account) : m.station ? esc(m.station) : 'Celá skupina';
+    const key = VMET[params().vmet] ? params().vmet : 'inter', [kName, kUnit] = VMET[key], weakOf = (q) => q !== 'posts' && m.small.d;
+    const S0 = m.station && m.subGroup.length ? m.subGroup : m.group, subs = S0 === m.subGroup;
+    const S = S0.filter((t) => t.posts).map((t) => ({t, c: stCol(m, subs ? m.station : t.radio), weeks: t.weeks})).sort((a, b) => (b.t[key] || 0) - (a.t[key] || 0) || b.t.posts - a.t.posts);
+    const sTot = S.reduce((x, s) => x + (s.t[key] || 0), 0);
+    const kv = k[key], seg = (q) => `<button type="button" data-set="vmet" data-v="${q}" aria-pressed="${String(q === key)}">${VMET[q][0]}</button>`;
+    const bar = `<div class="rn-v-bar"><span class="rn-v-cap">Velín</span><div class="rn-v-seg" role="group" aria-label="Metrika velínu">${['inter', 'views', 'posts'].map(seg).join('')}</div><i class="rn-v-fill" aria-hidden="true"></i><span class="rn-v-cap rn-v-cap-r">Data k ${dShort(m.dataDay)}</span></div>`;
+    const miniOf = (q) => `<button type="button" class="rn-v-mi" data-set="vmet" data-v="${q}" title="Ukázat v grafu">${mini(VMET[q][0], fmtN(k[q].v), k[q].d, prevTxt, weakOf(q)).slice(5, -6)}</button>`;
     const hero = `<div class="rn-v-hero" data-state="${st ? st[0] : 'none'}">
-      <div class="rn-v-head"><div class="rn-v-main"><span class="rn-kpi-lab">${code('01')}Interakce · ${scope}${m.net ? ' · ' + esc(m.net) : ''} · ${dShort(m.from)} – ${dLong(m.to)}</span>
-        <div class="rn-v-row"><span class="rn-kpi-val rn-v-big">${fmtN(k.inter.v)}</span><span class="rn-kpi-d">${delta(k.inter.d, fmtRel, m.small.d)}${k.inter.d != null && m.small.d ? WEAK_TXT : prevTxt}</span></div></div>
+      <div class="rn-v-head"><div class="rn-v-main"><span class="rn-kpi-lab">${code('01')}${kName} · ${scope}${m.net ? ' · ' + esc(m.net) : ''} · ${dShort(m.from)} – ${dLong(m.to)}</span>
+        <div class="rn-v-row"><span class="rn-kpi-val rn-v-big">${fmtN(kv.v)}</span><span class="rn-kpi-d">${delta(kv.d, fmtRel, weakOf(key))}${kv.d != null && weakOf(key) ? WEAK_TXT : prevTxt}</span></div></div>
         <dl class="rn-v-read">${st ? `<div><dt>Stav období</dt><dd><i class="rn-v-led" aria-hidden="true"></i>${st[1]}</dd></div>` : ''}${best ? `<div><dt>Nejsilnější síť</dt><dd>${dot(best.platform)} ${esc(best.platform)} <span>${fmtX(best.medIdx)} obvyklého</span></dd></div>` : ''}</dl></div>
-      ${heroChart(m, col)}
-      <div class="rn-v-mini">${mini('Příspěvky', fmtN(k.posts.v), k.posts.d, prevTxt)}${mini('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', m.small.d)}${mini('Zhlédnutí', fmtN(k.views.v), k.views.d, prevTxt, m.small.d)}</div></div>`;
+      ${heroChart(m, col, key, S)}
+      <div class="rn-v-mini">${['inter', 'views', 'posts'].filter((q) => q !== key).map(miniOf).join('')}${mini('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', m.small.d)}</div></div>`;
     const side = `<div class="rn-v-side">${[
       gaugeTile('02', 'Nad obvyklým', k.hit.v, 'var(--accent)', 0.5, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp, m.small.hit), `${nf.format(m.counts.evaluated)} hodnocených${m.small.hit ? ' · malý vzorek, orientačně' : ''}`, 'dlouhý dílek: běžně kolem 50 %'),
       gaugeTile('03', 'Aktivní účty', k.active.of ? k.active.v / k.active.of : null, 'var(--cyan)', null, `${k.active.v}<small>/${k.active.of}</small>`, '', 'publikovaly v období', ''),
       `<div class="rn-kpi"><span class="rn-kpi-lab">${code('04')}Sledující</span><span class="rn-kpi-val">${fmtN(k.followers.v)}</span><span class="rn-kpi-d">${folNote}</span></div>`,
     ].join('')}</div>`;
-    const S = m.station && m.subGroup.length ? m.subGroup : m.group, subs = S === m.subGroup;
-    const stCard = (t) => { const c = stCol(m, subs ? m.station : t.radio), cur = subs ? m.account === t.radio : m.station === t.radio;
-      return `<button type="button" class="rn-v-stc" ${subs ? `data-scope="${esc(m.station)}||${esc(t.radio)}"` : `data-set="station" data-v="${esc(t.radio)}"`} aria-current="${String(cur)}" style="--c:${c};--w:${t.share == null ? 0 : (t.share * 100).toFixed(1)}%"><i class="rn-v-share" aria-hidden="true"></i><span class="rn-v-stc-h"><b>${code((subs ? 'P' : 'S') + t.rank)}<span>${esc(t.radio)}</span></b><small title="podíl na interakcích">${t.share == null ? '—' : Math.round(t.share * 100) + ' %'}</small></span><span class="rn-kpi-val">${fmtN(t.inter)}</span><span class="rn-kpi-d">${delta(t.dInter, fmtRel, m.small.d)}${nf.format(t.posts)} příspěvků</span>${spark(t.weeks, 'inter', c)}</button>`; };
-    const strip = S.some((t) => t.posts) ? `<div class="rn-v-st"><div class="rn-v-st-head"><h2>${subs ? `Podstanice: ${esc(m.station)}` : 'Stanice'}</h2><small>pořadí (${subs ? "P1" : "S1"} = nejvíc interakcí) a podíl na interakcích${m.net ? ' na síti ' + esc(m.net) : ''} · průběh 16 týdnů · klik otevře ${subs ? 'podstanici' : 'stanici'}</small></div><div class="rn-v-st-grid">${S.filter((t) => t.posts).map(stCard).join('')}</div></div>` : '';
-    $('rn-kpis').innerHTML = hero + side + strip + `<details class="rn-kpi-how"><summary>Jak číst tato čísla</summary><p>Stav období (lepší, horší, smíšené) skládá změny interakcí, běžného příspěvku a podílu nad obvyklým; orientační změny se nepočítají. Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
+    const dKey = {inter: 'dInter', views: 'dViews', posts: 'dPosts'}[key];
+    const stCard = (s, j) => { const t = s.t, c = s.c, cur = subs ? m.account === t.radio : m.station === t.radio, sh = sTot && t[key] != null ? t[key] / sTot : null;
+      return `<button type="button" class="rn-v-stc" data-i="${j}" ${subs ? `data-scope="${esc(m.station)}||${esc(t.radio)}"` : `data-set="station" data-v="${esc(t.radio)}"`} aria-current="${String(cur)}" style="--c:${c};--w:${sh == null ? 0 : (sh * 100).toFixed(1)}%"><i class="rn-v-share" aria-hidden="true"></i><span class="rn-v-stc-h"><b>${code((subs ? 'P' : 'S') + (j + 1))}<span>${esc(t.radio)}</span></b><small title="podíl na ${kUnit}">${sh == null ? '—' : Math.round(sh * 100) + ' %'}</small></span><span class="rn-kpi-val">${fmtN(t[key])}</span><span class="rn-kpi-d">${delta(t[dKey], fmtRel, weakOf(key))}${key === 'posts' ? `${fmtN(t.inter)} interakcí` : `${nf.format(t.posts)} příspěvků`}</span>${spark(t.weeks, key, c)}</button>`; };
+    const strip = S.length ? `<div class="rn-v-st"><div class="rn-v-st-head"><h2><span class="rn-v-cap">${subs ? 'Podstanice' : 'Stanice'}</span>${subs ? esc(m.station) : ''}</h2><small>pořadí (${subs ? 'P1' : 'S1'} = nejvíc ${kUnit}) a podíl na ${kUnit}${m.net ? ' na síti ' + esc(m.net) : ''} · najeď: průběh v grafu · klik otevře ${subs ? 'podstanici' : 'stanici'}</small></div><div class="rn-v-st-grid">${S.map(stCard).join('')}</div></div>` : '';
+    $('rn-kpis').innerHTML = bar + hero + side + strip + `<details class="rn-kpi-how"><summary>Jak číst tato čísla</summary><p>Stav období (lepší, horší, smíšené) skládá změny interakcí, běžného příspěvku a podílu nad obvyklým; orientační změny se nepočítají. Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
   }
 
   function renderNets(m) {
@@ -3391,7 +3450,7 @@
   const moAll = (sel) => Array.from(document.querySelectorAll(sel)).filter((e) => !e.closest('[hidden]'));
   const moClear = (els) => els.forEach((e) => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
   function moKeyOf(el) { return el.dataset.scope || el.dataset.v || ''; }
-  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.goal, p.metric, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.anet, p.page, p.sub].join('|'); };
+  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.goal, p.metric, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.anet, p.page, p.sub, p.vmet].join('|'); };
   function motionBefore() {
     Mo.changed = moOn() && moSig() !== Mo.sig;
     if (!Mo.changed) return;
@@ -3653,7 +3712,32 @@
     const v = e.target.value;
     qTimer = setTimeout(() => dash.setParams(id === 'rn-q' ? {q: v, feedN: FEED_STEP} : {cq: v, cN: FEED_STEP}), 250);
   });
+  // Velín: odečet týdne v hlavním grafu a průběh stanice při najetí na její kartu
+  const velMove = (e) => {
+    const ch = e.target.closest && e.target.closest('.rn-v-chart');
+    if (!ch || !velPts.length) return;
+    const r = ch.getBoundingClientRect(), q = (e.clientX - r.left) / r.width;
+    velCursor(ch, Math.max(0, Math.min(velPts.length - 1, Math.round(q * (velPts.length - 1)))));
+  };
+  document.addEventListener('pointermove', velMove);
+  document.addEventListener('pointerdown', velMove);
+  document.addEventListener('pointerout', (e) => {
+    const ch = e.target.closest && e.target.closest('.rn-v-chart');
+    if (ch && !(e.relatedTarget && ch.contains(e.relatedTarget)) && document.activeElement !== ch) velCursor(ch, -1);
+  });
+  const velHl = (card, on) => {
+    const v = card.closest('.rn-velin'), path = v && v.querySelector(`.rn-v-ov[data-i="${card.dataset.i}"]`);
+    if (!v) return;
+    v.querySelectorAll('.rn-v-ov.on').forEach((x) => x.classList.remove('on'));
+    v.classList.toggle('rn-v-cmp', !!(on && path));
+    if (on && path) path.classList.add('on');
+  };
+  ['mouseover', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc'); if (c) velHl(c, true); }));
+  ['mouseout', 'focusout'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) velHl(c, false); }));
+  document.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('rn-v-chart') && velPts.length) velCursor(e.target, velPts.length - 1); });
+  document.addEventListener('focusout', (e) => { if (e.target.classList && e.target.classList.contains('rn-v-chart')) velCursor(e.target, -1); });
   document.addEventListener('keydown', (e) => {
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.classList && e.target.classList.contains('rn-v-chart') && velPts.length) { e.preventDefault(); const i = Number(e.target.dataset.ci ?? velPts.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1); velCursor(e.target, Math.max(0, Math.min(velPts.length - 1, i))); return; }
     if (e.key === 'Escape' && calOpen) { setCal(false); $('rn-date').focus(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-pick],[data-acc],tr[data-set]') && e.target.tagName !== 'INPUT') { e.preventDefault(); e.target.click(); }
   });

@@ -110,12 +110,13 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 - **Ukazuje:** velín s hlavními čísly a rozcestník „Kam se podívat“.
 - **Skládá se:**
-  - hlavní karta: interakce se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf interakcí po týdnech za 16 týdnů s vyznačeným vybraným obdobím a zaměřovačem na nejvyšším týdnu;
-  - pod grafem Příspěvky, Běžný příspěvek a Zhlédnutí, každé se změnou;
+  - ovládací lišta s přepínačem metriky Interakce / Zhlédnutí / Příspěvky a dnem posledních dat; metrika řídí velké číslo, graf i stanice;
+  - hlavní karta: zvolená metrika se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf zvolené metriky po týdnech za 16 týdnů s vyznačeným vybraným obdobím, zaměřovačem na nejvyšším týdnu a odečtem týdne myší, klepnutím nebo šipkami;
+  - pod grafem zbylé dvě metriky (klik je přepne do grafu) a Běžný příspěvek, každé se změnou;
   - ciferník Nad obvyklým se změnou v procentních bodech a značkou běžné úrovně 50 %;
   - ciferník Aktivní účty (účty s aspoň 1 příspěvkem ÷ účty ve výběru);
   - Sledující;
-  - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4, podílem na interakcích číslem i pruhem, změnou a průběhem; klik stanici vybere;
+  - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, klik stanici vybere;
   - karty „Kam se podívat“: počet upozornění, nejlepší příspěvek, co dělá hity;
   - mapa podstránek s živým údajem.
 - **Data:** příspěvky z archivu; sledující ze sady `accounts`.
