@@ -171,6 +171,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Nejlepší příspěvky
 
 - **Ukazuje:** 5 hodnocených příspěvků s nejvyšším výkonem proti obvyklému. Při shodě rozhodují interakce.
+- **Vzhled a ovládání:** řádky ve stylu LCARS s pořadím, titulkem (odkaz na příspěvek), údaji a výkonem jako světelný meč; „Detail →“ otevře detail příspěvku.
 - **Data:** výkon z archivu.
 - **Stav:** ✅.
 
