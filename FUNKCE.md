@@ -108,13 +108,14 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 ### Souhrn
 
-- **Ukazuje:** hlavní čísla a rozcestník „Kam se podívat“.
+- **Ukazuje:** velín s hlavními čísly a rozcestník „Kam se podívat“.
 - **Skládá se:**
-  - dlaždice Příspěvky, Interakce, Běžný příspěvek a Zhlédnutí, každá se změnou proti minulému období a 16týdenní křivkou;
+  - hlavní karta: interakce se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf interakcí po týdnech za 16 týdnů s vyznačeným vybraným obdobím a nejvyšším týdnem;
+  - pod grafem Příspěvky, Běžný příspěvek a Zhlédnutí, každé se změnou;
   - prstenec Nad obvyklým se změnou v procentních bodech;
   - prstenec Aktivní účty (účty s aspoň 1 příspěvkem ÷ účty ve výběru);
   - Sledující;
-  - souhrnný pruh se stavem Lepší, Horší, Smíšené, nebo Málo dat na srovnání;
+  - pás stanic (u vybrané stanice podstanic) s podílem na interakcích, změnou a průběhem; klik stanici vybere;
   - karty „Kam se podívat“: počet upozornění, nejlepší příspěvek, co dělá hity;
   - mapa podstránek s živým údajem.
 - **Data:** příspěvky z archivu; sledující ze sady `accounts`.
