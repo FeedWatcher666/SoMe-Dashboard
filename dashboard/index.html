@@ -1292,6 +1292,17 @@
   .rn-lc-h b { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
   .rn-lc-h small { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .rn-lc-rule { flex: 1 1 24px; height: 6px; min-width: 24px; border-radius: 3px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 15%, transparent)); opacity: .75; }
+  /* Jednotný HUD: stejné kódy (LCARS koncovka), pruhy (světelný meč), pruhy rozložení a lišty konzolí na všech stránkách velínu */
+  .rn-v-code { border-radius: 8px 2px 2px 8px; padding: 1px 5px 1px 8px; box-shadow: 0 0 10px -4px var(--c, var(--cyan)); }
+  .rn-trow2-b, .rn-v-share { background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), color-mix(in srgb, var(--fg) 12%, transparent) calc(10% - 1px) 10%), color-mix(in srgb, var(--c, var(--cyan)) 8%, var(--panel)); }
+  .rn-trow2-b { height: 8px; border-radius: 4px; overflow: visible; }
+  .rn-trow2-b i, .rn-v-share::after, .rn-gc-share { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff) 0%, #fff 45%, #fff 55%, color-mix(in srgb, var(--c) 55%, #fff) 100%); box-shadow: 0 0 4px 1px var(--c), 0 0 12px 1px color-mix(in srgb, var(--c) 70%, transparent); border-radius: 0 4px 4px 0; }
+  .rn-trow2-b i { position: relative; top: 1px; height: calc(100% - 2px); }
+  .rn-trow2:hover .rn-trow2-b i, .rn-trow2.on .rn-trow2-b i { box-shadow: 0 0 5px 1px var(--c), 0 0 18px 3px color-mix(in srgb, var(--c) 75%, transparent); }
+  .rn-trow2 { border-radius: 18px 8px 8px 18px; }
+  .rn-v-dist { border-radius: 14px 7px 7px 14px; }
+  .rn-v-dist .rn-v-dseg:first-child, .rn-sh-strip i:first-child { border-top-left-radius: 11px; border-bottom-left-radius: 11px; }
+  .rn-g-bar { border-left: 12px solid var(--cyan); border-radius: 16px 10px 10px 16px; }
   @media (max-width: 520px) { .rn-mr { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r n v" "r s s" "r t t"; } .rn-mr-s { text-align: left; } .rn-lc-rule { display: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-mr { transition: none; } .rn-mr-t i { animation: none; } .rn-mr:hover::after, .rn-mr:focus-visible::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }

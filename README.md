@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.71 z 1. 12. 2026
+- **Aktuální verze:** 0.71.1 z 1. 12. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Katalog funkcí s napojením:** [FUNKCE.md](FUNKCE.md), u každé funkce z čeho se skládá, jak se počítá, odkud jsou data a co je potřeba napojit
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
@@ -249,7 +249,7 @@ Redakce tu vede testy obsahu podle zadání v8.2: hypotéza, kontrola (A) a test
 Detail příspěvku v Obsahu ukazuje odznak testu, ve kterém příspěvek je. Z archivu jde zatím testovat Instagram (fotka, carousel, Reels) a YouTube; Facebook nemá v archivu dosah. Srovnání mediánů je orientační, ne statistický test. Výpočty a prahy popisuje `LOGIKA.md` (část 10a).
 
 **Vzhled:**
-- Tmavě modré pozadí (`--bg #0b1220`, karty `#121a2b`), oranžový akcent `#ff7a1a` jen pro ovládání a navigaci, azurová `#22b8cf` pro ciferník aktivních účtů, zaměřovače velínu a pruhy. Stránka je vždy tmavá. Celý projekt (dashboard, TrendWatcher, ContentBrain, Reporty, Experimenty) má vzhled velínu: karty, dlaždice a karty rozcestníků mají rohové zaměřovače a jemnou mřížku, nadpisy karet jsou neproporcionálním písmem s kódem 01, 02… podle pořadí viditelných karet, záhlaví tabulek, přepínače a popisky jsou ve stejném stylu; mapy stránek všech rozcestníků mají kódy skupin a stránek. Grafy mají vzhled hlavního grafu velínu: čáry, sloupce, výseče, body a radar září ve vlastní barvě, mřížka je přerušovaná azurová, plochy pod čarami ve Vývoji po týdnech mají přechod, kurzor odečtu je přerušovaný a popisek bodu má azurový rámeček se září.
+- Tmavě modré pozadí (`--bg #0b1220`, karty `#121a2b`), oranžový akcent `#ff7a1a` jen pro ovládání a navigaci, azurová `#22b8cf` pro ciferník aktivních účtů, zaměřovače velínu a pruhy. Stránka je vždy tmavá. Celý projekt (dashboard, TrendWatcher, ContentBrain, Reporty, Experimenty) má vzhled velínu: karty, dlaždice a karty rozcestníků mají rohové zaměřovače a jemnou mřížku, nadpisy karet jsou neproporcionálním písmem s kódem 01, 02… podle pořadí viditelných karet, záhlaví tabulek, přepínače a popisky jsou ve stejném stylu; mapy stránek všech rozcestníků mají kódy skupin a stránek. Grafy mají vzhled hlavního grafu velínu: čáry, sloupce, výseče, body a radar září ve vlastní barvě, mřížka je přerušovaná azurová, plochy pod čarami ve Vývoji po týdnech mají přechod, kurzor odečtu je přerušovaný a popisek bodu má azurový rámeček se září. Stránky velínu sdílejí stejné prvky: kódy (S1, 01…) jako koncovky LCARS zaoblené vlevo, pruhy hodnot jako světelné meče s bílým jádrem a září na stupnici po 10 %, pruhy rozložení se zaobleným koncem a lišty konzolí s azurovou koncovkou.
 - Každá síť má jednu barvu, napevno ve stránce (`NET_COL`): Facebook `#3987e5`, Instagram `#d95926`, TikTok `#199e70`, YouTube `#c98500`, X `#d55181`, Threads `#9085e9`; proti novému pozadí mají kontrast 4,4–5,7 : 1.
 - Každá stanice má barvu podle abecedního pořadí (`STATION_COL`, stejná paleta jako sítě: modrá, oranžová, zelená, žlutá…); používá se v záložkách, kartách stanic a ve vývoji celé skupiny. Barva stanice se může shodovat s barvou sítě, proto jsou čáry vždy popsané jménem.
 - Podíly stanic a typů obsahu jsou v odstínech šedomodré (`SHADES`), aby se nepletly s barvami sítí. Zelená, žlutá, červená a modrá jen pro stav a směr změny.
@@ -374,6 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.71.1 | 1. 12. 2026 | `c658187` | Jednotný vzhled velínu na schválených stránkách: kódy jako LCARS koncovky všude, světelné meče i v panelu řad Vývoje a v podílu na kartách stanic, zaoblené pruhy rozložení, lišty konzolí s koncovkou; výpočty beze změny |
 | 0.71 | 1. 12. 2026 | `b2df8fa` | Typy obsahu ve vzhledu velínu: panel LCARS za každou síť s typem, který vede, typy seřazené od nejsilnějšího s pořadím a světelnými meči, srozumitelný doplněk „přísp. · % sítě“; na mobilu se doplněk u všech řádků s pruhy zalamuje pod název; výpočty beze změny |
 | 0.70.2 | 1. 12. 2026 | `2df405b` | Sítě a stanice s víc sci-fi: LCARS koncovky s pořadím, pruhy jako světelné meče s rozsvícením a stupnicí po 10 %, snímací paprsek při najetí; na mobilu doplněk u sítí na vlastním řádku; výpočty beze změny |
 | 0.70.1 | 1. 12. 2026 | `c17c411` | Sítě a stanice přehledněji: místo dílkových ukazatelů, kódů a lišt s odečtem jednotné řádky s názvem, číslem a pruhem; sítě seřazené podle podílu, ryska 50 % zůstává; výpočty beze změny |
