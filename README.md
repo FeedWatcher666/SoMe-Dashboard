@@ -374,7 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
-| 0.63 | 1. 12. 2026 | `—` | Velín čitelnější: stupnice, linka běžného týdne a body týdnů v hlavním grafu, odečet proti běžnému týdnu, malé průběhy pod metrikami, pruh rozložení stanic, náběh panelů; oprava střetu záložek hitů v Kam se podívat s Anatomií hitu |
+| 0.63 | 1. 12. 2026 | `81f50c3` | Velín čitelnější: stupnice, linka běžného týdne a body týdnů v hlavním grafu, odečet proti běžnému týdnu, malé průběhy pod metrikami, pruh rozložení stanic, náběh panelů; oprava střetu záložek hitů v Kam se podívat s Anatomií hitu |
 | 0.62 | 1. 12. 2026 | `847651d` | Velín dál interaktivní: synchronní kurzor v hlavním grafu i průbězích stanic, sken stanice po kliknutí na kartu (sítě, výkon, účty, nejlepší příspěvek), živé karty Kam se podívat (druhy upozornění, náhled nejlepšího příspěvku, přepínač kombinací hitů), hledání v mapě stránek se zkratkou /; nově rozpad stanice po sítích (`byNet`) |
 | 0.61 | 1. 12. 2026 | `2930893` | Interaktivní velín: ovládací lišta s přepínačem metriky (interakce, zhlédnutí, příspěvky) pro velké číslo, graf i stanice, odečet týdne v grafu myší, klepnutím nebo šipkami, průběh stanice v hlavním grafu při najetí na kartu; nově změna zhlédnutí u stanic (`dViews`) |
 | 0.60 | 1. 12. 2026 | `858b945` | Velín ve vzhledu řídicího pultu: rohové zaměřovače, mřížka a kódy panelů, zářící graf se zaměřovačem nejvyššího týdne a pulzujícím posledním týdnem, osa se 4 daty, ciferníky z dílků místo prstenců (značka 50 % u Nad obvyklým), pruh podílu a kódy S1–S4 u stanic; výpočty beze změny |
