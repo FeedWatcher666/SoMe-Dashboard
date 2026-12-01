@@ -69,7 +69,7 @@
     const all = pmRows(m), top = [...all].sort((a, b) => b.idx - a.idx), hi = all.filter((x) => x.idx >= 2).length, lo = all.filter((x) => x.idx <= 0.5).length;
     const list = all.length > PM_MAX ? [...all].sort((a, b) => Math.abs(Math.log10(Math.max(b.idx, 0.01))) - Math.abs(Math.log10(Math.max(a.idx, 0.01)))).slice(0, PM_MAX) : all;
     $('rn-pm-sub').textContent = `${cap(m.period.span)}: ${nf.format(all.length)} hodnocených příspěvků, z toho ${nf.format(hi)} aspoň 2× nad obvyklým a ${nf.format(lo)} nejvýš na polovině. Příspěvky mladší než 2 dny se ještě nehodnotí.${list.length < all.length ? ` Zobrazeno ${nf.format(PM_MAX)} nejvýraznějších.` : ''}`;
-    const row = (x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)}</small></span><em>${fmtX(x.idx)}</em></button>`;
+    const row = (x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}" style="--c:${stCol(m, x.r.radio)}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)}</small></span><em>${fmtX(x.idx)}</em></button>`;
     const uniq = (rows) => { const seen = new Set(); return rows.filter((x) => !seen.has(x.r.title) && seen.add(x.r.title)).slice(0, 5); };
     $('rn-pm-top').innerHTML = uniq(top).map(row).join('') || '<p class="rn-empty">Žádné hodnocené příspěvky.</p>';
     $('rn-pm-low').innerHTML = uniq([...top].reverse()).map(row).join('') || '<p class="rn-empty">Žádné hodnocené příspěvky.</p>';
@@ -157,7 +157,7 @@
       FQ.panels[pi] = typeof d3 === 'undefined' ? null : d3.quadtree(list.map((a) => next.get(accKey(a))), (d) => d.x, (d) => d.y);
       return `<svg data-fq="${pi}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(net)}: počet příspěvků a běžný příspěvek u ${list.length} účtů">${g}${nodes}</svg>`;
     }).join('') + '<div class="rn-tip" id="rn-fq-tip" hidden></div>';
-    const item = (x) => `<button type="button" class="rn-pmrow" data-acc="${esc(accKey(x.a))}"><span><b>${esc(x.a.account)}</b><small>${esc(x.a.platform)} · ${esc(x.a.radio)}</small></span><em>${nf.format(x.a.posts)} příspěvků · běžný ${fmtN(x.a.med)}</em></button>`;
+    const item = (x) => `<button type="button" class="rn-pmrow" data-acc="${esc(accKey(x.a))}" style="--c:${stCol(m, x.a.radio)}"><span><b>${esc(x.a.account)}</b><small>${esc(x.a.platform)} · ${esc(x.a.radio)}</small></span><em>${nf.format(x.a.posts)} příspěvků · běžný ${fmtN(x.a.med)}</em></button>`;
     const none = '<p class="rn-empty">V tomto výběru nikdo.</p>';
     $('rn-fq-add').innerHTML = add.sort((p, q) => q.score - p.score).slice(0, 6).map(item).join('') || none;
     $('rn-fq-fix').innerHTML = fix.sort((p, q) => q.score - p.score).slice(0, 6).map(item).join('') || none;
@@ -208,9 +208,9 @@
     const val = {wild: (r) => r.spread, calm: (r) => -r.spread, hits: (r) => r.top3}[sort];
     const pick = (sort === 'hits' ? rows.filter((r) => r.n >= DS_HITS && r.top3 != null) : rows).sort((p, q) => val(q) - val(p)), span = (a, b) => `left:${dsPct(a)}%;width:${Math.max(0.4, dsPct(b) - dsPct(a))}%`;
     if (!pick.length) { box.innerHTML = `<p class="rn-empty">V období nemá žádný účet aspoň ${DS_HITS} hodnocených příspěvků s interakcemi.</p>`; return; }
-    box.innerHTML = pick.map((r, i) => `<button type="button" class="rn-dsrow" data-i="${i}" data-acc="${accKey(r.a)}" aria-current="${m.account === r.a.account && m.net === r.a.platform}">
+    box.innerHTML = pick.map((r, i) => `<button type="button" class="rn-dsrow" data-i="${i}" data-acc="${accKey(r.a)}" aria-current="${m.account === r.a.account && m.net === r.a.platform}" data-rank="${String(i + 1).padStart(2, '0')}" style="--c:${stCol(m, r.a.radio)}">
       <span class="rn-rname"><b>${esc(r.a.account)}</b><small>${esc(r.a.platform)} · ${nf.format(r.n)}</small></span>
-      <span class="rn-dstrack"><i class="rn-dsone"></i><i class="rn-dswh" style="${span(r.p10, r.p90)}"></i><i class="rn-dsbox" style="${span(r.q25, r.q75)};background:${stCol(m, r.a.radio)}"></i><i class="rn-dsmed" style="left:${dsPct(r.med)}%"></i></span>
+      <span class="rn-dstrack"><i class="rn-dsone"></i><i class="rn-dswh" style="${span(r.p10, r.p90)}"></i><i class="rn-dsbox" style="${span(r.q25, r.q75)}"></i><i class="rn-dsmed" style="left:${dsPct(r.med)}%"></i></span>
       <span class="rn-dsval">${dsX(r.q25)} – ${dsX(r.q75)}</span><span class="rn-dsval">${r.top3 == null ? '—' : `${nf.format(Math.round(r.top3 * 100))} %`}</span></button>`).join('');
     const tip = $('rn-ds-tip'), hide = () => { tip.hidden = true; };
     hide();
@@ -789,7 +789,7 @@
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj pořadí účtů po týdnech">${axis}${nums}${lines}</svg><div class="rn-tip" id="rn-rk-tip" hidden></div>`;
     const sts = [...new Set(S.lines.map((a) => a.radio))];
     $('rn-rk-legend').innerHTML = sts.map((st) => `<span><i class="rn-dot" style="background:${stCol(m, st)}"></i>${esc(st)}</span>`).join('');
-    const mv = (a) => `<button type="button" class="rn-pmrow" data-acc="${esc(a.key)}"><span><b>${esc(a.account)}</b><small>${esc(a.platform)} · z ${a.ranks[RK_WEEKS - 1 - RK_BACK]}. na ${a.ranks[RK_WEEKS - 1]}. místo</small></span><em>${a.d > 0 ? '+' : ''}${a.d}</em></button>`;
+    const mv = (a) => `<button type="button" class="rn-pmrow" data-acc="${esc(a.key)}" style="--c:${stCol(m, a.radio)}"><span><b>${esc(a.account)}</b><small>${esc(a.platform)} · z ${a.ranks[RK_WEEKS - 1 - RK_BACK]}. na ${a.ranks[RK_WEEKS - 1]}. místo</small></span><em class="${a.d > 0 ? 'rn-up' : 'rn-down'}">${a.d > 0 ? '+' : ''}${a.d}</em></button>`;
     const none = '<p class="rn-empty">Nikdo za posledních 4 týdny.</p>';
     $('rn-rk-up').innerHTML = S.up.map(mv).join('') || none; $('rn-rk-down').innerHTML = S.down.map(mv).join('') || none;
     const tip = $('rn-rk-tip'), off = () => { tip.hidden = true; box.classList.remove('rn-rkon'); box.querySelectorAll('.rn-on').forEach((g) => g.classList.remove('rn-on')); };
@@ -828,15 +828,15 @@
       let r = Mo.race.get(k);
       if (!r) {
         const el = document.createElement('button');
-        el.type = 'button'; el.className = 'rn-rrow'; el.setAttribute('data-acc', `${a.radio}|${a.platform}|${a.account}`);
-        el.innerHTML = `<span class="rn-rname"><b>${esc(a.account)}</b><small>${esc(a.platform)}</small></span><span class="rn-rtrack"><i style="background:${stCol(m, a.radio)}"></i></span><span class="rn-rval"></span><span class="rn-rd"></span>`;
+        el.type = 'button'; el.className = 'rn-rrow'; el.setAttribute('data-acc', `${a.radio}|${a.platform}|${a.account}`); el.style.setProperty('--c', stCol(m, a.radio));
+        el.innerHTML = `<span class="rn-rname"><b>${esc(a.account)}</b><small>${esc(a.platform)}</small></span><span class="rn-rtrack"><i></i></span><span class="rn-rval"></span><span class="rn-rd"></span>`;
         box.append(el);
         r = {el, fill: el.querySelector('.rn-rtrack i'), val: el.querySelector('.rn-rval'), d: el.querySelector('.rn-rd'), y: i * RACE_H, w: 0, v: 0};
         Mo.race.set(k, r);
         if (anim) moGo(el, {opacity: [0, 1], duration: 320, ease: 'outQuad'});
       }
       const y = i * RACE_H, w = (a[metric] / top) * 100, to = a[metric];
-      r.el.hidden = false;
+      r.el.hidden = false; r.el.dataset.rank = String(i + 1).padStart(2, '0');
       r.el.setAttribute('aria-current', String(m.account === a.account && m.net === a.platform));
       const d = enough(a) ? rel(a[metric], a[prevOf]) : null, metricName = RACE_MET.find(([k]) => k === metric)[1];
       r.d.innerHTML = d == null ? '<span class="rn-na">—</span>' : `<span class="rn-d ${tone(d)}">${fmtRel(d)}</span>`;
