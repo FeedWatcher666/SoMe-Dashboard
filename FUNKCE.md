@@ -111,11 +111,12 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Ukazuje:** velín s hlavními čísly a rozcestník „Kam se podívat“.
 - **Skládá se:**
   - ovládací lišta s přepínačem metriky Interakce / Zhlédnutí / Příspěvky a dnem posledních dat; metrika řídí velké číslo, graf i stanice;
-  - hlavní karta: zvolená metrika se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf zvolené metriky po týdnech za 16 týdnů s vyznačeným vybraným obdobím, zaměřovačem na nejvyšším týdnu a odečtem týdne myší, klepnutím nebo šipkami;
-  - pod grafem zbylé dvě metriky (klik je přepne do grafu) a Běžný příspěvek, každé se změnou;
+  - hlavní karta: zvolená metrika se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf zvolené metriky po týdnech za 16 týdnů se stupnicí, linkou běžného týdne (medián), body týdnů, vyznačeným vybraným obdobím, zaměřovačem na nejvyšším týdnu a odečtem týdne myší, klepnutím nebo šipkami (včetně rozdílu proti běžnému týdnu);
+  - pod grafem zbylé dvě metriky s malým průběhem (klik je přepne do grafu) a Běžný příspěvek, každé se změnou;
   - ciferník Nad obvyklým se změnou v procentních bodech a značkou běžné úrovně 50 %;
   - ciferník Aktivní účty (účty s aspoň 1 příspěvkem ÷ účty ve výběru);
   - Sledující;
+  - pruh rozložení zvolené metriky mezi stanice (klik otevře sken);
   - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, kurzor odečtu je synchronní ve všech grafech velínu; klik rozbalí sken stanice (sítě, výkon, účty, nejlepší příspěvek) s tlačítkem pro přepnutí dashboardu na stanici;
   - karty „Kam se podívat“: počet upozornění (klik na druh otevře Upozornění na jeho kartě), nejlepší příspěvek s textem a odkazem na detail, co dělá hity s přepínačem až tří kombinací;
   - mapa podstránek s živým údajem a hledáním (klávesa /).

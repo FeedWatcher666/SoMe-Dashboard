@@ -786,7 +786,32 @@
   .rn-velin > .rn-kpi-how { grid-area: how; }
   .rn-next-grid .rn-nc { --hud: color-mix(in srgb, var(--cyan) 45%, transparent); background: linear-gradient(var(--hudgrid, rgba(34,184,207,.045)) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--hudgrid, rgba(34,184,207,.045)) 1px, transparent 1px) 0 0 / 28px 28px, var(--panel); }
   .rn-next-grid .rn-nc small { font-family: var(--mono); letter-spacing: .12em; color: color-mix(in srgb, var(--cyan) 55%, var(--muted)); }
-  @media (prefers-reduced-motion: reduce) { .rn-v-led, .rn-v-now::after, .rn-v-scan, .rn-v-gauge line.on, .rn-v-scanp, .rn-flash { animation: none; } .rn-v-scan { display: none; } }
+  /* Stupnice, běžný týden a body týdnů v hlavním grafu */
+  .rn-v-yl { left: 8px; transform: translateY(-50%); font-size: 9.5px !important; color: color-mix(in srgb, var(--fg2) 70%, transparent) !important; background: color-mix(in srgb, var(--deep) 70%, transparent); padding: 0 4px; border-radius: 3px; letter-spacing: .06em !important; }
+  .rn-v-medl { right: 8px; transform: translateY(-120%); color: var(--accent) !important; font-weight: 600; }
+  .rn-v-tip em { display: block; font-style: normal; font-size: 11px; margin-top: 2px; }
+  .rn-v-on .rn-v-medl { opacity: .35; }
+  /* Malé průběhy v buňkách metrik */
+  .rn-v-mspk { display: block; height: 22px; margin-top: 6px; opacity: .8; }
+  .rn-v-mspk svg { width: 100%; height: 100%; display: block; }
+  .rn-v-mi:hover .rn-v-mspk { opacity: 1; }
+  /* Rozložení metriky mezi stanice: jeden pruh, šířka = podíl, klik otevře sken */
+  .rn-v-dist { display: flex; gap: 2px; height: 26px; border-radius: 7px; overflow: hidden; background: var(--deep); border: 1px solid var(--line); padding: 2px; }
+  .rn-v-dseg { flex: 1 1 0; min-width: 30px; border: 0; border-radius: 5px; cursor: pointer; font: inherit; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; color: var(--bg); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #fff) 0%, var(--c) 100%); opacity: .82; transition: opacity .15s, box-shadow .15s; min-height: 0; }
+  .rn-v-dseg b { font-weight: 700; } .rn-v-dseg span { font-weight: 600; }
+  .rn-v-dseg:hover, .rn-v-dseg.rn-v-hl { opacity: 1; box-shadow: 0 0 14px -2px var(--c); }
+  .rn-v-dseg:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rn-v-dist:has(.rn-v-hl) .rn-v-dseg:not(.rn-v-hl) { opacity: .35; }
+  .rn-v-stc.rn-v-hl { border-color: color-mix(in srgb, var(--c) 70%, var(--line)); }
+  /* Náběh velínu při prvním vykreslení: panely najedou, rohové zaměřovače se zaměří */
+  .rn-boot .rn-v-hero::after, .rn-boot .rn-kpi::after, .rn-boot .rn-v-stc::after { animation: rnLock .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.15s + var(--bi, 0) * 90ms); }
+  .rn-boot .rn-v-side > :nth-child(1) { --bi: 1; } .rn-boot .rn-v-side > :nth-child(2) { --bi: 2; } .rn-boot .rn-v-side > :nth-child(3) { --bi: 3; }
+  .rn-boot .rn-v-stc:nth-child(1) { --bi: 4; } .rn-boot .rn-v-stc:nth-child(2) { --bi: 5; } .rn-boot .rn-v-stc:nth-child(3) { --bi: 6; } .rn-boot .rn-v-stc:nth-child(n+4) { --bi: 7; }
+  @keyframes rnLock { from { inset: -8px; opacity: 0; } 60% { opacity: 1; } to { inset: 5px; opacity: 1; } }
+  .rn-boot .rn-v-bar { animation: rnBar .6s ease-out both; }
+  @keyframes rnBar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (max-width: 600px) { .rn-v-axis span:nth-child(2), .rn-v-axis span:nth-child(4), .rn-v-axis span:nth-child(5):not(:last-child) { display: none; } .rn-v-medl { font-size: 9px !important; } }
+  @media (prefers-reduced-motion: reduce) { .rn-v-led, .rn-v-now::after, .rn-v-scan, .rn-v-gauge line.on, .rn-v-scanp, .rn-flash, .rn-boot .rn-v-hero::after, .rn-boot .rn-kpi::after, .rn-boot .rn-v-stc::after, .rn-boot .rn-v-bar { animation: none; } .rn-v-scan { display: none; } }
   @media (max-width: 1100px) { .rn-velin { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "hero" "side" "st" "how"; } .rn-v-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); grid-template-rows: none; } }
   @media (max-width: 600px) { .rn-v-hero { padding: 18px 16px 0; } .rn-v-big.rn-kpi-val { font-size: 44px; } .rn-v-chart, .rn-v-mini { margin: 0 -16px; } .rn-v-mini { grid-template-columns: minmax(0, 1fr); } .rn-v-mini > * { padding: 12px 16px; } .rn-v-mini > * + * { border-left: 0; border-top: 1px solid var(--line); } .rn-v-bar { flex-wrap: wrap; } .rn-v-fill { display: none; } .rn-v-seg { flex: 1 1 100%; order: 3; } .rn-v-seg button { flex: 1; padding: 0 6px; letter-spacing: .06em; } .rn-v-hint { display: none; } .rn-v-cap-r { margin-left: auto; } .rn-v-read, .rn-v-read div { justify-items: start; text-align: left; } .rn-v-gw { grid-template-columns: 92px minmax(0, 1fr); } .rn-v-gauge { width: 92px; height: 92px; } }
   .rn-next-grid .rn-nc { position: relative; padding: 16px 18px; gap: 8px; border-radius: 14px; transition: border-color .15s, background .15s; }
@@ -2326,7 +2351,7 @@
   // Hlavní graf velínu: zvolená metrika po 16 týdnech, pás vybraného období, zaměřovač na nejvyšším týdnu,
   // skryté průběhy stanic (ukážou se při najetí na kartu) a body pro odečet hodnot (velPts)
   const VMET = {inter: ['Interakce', 'interakcí'], views: ['Zhlédnutí', 'zhlédnutí'], posts: ['Příspěvky', 'příspěvků']};
-  let velPts = [], velSt = [], velS = [], velKey = 'inter', velSubs = false, velScanName = '', velStation = '';
+  let velPts = [], velSt = [], velS = [], velKey = 'inter', velSubs = false, velScanName = '', velStation = '', velBooted = false;
   function heroChart(m, col, key, S) {
     const T = m.trend || [];
     velPts = [];
@@ -2342,14 +2367,22 @@
     const inP = dates.map((d, i) => (d.to > m.from && d.from <= m.to ? i : -1)).filter((i) => i >= 0);
     const step = W / (n - 1), b0 = inP.length ? Math.max(0, x(inP[0]) - step / 2) : 0, b1 = inP.length ? Math.min(W, x(inP[inP.length - 1]) + step / 2) : 0;
     const vline = (xx, c, o, dash) => `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="0" y2="${H}" stroke="${c}" stroke-opacity="${o}"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke"/>`;
-    const grid = [0.25, 0.5, 0.75].map((g) => `<line x1="0" x2="${W}" y1="${y(max * g).toFixed(1)}" y2="${y(max * g).toFixed(1)}" stroke="var(--grid)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('') + dates.map((_, i) => vline(x(i), 'var(--cyan)', 0.07)).join('');
+    const nice = (v) => { const q = Math.pow(10, Math.floor(Math.log10(v))), r = v / q; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * q; };
+    const stepY = nice(max / 4), yt = [];
+    for (let v = stepY; v < max * 0.97 && yt.length < 5; v += stepY) yt.push(v);
+    const med = median(known), hl = (v, c, o, dash) => `<line x1="0" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke"/>`;
+    const grid = yt.map((v) => hl(v, 'var(--axis)', 0.35, '2 6')).join('') + dates.map((_, i) => vline(x(i), 'var(--cyan)', 0.07)).join('');
+    const yLab = yt.map((v) => `<span class="rn-v-yl" style="top:${pc(y(v), H)}">${fmtN(v)}</span>`).join('');
+    const medLine = med ? hl(med, 'var(--accent)', 0.75, '7 5') : '';
+    const dotsD = idx.map((i) => `M${x(i).toFixed(1)} ${y(vals[i]).toFixed(1)}h0`).join(''), dotsP = idx.filter((i) => inP.includes(i)).map((i) => `M${x(i).toFixed(1)} ${y(vals[i]).toFixed(1)}h0`).join('');
     const band = inP.length ? `<rect x="${b0.toFixed(1)}" y="0" width="${(b1 - b0).toFixed(1)}" height="${H}" fill="var(--cyan)" fill-opacity=".07"/>${vline(b0, 'var(--cyan)', 0.55, '4 4')}${vline(b1, 'var(--cyan)', 0.55, '4 4')}` : '';
     const ov = (S || []).map((s, j) => { const d = pathOf(s.weeks.map((p) => p[key])); return d ? `<path class="rn-v-ov" data-i="${j}" d="${d}" stroke="${s.c}" style="color:${s.c}" vector-effect="non-scaling-stroke"/>` : ''; }).join('');
     const [name, unit] = VMET[key];
-    velPts = dates.map((d, i) => ({x: x(i) / W, y: vals[i] == null ? null : y(vals[i]) / H, lab: `${dShort(d.from)} – ${dShort(d.to)}`, v: vals[i], unit, other: key === 'posts' ? [inter[i], 'interakcí'] : [posts[i], 'příspěvků'], inP: inP.includes(i)}));
+    velPts = dates.map((d, i) => ({x: x(i) / W, y: vals[i] == null ? null : y(vals[i]) / H, lab: `${dShort(d.from)} – ${dShort(d.to)}`, v: vals[i], unit, other: key === 'posts' ? [inter[i], 'interakcí'] : [posts[i], 'příspěvků'], inP: inP.includes(i), rel: vals[i] == null || !med ? null : vals[i] / med - 1}));
     const peak = vals.indexOf(max), px = x(peak) / W * 100, side = px > 70 ? ' rn-v-r' : '';
-    const ticks = [0, 5, 10, n - 1].filter((i, j, a) => i >= 0 && a.indexOf(i) === j).map((i) => `<span style="left:${pc(x(i), W)}">${dShort(dates[i].from)}</span>`).join('');
-    return `<div class="rn-v-chart" style="--lc:${col}" tabindex="0" role="img" aria-label="${name} po týdnech za 16 týdnů, nejvyšší týden ${fmtN(max)}. Šipkami vlevo a vpravo odečtete jednotlivé týdny."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.4"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>${grid}${band}<path class="rn-v-area" d="${line}L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z" fill="url(#${id})"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${ov}</svg>
+    const ticks = [0, 3, 6, 9, 12, n - 1].filter((i, j, a) => i >= 0 && i < n && (i === n - 1 || i < n - 2) && a.indexOf(i) === j).map((i) => `<span style="left:${pc(x(i), W)}">${dShort(dates[i].from)}</span>`).join('');
+    return `<div class="rn-v-chart" style="--lc:${col}" tabindex="0" role="img" aria-label="${name} po týdnech za 16 týdnů, nejvyšší týden ${fmtN(max)}${med ? `, běžný týden ${fmtN(med)}` : ''}. Šipkami vlevo a vpravo odečtete jednotlivé týdny."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.4"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>${grid}${band}${medLine}<path class="rn-v-area" d="${line}L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z" fill="url(#${id})"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="rn-v-line" d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="rn-v-dots" d="${dotsD}" stroke="var(--deep)" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path class="rn-v-dots" d="${dotsD}" stroke="${col}" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${dotsP ? `<path class="rn-v-dots" d="${dotsP}" stroke="${col}" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : ''}${ov}</svg>
+      ${yLab}${med ? `<span class="rn-v-medl" style="top:${pc(y(med), H)}">Běžný týden ${fmtN(med)}</span>` : ''}
       <i class="rn-v-scan" aria-hidden="true"></i>
       <span class="rn-v-ret${side}" style="left:${px.toFixed(2)}%;top:${pc(y(max), H)}" aria-hidden="true"><i></i><b>Nejvyšší týden ${fmtN(max)}<small>${dShort(dates[peak].from)} – ${dShort(dates[peak].to)}</small></b></span>
       <span class="rn-v-now" style="left:${pc(x(l), W)};top:${pc(y(vals[l]), H)}" aria-hidden="true"></span>
@@ -2377,7 +2410,7 @@
     cur.hidden = false; tip.hidden = false;
     cur.style.left = (pt.x * 100).toFixed(2) + '%';
     cur.firstChild.style.top = pt.y == null ? '-99px' : (pt.y * 100).toFixed(2) + '%';
-    tip.innerHTML = `<small>${pt.lab}${pt.inP ? ' · vybrané období' : ''}</small><b>${pt.v == null ? '—' : fmtN(pt.v)}</b> ${pt.unit}<br><span>${pt.other[0] == null ? '—' : fmtN(pt.other[0])} ${pt.other[1]}</span>`;
+    tip.innerHTML = `<small>${pt.lab}${pt.inP ? ' · vybrané období' : ''}</small><b>${pt.v == null ? '—' : fmtN(pt.v)}</b> ${pt.unit}<br><span>${pt.other[0] == null ? '—' : fmtN(pt.other[0])} ${pt.other[1]}</span>${pt.rel == null ? '' : `<em class="${tone(pt.rel)}">${fmtRel(pt.rel)} proti běžnému týdnu</em>`}`;
     tip.classList.toggle('rn-v-tl', pt.x > 0.6);
     tip.style.left = (pt.x * 100).toFixed(2) + '%';
   }
@@ -2432,7 +2465,7 @@
     const sTot = S.reduce((x, s) => x + (s.t[key] || 0), 0);
     const kv = k[key], seg = (q) => `<button type="button" data-set="vmet" data-v="${q}" aria-pressed="${String(q === key)}">${VMET[q][0]}</button>`;
     const bar = `<div class="rn-v-bar"><span class="rn-v-cap">Velín</span><div class="rn-v-seg" role="group" aria-label="Metrika velínu">${['inter', 'views', 'posts'].map(seg).join('')}</div><i class="rn-v-fill" aria-hidden="true"></i><span class="rn-v-cap rn-v-cap-r">Data k ${dShort(m.dataDay)}</span></div>`;
-    const miniOf = (q) => `<button type="button" class="rn-v-mi" data-set="vmet" data-v="${q}" title="Ukázat v grafu">${mini(VMET[q][0], fmtN(k[q].v), k[q].d, prevTxt, weakOf(q)).slice(5, -6)}</button>`;
+    const miniOf = (q) => { const sp = spark(sumSeries(m.trend || [], q), q, col); return `<button type="button" class="rn-v-mi" data-set="vmet" data-v="${q}" title="Ukázat v grafu">${mini(VMET[q][0], fmtN(k[q].v), k[q].d, prevTxt, weakOf(q)).slice(5, -6)}${sp ? `<span class="rn-v-mspk">${sp}</span>` : ''}</button>`; };
     const hero = `<div class="rn-v-hero" data-state="${st ? st[0] : 'none'}">
       <div class="rn-v-head"><div class="rn-v-main"><span class="rn-kpi-lab">${code('01')}${kName} · ${scope}${m.net ? ' · ' + esc(m.net) : ''} · ${dShort(m.from)} – ${dLong(m.to)}</span>
         <div class="rn-v-row"><span class="rn-kpi-val rn-v-big">${fmtN(kv.v)}</span><span class="rn-kpi-d">${delta(kv.d, fmtRel, weakOf(key))}${kv.d != null && weakOf(key) ? WEAK_TXT : prevTxt}</span></div></div>
@@ -2449,9 +2482,11 @@
     velSt = S.map((s) => { const vals = s.weeks.map((p) => p[key]), kn = vals.filter((v) => v != null); return {vals, max: kn.length ? Math.max(...kn) : 0}; });
     const stCard = (s, j) => { const t = s.t, c = s.c, cur = subs ? m.account === t.radio : m.station === t.radio, sh = sTot && t[key] != null ? t[key] / sTot : null, sp = spark(t.weeks, key, c);
       return `<button type="button" class="rn-v-stc" data-i="${j}" data-scan="${esc(t.radio)}" aria-expanded="false" aria-controls="rn-v-scanp" aria-current="${String(cur)}" style="--c:${c};--w:${sh == null ? 0 : (sh * 100).toFixed(1)}%"><i class="rn-v-share" aria-hidden="true"></i><span class="rn-v-stc-h"><b>${code((subs ? 'P' : 'S') + (j + 1))}<span>${esc(t.radio)}</span></b><small title="podíl na ${kUnit}">${sh == null ? '—' : Math.round(sh * 100) + ' %'}</small></span><span class="rn-kpi-val">${fmtN(t[key])}</span><span class="rn-kpi-d">${delta(t[dKey], fmtRel, weakOf(key))}${key === 'posts' ? `${fmtN(t.inter)} interakcí` : `${nf.format(t.posts)} příspěvků`}</span>${sp ? `<span class="rn-v-spk" data-i="${j}">${sp}<i class="rn-v-sc" hidden aria-hidden="true"><i></i></i><span class="rn-v-sv" hidden aria-hidden="true"></span></span>` : ''}</button>`; };
-    const strip = S.length ? `<div class="rn-v-st"><div class="rn-v-st-head"><h2><span class="rn-v-cap">${subs ? 'Podstanice' : 'Stanice'}</span>${subs ? esc(m.station) : ''}</h2><small>pořadí (${subs ? 'P1' : 'S1'} = nejvíc ${kUnit}) a podíl na ${kUnit}${m.net ? ' na síti ' + esc(m.net) : ''} · najeď: průběh v grafu · klik: sken ${subs ? 'podstanice' : 'stanice'}</small></div><div class="rn-v-st-grid">${S.map(stCard).join('')}</div><div class="rn-v-scanp" id="rn-v-scanp" hidden></div></div>` : '';
+    const dist = sTot && S.length > 1 ? `<div class="rn-v-dist" role="group" aria-label="Rozložení ${kUnit} mezi ${subs ? 'podstanice' : 'stanice'}">${S.map((s, j) => { const sh = (s.t[key] || 0) / sTot, pct = Math.round(sh * 100); return sh > 0 ? `<button type="button" class="rn-v-dseg" data-i="${j}" data-scan="${esc(s.t.radio)}" style="--c:${s.c};flex-grow:${sh.toFixed(4)}" title="${esc(s.t.radio)}: ${pct} % ${kUnit}" aria-label="${esc(s.t.radio)}: ${pct} % ${kUnit}, otevřít sken"><b>${(subs ? 'P' : 'S') + (j + 1)}</b>${sh >= 0.12 ? `<span>${pct} %</span>` : ''}</button>` : ''; }).join('')}</div>` : '';
+    const strip = S.length ? `<div class="rn-v-st"><div class="rn-v-st-head"><h2><span class="rn-v-cap">${subs ? 'Podstanice' : 'Stanice'}</span>${subs ? esc(m.station) : ''}</h2><small>pořadí (${subs ? 'P1' : 'S1'} = nejvíc ${kUnit}) a podíl na ${kUnit}${m.net ? ' na síti ' + esc(m.net) : ''} · najeď: průběh v grafu · klik: sken ${subs ? 'podstanice' : 'stanice'}</small></div>${dist}<div class="rn-v-st-grid">${S.map(stCard).join('')}</div><div class="rn-v-scanp" id="rn-v-scanp" hidden></div></div>` : '';
     $('rn-kpis').innerHTML = bar + hero + side + strip + `<details class="rn-kpi-how"><summary>Jak číst tato čísla</summary><p>Stav období (lepší, horší, smíšené) skládá změny interakcí, běžného příspěvku a podílu nad obvyklým; orientační změny se nepočítají. Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
     if (velScanName) velScan(velScanName, false);
+    if (!velBooted) { velBooted = true; const v = $('rn-kpis'); v.classList.add('rn-boot'); setTimeout(() => v.classList.remove('rn-boot'), 1800); }
   }
 
   function renderNets(m) {
@@ -2511,7 +2546,7 @@
     const meter = (rate) => `<div class="rn-nc-meter" aria-hidden="true"><i style="width:${(Math.min(1, rate) * 100).toFixed(1)}%"></i></div>`;
     const viz = (c) => {
       if (c.segs && c.segs.length) return `<div class="rn-nc-segs" aria-hidden="true">${c.segs.map(([n, l]) => `<i data-k="${SEG[l][1]}" style="flex:${n};background:${SEG[l][0]}"></i>`).join('')}</div><div class="rn-nc-legend">${c.segs.map(([n, l]) => `<button type="button" class="rn-nc-in" data-k="${SEG[l][1]}" data-set="sub" data-v="alerts" data-flash="rn-al-${SEG[l][1]}" title="Ukázat na stránce Upozornění"><i style="background:${SEG[l][0]}"></i>${esc(l)} <b>${nf.format(n)}</b></button>`).join('')}</div>`;
-      if (c.hits && c.hits.length) return `${c.hits.map((h, i) => `<div class="rn-nc-hit"${i ? ' hidden' : ''}><b class="rn-nc-t">${esc(h.title)}</b>${meter(h.rate)}<span>${esc(h.text)}</span></div>`).join('')}${c.hits.length > 1 ? `<div class="rn-nc-tabs" role="group" aria-label="Pořadí kombinace">${c.hits.map((_, i) => `<button type="button" class="rn-nc-in" data-hit="${i}" aria-pressed="${String(!i)}">#${i + 1}</button>`).join('')}</div>` : ''}`;
+      if (c.hits && c.hits.length) return `${c.hits.map((h, i) => `<div class="rn-nc-hit"${i ? ' hidden' : ''}><b class="rn-nc-t">${esc(h.title)}</b>${meter(h.rate)}<span>${esc(h.text)}</span></div>`).join('')}${c.hits.length > 1 ? `<div class="rn-nc-tabs" role="group" aria-label="Pořadí kombinace">${c.hits.map((_, i) => `<button type="button" class="rn-nc-in" data-nctab="${i}" aria-pressed="${String(!i)}">#${i + 1}</button>`).join('')}</div>` : ''}`;
       if (c.post) return `<span>${esc(c.text)}</span><p class="rn-nc-post">„${esc(cut(c.post.title, 140) || 'Bez popisku')}“</p><span class="rn-nc-stats">${fmtN(c.post.inter)} interakcí${c.post.views != null ? ` · ${fmtN(c.post.views)} zhlédnutí` : ''}</span><button type="button" class="rn-nc-in rn-nc-link" data-go='${esc(JSON.stringify({page: 'obsah', post: c.post.key, sub: 'detail'}))}'>Detail příspěvku →</button>`;
       return c.rate != null ? `${meter(c.rate)}<span>${esc(c.text)}</span>` : `<span>${esc(c.text)}</span>`;
     };
@@ -3644,8 +3679,8 @@
       moGo(cards, {opacity: [0, 1], translateY: [12, 0], delay: moStag(first ? 45 : 30), duration: 460, ease: 'outQuart', onComplete: () => moClear(cards)});
     }
     moAll('.rn-kpi-val, .rn-st-big').forEach((el, i) => moCount(el, place + ':' + (el.closest('[data-v],[data-scope]') ? moKeyOf(el.closest('[data-v],[data-scope]')) : i), i * 35));
-    moAll('.rn-kpi > svg, .rn-st > svg, .rn-v-spk > svg, .rn-v-chart svg').forEach((s, i) => moReveal(s, 80 + i * 40));
-    moAll('.rn-sharebar, #rn-share-bar').forEach((s) => moReveal(s, 120));
+    moAll('.rn-kpi > svg, .rn-st > svg, .rn-v-spk > svg, .rn-v-mspk > svg, .rn-v-chart svg').forEach((s, i) => moReveal(s, 80 + i * 40));
+    moAll('.rn-sharebar, #rn-share-bar, .rn-v-dist').forEach((s) => moReveal(s, 120));
     moAll('#rn-nets svg').forEach((s) => moReveal(s, 80, 'up'));
     if (!same) {
       const bars = moAll('.rn-rrow:not([hidden]) .rn-rtrack i');
@@ -3806,8 +3841,8 @@
     if (vs) { velScan(vs.dataset.scan || '', true); return; }
     const go = e.target.closest && e.target.closest('[data-go]');
     if (go) { try { dash.setParams(JSON.parse(go.dataset.go)); } catch (err) { /* neplatný cíl */ } return; }
-    const ht = e.target.closest && e.target.closest('[data-hit]');
-    if (ht) { const box = ht.closest('.rn-nc'); box.querySelectorAll('[data-hit]').forEach((x) => x.setAttribute('aria-pressed', String(x === ht))); box.querySelectorAll('.rn-nc-hit').forEach((x, i) => { x.hidden = String(i) !== ht.dataset.hit; }); return; }
+    const ht = e.target.closest && e.target.closest('[data-nctab]');
+    if (ht) { const box = ht.closest('.rn-nc'); box.querySelectorAll('[data-nctab]').forEach((x) => x.setAttribute('aria-pressed', String(x === ht))); box.querySelectorAll('.rn-nc-hit').forEach((x, i) => { x.hidden = String(i) !== ht.dataset.nctab; }); return; }
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b && b.dataset.flash) { const fl = b.dataset.flash; setTimeout(() => { const el = document.querySelector('.' + fl); if (!el) return; el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.remove('rn-flash'); void el.offsetWidth; el.classList.add('rn-flash'); }, 160); }
     if (b) {
@@ -3857,11 +3892,13 @@
     const v = card.closest('.rn-velin'), path = v && v.querySelector(`.rn-v-ov[data-i="${card.dataset.i}"]`);
     if (!v) return;
     v.querySelectorAll('.rn-v-ov.on').forEach((x) => x.classList.remove('on'));
+    v.querySelectorAll('.rn-v-hl').forEach((x) => x.classList.remove('rn-v-hl'));
+    if (on) v.querySelectorAll(`.rn-v-stc[data-i="${card.dataset.i}"], .rn-v-dseg[data-i="${card.dataset.i}"]`).forEach((x) => x.classList.add('rn-v-hl'));
     v.classList.toggle('rn-v-cmp', !!(on && path));
     if (on && path) path.classList.add('on');
   };
-  ['mouseover', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc'); if (c) velHl(c, true); }));
-  ['mouseout', 'focusout'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) velHl(c, false); }));
+  ['mouseover', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc, .rn-v-dseg'); if (c) velHl(c, true); }));
+  ['mouseout', 'focusout'].forEach((ev) => document.addEventListener(ev, (e) => { const c = e.target.closest && e.target.closest('.rn-v-stc, .rn-v-dseg'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) velHl(c, false); }));
   document.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('rn-v-chart') && velPts.length) velCursor(e.target, velPts.length - 1); });
   document.addEventListener('focusout', (e) => { if (e.target.classList && e.target.classList.contains('rn-v-chart')) velCursor(e.target, -1); });
   document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.rn-hub-find')) hubFilter(e.target); });
