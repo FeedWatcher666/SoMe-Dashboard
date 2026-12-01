@@ -144,7 +144,9 @@ Na stránce Souhrn je pod souhrnným pruhem rozcestník „Kam se podívat“ (`
 - Nejlepší příspěvek: první z `rankPosts()` s výkonem proti obvyklému, účtem, sítí a dnem;
 - Co dělá hity: první kombinace z `hitStats().best` (stejné pořadí jako Anatomie hitu).
 
-Karta bez dat se vynechá. Pod ním je mapa podstránek (viz 5a). Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
+Karta bez dat se vynechá. Karta Upozornění kreslí poměr druhů upozornění jako dělený pruh s legendou (rozjíždí se zeleně, ztichlé účty šedě, slabší výkon červeně, méně příspěvků žlutě), Nejlepší příspěvek ukazuje výkon velkým číslem a Co dělá hity podíl hitů kombinace jako ukazatel 0–100 %. Pod ním je mapa podstránek (viz 5a).
+
+Souhrnný pruh (`renderRecap()`) má barevný levý okraj a ikonu podle stavu: Lepší než minule zeleně (↑), Horší než minule červeně (↓), Smíšené výsledky žlutě (±), Málo dat na srovnání šedě. Vysvětlivka o distribuci a měřítku je pod čísly v rozbalovacím „Jak číst tato čísla“.
 
 | Stránka | Funkce | Logika |
 |---|---|---|
@@ -468,7 +470,7 @@ Pohledy, stanice a trh jsou v levém panelu stejně jako v Rádiích na sítích
 - **Rozhodnutí o obsahu:** `renderView()` vybere nástroj, spočítá `model()`, nastaví hlavičku, skryje ostatní stránky přes `data-sub` a `data-page` a zavolá kresby vybraného pohledu.
 - **Boční panel:** `renderScope()` kreslí menu stanic, podstanic (`subTable()`) a sítí (`stationNets()`), `renderSide()` stav dat: den dat, zdroj, datum načtení, počet příspěvků a podíl příspěvků s dosahem nebo zhlédnutími. `renderCal()` kreslí kalendář období, `subOf()` vrací platnou stránku pohledu.
 - **Součet křivek:** dlaždice se součtem řad používají `sumSeries()`, u mediánu medián řad.
-- **Grafy:** ruční SVG, Mapa příspěvků je canvas. Rozložení Mapy a Sítě hashtagů počítá d3. Barvy sítí jsou v `NET_COL`, stanic ve `STATION_COL` podle abecedního pořadí stanic.
+- **Grafy:** ruční SVG, Mapa příspěvků je canvas. Průběh v dlaždicích a kartách stanic (`spark()`) je čára s plochou s přechodem dolů a tečkou na posledním týdnu se známou hodnotou; změna v dlaždici je štítek se šipkou, zelený při růstu, červený při poklesu a šedý u orientační změny. Rozložení Mapy a Sítě hashtagů počítá d3. Barvy sítí jsou v `NET_COL`, stanic ve `STATION_COL` podle abecedního pořadí stanic.
 - **Teplotní barvy:** `heatColor()` má střed 1×, modrou nad a červenou pod ním, logaritmicky do 2× a 0,5×.
 - **Čísla:** od 10 000 zkrácený zápis, procenta na 1 desetinné místo, změny se znaménkem, neznámá hodnota jako `—`.
 - **Animace:** přehrají se při změně období, výběru, metriky nebo stránky (`moSig()`). Stránka je vždy nejdřív vykreslená hotová. Bez knihovny, při omezeném pohybu a na skryté stránce zůstává statická.

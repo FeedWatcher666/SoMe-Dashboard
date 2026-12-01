@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.57.1 z 30. 11. 2026
+- **Aktuální verze:** 0.58 z 1. 12. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Katalog funkcí s napojením:** [FUNKCE.md](FUNKCE.md), u každé funkce z čeho se skládá, jak se počítá, odkud jsou data a co je potřeba napojit
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
@@ -152,8 +152,8 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Boční panel | název, počet stanic a účtů, rolovací menu stanic a sítí, pět pohledů, tlačítka stránek vybraného pohledu (u Upozornění počet; stránky Přehledu v pěti sbalitelných skupinách Základ, Účty a stanice, Co funguje, Hlídání a Data, otevřená je skupina aktuální stránky, na mobilu bez skupin), dole stav dat: datum, zdroj, kdy se data načetla, počet příspěvků, podíl příspěvků s dosahem nebo zhlédnutím |
 | Výběr dat | menu v bočním panelu: Celá skupina a jednotlivé stanice (u stanice tečka její barvy), pod nimi podstanice s typem a sítě; u stanice s více podstanicemi stránka Podstanice s kartou za každou a postavením ve skupině; kalendář pod nadpisem: dva měsíce s výběrem rozsahu (dny bez dat nejdou vybrat), rychlé volby posledních dní a měsíců; štítek vybraného účtu |
 | Hlavička | nadpis „Celá skupina“ nebo název stanice s obdobím, zdroj a datum dat; výběr období (7 / 28 / 56 dní nebo kalendářní měsíc) a sítě, vybraný účet jako štítek s křížkem |
-| Souhrn: 7 dlaždic | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, s posunem proti minulému období a 16týdenním průběhem; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující; vysvětlivka o distribuci a měřítku je sbalená v „Jak číst tato čísla“ |
-| Kam se podívat | pod souhrnem tři karty s odkazem: počet upozornění podle druhu, nejlepší příspěvek období a nejsilnější kombinace z Anatomie hitu; karta bez dat se vynechá |
+| Souhrn: 7 dlaždic | příspěvky, interakce, běžný příspěvek (medián), zhlédnutí, se změnou jako barevný štítek se šipkou a 16týdenním průběhem jako plocha s tečkou na posledním týdnu; prstence: **nad obvyklým** (podíl hodnocených příspěvků s aspoň obvyklým výkonem účtu, změna v p. b.) a **aktivní účty** (kolik účtů publikovalo); sledující; vysvětlivka o distribuci a měřítku je sbalená v „Jak číst tato čísla“ |
+| Kam se podívat | pod souhrnem tři karty s odkazem: počet upozornění s děleným pruhem podle druhu, nejlepší příspěvek období s výkonem velkým číslem a nejsilnější kombinace z Anatomie hitu s ukazatelem podílu hitů; karta bez dat se vynechá |
 | Stránky v této části | mapa podstránek Přehledu ve skupinách jako v bočním panelu; každá karta má popis a živý údaj (počet stanic s příspěvky, změna interakcí, nejlepší příspěvek, počet upozornění…) a vede na stránku |
 | Stanice ve skupině (celá skupina) | pruh podílů stanic na interakcích a karta za každou stanici v pořadí podle interakcí: interakce se změnou a 16týdenní křivkou, příspěvky, běžný příspěvek, nad obvyklým, aktivní a ztichlé účty, nejsilnější síť, nejlepší příspěvek; klik otevře stanici |
 | Postavení ve skupině (stanice) | pořadí a podíl stanice ve skupině, běžný příspěvek proti mediánu stanic a tabulka všech stanic se zvýrazněnou vybranou; klik na řádek přepne stanici |
@@ -177,7 +177,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Co funguje: typy obsahu | po sítích medián interakcí podle typu, počet a podíl |
 | Stanice a účty | přepínač tabulky stanice × síť / všech účtů (řazení kliknutím na sloupec, poslední příspěvek a ztichnutí; s listem „Dosah účtů“ sloupec unikátního dosahu za přesně vybrané období) |
 | Všechny příspěvky | každý příspěvek období po 30, řazení, hledání, metriky a výkon („zatím“ u příspěvků mladších než 2 dny) |
-| Souhrnný pruh | čísla období, nejsilnější síť podle mediánu výkonu a stav: lepší / horší než minule / smíšené (podle interakcí, mediánu a podílu nad obvyklým) |
+| Souhrnný pruh | čísla období, nejsilnější síť podle mediánu výkonu a stav: lepší / horší než minule / smíšené (podle interakcí, mediánu a podílu nad obvyklým); barva okraje a ikona odpovídají stavu |
 | Jak číst čísla | definice metrik a co v datech chybí |
 
 ### Analytika
@@ -375,6 +375,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.58 | 1. 12. 2026 | | Nový vzhled Souhrnu Přehledu: dlaždice se štítky změn a plošnými průběhy, souhrnný pruh s barvou a ikonou podle stavu, karty Kam se podívat s děleným pruhem upozornění, velkým číslem výkonu a ukazatelem podílu hitů; výpočty beze změny |
 | 0.57.1 | 30. 11. 2026 | `3e6ade5` | Katalog funkcí `FUNKCE.md`: každá funkce Rádií na sítích, TrendWatcheru a ContentBrainu s tím, z čeho se skládá, jak se počítá, odkud jsou data, stav a co napojit; souhrn napojení podle toho, co odemknou |
 | 0.57 | 30. 11. 2026 | `387eb78` | Mapa znalostí (`mapa-znalosti/`): 3D graf dokumentace, agentů, skillů, paměti a zmíněného kódu jako hvězdokupy se září, mlhovinami a detailem uzlu; hook ji přegeneruje po úpravě markdownu |
 | 0.56 | 30. 11. 2026 | `d919aa1` | Experimenty podle zadání v8.2: povolený seznam primárních a sekundárních metrik podle sítě, formátu a cíle s dostupností v archivu, kontrola A a test B, WIN / FAIL / NEUTRAL s důvodem a dalším krokem, prodloužení sběru, audit a zámek po verdiktu, knihovna poznatků, odznak testu v detailu příspěvku |
