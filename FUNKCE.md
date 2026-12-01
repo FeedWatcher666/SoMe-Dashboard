@@ -143,6 +143,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 - **Ukazuje:** graf 16 týdnů po stanicích, nebo po sítích.
 - **Metriky:** interakce, příspěvky, medián nebo zhlédnutí. Popisky ukazují špičky. Tažením přes týdny se vybere období.
+- **Konzole vývoje:** lišta s datem odečteného týdne, body na čarách při odečtu a panel řad pod grafem: kód, pořadí, hodnota, pruh, podíl a změna proti předchozímu týdnu pro odečtený týden (jinak poslední), živě přeřazený. Týden, který ještě roste, změnu interakcí neukazuje. Najetí zvýrazní řadu, klik ji připne.
 - **Počítá se:** týden je 7 dní dozadu ode dne dat.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅. Zhlédnutí jsou ◐: Instagram, videa Facebooku a YouTube (u YouTube celkem za život videa).

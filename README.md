@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.68 z 1. 12. 2026
+- **Aktuální verze:** 0.69 z 1. 12. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Katalog funkcí s napojením:** [FUNKCE.md](FUNKCE.md), u každé funkce z čeho se skládá, jak se počítá, odkud jsou data a co je potřeba napojit
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
@@ -157,7 +157,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Stránky v této části | mapa podstránek Přehledu ve skupinách jako v bočním panelu; každá karta má popis a živý údaj (počet stanic s příspěvky, změna interakcí, nejsilnější síť, nejlepší příspěvek, podíl hitů, kolik účtů dělá polovinu interakcí, nejsilnější den, počet upozornění…) a vede na stránku; hledání nad mapou bez ohledu na diakritiku (Enter otevře první stránku, klávesa / do hledání skočí); skupiny ukazují počet stránek; ve vzhledu velínu s kódy skupin (A, B…) a stránek (A1, A2…), živým údajem jako odečtem s kontrolkou a šipkou při najetí |
 | Stanice ve skupině (celá skupina) | konzole stanic ve vzhledu velínu: lišta s přepínačem metriky interakce / zhlédnutí / příspěvky (parametr `vmet`, sdílený s velínem), pruh rozložení s kódy S1… (najetí zvýrazní stanici, klik ji otevře) a karta za každou stanici v pořadí podle zvolené metriky: kód, podíl číslem i pruhem přes horní okraj, hodnota se změnou, 16týdenní průběh s odečtem týdne ve všech kartách naráz, stupnice Nad obvyklým z dílků, aktivní a ztichlé účty jako tečky, srovnávací řádky ostatních metrik a běžného příspěvku (najetí zvýrazní řádek ve všech kartách s pořadím), nejsilnější síť a nejlepší příspěvek; u stanice s podstanicemi stejná konzole pro podstanice (P1…); klik otevře stanici |
 | Postavení ve skupině (stanice) | pořadí a podíl stanice ve skupině, běžný příspěvek proti mediánu stanic a tabulka všech stanic se zvýrazněnou vybranou; klik na řádek přepne stanici |
-| Vývoj po týdnech | plochy a čáry za 16 týdnů, u celé skupiny po stanicích (přepínač Stanice / Sítě), u stanice po sítích; popisek dvou nejsilnějších týdnů (aspoň 3 týdny od sebe), přepínač metriky, popisek při najetí myší; tažením nebo kliknutím se vybere období pro celý dashboard, pod grafem je souhrn výběru a odkazy na Nejlepší příspěvky a Mapu příspěvků |
+| Vývoj po týdnech | konzole vývoje ve vzhledu velínu: lišta s datem odečteného týdne; plochy a čáry za 16 týdnů, u celé skupiny po stanicích (přepínač Stanice / Sítě), u stanice po sítích; popisek dvou nejsilnějších týdnů (aspoň 3 týdny od sebe), přepínač metriky, pulzující poslední body; při odečtu body na čarách a panel řad pod grafem (kód S1…/N1…, pořadí, hodnota, pruh, podíl a změna proti předchozímu týdnu, živě přeřazený; týden, který ještě roste, změnu interakcí neukazuje); najetí zvýrazní řadu, klik ji připne; tažením nebo kliknutím se vybere období pro celý dashboard, pod grafem je souhrn výběru a odkazy na Nejlepší příspěvky a Mapu příspěvků |
 | Sítě: příspěvky nad obvyklým | sloupce po sítích, čárkovaná čára 50 % = běžná úroveň |
 | Podíl na interakcích | pruh a seznam stanic (při výběru stanice nebo účtu účtů) s pořadím; pod tím mix obsahu podle typu |
 | Nejlepší příspěvky | 5 nejlepších podle výkonu proti obvyklému, s odkazem |
@@ -374,6 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.69 | 1. 12. 2026 | — | Vývoj po týdnech jako konzole velínu: lišta s odečtem, body na čarách, pulzující poslední body, panel řad s kódy, pořadím, podílem a změnou proti předchozímu týdnu (bez změny u týdne, který ještě roste), zvýraznění a připnutí řady, azurově vybrané období |
 | 0.68 | 1. 12. 2026 | `e70e189` | Stanice ve skupině jako konzole velínu: přepínač metriky sdílený s velínem, pruh rozložení s kódy, karty s odečtem týdne ve všech stanicích naráz, stupnice Nad obvyklým z dílků, aktivní účty jako tečky, srovnávací řádky s pořadím; stejně podstanice; výpočty beze změny |
 | 0.67 | 1. 12. 2026 | `4605817` | Grafy ve vzhledu velínu v celém projektu: záře čar, sloupců, výsečí, bodů a radaru ve vlastní barvě, přerušovaná azurová mřížka, přechod pod čarami ve Vývoji po týdnech, přerušovaný kurzor a popisek bodu se září; výpočty beze změny |
 | 0.66 | 1. 12. 2026 | `6bba645` | Vzhled velínu v celém projektu: rohové zaměřovače a mřížka na kartách všech stránek, TrendWatcheru, ContentBrainu a šablon reportů, kódy karet 01, 02…, kódy v mapách všech rozcestníků, jednotné tabulky a přepínače; oprava smrštěných karet rozcestníků Analytiky, Listeningu a Obsahu; výpočty beze změny |
