@@ -1164,9 +1164,26 @@
   /* Boční panel a upozornění: popisky v písmu odečtů */
   .rn-side-lab { font-family: var(--mono); letter-spacing: .14em; color: color-mix(in srgb, var(--cyan) 45%, var(--muted)); }
   .rn-al b { font-family: var(--mono); letter-spacing: .12em; }
+  /* HUD vrstva grafů: záře čar a sloupců (filtr rn-glow v barvě značky), přerušovaná mřížka, osy a odečty ve stylu velínu */
+  .rn svg line[stroke="var(--grid)"], .rn-cbf-grid, .rn-fqgrid { stroke: color-mix(in srgb, var(--cyan) 22%, transparent); stroke-opacity: 1; stroke-dasharray: 2 6; }
+  .rn svg line[stroke="var(--axis)"]:not([id]) { stroke: color-mix(in srgb, var(--cyan) 40%, var(--axis)); }
+  .rn svg line[id^="rn-cross-"] { stroke: color-mix(in srgb, var(--cyan) 70%, transparent); stroke-dasharray: 3 4; }
+  .rn svg path[fill="none"][stroke-width="2"], .rn svg path[fill="none"][stroke-width="2.5"], .rn-cbf-l { filter: url(#rn-glow); }
+  .rn-bars rect:not([fill="transparent"]), .rn-chart svg path[stroke="var(--panel)"], .rn-chart svg circle[stroke="var(--panel)"], .rn-peak + circle { filter: url(#rn-glow-s); }
+  .rn-chart text:not(.rn-endlab):not(.rn-big), .rn-cbf-ax, .rn-cbl-ax { fill: color-mix(in srgb, var(--cyan) 40%, var(--muted)) !important; }
+  .rn svg polygon[stroke-width="2"] { filter: url(#rn-glow-s); }
+  .rn svg circle[fill]:not([fill="none"]):not([fill="transparent"]):not([fill="var(--panel)"]):not([fill="var(--deep)"]):not([fill="var(--mid)"]) { filter: url(#rn-glow-s); }
+  .rn svg polygon[stroke="var(--rp-line)"], .rn svg line[stroke="var(--rp-line)"] { stroke: color-mix(in srgb, var(--cyan) 22%, transparent); stroke-dasharray: 2 5; }
+  .rn-peak rect { fill: color-mix(in srgb, var(--deep) 92%, transparent); stroke: color-mix(in srgb, var(--cyan) 55%, transparent); }
+  .rn-peak text { fill: var(--fg); font-family: var(--mono); }
+  .rn-tip { background: color-mix(in srgb, var(--deep) 94%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 50%, transparent); border-radius: 6px; box-shadow: 0 0 18px -6px var(--cyan), 0 8px 24px rgba(0,0,0,.45); letter-spacing: .03em; }
+  .rn-tip > b:first-child, .rn-tip > div:first-child > b:only-child { color: var(--cyan); }
+  .rn-cbar i, .rn-cellbar i, .rn-hitbar i, .rn-samebar i, .rn-stack i, .rn-moodbar i, .rn-sharebar i, .rn-stackbar i, .rn-tw-stbar i { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 8px -2px color-mix(in srgb, var(--cyan) 45%, transparent); }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }
+  .rn-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 </style>
 <div class="rn">
+<svg class="rn-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="rn-glow" filterUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="rn-glow-s" filterUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><feGaussianBlur stdDeviation="1.6" result="b"/><feComponentTransfer in="b" result="c"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <nav class="rn-top" aria-label="Nástroje">
   <button type="button" data-set="tool" data-v="rn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>Rádia na sítích</button>
   <button type="button" data-set="tool" data-v="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>TrendWatcher</button>
@@ -3060,7 +3077,8 @@
       let d = '';
       s.vals.forEach((v, i) => { if (v == null) return; d += (d && s.vals[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
       const area = s.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v || 0).toFixed(1)).join('') + `L${x(s.vals.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
-      areas += `<path data-k="a:${esc(s.platform)}" d="${area}" fill="${s.color}" fill-opacity="${series.length > 1 ? 0.1 : 0.18}"/>`;
+      const gid = 'rn-tg' + (++sparkN), go = series.length > 1 ? 0.22 : 0.4;
+      areas += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${s.color};stop-opacity:${go}"/><stop offset="1" style="stop-color:${s.color};stop-opacity:0"/></linearGradient><path data-k="a:${esc(s.platform)}" d="${area}" fill="url(#${gid})"/>`;
       lines += `<path data-k="l:${esc(s.platform)}" d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
       const li = s.vals.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
       if (li != null) labels.push({y: y(s.vals[li]), x: x(li), text: s.platform, color: s.color, v: s.vals[li]});
