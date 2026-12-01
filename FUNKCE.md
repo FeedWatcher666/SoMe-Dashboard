@@ -164,6 +164,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Typy obsahu
 
 - **Ukazuje:** za každou síť medián interakcí, počet a podíl každého typu (fotka, carousel, reel, odkaz, text, short, dlouhé video).
+- **Vzhled:** za každou síť panel ve stylu LCARS se záhlavím v barvě sítě a s typem, který vede; typy seřazené od nejsilnějšího s pořadím 01, 02… a pruhy jako světelné meče.
 - **Data:** typ obsahu z archivu.
 - **Stav:** ✅. Facebook nerozlišuje reel a dlouhé video (archiv nemá délku), všechna videa Facebooku jsou proto „reel“. **Co doplnit:** sloupec „Délka (s)“ u Facebooku.
 

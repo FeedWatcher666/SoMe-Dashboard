@@ -1284,7 +1284,15 @@
   .rn-sh-strip { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
   .rn-sh-strip i { display: block; min-width: 3px; background: var(--c); opacity: .85; transition: opacity .15s; }
   .rn-sh-strip:has(.rn-v-hl) i:not(.rn-v-hl) { opacity: .3; }
-  @media (max-width: 520px) { .rn-mr-nets .rn-mr { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r n v" "r s s" "r t t"; } .rn-mr-nets .rn-mr-s { text-align: left; } }
+  /* Panely LCARS (Typy obsahu): záhlaví s koncovkou a linkou v barvě sítě, pod ním řádky */
+  .rn-lcg { display: grid; gap: 18px 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+  .rn-lc { display: grid; gap: 6px; min-width: 0; }
+  .rn-lc-h { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
+  .rn-lc-cap { flex: none; display: flex; align-items: center; justify-content: flex-end; width: 38px; height: 24px; padding-right: 7px; border-radius: 12px 3px 3px 12px; background: var(--c); color: var(--bg); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .06em; box-shadow: 0 0 14px -6px var(--c); }
+  .rn-lc-h b { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+  .rn-lc-h small { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .rn-lc-rule { flex: 1 1 24px; height: 6px; min-width: 24px; border-radius: 3px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 15%, transparent)); opacity: .75; }
+  @media (max-width: 520px) { .rn-mr { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r n v" "r s s" "r t t"; } .rn-mr-s { text-align: left; } .rn-lc-rule { display: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-mr { transition: none; } .rn-mr-t i { animation: none; } .rn-mr:hover::after, .rn-mr:focus-visible::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rn-card, .rn-tw-card, .rn-kpi { transition: none; } }
   .rn-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -1441,7 +1449,7 @@
 </div>
 <section data-page="prehled" data-sub="types" class="rn-card" id="rn-s-types">
         <div><h2>Co funguje: typy obsahu</h2><p class="rn-sub" id="rn-types-sub">Medián interakcí na příspěvek podle typu.</p></div>
-        <div class="rn-types" id="rn-types"></div>
+        <div class="rn-lcg" id="rn-types"></div>
       </section>
 <section data-page="prehled" data-sub="top5" class="rn-card" id="rn-s-top5">
         <div><h2>Nejlepší příspěvky</h2><p class="rn-sub">Podle výkonu proti obvyklému příspěvku stejného účtu, za zvolené období.</p></div>
@@ -3341,12 +3349,14 @@
     if (name) sec.querySelectorAll('[data-s]').forEach((x) => { if (x.dataset.s === name) x.classList.add('on'); });
   }
 
+  // Typy obsahu: za každou síť panel LCARS (záhlaví s koncovkou v barvě sítě) a řádky typů seřazené podle mediánu se světelným mečem
   function renderTypes(m) {
     if (!m.types.length) { $('rn-types').innerHTML = '<p class="rn-empty">Ve vybraném období nejsou žádné příspěvky.</p>'; return; }
-    $('rn-types').innerHTML = m.types.map((t) => {
-      const max = Math.max(1, ...t.types.map((x) => x.med || 0));
-      return `<div><h3><i class="rn-dot" style="background:${NET_COL[t.platform]}"></i>${esc(t.platform)} <small class="rn-sub">${nf.format(t.n)} příspěvků</small></h3>` +
-        t.types.map((x) => `<div class="rn-trow"><span>${esc(MT[x.mt] || x.mt)}</span><span class="rn-track"><i style="width:${Math.round(100 * (x.med || 0) / max)}%;background:${NET_COL[t.platform]}"></i></span><span><b>${fmtN(x.med)}</b> · ${nf.format(x.n)}× · ${Math.round(x.share * 100)} %</span></div>`).join('') + '</div>';
+    $('rn-types').innerHTML = m.types.map((t, g) => {
+      const c = NET_COL[t.platform] || 'var(--cyan)', max = Math.max(1, ...t.types.map((x) => x.med || 0));
+      const L = [...t.types].sort((a, b) => (b.med ?? -1) - (a.med ?? -1)), best = L[0];
+      return `<section class="rn-lc" style="--c:${c}"><h3 class="rn-lc-h"><span class="rn-lc-cap" aria-hidden="true">${esc(NET_SHORT[t.platform] || t.platform)}</span><b>${esc(t.platform)}</b><small>${nf.format(t.n)} ${pl(t.n, 'příspěvek', 'příspěvky', 'příspěvků')}${best && best.med != null ? ' · vede ' + esc(MT[best.mt] || best.mt) : ''}</small><i class="rn-lc-rule" aria-hidden="true"></i></h3>
+        <ul class="rn-mrs">${L.map((x, i) => { const name = MT[x.mt] || x.mt; return meterRow({i: i + g * 2, rank: String(i + 1).padStart(2, '0'), sh: 't' + g + '-' + i, c, w: (100 * (x.med || 0) / max).toFixed(1), name, val: fmtN(x.med), meta: `${nf.format(x.n)} přísp. · ${Math.round(x.share * 100)} % sítě`, read: `${t.platform}, ${name}: medián ${fmtN(x.med)} interakcí na příspěvek, ${nf.format(x.n)} příspěvků, ${Math.round(x.share * 100)} % příspěvků sítě`}); }).join('')}</ul></section>`;
     }).join('');
   }
 
@@ -4096,7 +4106,7 @@
     $('rn-headline').innerHTML = m.insights.headline;
     $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
     $('rn-table-sub').textContent = `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)})${m.hasPrev ? `, změna ${m.period.vs}` : ''}. ${view === 'accounts' ? 'Řadit jde kliknutím na název sloupce. Kliknutím na řádek vyberete účet.' : 'Kliknutím na řádek vyberete stanici a síť, druhým kliknutím výběr zrušíte.'}`;
-    $('rn-types-sub').textContent = `Medián interakcí na příspěvek podle typu ${m.period.span} · počet příspěvků · podíl na objemu sítě.`;
+    $('rn-types-sub').textContent = `Medián interakcí na příspěvek podle typu ${m.period.span}. Typy seřazené od nejsilnějšího, pruh = medián ÷ nejsilnější typ sítě; u řádku počet příspěvků a podíl na objemu sítě.`;
     renderScope(m);
     renderCal(m);
     renderSide(m, real.join(', '), loaded);

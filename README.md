@@ -4,7 +4,7 @@ Dashboard výkonu rádiových stanic na sociálních sítích (Facebook, Instagr
 
 - **Dashboard:** https://claude.ai/artifact/5nmUjgkbprVscuVSDtCuo8 (soukromý artifact na claude.ai)
 - **Repozitář:** https://github.com/FeedWatcher666/SoMe-Dashboard (soukromý)
-- **Aktuální verze:** 0.70.2 z 1. 12. 2026
+- **Aktuální verze:** 0.71 z 1. 12. 2026
 - **Logika výpočtů a vykreslování:** [LOGIKA.md](LOGIKA.md)
 - **Katalog funkcí s napojením:** [FUNKCE.md](FUNKCE.md), u každé funkce z čeho se skládá, jak se počítá, odkud jsou data a co je potřeba napojit
 - **Přenos do firemního Claude:** postup je v [PRENOS.md](PRENOS.md), balík sestaví `python3 dashboard/prenos_balik.py`
@@ -174,7 +174,7 @@ Rozvržení a vzhled převzaté ze šablony kampaňového dashboardu (obrázek o
 | Kdy publikovat | mapa den × tříhodinový blok za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce; buňka je medián denních mediánů, méně než 5 příspěvků nebo 3 dny = prázdná; rámeček = dny nad 1,0 převažují víc než náhodou, orientačně |
 | Upozornění a špičky | karty Rozjíždí se (zelená), Ztichlé účty (žlutá), Slabší výkon (červená), Méně příspěvků (modrá), po 3 položkách; klik vybere účet |
 | Co se stalo | věta o období a až 5 automatických postřehů; u celé skupiny navíc stanice s největším podílem a největší změna interakcí stanice |
-| Co funguje: typy obsahu | po sítích medián interakcí podle typu, počet a podíl |
+| Co funguje: typy obsahu | za každou síť panel ve vzhledu velínu (LCARS záhlaví s typem, který vede); typy seřazené od nejsilnějšího s pořadím, mediánem interakcí, počtem příspěvků, podílem na příspěvcích sítě a pruhem světelného meče (medián ÷ nejsilnější typ sítě); na širší obrazovce panely vedle sebe |
 | Stanice a účty | přepínač tabulky stanice × síť / všech účtů (řazení kliknutím na sloupec, poslední příspěvek a ztichnutí; s listem „Dosah účtů“ sloupec unikátního dosahu za přesně vybrané období) |
 | Všechny příspěvky | každý příspěvek období po 30, řazení, hledání, metriky a výkon („zatím“ u příspěvků mladších než 2 dny) |
 | Jak číst čísla | definice metrik a co v datech chybí |
@@ -374,6 +374,7 @@ Rádia nemají přístup k Ayrshare ani k API Mety. Vlastní data proto přichá
 
 | Verze | Datum | Commit | Změny |
 |---|---|---|---|
+| 0.71 | 1. 12. 2026 | — | Typy obsahu ve vzhledu velínu: panel LCARS za každou síť s typem, který vede, typy seřazené od nejsilnějšího s pořadím a světelnými meči, srozumitelný doplněk „přísp. · % sítě“; na mobilu se doplněk u všech řádků s pruhy zalamuje pod název; výpočty beze změny |
 | 0.70.2 | 1. 12. 2026 | `2df405b` | Sítě a stanice s víc sci-fi: LCARS koncovky s pořadím, pruhy jako světelné meče s rozsvícením a stupnicí po 10 %, snímací paprsek při najetí; na mobilu doplněk u sítí na vlastním řádku; výpočty beze změny |
 | 0.70.1 | 1. 12. 2026 | `c17c411` | Sítě a stanice přehledněji: místo dílkových ukazatelů, kódů a lišt s odečtem jednotné řádky s názvem, číslem a pruhem; sítě seřazené podle podílu, ryska 50 % zůstává; výpočty beze změny |
 | 0.70 | 1. 12. 2026 | `fef44b5` | Sítě a stanice ve vzhledu velínu: konzole sítí se svítícími ukazateli z dílků a ryskou 50 %, odečet v liště, klik filtruje síť; rozvod interakcí v barvách stanic s kódy, propojeným zvýrazněním pruhu a řádků a filtrem stanice; mix obsahu s pevnými barvami typů; výpočty beze změny |
