@@ -658,6 +658,7 @@ ContentBrain nic nového neměří. Skládá doporučení z výpočtů Rádií n
 | Kalendář období | rychlé volby 7, 28, 56 dní a měsíce, vlastní rozsah; vedle je, s čím se srovnává | ✅ |
 | Filtr cíle | zúží všechna čísla na jeden cíl příspěvku | ⏳ sloupec „Cíl“ v archivu; bez něj se filtr nezobrazí |
 | Upozornění na stáří dat | skutečná data starší než 3 dny označí nahoře a ve Stavu dat | ✅ (dnes svítí, archiv je z 3. 11.) |
+| Vzhled velínu (HUD) | všechny nástroje a stránky: rohové zaměřovače a mřížka na kartách, kódy karet 01, 02…, kódy skupin a stránek v mapách všech rozcestníků, jednotné záhlaví tabulek a přepínače | ✅ |
 | Animace | čísla a grafy doběhnou při změně výběru; při omezeném pohybu statické | ✅ |
 | Přístupnost | body grafů jdou ovládat klávesnicí a mají popis pro čtečky; pod grafy TrendWatcheru tabulky | ✅ |
 
