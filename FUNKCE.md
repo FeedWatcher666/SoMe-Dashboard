@@ -103,6 +103,12 @@ Tyto výpočty používá většina funkcí. Je dobré je znát dřív, než se 
 
 **Platí všude:** chybějící údaj je N/A, ne 0. Distribuce (placená/organická) v archivu chybí, proto stránka u hlavních čísel píše, že organika není ověřená a výkon může zahrnovat placenou podporu. **Co napojit:** sloupec „Placená podpora“ nebo „Distribuce“ v archivu.
 
+**Barvy:** každá barva má jeden význam. Sítě mají své barvy (Facebook modrá, Instagram červená, YouTube zlatá…), stanice vlastní světlou paletu (žlutá, růžová, mátová, levandulová), škála výkonu je švestková (pod obvyklým) – šedá – azurová (nad obvyklým) a stavy (zelená, červená, žlutá) jsou vždy se slovem nebo šipkou. Typy obsahu barvu nemají. Palety jsou ověřené na barvoslepost. Text má proti podkladu kontrast aspoň 4,5 : 1 (výjimky: štítky v barvě Instagramu a buňky škály kolem 1,5×); čísla v buňkách škály jsou tmavá nebo světlá podle barvy buňky.
+
+**Mobil:** přepínače, tlačítka a odkazy mají na dotyk aspoň 32 px; názvy příspěvků a účtů jsou na dva řádky místo zkrácení.
+
+**Písmo:** jedna stupnice velikostí, nejmenší text má 11 px. Štítky, kódy a čísla jsou neproporcionálním písmem, věty a vysvětlivky běžným písmem bez verzálek.
+
 **Jak číst čísla:** jedna stránka pro celý dashboard, v bočním panelu na konci u každého pohledu. Pojmy jsou v oddílech Výkon a srovnání, Příspěvky a účty, Listening a Reporty, s rozcestníkem nahoře a seznamem Co v datech chybí na konci; Placené a organické ukazuje počty z aktuálního výběru. Otazník u nadpisu karty a odkaz „Jak číst tato čísla“ pod velínem otevřou stránku přímo na pojmu, který karta používá.
 
 ## 3. Rádia na sítích: Přehled
@@ -156,8 +162,8 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 - **Ukazuje:**
   - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků; síť s méně než 30 hodnocenými je až za ostatními, bez barvy a s poznámkou „malý vzorek, orientačně“;
-  - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic;
-  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu; pod ním odkaz na Typy obsahu (podíl a medián po sítích).
+  - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic; účty vybrané stanice v barvě stanice, slabší tlumeněji;
+  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky v neutrálních odstínech (typ obsahu nemá vlastní barvu, nese ho popisek); pod ním odkaz na Typy obsahu (podíl a medián po sítích).
   
   Víc než 5 skupin se slučuje do „Ostatní“.
 - **Vzhled:** řádky s barevnou koncovkou a pořadím jako ovládací panel ze Star Treku a pruhy jako světelné meče, které se při načtení rozsvítí.
@@ -280,6 +286,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 ### Kalendář výkonu
 
 - **Ukazuje:** kalendář po dnech (týden od pondělí): medián výkonu z aspoň 3 hodnocených příspěvků, součet interakcí, nebo počet příspěvků.
+- **Na mobilu:** řádek je týden a sloupec den v týdnu, čtverečky jsou dost velké na prst.
 - **Data:** archiv.
 - **Stav:** ✅.
 

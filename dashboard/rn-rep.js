@@ -40,11 +40,11 @@
 .rp *{box-sizing:border-box}.rp h2,.rp h3,.rp p{margin:0}
 .rp-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:flex-start;border-bottom:2px solid var(--rp-acc);padding-bottom:12px}
 .rp-head small{color:var(--rp-acc);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
-.rp-head h2{font-size:22px;margin:2px 0 4px}.rp-head p{color:var(--rp-fg2);font-size:13px}
+.rp-head h2{font-size:24px;margin:2px 0 4px}.rp-head p{color:var(--rp-fg2);font-size:13px}
 .rp-actions{display:flex;flex-wrap:wrap;gap:8px}
 .rp section{display:grid;gap:8px;break-inside:avoid}
 .rp h3{font-size:13px;letter-spacing:.05em;text-transform:uppercase}
-.rp-note{color:var(--rp-mute);font-size:12px}.rp-lead{font-size:15px}
+.rp-note{color:var(--rp-mute);font-size:12px}.rp-lead{font-size:16px}
 .rp-kpis{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .rp-kpis>div{border:1px solid var(--rp-line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;background:var(--rp-box)}
 .rp-kpis span{font-size:11px;color:var(--rp-fg2);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
@@ -52,7 +52,7 @@
 .rp em{font-style:normal;font-size:12px;color:var(--rp-mute)}.rp em.up{color:var(--rp-ok)}.rp em.down{color:var(--rp-bad)}
 .rp-wrap{overflow-x:auto}
 .rp-table{width:100%;border-collapse:collapse;font-size:12px}
-.rp-table th{text-align:right;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--rp-mute);padding:6px 8px;border-bottom:1px solid var(--rp-line);white-space:nowrap}
+.rp-table th{text-align:right;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--rp-mute);padding:6px 8px;border-bottom:1px solid var(--rp-line);white-space:nowrap}
 .rp-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rp-line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp-table th:first-child,.rp-table td:first-child,.rp-table td.l{text-align:left;white-space:normal}
 .rp-bars{display:grid;gap:4px}
