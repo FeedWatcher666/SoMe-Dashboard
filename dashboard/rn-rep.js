@@ -112,7 +112,7 @@
       const daily = bars(m.daily.map((d) => ({label: `${DOW[(new Date(d.date + 'T00:00:00Z').getUTCDay() + 6) % 7]} ${dShort(d.date)}`, v: d.inter, color: '#22b8cf', txt: `${fmtN(d.inter)} · ${d.posts} přísp.`})));
       const silent = tbl(['Účet', 'Síť', 'Stanice', 'Poslední příspěvek'], m.alerts.silent.map((a) => [esc(a.account), esc(a.platform), esc(a.radio), `${dShort(a.last)} (${ago(a.silentDays)})`]));
       body = sec('Hlavní čísla', main) + sec('Interakce po dnech', daily, 'Podle dne publikace; poslední dny ještě sbírají.') + sec('Co se stalo', story)
-        + sec('Rozjíždí se', posts(m.alerts.rising), 'Příspěvky z posledních 3 dní s aspoň 3× víc interakcemi, než je u účtu obvyklé.') + sec('Ztichlé účty', silent) + sec('Doporučení', recs);
+        + sec('Rozjíždí se', posts(m.alerts.rising.slice(0, 6)), 'Příspěvky z posledních 3 dní s aspoň 3× víc interakcemi, než je u účtu obvyklé.') + sec('Ztichlé účty', silent) + sec('Doporučení', recs);
     } else if (id === 'nets') {
       const N = m.an.nets.filter((n) => n.posts), perf = new Map(m.netPerf.map((x) => [x.platform, x]));
       const AX = [['Příspěvky', (n) => n.posts, (v) => nf.format(v)], ['Interakce', (n) => n.inter, fmtN], ['Běžný příspěvek', (n) => n.med, fmtN], ['Zhlédnutí', (n) => n.views, fmtN],
@@ -131,10 +131,10 @@
         + sec('Nejsilnější síť a nejlepší příspěvek', extra) + sec('Doporučení', recs);
     } else if (id === 'audit') {
       const types = tbl(['Typ', 'Příspěvky', 'Podíl', 'Medián interakcí', 'Výkon proti obvyklému'], m.typePerf.map((t) => [esc(MT[t.mt] || t.mt), nf.format(t.n), pctR(t.share), fmtN(t.med), fmtX(t.idx)]));
-      const dow = bars(m.an.dow.map((d) => ({label: cap(DOW_LONG[d.dow]), v: d.idx, color: '#22b8cf', txt: `${fmtX(d.idx)} · ${d.posts} přísp.`})));
+      const dow = bars(m.an.dow.map((d) => ({label: cap(DOW_LONG[d.dow]), v: d.idx, color: '#22b8cf', txt: `${fmtX(d.idx)} · ${nf.format(d.n)} přísp.`})));
       const slots = list(m.an.slots.map((s) => `<b>${cap(DOW_LONG[s.dow])} ${s.hour}:00–${s.hour + 1}:00</b>: ${fmtX(s.med)} proti stejnému účtu, typu a měsíci (${s.n} příspěvků, nad 1× v ${s.up} z ${s.days} dnů)`));
       const tags = tbl(['Hashtag', 'Použito', 'Medián interakcí', 'Výkon'], m.an.tags.slice(0, 10).map((t) => [`#${esc(t.tag)}`, `${t.n}×`, fmtN(t.med), fmtX(t.idx)]));
-      body = sec('Hlavní čísla', main) + sec('Typy obsahu', types) + sec('Dny v týdnu', dow, 'Medián výkonu proti obvyklému podle dne publikace.')
+      body = sec('Hlavní čísla', main) + sec('Typy obsahu', types) + sec('Dny v týdnu', dow, 'Medián výkonu podle dne publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce.')
         + sec('Nejlepší časy publikace', slots || '<p class="rp-note">Žádná hodina po srovnání se stejným účtem, typem obsahu a měsícem spolehlivě nevyčnívá.</p>') + sec('Hashtagy', tags, `Hashtag má ${pctR(m.counts.cur ? m.an.tagged / m.counts.cur : null)} příspěvků období.`)
         + sec('Nejlepší příspěvky', posts(m.top), best) + sec('Nejslabší příspěvky', posts(m.worst), best) + sec('Doporučení', recs);
     } else {

@@ -66,13 +66,9 @@
     if (typeof window === 'undefined') return;
     const split = split0 === 'stations' || split0 === 'nets' ? split0 : m.station || m.account ? 'nets' : 'stations';
     $('rn-f-pmap').innerHTML = segHtml('pmap', [['stations', 'Po stanicích'], ['nets', 'Po sítích']], split);
-    const all = pmRows(m), top = [...all].sort((a, b) => b.idx - a.idx), hi = all.filter((x) => x.idx >= 2).length, lo = all.filter((x) => x.idx <= 0.5).length;
+    const all = pmRows(m), hi = all.filter((x) => x.idx >= 2).length, lo = all.filter((x) => x.idx <= 0.5).length;
     const list = all.length > PM_MAX ? [...all].sort((a, b) => Math.abs(Math.log10(Math.max(b.idx, 0.01))) - Math.abs(Math.log10(Math.max(a.idx, 0.01)))).slice(0, PM_MAX) : all;
     $('rn-pm-sub').textContent = `${cap(m.period.span)}: ${nf.format(all.length)} hodnocených příspěvků, z toho ${nf.format(hi)} aspoň 2× nad obvyklým a ${nf.format(lo)} nejvýš na polovině. Příspěvky mladší než 2 dny se ještě nehodnotí.${list.length < all.length ? ` Zobrazeno ${nf.format(PM_MAX)} nejvýraznějších.` : ''}`;
-    const row = (x) => `<button type="button" class="rn-pmrow" data-pm="${esc(x.r.key)}" style="--c:${stCol(m, x.r.radio)}"><span><b>${esc(x.r.title)}</b><small>${esc(x.r.account)} · ${esc(x.r.platform)} · ${dShort(x.r.date)}</small></span><em>${fmtX(x.idx)}</em></button>`;
-    const uniq = (rows) => { const seen = new Set(); return rows.filter((x) => !seen.has(x.r.title) && seen.add(x.r.title)).slice(0, 5); };
-    $('rn-pm-top').innerHTML = uniq(top).map(row).join('') || '<p class="rn-empty">Žádné hodnocené příspěvky.</p>';
-    $('rn-pm-low').innerHTML = uniq([...top].reverse()).map(row).join('') || '<p class="rn-empty">Žádné hodnocené příspěvky.</p>';
     const box = $('rn-pm'), W = box.clientWidth;
     if (typeof d3 === 'undefined' || !W) return;
     if (!all.length) { box.hidden = true; return; }

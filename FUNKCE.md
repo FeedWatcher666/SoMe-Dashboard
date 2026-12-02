@@ -103,6 +103,8 @@ Tyto výpočty používá většina funkcí. Je dobré je znát dřív, než se 
 
 **Platí všude:** chybějící údaj je N/A, ne 0. Distribuce (placená/organická) v archivu chybí, proto stránka u hlavních čísel píše, že organika není ověřená a výkon může zahrnovat placenou podporu. **Co napojit:** sloupec „Placená podpora“ nebo „Distribuce“ v archivu.
 
+**Jak číst čísla:** jedna stránka pro celý dashboard, v bočním panelu na konci u každého pohledu. Pojmy jsou v oddílech Výkon a srovnání, Příspěvky a účty, Listening a Reporty, s rozcestníkem nahoře a seznamem Co v datech chybí na konci; Placené a organické ukazuje počty z aktuálního výběru. Otazník u nadpisu karty a odkaz „Jak číst tato čísla“ pod velínem otevřou stránku přímo na pojmu, který karta používá.
+
 ## 3. Rádia na sítích: Přehled
 
 Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti skupinách: Základ, Účty a stanice, Co funguje, Hlídání a Data. Filtry stanice, sítě, účtu a období platí, pokud není uvedeno jinak.
@@ -113,14 +115,15 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Skládá se:**
   - ovládací lišta s přepínačem metriky Interakce / Zhlédnutí / Příspěvky a dnem posledních dat; metrika řídí velké číslo, graf i stanice;
   - hlavní karta: zvolená metrika se změnou proti minulému období, stav období (Lepší, Horší, Smíšené, nebo Málo dat na srovnání), nejsilnější síť a graf zvolené metriky po týdnech za 16 týdnů se stupnicí, linkou běžného týdne (medián), body týdnů, vyznačeným vybraným obdobím, zaměřovačem na nejvyšším týdnu a odečtem týdne myší, klepnutím nebo šipkami (včetně rozdílu proti běžnému týdnu);
-  - pod grafem zbylé dvě metriky s malým průběhem (klik je přepne do grafu) a Běžný příspěvek, každé se změnou;
+  - pod grafem odkaz „Rozšířený graf ve Vývoji“ (stejná řada s rozpadem na stanice a sítě a výběrem období tažením), zbylé dvě metriky s malým průběhem (klik je přepne do grafu) a Běžný příspěvek, každé se změnou;
   - ciferník Nad obvyklým se změnou v procentních bodech a značkou běžné úrovně 50 %;
   - ciferník Aktivní účty (účty s aspoň 1 příspěvkem ÷ účty ve výběru);
   - Sledující;
   - pruh rozložení zvolené metriky mezi stanice (klik otevře sken);
   - pás stanic (u vybrané stanice podstanic) s pořadím S1–S4 podle zvolené metriky, podílem číslem i pruhem, změnou a průběhem; najetí ukáže průběh stanice v hlavním grafu, kurzor odečtu je synchronní ve všech grafech velínu; klik rozbalí sken stanice (sítě, výkon, účty, nejlepší příspěvek) s tlačítkem pro přepnutí dashboardu na stanici;
   - karty „Kam se podívat“ (K1–K4, dva sloupce): počet upozornění s první položkou každého druhu (klik otevře Upozornění na jeho kartě), nejlepší příspěvek s textem, odkazem na detail a 2. a 3. místem, co dělá hity se srovnáním proti běžné úrovni sítě, grafem podílu hitů po časových oknech a přepínačem až tří kombinací, formáty s nejsilnějším typem obsahu a pořadím typů;
-  - mapa podstránek s kódy skupin a stránek, živým údajem (u Přehledu i sítě, mapa, hity, struktura, kalendář, postřehy a tabulka) a hledáním (klávesa /).
+  - mapa podstránek s kódy skupin a stránek, živým údajem (u Přehledu i sítě, mapa, hity, struktura, kalendář, postřehy a tabulka) a hledáním (klávesa /);
+  - pod velínem odkaz „Jak číst tato čísla“ na pojem Stav období na stránce Jak číst čísla (tam jsou i počty placených a organických příspěvků).
 - **Data:** příspěvky z archivu; sledující ze sady `accounts`.
 - **Stav:** ✅. Sledující ◐: jen Instagram a jen jeden snímek z 3. 11., takže bez změny a průběhu. Facebook a YouTube sledující v archivu nemají. **Co napojit:** pravidelný export archivu, ze kterého vzniká historie sledujících v `data/historie/sledujici.csv`.
 
@@ -142,8 +145,8 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 ### Vývoj
 
-- **Ukazuje:** graf 16 týdnů po stanicích, nebo po sítích.
-- **Metriky:** interakce, příspěvky, medián nebo zhlédnutí. Popisky ukazují špičky. Tažením přes týdny se vybere období.
+- **Ukazuje:** rozšířený hlavní graf Souhrnu, 16 týdnů. Pohled **Celkem** (výchozí) je stejná řada jako hlavní graf velínu, **Stanice** a **Sítě** ji rozloží na řady (s vybranou stanicí jen Celkem a Sítě).
+- **Metriky:** interakce, zhlédnutí, příspěvky nebo medián na příspěvek. Metrika je společná s velínem a konzolí stanic; medián má jen Vývoj, velín pak ukáže interakce. Popisky ukazují špičky. Tažením přes týdny se vybere období.
 - **Konzole vývoje:** lišta s datem odečteného týdne, body na čarách při odečtu a panel řad pod grafem: kód, pořadí, hodnota, pruh, podíl a změna proti předchozímu týdnu pro odečtený týden (jinak poslední), živě přeřazený. Týden, který ještě roste, změnu interakcí neukazuje. Najetí zvýrazní řadu, klik ji připne.
 - **Počítá se:** týden je 7 dní dozadu ode dne dat.
 - **Data:** příspěvky z archivu.
@@ -154,24 +157,28 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Ukazuje:**
   - sítě seřazené podle podílu příspěvků nad obvyklým: pruh 0–100 % s čárkovanou ryskou na 50 %, číslo, „nad běžnou“ / „pod běžnou“ a počet příspěvků; síť s méně než 30 hodnocenými je až za ostatními, bez barvy a s poznámkou „malý vzorek, orientačně“;
   - podíl stanic nebo účtů na interakcích: tenký pruh rozložení a řádky s pořadím a pruhy v barvách stanic;
-  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu.
+  - mix obsahu: podíl typů na počtu příspěvků stejnými řádky, každý typ má pevnou barvu; pod ním odkaz na Typy obsahu (podíl a medián po sítích).
   
   Víc než 5 skupin se slučuje do „Ostatní“.
 - **Vzhled:** řádky s barevnou koncovkou a pořadím jako ovládací panel ze Star Treku a pruhy jako světelné meče, které se při načtení rozsvítí.
-- **Ovládání:** najetí na řádek ho zvýrazní i s jeho dílem v pruhu rozložení. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice.
+- **Ovládání:** najetí na řádek ho zvýrazní i s jeho dílem v pruhu rozložení. Klik na síť nastaví filtr sítě (druhý klik ho zruší), klik na stanici nastaví filtr stanice. Pod kartou sítí je odkaz na Souhrn podle sítí v Analytice se všemi čísly sítí.
 - **Data:** příspěvky z archivu.
 - **Stav:** ✅.
 
 ### Typy obsahu
 
-- **Ukazuje:** za každou síť medián interakcí, počet a podíl každého typu (fotka, carousel, reel, odkaz, text, short, dlouhé video).
+- **Ukazuje:** za každou síť medián interakcí, počet a podíl každého typu (fotka, carousel, reel, odkaz, text, short, dlouhé video). Je to jediná stránka s typy obsahu po sítích; Analytika · Souhrn podle sítí a Mix obsahu sem odkazují.
 - **Vzhled:** za každou síť panel ve stylu LCARS se záhlavím v barvě sítě a s typem, který vede; typy seřazené od nejsilnějšího s pořadím 01, 02… a pruhy jako světelné meče.
 - **Data:** typ obsahu z archivu.
 - **Stav:** ✅. Facebook nerozlišuje reel a dlouhé video (archiv nemá délku), všechna videa Facebooku jsou proto „reel“. **Co doplnit:** sloupec „Délka (s)“ u Facebooku.
 
 ### Nejlepší příspěvky
 
-- **Ukazuje:** 5 hodnocených příspěvků s nejvyšším výkonem proti obvyklému. Při shodě rozhodují interakce.
+- **Ukazuje:** jediný seznam příspěvků podle výkonu proti obvyklému, ve třech záložkách:
+  - **Nejlepší:** 5 hodnocených příspěvků období s nejvyšším výkonem;
+  - **Nejslabší:** 5 hodnocených příspěvků období s nejnižším výkonem;
+  - **Rozjíždí se:** příspěvky z posledních 3 dnů s výkonem aspoň 3× (prvních 10, počet je v názvu záložky), bez ohledu na zvolené období.
+  Při shodě rozhodují interakce. Mapa příspěvků, Upozornění a postřeh Nejlepší příspěvek v Co se stalo sem odkazují.
 - **Vzhled a ovládání:** řádky ve stylu LCARS s pořadím, titulkem (odkaz na příspěvek), údaji a výkonem jako světelný meč; „Detail →“ otevře detail příspěvku.
 - **Data:** výkon z archivu.
 - **Stav:** ✅.
@@ -209,9 +216,8 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Počítá se:**
   - rozložení počítá d3-force;
   - nad 4 000 příspěvků zůstanou ty s největší odchylkou od 1×;
-  - souhrn počítá příspěvky aspoň 2× a nejvýš 0,5×;
-  - seznamy 5 nejvyšších a 5 nejnižších.
-- **Vzhled:** seznamy jako řádky LCARS s pořadím 01–05 v barvě stanice.
+  - souhrn počítá příspěvky aspoň 2× a nejvýš 0,5×.
+- **Vzhled:** jen graf. Seznam nejsilnějších a nejslabších příspěvků je v Nejlepších příspěvcích, odkaz je pod grafem.
 - **Data:** archiv.
 - **Stav:** ✅.
 
@@ -277,21 +283,27 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Data:** archiv.
 - **Stav:** ✅.
 
-### Kdy publikovat
+### Čas publikace
 
-- **Ukazuje:** mapu den × tříhodinový blok.
+- **Ukazuje:** jedinou stránku o čase publikace (dřív byla i v Analytice jako Nejlepší časy):
+  - mapu den × hodina, nebo den × tříhodinový blok (přepínač, výchozí po hodinách);
+  - doporučené časy z právě zobrazené mapy;
+  - dny v týdnu.
 - **Počítá se:**
   - každý příspěvek se srovná s mediánem svého účtu, sítě, typu a měsíce;
   - buňka je medián denních mediánů;
   - rámeček dostane buňka, kde dny nad 1× převažují víc než náhodou (znaménkový test, z > 2,58);
-  - buňka potřebuje 5 příspěvků ze 3 dnů.
+  - buňka potřebuje 5 příspěvků ze 3 dnů;
+  - doporučený čas má aspoň 10 příspěvků z 5 dnů a rámeček, na den připadá nejvýš jeden, ukazují se 3;
+  - dny v týdnu stejným oknem a metodou jako mapa (jedna buňka na den), takže si s mapou neprotiřečí;
+  - nejsilnější čas v Co se stalo, v rozcestníku Analytiky a v reportech je první doporučený čas po hodinách.
 - **Data:** všech 120 dní výběru.
 - **Stav:** ✅. Doporučení času je orientační.
 
 ### Upozornění
 
 - **Ukazuje:** čtyři karty:
-  - **Rozjíždí se:** příspěvek z posledních 3 dnů s výkonem aspoň 3×, nejvýš 6.
+  - **Rozjíždí se:** jen počet příspěvků z posledních 3 dnů s výkonem aspoň 3×, nejvyšší výkon a odkaz na záložku Rozjíždí se v Nejlepších příspěvcích.
   - **Ztichlé účty:** účet mlčí déle než 3× svou obvyklou mezeru (aspoň 3 dny), nejvýš 8.
   - **Méně příspěvků:** teď nejvýš 60 % minulého počtu (minule aspoň 5), nejvýš 8.
   - **Slabší výkon:** medián klesl aspoň o 30 % (aspoň 5 příspěvků v obou obdobích), nejvýš 8.
@@ -303,7 +315,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 - **Ukazuje:** větu o období a nejvýš 5 automatických postřehů:
   - kdo si nejvíc polepšil a kdo nejvíc ztratil (dvojice s aspoň 30 příspěvky v obou obdobích);
   - největší stanice a největší změna;
-  - nejlepší příspěvek;
+  - nejlepší příspěvek (první řádek Nejlepších příspěvků, s odkazem na ně);
   - nejlepší typ obsahu;
   - nejsilnější čas;
   - upozornění na chybějící dosah, když víc než 30 % příspěvků nemá dosah ani zhlédnutí.
@@ -323,9 +335,7 @@ Přehled odpovídá na otázku „jak se nám daří“. Stránky jsou v pěti s
 
 ### Všechny příspěvky
 
-- **Ukazuje:** výpis příspěvků řazený od nejnovějších, nejlepších, nejslabších nebo podle nejvíc interakcí. Hledá se v textu a účtu, načítá se po 30.
-- **Data:** archiv.
-- **Stav:** ✅.
+- **Ukazuje:** jen odkaz v bočním panelu (skupina Data, se šipkou ↗). Seznam všech příspěvků je v Obsahu, viz [Rozcestník a seznam příspěvků](#rozcestník-a-seznam-příspěvků). Starý odkaz na tuto stránku vede tam.
 
 ## 4. Rádia na sítích: Analytika
 
@@ -348,31 +358,6 @@ Analytika odpovídá na otázku „co funguje a proč“. Ukazuje čísla na př
 - **Ukazuje:** součty reakcí, komentářů, sdílení a uložení po 16 týdnech.
 - **Data:** archiv.
 - **Stav:** ✅. Uložení má jen Instagram. Sdílení na Facebooku chybí u zhruba poloviny příspěvků, protože Meta nulové sdílení do exportu nepíše.
-
-### Sítě
-
-- **Ukazuje:** tabulku sítí s počty příspěvků, interakcemi, mediánem, zhlédnutími, dosahem, sledujícími a změnou. Metrika se přepíná.
-- **Data:** archiv a `accounts`.
-- **Stav:** ✅. Dosah a sledující mají jen Instagram (⏳ u Facebooku dosah, u Facebooku a YouTube sledující).
-
-### Typy obsahu po sítích
-
-- **Ukazuje:** medián interakcí za typ × síť z aspoň 3 příspěvků v buňce.
-- **Data:** archiv.
-- **Stav:** ✅.
-
-### Dny v týdnu
-
-- **Ukazuje:** medián interakcí a počet příspěvků po dnech v týdnu a medián výkonu z aspoň 5 hodnocených.
-- **Data:** archiv.
-- **Stav:** ✅.
-
-### Nejlepší časy
-
-- **Ukazuje:** mapu den × hodina se stejnými pravidly jako Kdy publikovat.
-- **Počítá se:** doporučené časy mají aspoň 10 příspěvků z 5 dnů a převahu dnů nad 1×. Na den připadá nejvýš jeden čas, ukazují se 3.
-- **Data:** archiv.
-- **Stav:** ✅.
 
 ### Srovnání stanic
 
@@ -410,8 +395,10 @@ Analytika odpovídá na otázku „co funguje a proč“. Ukazuje čísla na př
 
 ### Souhrn podle sítí
 
-- **Ukazuje:** hlavní čísla z tabulky Sítě; míra interakce z dosahu a ze zhlédnutí ve dvou sloupcích, změna interakcí sítě s méně než 30 příspěvky je bez barvy.
-- **Stav:** ✅.
+- **Ukazuje:** jedinou tabulku sítí: sledující, příspěvky, interakce se změnou, Nad obvyklým (podíl hodnocených příspěvků nad obvyklým příspěvkem účtu, stejné číslo jako karta Sítě v Přehledu), zhlédnutí, dosah a míru interakce z dosahu a ze zhlédnutí. Změna a Nad obvyklým s méně než 30 příspěvky jsou bez barvy. Stará stránka Analytika · Sítě vede sem.
+- **Ovládání:** klik na řádek nastaví filtr sítě, druhý klik ho zruší. Pod tabulkou je odkaz na Přehled · Typy obsahu.
+- **Data:** archiv a `accounts`.
+- **Stav:** ✅. Dosah a sledující mají jen Instagram (⏳ u Facebooku dosah, u Facebooku a YouTube sledující).
 
 ## 5. Rádia na sítích: Listening
 
@@ -476,8 +463,8 @@ Obsah odpovídá na otázku „jak dopadl konkrétní příspěvek“.
 - **Ukazuje:**
   - otázku s odpovědí: počet příspěvků, podíl nad obvyklým a nejčastější typ;
   - karty: nejlepší a nejslabší příspěvek, nejsilnější formát, kolik příspěvků ještě sbírá;
-  - seznam se záložkami podle typu, hledáním (text, účet, hashtag) a řazením.
-- **Počítá se:** stav řádku vychází z výkonu proti obvyklému a stáří příspěvku.
+  - seznam všech příspěvků období se záložkami podle typu, hledáním (text, účet, hashtag) a řazením: nejnovější, nejlepší, nejslabší, nejvíc interakcí, nejvíc komentářů. Načítá se po 30. Je to jediný seznam všech příspěvků; Přehled na něj odkazuje.
+- **Počítá se:** stav řádku vychází z výkonu proti obvyklému a stáří příspěvku. Nejlepší a nejslabší vynechávají příspěvky mladší než 2 dny.
 - **Data:** archiv.
 - **Stav:** ✅.
 
