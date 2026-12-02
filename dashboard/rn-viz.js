@@ -1,7 +1,7 @@
 // Vizualizace Přehledu a Analytiky: mapa příspěvků, frekvence, rozložení, struktura, síť hashtagů, anatomie hitu, tón, srovnatelné, kvadranty, žebříček a vývoj pořadí.
 // Samostatný soubor kvůli limitu 256 kB. Běží po rn.js, pomůcky má z globalThis.RN; výpočty pro ContentBrain do RN vrací.
 (function () {
-  const {$, accKey, addDays, ago, cap, dayDiff, dLong, dot, DOW, dShort, esc, FEED_STEP, fmtN, fmtPct, fmtRel, fmtX, heatColor, indexOf, median, MIN_AGE, Mo, moAll, moClear, moGo, moStag, MT, NET_COL, nf, pf1, pl, rel, segHtml, stCol, sum, tone} = globalThis.RN;
+  const {$, accKey, addDays, ago, cap, dayDiff, dLong, dot, DOW, dShort, esc, FEED_STEP, fmtN, fmtPct, fmtRel, fmtX, heatColor, heatInk, indexOf, median, MIN_AGE, Mo, moAll, moClear, moGo, moStag, MT, NET_COL, nf, pf1, pl, rel, segHtml, stCol, sum, tone} = globalThis.RN;
 
   // Mapa příspěvků: každá tečka je jeden hodnocený příspěvek, poloha je výkon proti obvyklému příspěvku účtu.
   // D3 spočítá rozložení teček bez překryvů, Anime.js přehraje přesun, kreslí se do canvasu kvůli tisícům bodů.
@@ -475,7 +475,7 @@
         const where = `${P.net} · ${MT[t.mt] || t.mt} · ${hitSlotName(s)} h`, label = title(where, c);
         if (c.rate == null) return `<i data-tip="${esc(label)}" aria-label="${esc(label)}"></i>`;
         const key = `${P.net}|${t.mt}|${s}`; keys.add(key);
-        return `<button type="button" data-hit="${esc(key)}" data-tip="${esc(label)}" aria-label="${esc(label)}" aria-pressed="false"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)}">${pc(c.rate)}</button>`;
+        return `<button type="button" data-hit="${esc(key)}" data-tip="${esc(label)}" aria-label="${esc(label)}" aria-pressed="false"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)};color:${heatInk(c.lift)}">${pc(c.rate)}</button>`;
       }).join('')}<span data-t title="${esc(title(P.net + ' · ' + (MT[t.mt] || t.mt), t.all))}">${pc(t.all.rate)}</span>`).join('');
       const foot = `<span data-l>Vše</span>${P.slots.map((c) => `<span data-t>${c.rate == null ? '·' : pc(c.rate)}</span>`).join('')}<span data-t>${pc(P.rate)}</span>`;
       return `<div class="rn-hitpanel"><h3><i class="rn-dot" style="background:${NET_COL[P.net] || 'var(--muted)'}"></i>${esc(P.net)}<small>${pc(P.rate)} % hitů z ${nf.format(P.n)} příspěvků</small></h3><div class="rn-hit" role="group" aria-label="Podíl hitů podle typu obsahu a času, ${esc(P.net)}">${head}${rows}${foot}</div></div>`;
@@ -597,7 +597,7 @@
     $('rn-tone-mat').innerHTML = `<div class="rn-tomat" style="grid-template-columns:150px repeat(${cols}, minmax(64px, 1fr))"><span></span>${M.st.map((s) => `<span title="${esc(s.radio)}: ${s.hits} hitů z ${s.n}">${esc(s.radio)}</span>`).join('')}${M.rows.map((r) => `<span data-l>${esc(cap(r.v))}</span>${r.cells.map((c) => {
       const lab = `${cap(r.v)} · ${c.radio}: ${c.rate == null ? `málo dat, jen ${c.n} příspěvků` : `${Math.round(c.rate * 100)} % hitů, ${c.hits} z ${c.n}`}`;
       if (c.rate == null) return `<i title="${esc(lab)}" aria-label="${esc(lab)}"></i>`;
-      return `<button type="button" data-tone="${esc(`${mat}|${r.v}|${c.radio}`)}" aria-pressed="false" title="${esc(lab)}" aria-label="${esc(lab)}"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)}">${Math.round(c.rate * 100)}</button>`;
+      return `<button type="button" data-tone="${esc(`${mat}|${r.v}|${c.radio}`)}" aria-pressed="false" title="${esc(lab)}" aria-label="${esc(lab)}"${c.sure ? ' data-sure' : ''} style="background:${heatColor(c.lift)};color:${heatInk(c.lift)}">${Math.round(c.rate * 100)}</button>`;
     }).join('')}`).join('')}</div>`;
     $('rn-tone-pairs').innerHTML = S.pairs.slice(0, 6).map((c) => `<button type="button" class="rn-hitcombo" data-tone="${esc(`pair|${c.zab}|${c.spou}`)}" aria-pressed="false"><span>${esc(cap(c.zab))} + ${esc(c.spou)}<small>${c.hits} hitů z ${c.n} příspěvků, hypotéza</small></span><em>${Math.round(c.rate * 100)} %</em></button>`).join('') || '<p class="rn-empty">Žádná kombinace nemá aspoň ' + TAG_PAIR + ' příspěvků.</p>';
     const keys = new Set([...document.querySelectorAll('[data-tone]')].map((b) => b.dataset.tone));
@@ -720,7 +720,7 @@
       if (val(d) == null || !d.posts) return `<i data-few data-tip="${esc(label(d))}" aria-label="${esc(label(d))}"></i>`;
       return `<button type="button" data-kv="${d.date}" data-tip="${esc(label(d))}" aria-label="${esc(label(d))}" aria-pressed="false" style="background:${color(d)}"></button>`;
     };
-    box.innerHTML = `<div class="rn-kv" style="grid-template-columns:22px repeat(${S.weeks.length}, minmax(0, 1fr))"><span></span>${head}${DOW.map((n, i) => `<span>${esc(n)}</span>${S.weeks.map((w) => cell(w.days[i])).join('')}`).join('')}</div><div class="rn-tip" id="rn-kv-tip" hidden></div>`;
+    box.innerHTML = `<div class="rn-kv" style="--kvw:${S.weeks.length}"><span></span>${head}${DOW.map((n, i) => `<span>${esc(n)}</span>${S.weeks.map((w) => cell(w.days[i])).join('')}`).join('')}</div><div class="rn-tip" id="rn-kv-tip" hidden></div>`;
     if (KV.sel && !KV.byDay.has(KV.sel)) KV.sel = '';
     $('rn-kv-key').innerHTML = met === 'idx' ? `<span>pod obvyklým<i data-g></i>nad obvyklým</span><span><i data-e></i>méně než ${KV_MIN} hodnocené příspěvky nebo nic</span>` : `<span>méně<i data-g style="background:linear-gradient(90deg,var(--mid),var(--pos))"></i>více</span><span><i data-e></i>den bez příspěvků</span>`;
     const best = S.days.filter((d) => val(d) != null && d.posts).sort((a, b) => val(b) - val(a)).slice(0, 5);

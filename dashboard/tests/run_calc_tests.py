@@ -35,6 +35,9 @@ def build_bundle():
         "var SAMPLE = " + json.dumps(sample, ensure_ascii=False) + ";\n"
         # Kotvy metodiky, na které vedou karty (otazník u nadpisu, odkazy v kódu): test ověří, že každá existuje
         + "var HOW_KEYS = " + json.dumps(sorted(set(re.findall(r'data-how="(\w+)"', html) + re.findall(r"how(?:Btn|Go)\('(\w+)'\)", html)))) + ";\n"
+        # Styly stránky a reportu: test typografie ověří, že velikosti písma jdou ze stupnice
+        + "var STYLE_CSS = " + json.dumps(html[: html.index("</style>")], ensure_ascii=False) + ";\n"
+        + "var REP_CSS = " + json.dumps(re.search(r"const RP_CSS = `(.*?)`;", (DASH / "rn-rep.js").read_text(encoding="utf-8"), re.S).group(1), ensure_ascii=False) + ";\n"
         + prelude
         + "\n(function (dash, d3, document, requestAnimationFrame) {\n"
         + script

@@ -20,6 +20,14 @@ Neschválené nebo vrácené změny do README nepiš. Když uživatel změnu vr�
 
 Dokument jde na GitHub spolu s kódem při každém pushi. Když uživatel změnu vrátí, vrať i `LOGIKA.md`.
 
+## Nasazení s živými daty (firemní Claude)
+
+Stránku z GitHubu nasazuje firemní Claude do dashboardu se živými daty ze ZoomSphere a Google Disku. Napojení je mimo repozitář (skript zs.js se vkládá před rn.js). Aby nasazení fungovalo:
+- Příspěvky stránka čte jen přes dash.data('content') a nepředpokládá, že je to soubor. Pole řádku content (radio, account, platform, published, publishedAt, title, url, mediaType, likes, comments, shares, saves, views, reach, linkClicks, avgWatchS, tags) se nepřejmenovávají ani neruší bez zmínky v README. Totéž platí pro volitelná pole z archivu durationS a completion (Dokoukanost).
+- V index.html zůstává právě jeden <script src="rn.js"></script>. Ve zdroji to znamená: hlavní skript `dashboard/index.html` zůstává jeden vložený `<script>` před `rn-viz.js`; `dashboard/pack.py` z něj udělá `rn.js` a tuto značku.
+- Nová datová sada nebo nové povinné pole se uvede v README v historii verzí.
+- Sadu tagy ve firemním dashboardu doplňuje firemní Claude o tagy z živých dat; nová kola tagování z archivu se s ní musí sloučit, ne ji přepsat.
+
 ## Spolupráce
 
 - Piš česky: odpovědi, shrnutí i otázky.

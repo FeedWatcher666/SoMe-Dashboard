@@ -1329,3 +1329,81 @@ test('Jak číst čísla: jedna stránka metodiky s kotvami, karty a Souhrn na n
   setP({sub: 'kpi'}); eq(params().term, '', 'přechod na jinou stránku kotvu smaže');
   eq(navLabel({page: 'analytika', sub: 'about'}, {page: 'analytika', sub: 'kpi'}), 'Jak číst čísla');
 });
+test('Barvy: stanice, sítě a škála výkonu nesdílejí odstíny; typy obsahu jsou neutrální', () => {
+  const nets = Object.values(NET_COL).map((c) => c.toLowerCase()), st = STATION_COL.map((c) => c.toLowerCase());
+  eq(new Set(st).size, st.length, 'stanice mají různé barvy');
+  st.forEach((c) => ok(nets.indexOf(c) < 0, 'barva stanice ' + c + ' není barva sítě'));
+  const hex = (a) => '#' + a.map((x) => x.toString(16).padStart(2, '0')).join('');
+  [hex(POS_RGB), hex(NEG_RGB)].forEach((c) => { ok(nets.indexOf(c) < 0 && st.indexOf(c) < 0, 'pól škály ' + c + ' není síť ani stanice'); });
+  eq(heatColor(2), 'rgb(' + POS_RGB.join(',') + ')', '2× = plně nad obvyklým'); eq(heatColor(0.5), 'rgb(' + NEG_RGB.join(',') + ')', '0,5× = plně pod obvyklým');
+  eq(heatColor(1), 'rgb(' + MID_RGB.join(',') + ')', '1× = běžná úroveň');
+  MIX_TONE.forEach((c) => ok(nets.indexOf(c) < 0 && st.indexOf(c) < 0, 'tón typu obsahu je neutrální'));
+  const el = {}, byId = document.getElementById;
+  document.getElementById = (id) => (el[id] = el[id] || Object.assign(fakeEl(), {innerHTML: '', textContent: ''}));
+  try {
+    const rows = many(12, {radio: 'Hitrádio', account: 'Hitrádio Zlín', likes: 10, published: '2026-10-28', publishedAt: '2026-10-28T10:00'}).concat(many(12, {radio: 'Hitrádio', account: 'Hitrádio', likes: 20, published: '2026-10-28', publishedAt: '2026-10-28T11:00'}));
+    const m = model(rows, [], P({period: '7', station: 'Hitrádio'}));
+    renderShare(m);
+    const sc = stCol(m, 'Hitrádio'), h = el['rn-share'].innerHTML;
+    ok(m.shareKind !== 'stanice' && h.indexOf('color-mix(in srgb, ' + sc + ' 100%') > 0 && h.indexOf('color-mix(in srgb, ' + sc + ' 87%') > 0, 'účty stanice v barvě stanice, slabší tlumeněji');
+    ok(el['rn-mix'].innerHTML.indexOf(MIX_TONE[0]) > 0, 'mix obsahu v neutrálních tónech');
+  } finally { document.getElementById = byId; }
+});
+test('Typografie: velikosti písma jdou ze stupnice, nic pod 11 px', () => {
+  const tok = {};
+  STYLE_CSS.replace(/--fs-(\d+):\s*(\d+(?:\.\d+)?)px/g, (_, n, px) => { tok[n] = +px; return ''; });
+  eq(Object.keys(tok).sort((a, b) => a - b).join(','), '11,12,13,14,16,20,24,32,44,60', 'stupnice');
+  Object.keys(tok).forEach((n) => eq(tok[n], +n, 'token --fs-' + n + ' odpovídá názvu'));
+  const sizes = STYLE_CSS.match(/font-size:\s*[^;}]+/g) || [];
+  ok(sizes.length > 300, 'velikosti nalezeny');
+  sizes.forEach((v) => { const m = /font-size:\s*(?:max\()?var\(--fs-(\d+)\)/.exec(v); ok(m && tok[m[1]], 'velikost ze stupnice: ' + v); });
+  (STYLE_CSS.match(/font:[^;}]+/g) || []).forEach((v) => ok(!/\d+(?:\.\d+)?px/.test(v), 'zkratka font bez pevné velikosti: ' + v));
+  ok(/\.rn small \{ font-size: max\(var\(--fs-11\)/.test(STYLE_CSS), 'small nejméně 11 px');
+  const rep = (REP_CSS.match(/font-size:(\d+)px/g) || []).map((v) => +v.slice(10, -2));
+  ok(rep.length > 10, 'report má velikosti');
+  rep.forEach((v) => ok(tok[v] === v, 'report ze stupnice: ' + v + ' px'));
+});
+test('Mobil: ovládací prvky mají na dotyk aspoň 32 px, Kalendář výkonu jde po týdnech, názvy na dva řádky', () => {
+  const i = STYLE_CSS.indexOf('@media (max-width: 900px), (pointer: coarse) {');
+  ok(i > 0, 'blok dotykových cílů'); const blk = STYLE_CSS.slice(i, STYLE_CSS.indexOf('\n  }\n', i));
+  ok(/\.rn-seg button, \.rn-nav button, \.rn-tw-chip,[^{]*\{ min-height: 32px; \}/.test(blk), 'přepínače a tlačítka 32 px');
+  ok(/\.rn-golink, \.rn-tp-go[^{]*\{ padding-block: 8px; margin-block: -8px; \}/.test(blk), 'odkazy mají větší plochu bez posunu rozložení');
+  ok(/\.rn-how::before \{ content: ""; position: absolute; inset: -8px; \}/.test(blk), 'otazník 32 × 32 px');
+  ok(/\.rn-tnhit, \.rn-tw-hit, \.rn-cbn-hit \{ r: 16px; \}/.test(blk), 'body grafů s větším zásahem');
+  ok(/\.rn-kv \{ display: grid; grid-template-columns: 22px repeat\(var\(--kvw\)/.test(STYLE_CSS), 'kalendář: sloupec = týden');
+  ok(/@media \(max-width: 700px\) \{ \.rn-kv \{ grid-auto-flow: column; grid-template-columns: 30px repeat\(7, minmax\(0, 44px\)\); grid-template-rows: auto repeat\(var\(--kvw\), auto\); \} \}/.test(STYLE_CSS), 'kalendář na úzké obrazovce: řádek = týden');
+  const j = STYLE_CSS.lastIndexOf('@media (max-width: 600px) {'), m = STYLE_CSS.slice(j, STYLE_CSS.indexOf('\n  }\n', j));
+  ['.rn-pmrow b', '.rn-ctext b', '.rn-nc-rows span', '.rn-dsrow .rn-rname b'].forEach((s) => ok(m.indexOf(s) > 0, 'dva řádky: ' + s));
+  ok(m.indexOf('-webkit-line-clamp: 2') > 0, 'nejvýš dva řádky');
+  const map = twMapSvg([{name: 'A', stage: 'seed', emergence: 50, confidence: 50, creators: 1}], 800);
+  const hit = /<circle class="rn-tw-hit"[^>]* r="([\d.]+)"\/>/.exec(map); ok(hit && +hit[1] >= 12, 'bod mapy trendů má zásahový kruh aspoň 12');
+  ok(twScatterSvg([{i: 0, x: 1, y: 3, r: 1, col: 'red', label: 'a', tip: 'a'}], {xMax: 7, xLab: 'x', yLab: 'y', xFmt: String, yFmt: String, aria: 'a'}, 800).indexOf('class="rn-tw-hit"') > 0, 'bod bodového grafu má zásahový kruh');
+});
+test('Kontrast: text splňuje 4,5 : 1 na kartách, zvýrazněném podkladu i v buňkách škály', () => {
+  const tok = {}; STYLE_CSS.slice(0, STYLE_CSS.indexOf('}')).replace(/--([\w-]+):\s*(#[0-9a-f]{6})/gi, (_, k, v) => { tok[k] = v; return ''; });
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mixc = (a, b, p) => a.map((x, i) => x * p + b[i] * (1 - p));
+  const cr = (a, b) => contrast(rgb(tok[a]), typeof b === 'string' ? rgb(tok[b]) : b);
+  ['panel', 'raised', 'bg', 'deep'].forEach((b) => ok(cr('muted', b) >= 4.5, '--muted na --' + b + ': ' + cr('muted', b).toFixed(2)));
+  ['panel', 'raised', 'bg'].forEach((b) => ok(cr('bad-text', b) >= 4.5, '--bad-text na --' + b));
+  ok(cr('bg', 'bad') >= 4.5, 'tmavý text na červeném odznaku'); ok(/\.rn-badge \{[^}]*color: var\(--bg\)/.test(STYLE_CSS), 'odznak s tmavým textem');
+  ok(/\.rn-al-down \{ --c: var\(--bad-text\); \}/.test(STYLE_CSS) && /li\[data-tone="down"\]::before \{ color: var\(--bad-text\); \}/.test(STYLE_CSS), 'červený text je --bad-text');
+  ok(/\.rn-v-code \{[^}]*background: color-mix\(in srgb, var\(--code, var\(--cyan\)\) 90%, var\(--panel\)\)/.test(STYLE_CSS), 'kód karty 90 % barvy kontextu');
+  ['cyan', 'muted', 'ok', 'bad-text', 'warn'].forEach((k) => ok(contrast(rgb(tok.bg), mixc(rgb(tok[k]), rgb(tok.panel), 0.9)) >= 4.5, 'tmavý text na kódu v barvě --' + k));
+  ok(!/\.rn-hub > h3, \.rn-hubmap > h2 \{[^}]*color/.test(STYLE_CSS), 'nadpis rozcestníku nepřebíjí tmavý text štítku');
+  eq(tok.neg.toLowerCase(), '#a04a96'); eq(NEG_RGB.join(), rgb(tok.neg).join(), '--neg a NEG_RGB jsou stejná barva');
+  let worst = 99;
+  for (let k = -24; k <= 24; k++) { const v = 2 ** (k / 12), c = heatRgb(v), ink = heatInk(v) === 'var(--bg)' ? INK_DARK : INK_LIGHT, other = ink === INK_DARK ? INK_LIGHT : INK_DARK;
+    ok(contrast(c, ink) >= contrast(c, other), 'buňka ' + v.toFixed(2) + '×: zvolený text má vyšší kontrast'); worst = Math.min(worst, contrast(c, ink)); }
+  ok(contrast(heatRgb(2), INK_DARK) >= 4.5 && contrast(heatRgb(0.5), INK_LIGHT) >= 4.5, 'oba konce škály 4,5 : 1');
+  ok(worst >= 3.9, 'nejhorší buňka (kolem 1,5×) aspoň 3,9 : 1: ' + worst.toFixed(2));
+  eq(heatInk(null), 'var(--fg)');
+  const el = {}, byId = document.getElementById;
+  document.getElementById = (id) => (el[id] = el[id] || Object.assign(fakeEl(), {innerHTML: '', textContent: ''}));
+  try {
+    const rows = many(12, {radio: 'Hitrádio', account: 'Hitrádio Zlín', likes: 10, published: '2026-10-28', publishedAt: '2026-10-28T10:00'}).concat(many(12, {radio: 'Hitrádio', account: 'Hitrádio', likes: 20, published: '2026-10-28', publishedAt: '2026-10-28T11:00'}));
+    const m = model(rows, [], P({period: '7', station: 'Hitrádio'}));
+    renderShare(m);
+    const sc = stCol(m, 'Hitrádio'), h = el['rn-share'].innerHTML;
+    eq(h.split('--cr:' + sc + ';').length - 1, 2, 'štítek pořadí účtu má plnou barvu stanice');
+  } finally { document.getElementById = byId; }
+});

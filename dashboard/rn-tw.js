@@ -17,7 +17,7 @@
   // Pořadí fází v pruhu a jejich barvy; neověřené na konec, protože do cyklu ještě nepatří
   const TW_STAGES = ['seed', 'emerging', 'breakout', 'mainstream', 'saturated', 'declining', 'unverified'];
   // Barvy fází: odlišitelné i při barvosleposti (protanopie, deuteranopie, tritanopie) a s kontrastem aspoň 3,5 : 1 proti pozadí karty
-  const TW_STAGE_COL = {seed: 'var(--st-seed)', emerging: 'var(--st-emerging)', breakout: 'var(--accent)', mainstream: 'var(--ok)', saturated: 'var(--st-saturated)', declining: 'var(--st-declining)', unverified: 'var(--muted)'};
+  const TW_STAGE_COL = {seed: 'var(--st-seed)', emerging: 'var(--st-emerging)', breakout: 'var(--accent)', mainstream: 'var(--ok)', saturated: 'var(--st-saturated)', declining: 'var(--st-declining)', unverified: 'var(--st-unverified)'};
   const TW_FLAG = {jeden_autor: 'Táhne to jeden autor', maly_vzorek: 'Malý vzorek', placeny_obsah: 'Hodně placeného obsahu', pokles_pokryti: 'Výpadek zdroje v období', bez_predchoziho_okna: 'Není s čím srovnat', bez_prispevku_v_okne: 'Bez příspěvků v období'};
   const TW_TRANSFER = {potential_transfer: 'Možný přenos', early_local_adoption: 'První místní příklady', confirmed_local_spread: 'Doložené místní šíření', local_origin: 'Místní vznik'};
   const TW_TRANSFER_NOTE = {potential_transfer: 'Ve vzorku tohoto trhu zatím není.', early_local_adoption: 'První místní příklady.', confirmed_local_spread: 'Doložené místní šíření.', local_origin: 'Vznikl tady.'};
@@ -145,7 +145,7 @@
     const dots = pts.slice().sort((a, b) => (b.t.creators || 0) - (a.t.creators || 0)).map(({t, i}) => {
       const cx = x(t.emergence), cy = y(t.confidence), r = 5 + 9 * Math.sqrt((t.creators || 0) / maxC);
       const tip = `<b>${esc(t.name)}</b><div>${esc(TW_STAGE[t.stage] || t.stage)}, skóre vzniku ${pf1.format(t.emergence)}, důvěra ${pf1.format(t.confidence)}</div><div>${t.creators == null ? 'autoři neuvedeni' : `${nf.format(t.creators)} autorů`}${t.volume != null ? `, ${nf.format(t.volume)} příspěvků` : ''}</div>`;
-      return `<g class="rn-tw-pt" tabindex="0" data-card="${i}" data-tip="${esc(tip)}"${twAria(tip, 'button')}><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${TW_STAGE_COL[t.stage] || 'var(--muted)'}"/></g>`;
+      return `<g class="rn-tw-pt" tabindex="0" data-card="${i}" data-tip="${esc(tip)}"${twAria(tip, 'button')}><circle class="rn-tw-hit" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(12, r).toFixed(1)}"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${TW_STAGE_COL[t.stage] || 'var(--muted)'}"/></g>`;
     }).join('') + labs;
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Mapa trendů: skóre vzniku proti důvěře, velikost podle počtu autorů">${grid}${axes}${dots}</svg>`;
   }
@@ -169,7 +169,7 @@
       + (o.yGuide && o.yGuide >= ylo && o.yGuide <= yhi ? `<line class="rn-tw-guide" x1="${L}" x2="${W - R}" y1="${y(o.yGuide).toFixed(1)}" y2="${y(o.yGuide).toFixed(1)}"/>` : '');
     const maxR = Math.max(1, ...pts.map((p) => p.r || 0)), rad = (p) => 4 + 8 * Math.sqrt((p.r || 0) / maxR);
     const labs = twLabels(pts.map((p) => ({i: p.i, cx: x(p.x), cy: y(p.y), r: rad(p), text: cut(p.label, small ? 14 : 24), pri: p.y})), W, small ? 2 : 5, T - 4);
-    const dots = pts.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).map((p) => `<g class="rn-tw-pt" tabindex="0" data-card="${p.i}" data-tip="${esc(p.tip)}"${twAria(p.tip, 'button')}><circle cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${rad(p).toFixed(1)}" fill="${p.col}"/></g>`).join('') + labs;
+    const dots = pts.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).map((p) => `<g class="rn-tw-pt" tabindex="0" data-card="${p.i}" data-tip="${esc(p.tip)}"${twAria(p.tip, 'button')}><circle class="rn-tw-hit" cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${Math.max(12, rad(p)).toFixed(1)}"/><circle cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${rad(p).toFixed(1)}" fill="${p.col}"/></g>`).join('') + labs;
     return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.aria)}">${grid}${axes}${dots}</svg>`;
   }
   const netCol = (p) => (NET_COL && NET_COL[p]) || 'var(--cyan)';
