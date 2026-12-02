@@ -163,6 +163,9 @@
   .rn-nav-grp:hover { color: var(--fg); }
   .rn-nav-grp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .rn-nav button.rn-grp-shut { display: none; }
+  .rn-nav button.rn-nav-help { margin-top: 6px; }
+  .rn-nav button.rn-nav-out small { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .rn-nav button.rn-nav-out:hover small { color: var(--cyan); }
   .rn-nav svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .rn-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .rn-badge:empty { display: none; }
@@ -302,7 +305,9 @@
   .rn-mentions p { font-size: 13px; color: var(--fg2); margin-top: 2px; }
   .rn-mentions p a { color: var(--fg2); text-decoration: none; } .rn-mentions p a:hover { color: var(--fg); text-decoration: underline; }
   .rn-mentions .rn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
-  #rn-a-nets .rn-trow, #rn-l-per .rn-trow { grid-template-columns: 110px minmax(0, 1fr) 190px; }
+  #rn-l-per .rn-trow { grid-template-columns: 110px minmax(0, 1fr) 190px; }
+  #rn-dow .rn-trow { grid-template-columns: 100px minmax(0, 1fr) 300px; }
+  @media (max-width: 600px) { #rn-dow .rn-trow { grid-template-columns: 80px minmax(0, 1fr); } #rn-dow .rn-trow > span:last-child { grid-column: 1 / -1; text-align: left; } }
   .rn-mentions .rn-chips span + span::before { content: "· "; }
   .rn-tagc { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); background: rgba(255,122,26,.12); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   @media (max-width: 900px) { .rn-times, .rn-sent { grid-template-columns: minmax(0, 1fr); } .rn-donutwrap { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
@@ -398,6 +403,7 @@
   .rn-hit > button, .rn-hit > i { display: flex; align-items: center; justify-content: center; min-height: 30px; min-width: 0; padding: 0; border: 0; border-radius: 5px; font: inherit; font-style: normal; color: var(--fg); background: var(--mid); }
   .rn-hit > button { cursor: pointer; }
   .rn-hit > button[data-sure], .rn-heat i[data-sure], .rn-heat24 i[data-sure] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rn-trow[data-sure] .rn-track { outline: 1.5px solid var(--fg); outline-offset: 1px; }
   .rn-hit > button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-hit > button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
   .rn-hit > i { background: repeating-linear-gradient(135deg, var(--deep) 0 4px, transparent 4px 8px); }
@@ -487,6 +493,9 @@
   .rn-card h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   .rn-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .rn-foot { color: var(--muted); font-size: 12px; }
+  .rn-golink { font: inherit; color: var(--cyan); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .rn-golink:hover, .rn-golink:focus-visible { color: var(--fg); }
+  .rn-v-more { margin: 6px 0 0; text-align: right; font-size: 12px; }
 
   .rn-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--deep); }
   .rn-seg button { font: inherit; font-size: 12px; color: var(--fg2); background: none; border: 0; border-radius: 7px; padding: 4px 9px; cursor: pointer; }
@@ -581,6 +590,7 @@
   .rn-al li a { text-decoration: none; }
   .rn-al li span:last-child { font-family: var(--mono); color: var(--fg); }
   .rn-al .rn-none { color: var(--muted); font-size: 12px; }
+  .rn-al li.rn-al-sum { display: block; }
   .rn-al button { font: inherit; font-size: 12px; color: var(--c); background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; }
 
   .rn-headline { font-size: 15px; line-height: 1.55; color: var(--fg2); }
@@ -604,21 +614,12 @@
   .rn-feedbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .rn-search { font: inherit; font-size: 13px; color: var(--fg); background: var(--deep); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; min-width: 220px; flex: 1; max-width: 360px; }
   .rn-search:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-  .rn-posts { list-style: none; margin: 0; padding: 0; display: grid; }
-  .rn-post { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  .rn-post:last-child { border-bottom: 0; }
-  .rn-post > span:first-child { font-family: var(--mono); color: var(--muted); text-align: right; font-size: 12px; }
-  .rn-post a { text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rn-post a:hover { text-decoration: underline; }
-  .rn-post small { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 11px; align-items: center; }
   .rn-idx { font-family: var(--mono); font-size: 13px; padding: 3px 8px; border-radius: 8px; background: var(--raised); text-align: right; }
   .rn-idx small { display: block; color: var(--muted); font-size: 10px; }
   .rn-idx.rn-fresh { opacity: .65; }
   .rn-more { font: inherit; font-size: 13px; color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; cursor: pointer; }
 
-  .rn-kpi-how { font-size: 12px; color: var(--muted); }
-  .rn-kpi-how summary { cursor: pointer; width: max-content; max-width: 100%; color: var(--fg2); font-weight: 600; }
-  .rn-kpi-how p { margin: 6px 0 0; max-width: 90ch; line-height: 1.5; }
+  .rn-kpi-how { margin: 0; font-size: 12px; color: var(--muted); }
   .rn-next { display: grid; gap: 10px; }
   .rn-next h2 { margin: 6px 0 0; font-size: 14px; color: var(--fg2); }
   .rn-next-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
@@ -925,9 +926,16 @@
   .rn-pill-mid { color: var(--warn); background: rgba(226,163,54,.14); }
 
   .rn-about { font-size: 13px; color: var(--fg2); }
-  .rn-about dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 8px 16px; margin: 0; }
+  .rn-about { display: grid; gap: 10px; }
+  .rn-about h3 { margin-top: 8px; }
+  .rn-about [id^="rn-m-"] { scroll-margin-top: 64px; }
+  .rn-about dl { display: grid; gap: 2px; margin: 0; }
+  .rn-m-term { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 4px 16px; padding: 6px 8px; border-radius: 6px; }
   .rn-about dt { color: var(--fg); }
-  .rn-about dd { margin: 0; }
+  .rn-about dd { margin: 0; max-width: 90ch; line-height: 1.5; }
+  .rn-m-toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+  .rn-how { font: 700 10px/1 var(--mono); display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 8px; padding: 0; vertical-align: 1px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--cyan) 45%, transparent); background: none; color: var(--cyan); cursor: pointer; letter-spacing: 0; }
+  .rn-how:hover, .rn-how:focus-visible { background: color-mix(in srgb, var(--cyan) 18%, transparent); color: var(--fg); }
   .rn-gaps { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   .rn-empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
 
@@ -1131,7 +1139,7 @@
     .rn-cal { position: static; margin-top: 6px; padding: 12px; width: auto; }
     .rn-cal-months { flex-direction: column; align-items: center; }
     .rn-main { padding: 14px 16px 40px; }
-    .rn-about dl { grid-template-columns: 1fr; }
+    .rn-m-term { grid-template-columns: 1fr; }
     .rn-pill { margin-left: 0; }
   }
   /* HUD vrstva celého projektu: vzhled velínu pro karty, dlaždice, tabulky, přepínače a boční panel.
@@ -1339,7 +1347,7 @@
   @media (max-width: 520px) { .rn-tp-t, .rn-tp-m { white-space: normal; } .rn-mr.rn-tp { grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "r t t" "r m m" "r v g" "r b b"; } .rn-tp .rn-mr-v { text-align: left; } }
   /* Účty a stanice: seznamy, žebříček a rozdělení jako řádky LCARS s pořadím v barvě stanice, pruhy jako světelné meče, struktura s koncovkami */
   :has(> .rn-pmrow) { counter-reset: rnr; }
-  :is(#rn-pm-top, #rn-pm-low, #rn-fq-add, #rn-fq-fix, #rn-rk-up, #rn-rk-down) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :is(#rn-fq-add, #rn-fq-fix, #rn-rk-up, #rn-rk-down) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rn-pmrow { position: relative; counter-increment: rnr; padding: 7px 10px 7px 50px; border: 1px solid transparent; border-radius: 18px 8px 8px 18px; transition: border-color .15s, background .15s; }
   .rn-pmrow::before { content: counter(rnr, decimal-leading-zero); }
   .rn-pmrow::before, button.rn-rrow::before, button.rn-dsrow::before { position: absolute; left: 0; top: 3px; bottom: 3px; width: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; border-radius: 16px 3px 3px 16px; background: var(--c, var(--cyan)); color: var(--bg); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; box-shadow: 0 0 14px -6px var(--c, var(--cyan)); }
@@ -1377,8 +1385,6 @@
   .rn-al-ic { border-radius: 12px 3px 3px 12px; box-shadow: 0 0 12px -4px var(--c); }
   .rn-crow { border-left: 6px solid var(--cyan); }
   .rn-crow[aria-current="true"] { border-left-color: var(--accent); box-shadow: 0 0 16px -8px var(--accent); }
-  .rn-posts { counter-reset: rnp; }
-  .rn-post > span:first-child { height: 22px; display: flex; align-items: center; justify-content: flex-end; padding-right: 5px; box-sizing: border-box; border-radius: 11px 3px 3px 11px; background: var(--cyan); color: var(--bg); font-weight: 700; box-shadow: 0 0 12px -5px var(--cyan); }
   .rn-callouts li { grid-template-columns: 26px 1fr; padding: 6px 8px 6px 0; border-radius: 14px 6px 6px 14px; background: color-mix(in srgb, var(--cyan) 4%, transparent); }
   .rn-callouts li::before { align-self: start; height: 20px; line-height: 20px; border-radius: 10px 2px 2px 10px; background: color-mix(in srgb, var(--cyan) 22%, transparent); color: var(--cyan); }
   .rn-callouts li[data-tone="up"]::before { background: color-mix(in srgb, var(--ok) 22%, transparent); } .rn-callouts li[data-tone="down"]::before { background: color-mix(in srgb, var(--bad) 22%, transparent); }
@@ -1470,11 +1476,9 @@
       <button type="button" data-set="sub" data-v="story" data-page="prehled" data-grp="hlidani"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Co se stalo</button>
       <button type="button" class="rn-nav-grp" data-grp="data" data-page="prehled" aria-expanded="true">Data</button>
       <button type="button" data-set="sub" data-v="table" data-page="prehled" data-grp="data"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Stanice a účty</button>
-      <button type="button" data-set="sub" data-v="feed" data-page="prehled" data-grp="data"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky</button>
+      <button type="button" data-go='{"page":"obsah","sub":"list"}' data-page="prehled" data-grp="data" class="rn-nav-out" title="Seznam všech příspěvků je v Obsahu"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8"/></svg>Všechny příspěvky<small aria-hidden="true">↗</small></button>
       <button type="button" data-set="sub" data-v="kpi" data-page="analytika"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Souhrn</button>
       <button type="button" data-set="sub" data-v="parts" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Skladba interakcí</button>
-      <button type="button" data-set="sub" data-v="nets" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4"/></svg>Sítě a typy obsahu</button>
-      <button type="button" data-set="sub" data-v="times" data-page="analytika"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nejlepší časy</button>
       <button type="button" data-set="sub" data-v="radar" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Srovnání stanic</button>
       <button type="button" data-set="sub" data-v="tags" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3L8 21M16 3l-2 18"/></svg>Hashtagy</button>
       <button type="button" data-set="sub" data-v="tagnet" data-page="analytika"><svg viewBox="0 0 24 24"><path d="M6 7l9-3M6 7l3 11M15 4l4 10M9 18l10-4"/><circle cx="6" cy="7" r="2"/><circle cx="15" cy="4" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="19" cy="14" r="2"/></svg>Síť hashtagů</button>
@@ -1497,7 +1501,7 @@
       <button type="button" data-set="sub" data-v="learn" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg>Knihovna poznatků</button>
       <button type="button" data-set="sub" data-v="metrics" data-page="experimenty"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Dostupnost metrik</button>
       <button type="button" data-set="sub" data-v="rules" data-page="experimenty"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Pravidla testů</button>
-      <button type="button" data-set="sub" data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</button>
+      <button type="button" data-set="sub" data-v="about" class="rn-nav-help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Jak číst čísla</button>
     </nav></div>
     <div class="rn-databox" id="rn-databox"></div>
   </aside>
@@ -1540,7 +1544,7 @@
       </section>
 <div class="rn-row2" data-page="prehled" data-sub="nets">
 <section class="rn-card" id="rn-s-nets">
-        <div><h2>Sítě: příspěvky nad obvyklým</h2><p class="rn-sub" id="rn-nets-sub">Podíl příspěvků, které překonaly medián svého účtu. Čára 50 % = běžná úroveň.</p></div>
+        <div><h2 data-how="hit">Sítě: příspěvky nad obvyklým</h2><p class="rn-sub" id="rn-nets-sub">Podíl příspěvků, které překonaly medián svého účtu. Čára 50 % = běžná úroveň.</p></div>
         <div class="rn-nets" id="rn-nets"></div>
       </section>
 <section class="rn-card" id="rn-s-share">
@@ -1551,14 +1555,18 @@
         <div><h3>Mix obsahu</h3><p class="rn-sub">Podíl příspěvků podle typu obsahu.</p></div>
         <div class="rn-sh-strip" id="rn-mix-bar" aria-hidden="true"></div>
         <ul class="rn-mrs" id="rn-mix"></ul>
+        <p class="rn-foot">Podíl a medián interakcí typů po sítích: <button type="button" class="rn-golink" data-go='{"page":"prehled","sub":"types"}'>Typy obsahu →</button></p>
       </section>
 </div>
 <section data-page="prehled" data-sub="types" class="rn-card" id="rn-s-types">
-        <div><h2>Co funguje: typy obsahu</h2><p class="rn-sub" id="rn-types-sub">Medián interakcí na příspěvek podle typu.</p></div>
+        <div><h2 data-how="typical">Co funguje: typy obsahu</h2><p class="rn-sub" id="rn-types-sub">Medián interakcí na příspěvek podle typu.</p></div>
         <div class="rn-lcg" id="rn-types"></div>
       </section>
 <section data-page="prehled" data-sub="top5" class="rn-card" id="rn-s-top5">
-        <div><h2>Nejlepší příspěvky</h2><p class="rn-sub">Podle výkonu proti obvyklému příspěvku stejného účtu, za zvolené období.</p></div>
+        <div class="rn-card-head">
+          <div><h2 data-how="base">Nejlepší příspěvky</h2><p class="rn-sub" id="rn-top5-sub"></p></div>
+          <span class="rn-seg" id="rn-f-tps"></span>
+        </div>
         <div id="rn-top5"></div>
         <p class="rn-foot" id="rn-top5-foot"></p>
       </section>
@@ -1585,14 +1593,11 @@
     </section>
 <section data-page="prehled" data-sub="map" class="rn-card" id="rn-s-map">
       <div class="rn-card-head">
-        <div><h2>Mapa příspěvků</h2><p class="rn-sub" id="rn-pm-sub"></p></div>
+        <div><h2 data-how="base">Mapa příspěvků</h2><p class="rn-sub" id="rn-pm-sub"></p></div>
         <span class="rn-seg" id="rn-f-pmap"></span>
       </div>
       <div class="rn-pm" id="rn-pm"><canvas id="rn-pm-cv" role="img"></canvas><div class="rn-tip" id="rn-pm-tip" hidden></div></div>
-      <div class="rn-pmlists">
-        <div><h3>Nejvíc nad obvyklým</h3><div id="rn-pm-top"></div></div>
-        <div><h3>Nejvíc pod obvyklým</h3><div id="rn-pm-low"></div></div>
-      </div>
+      <p class="rn-foot">Nejsilnější a nejslabší příspěvky jako seznam: <button type="button" class="rn-golink" data-go='{"page":"prehled","sub":"top5","tps":"best"}'>Nejlepší příspěvky →</button></p>
     </section>
 <section data-page="prehled" data-sub="freq" class="rn-card" id="rn-s-freq">
       <div class="rn-card-head"><div><h2>Frekvence × výkon</h2><p class="rn-sub" id="rn-fq-sub"></p></div></div>
@@ -1605,7 +1610,7 @@
     </section>
 <section data-page="prehled" data-sub="dist" class="rn-card" id="rn-s-dist">
       <div class="rn-card-head">
-        <div><h2>Rozdělení výkonu</h2><p class="rn-sub" id="rn-ds-sub"></p></div>
+        <div><h2 data-how="base">Rozdělení výkonu</h2><p class="rn-sub" id="rn-ds-sub"></p></div>
         <span class="rn-seg" id="rn-f-dist"></span>
       </div>
       <div class="rn-legend" id="rn-ds-legend"></div>
@@ -1672,12 +1677,18 @@
       <p class="rn-hitnote">Interakce se počítají ke dni publikace, ne ke dni, kdy přišly. Starší příspěvky měly víc času je nasbírat, proto je srovnání dnů férovější přes výkon proti obvyklému.</p>
     </section>
 <section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-heat">
-        <div><h2>Kdy publikovat</h2><p class="rn-sub">Výkon podle dne a času publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce. 1,0 = čas na výkon nemá vliv. Rámeček: dny nad 1,0 převažují víc než náhodou, orientačně.</p></div>
-        <div id="rn-heat"></div>
-        <div class="rn-heatlegend"><span>slabší</span><i></i><span>silnější</span></div>
+        <div class="rn-card-head"><div><h2>Kdy publikovat</h2><p class="rn-sub" id="rn-heat-sub"></p></div><span class="rn-seg" id="rn-f-hgr"></span></div>
+        <div class="rn-times">
+          <div><div id="rn-heat"></div><div class="rn-heatlegend"><span>slabší</span><i></i><span>silnější</span></div></div>
+          <div><h3>Doporučené časy</h3><ol class="rn-slots" id="rn-slots"></ol></div>
+        </div>
+      </section>
+<section data-page="prehled" data-sub="heat" class="rn-card" id="rn-s-dow">
+        <div><h2>Dny v týdnu</h2><p class="rn-sub" id="rn-dow-sub"></p></div>
+        <div class="rn-types" id="rn-dow"></div>
       </section>
 <section data-page="prehled" data-sub="alerts" class="rn-card" id="rn-s-alerts">
-        <div><h2>Upozornění a špičky</h2><p class="rn-sub">Hlídá se samo z dat. Kliknutím na účet ho vyberete.</p></div>
+        <div><h2 data-how="prispevky">Upozornění a špičky</h2><p class="rn-sub">Hlídá se samo z dat. Kliknutím na účet ho vyberete.</p></div>
         <div class="rn-alerts" id="rn-alerts"></div>
       </section>
 <section data-page="prehled" data-sub="story" class="rn-card" id="rn-s-story" aria-live="polite">
@@ -1687,47 +1698,19 @@
       </section>
 <section data-page="prehled" data-sub="table" class="rn-card" id="rn-s-table">
       <div class="rn-card-head">
-        <div><h2>Stanice a účty</h2><p class="rn-sub" id="rn-table-sub">Srovnání za zvolené období; změna proti stejně dlouhému období předtím.</p></div>
+        <div><h2 data-how="rate">Stanice a účty</h2><p class="rn-sub" id="rn-table-sub">Srovnání za zvolené období; změna proti stejně dlouhému období předtím.</p></div>
         <span class="rn-seg" id="rn-f-view"></span>
       </div>
       <div class="rn-tablewrap" id="rn-table"></div>
-    </section>
-<section data-page="prehled" data-sub="feed" class="rn-card" id="rn-s-feed">
-      <div><h2>Všechny příspěvky</h2><p class="rn-sub" id="rn-posts-sub">Každý příspěvek zvoleného období.</p></div>
-      <div class="rn-feedbar"><input type="search" class="rn-search" id="rn-q" placeholder="Hledat v textu nebo názvu účtu" aria-label="Hledat v příspěvcích"><span class="rn-seg" id="rn-f-rank"></span></div>
-      <ol class="rn-posts" id="rn-posts"></ol>
-      <div id="rn-more"></div>
     </section>
 <section data-page="analytika" data-sub="kpi" class="rn-hub" id="rn-hub-analytika" aria-label="Rozcestník analytiky"></section>
 <section data-page="analytika" data-sub="kpi" class="rn-kpis" id="rn-a-kpis" aria-label="Čísla na příspěvek"></section>
 <section data-page="analytika" data-sub="kpi" class="rn-hubmap" id="rn-map-analytika" aria-label="Stránky analytiky"></section>
 <section data-page="analytika" data-sub="parts" class="rn-card" id="rn-s-a-parts">
-        <div><h2>Skladba interakcí po týdnech</h2><p class="rn-sub" id="rn-a-parts-sub"></p></div>
+        <div><h2 data-how="parts">Skladba interakcí po týdnech</h2><p class="rn-sub" id="rn-a-parts-sub"></p></div>
         <div class="rn-chart" id="rn-a-parts"></div>
         <div class="rn-legend" id="rn-a-parts-legend"></div>
       </section>
-<div class="rn-row2" data-page="analytika" data-sub="nets">
-<section class="rn-card" id="rn-s-a-nets">
-        <div class="rn-card-head"><div><h2>Sítě</h2><p class="rn-sub" id="rn-a-nets-sub"></p></div><span class="rn-seg" id="rn-f-anet"></span></div>
-        <div class="rn-types" id="rn-a-nets"></div>
-      </section>
-<section class="rn-card" id="rn-s-a-types">
-        <div><h2>Typy obsahu podle sítí</h2><p class="rn-sub" id="rn-a-types-sub"></p></div>
-        <div class="rn-bars" id="rn-a-types"></div>
-        <div class="rn-legend" id="rn-a-types-legend"></div>
-      </section>
-</div>
-<section data-page="analytika" data-sub="times" class="rn-card" id="rn-s-a-dow">
-        <div><h2>Dny v týdnu</h2><p class="rn-sub" id="rn-a-dow-sub"></p></div>
-        <div class="rn-types" id="rn-a-dow"></div>
-      </section>
-<section data-page="analytika" data-sub="times" class="rn-card" id="rn-s-a-times">
-      <div><h2>Nejlepší časy publikace</h2><p class="rn-sub">Výkon podle dne a hodiny publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce (medián denních mediánů). Prázdná buňka = méně než 5 příspěvků nebo 3 dny. Rámeček: dny nad 1,0 převažují víc než náhodou, orientačně.</p></div>
-      <div class="rn-times">
-        <div><div id="rn-a-hours"></div><div class="rn-heatlegend" style="margin-top:8px"><span>slabší</span><i></i><span>silnější</span></div></div>
-        <div><h3>Doporučené časy</h3><ol class="rn-slots" id="rn-a-slots"></ol></div>
-      </div>
-    </section>
 <div class="rn-row2" data-page="analytika" data-sub="radar">
 <section class="rn-card" id="rn-s-a-radar">
         <div><h2>Srovnání stanic</h2><p class="rn-sub" id="rn-a-radar-sub"></p></div>
@@ -1762,19 +1745,20 @@
 <section data-page="analytika" data-sub="shorts" class="rn-card"><div><h2>Reels</h2><p class="rn-sub">Nejsledovanější v období.</p></div><div id="rn-a-sh-reels"></div></section>
 <section data-page="analytika" data-sub="shorts" class="rn-card"><div><h2>Shorts</h2><p class="rn-sub">Nejsledovanější v období.</p></div><div id="rn-a-sh-shorts"></div></section>
 <section data-page="analytika" data-sub="video" class="rn-card" id="rn-s-a-video">
-      <div><h2>Všechna videa</h2><p class="rn-sub" id="rn-a-video-sub"></p></div>
+      <div><h2 data-how="views">Všechna videa</h2><p class="rn-sub" id="rn-a-video-sub"></p></div>
       <div class="rn-vstats" id="rn-a-vstats"></div>
       <div class="rn-videos" id="rn-a-videos"></div>
     </section>
 <section data-page="analytika" data-sub="sum" class="rn-card" id="rn-s-a-sum">
-      <div><h2>Souhrn podle sítí</h2><p class="rn-sub" id="rn-a-sum-sub"></p></div>
+      <div><h2 data-how="hit">Souhrn podle sítí</h2><p class="rn-sub" id="rn-a-sum-sub"></p></div>
       <div class="rn-tablewrap" id="rn-a-sum"></div>
+      <p class="rn-foot">Typy obsahu po sítích (podíl a medián interakcí) jsou v Přehledu: <button type="button" class="rn-golink" data-go='{"page":"prehled","sub":"types"}'>Typy obsahu →</button></p>
     </section>
 <section data-page="listening" data-sub="kpi" class="rn-hub" id="rn-hub-listening" aria-label="Rozcestník konverzace"></section>
 <section data-page="listening" data-sub="kpi" class="rn-kpis" id="rn-l-kpis" aria-label="Čísla konverzace"></section>
 <section data-page="listening" data-sub="kpi" class="rn-hubmap" id="rn-map-listening" aria-label="Stránky Listeningu"></section>
 <section data-page="listening" data-sub="sent" class="rn-card" id="rn-s-l-sent">
-        <div><h2>Sentiment</h2><p class="rn-sub" id="rn-l-sent-sub"></p></div>
+        <div><h2 data-how="sent">Sentiment</h2><p class="rn-sub" id="rn-l-sent-sub"></p></div>
         <div class="rn-sent" id="rn-l-sent"></div>
         <div class="rn-mood" id="rn-l-mood"></div>
       </section>
@@ -1785,7 +1769,7 @@
       </section>
 <div class="rn-row2" data-page="listening" data-sub="where">
 <section class="rn-card" id="rn-s-l-where">
-        <div><h2>Kde se diskutuje</h2><p class="rn-sub" id="rn-l-where-sub"></p></div>
+        <div><h2 data-how="cpp">Kde se diskutuje</h2><p class="rn-sub" id="rn-l-where-sub"></p></div>
         <div class="rn-donutwrap" id="rn-l-where"></div>
       </section>
 <section class="rn-card" id="rn-s-l-per">
@@ -1799,7 +1783,7 @@
     </section>
 <section data-page="obsah" data-sub="list" class="rn-hub" id="rn-hub-obsah" aria-label="Shrnutí obsahu"></section>
 <section data-page="obsah" data-sub="list" class="rn-card" id="rn-s-c-list">
-      <div class="rn-card-head"><div><h2>Příspěvky</h2><p class="rn-sub" id="rn-c-sub"></p></div><span class="rn-seg" id="rn-f-csort"></span></div>
+      <div class="rn-card-head"><div><h2 data-how="state">Příspěvky</h2><p class="rn-sub" id="rn-c-sub"></p></div><span class="rn-seg" id="rn-f-csort"></span></div>
       <div class="rn-feedbar"><span class="rn-seg" id="rn-f-ctype"></span><input type="search" class="rn-search" id="rn-cq" placeholder="Hledat v textu, účtu nebo hashtagu" aria-label="Hledat v obsahu"></div>
       <div class="rn-retwrap" id="rn-c-ret" hidden></div>
       <ol class="rn-clist" id="rn-c-list"></ol>
@@ -1807,7 +1791,7 @@
     </section>
 <section data-page="obsah" data-sub="detail" class="rn-card" id="rn-s-c-detail"><div class="rn-cblock" id="rn-c-detail"></div></section>
 <section data-page="reporty" data-sub="tpl" class="rn-card" id="rn-s-r-tpl">
-      <div><h2>Šablony reportů</h2><p class="rn-sub" id="rn-r-sub"></p></div>
+      <div><h2 data-how="report">Šablony reportů</h2><p class="rn-sub" id="rn-r-sub"></p></div>
       <div class="rn-rtpls" id="rn-r-tpls"></div>
     </section>
 <section data-page="reporty" data-sub="doc" class="rn-card" id="rn-s-r-doc"><div id="rn-r-doc"></div></section>
@@ -1840,26 +1824,10 @@
     <div class="rn-toast" id="rn-toast" role="status" aria-live="polite" hidden></div>
 
     <section class="rn-card rn-about" id="rn-s-about" data-sub="about">
-      <h2>Jak číst čísla</h2>
-      <dl>
-        <dt>Interakce</dt><dd>Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.</dd>
-        <dt>Běžný příspěvek</dt><dd>Medián interakcí: prostřední příspěvek období. Nepřeskočí ho jeden virální kus ani hromada malých, proto se hodí na srovnání stanic s různým objemem.</dd>
-        <dt>Výkon proti obvyklému</dt><dd>Interakce ÷ medián známých interakcí stejného účtu a sítě, bez prokazatelně placených příspěvků. Příspěvek s vyplněným cílem se srovnává jen s příspěvky stejného cíle, příspěvek bez cíle s ostatními bez cíle; u neznámé distribuce není organika ověřená. Medián je v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.</dd>
-        <dt>Nad obvyklým</dt><dd>Podíl příspěvků bez prokázané placené podpory starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.</dd>
-        <dt>Aktivní účty</dt><dd>Kolik účtů ve výběru v období aspoň jednou publikovalo.</dd>
-        <dt>Míra interakce</dt><dd>Podle dostupných dat: interakce ÷ dosah, jinak interakce ÷ zhlédnutí. Jmenovatele se nesčítají ani nesrovnávají: tabulky mají zvlášť sloupec míry z dosahu a míry ze zhlédnutí. Při změně typu jmenovatele mezi obdobími se změna míry neukazuje.</dd>
-        <dt>Zhlédnutí</dt><dd>Instagram: zhlédnutí příspěvku. Facebook: zhlédnutí videa. YouTube: celkový počet zhlédnutí videa.</dd>
-        <dt>Změna</dt><dd>Proti stejně dlouhému období těsně předtím. U měr v procentních bodech.</dd>
-        <dt>Ztichlý účet</dt><dd>Od posledního příspěvku uběhlo aspoň 3× víc dní, než je u účtu obvyklá mezera mezi publikačními dny (a nejméně 3 dny).</dd>
-        <dt>Skladba interakcí</dt><dd>Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.</dd>
-        <dt>Sentiment</dt><dd>(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.</dd>
-        <dt>Komentáře na příspěvek</dt><dd>Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.</dd>
-        <dt>Filtr cíle</dt><dd>Cíl dodá import archivu ze sloupce „Cíl“, jinak štítek cíle v textu příspěvku. Vybraný cíl zúží všechna čísla na jeho příspěvky. Když cíle v datech nejsou, filtr se nezobrazí. Archiv nemá hlavní výsledky cílů (dosah mimo sledující, dobu sledování, vracející se diváky), proto se cíle hodnotí stejnými interakcemi jako ostatní příspěvky.</dd>
-        <dt>Stav příspěvku</dt><dd>Prokazatelně placený obsah nemá výkon proti obvyklému. U ostatních „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 příspěvků bez prokázané placené podpory se známými interakcemi a kladný medián. Neznámá distribuce se hodnotí s upozorněním.</dd>
-        <dt>Report</dt><dd>Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.</dd>
-        <dt>Rozjíždí se</dt><dd>Příspěvek z posledních 3 dní, který už teď má aspoň 3× víc interakcí než obvyklý příspěvek účtu, i když ještě sbírá.</dd>
-      </dl>
-      <h2 style="margin-top:8px">Co v datech chybí</h2>
+      <div><h2>Jak číst čísla</h2><p class="rn-sub">Jedna stránka pro celý dashboard: co čísla znamenají a jak se počítají. Otazník u nadpisu karty vede přímo na pojem, který karta používá.</p></div>
+      <nav class="rn-m-toc" id="rn-m-toc" aria-label="Oddíly metodiky"></nav>
+      <div id="rn-m-body"></div>
+      <h3 id="rn-m-chybi">Co v datech chybí</h3>
       <ul class="rn-gaps" id="rn-gaps"></ul>
     </section>
   </main>
@@ -1881,21 +1849,20 @@
   const MT = {photo: 'Fotka', carousel: 'Carousel', story: 'Stories', reel: 'Video / reel', short: 'Short', long: 'Dlouhé video', link: 'Odkaz', text: 'Text'};
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
   const PERIODS = [7, 28, 56];
-  const METRICS = {inter: 'Interakce', posts: 'Příspěvky', med: 'Medián na příspěvek', views: 'Zhlédnutí'};
-  const WEEKS = 16, MIN_AGE = 2, MIN_BASE = 10, HEAT_MIN = 5, HEAT_DAYS = 3, RISE_DAYS = 3, RISE_X = 3, FEED_STEP = 30;
+  const METRICS = {inter: 'Interakce', views: 'Zhlédnutí', posts: 'Příspěvky', med: 'Medián na příspěvek'};
+  const WEEKS = 16, MIN_AGE = 2, MIN_BASE = 10, HEAT_MIN = 5, HEAT_DAYS = 3, RISE_DAYS = 3, RISE_X = 3, RISE_MAX = 10, FEED_STEP = 30;
   // Malý vzorek: změna z období kratšího než týden nebo z méně příspěvků (ve zralých dnech) a podíl nad obvyklým z méně hodnocených se ukazují bez barvy jako orientační.
   // MIN_CMP platí i pro vítěze a postřehy (nejsilnější síť, největší posun, nejlepší typ obsahu) a pro změnu mediánu v tabulkách.
   const MIN_CMP = 30, MIN_HIT = 100, MIN_DAYS = 7;
   // Neúplný poslední den (den exportu archivu): méně příspěvků než PART_X × medián za den z předchozích PART_DAYS dní celých dat; období pak končí dnem předtím
   const PART_X = 0.5, PART_DAYS = 7;
-  const RANKS = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['worst', 'Nejslabší'], ['inter', 'Nejvíc interakcí']];
   const STATION_COL = ['#3987e5', '#d8482e', '#199e70', '#c08800', '#d55181', '#008300', '#9085e9', '#e66767'];
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const PAGES = [['prehled', 'Přehled'], ['analytika', 'Analytika'], ['listening', 'Listening'], ['obsah', 'Obsah'], ['reporty', 'Reporty'], ['experimenty', 'Experimenty']];
   // Podstránky pohledů: tlačítka v bočním panelu; sekce a jejich dvojice mají data-sub
   const SUBS = {
-    prehled: [['kpi', 'Souhrn'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['rank', 'Vývoj pořadí'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty'], ['feed', 'Všechny příspěvky']],
-    analytika: [['kpi', 'Souhrn'], ['parts', 'Skladba interakcí'], ['nets', 'Sítě a typy obsahu'], ['times', 'Nejlepší časy'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
+    prehled: [['kpi', 'Souhrn'], ['group', 'Stanice ve skupině'], ['trend', 'Vývoj'], ['nets', 'Sítě a stanice'], ['types', 'Typy obsahu'], ['top5', 'Nejlepší příspěvky'], ['race', 'Žebříček účtů'], ['rank', 'Vývoj pořadí'], ['map', 'Mapa příspěvků'], ['freq', 'Frekvence × výkon'], ['dist', 'Rozdělení výkonu'], ['struct', 'Struktura skupiny'], ['hit', 'Anatomie hitu'], ['tone', 'Témata a zabarvení'], ['same', 'Stejný obsah'], ['kv', 'Kalendář výkonu'], ['heat', 'Čas publikace'], ['alerts', 'Upozornění'], ['story', 'Co se stalo'], ['table', 'Stanice a účty']],
+    analytika: [['kpi', 'Souhrn'], ['parts', 'Skladba interakcí'], ['radar', 'Srovnání stanic'], ['tags', 'Hashtagy'], ['tagnet', 'Síť hashtagů'], ['shorts', 'Stories, Shorts a Reels'], ['video', 'Všechna videa'], ['sum', 'Souhrn podle sítí']],
     listening: [['kpi', 'Souhrn'], ['sent', 'Sentiment'], ['trend', 'Komentáře v čase'], ['where', 'Kde se diskutuje'], ['top', 'Nejdiskutovanější']],
     obsah: [['list', 'Příspěvky'], ['detail', 'Detail příspěvku']],
     reporty: [['tpl', 'Šablony reportů'], ['doc', 'Report'], ['exp', 'Export dat']],
@@ -1920,9 +1887,8 @@
   const PARTS = [['likes', 'Reakce a lajky', '#22b8cf'], ['comments', 'Komentáře', '#ff7a1a'], ['shares', 'Sdílení', '#9085e9'], ['saves', 'Uložení', '#e87ba4']];
   const DOW_LONG = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
   const VIDEO = ['reel', 'short', 'long'];
-  const ANET = {inter: 'Interakce', views: 'Zhlédnutí', reach: 'Dosah', posts: 'Příspěvky'};
   const CTYPES = [['', 'Vše'], ['video', 'Videa'], ['photo', 'Fotky'], ['carousel', 'Carousely'], ['link', 'Odkazy'], ['text', 'Text']];
-  const CSORT = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['inter', 'Nejvíc interakcí'], ['comments', 'Nejvíc komentářů']];
+  const CSORT = [['new', 'Nejnovější'], ['best', 'Nejlepší'], ['worst', 'Nejslabší'], ['inter', 'Nejvíc interakcí'], ['comments', 'Nejvíc komentářů']];
   const ctypeOf = (mt) => (VIDEO.includes(mt) ? 'video' : mt || '');
   // Šablony reportů: id, název, druh, popis. Reporty bez dat (kampaně, konkurence, publikum) tu nejsou.
   const REPORTS = [
@@ -2094,13 +2060,15 @@
   const erOf = (s) => s.erReach != null ? {v: s.erReach, basis: 'dosah'} : {v: s.erViews, basis: 'zhlédnutí'};
 
   // Řada za každou hodnotu pole (výchozí síť, pro srovnání stanic „radio“)
+  // 16 celých týdnů končících dnem end: součty a medián za týden
+  const weekPoints = (rows, end) => Array.from({length: WEEKS}, (_, i) => {
+    const to = addDays(end, -7 * (WEEKS - 1 - i)), from = addDays(to, -7);
+    const s = summarize(rows.filter((r) => inRange(r, from, to)));
+    return {from: addDays(from, 1), to, inter: s.inter, posts: s.posts, med: s.med, views: s.views};
+  });
   function weeklySeries(rows, end, keys, field) {
     const f = field || 'platform';
-    return keys.map((p) => ({key: p, [f]: p, points: Array.from({length: WEEKS}, (_, i) => {
-      const to = addDays(end, -7 * (WEEKS - 1 - i)), from = addDays(to, -7);
-      const s = summarize(rows.filter((r) => r[f] === p && inRange(r, from, to)));
-      return {from: addDays(from, 1), to, inter: s.inter, posts: s.posts, med: s.med, views: s.views};
-    })}));
+    return keys.map((p) => ({key: p, [f]: p, points: weekPoints(rows.filter((r) => r[f] === p), end)}));
   }
 
   // rip(rows, jePředchozí) vrátí jen zralé dny pro výpočet změn; bez něj se změny počítají ze všech příspěvků
@@ -2169,7 +2137,7 @@
   // Co si zaslouží pozornost: rozjeté příspěvky, ztichlé účty, pokles frekvence a výkonu
   function alerts(accts, scoped, base, dataDay, hasPrev) {
     const rising = scoped.filter((r) => dayDiff(dataDay, r.date) <= RISE_DAYS).map((r) => ({r, idx: indexOf(r, base)}))
-      .filter((x) => x.idx != null && x.idx >= RISE_X).sort((a, b) => b.idx - a.idx).slice(0, 6);
+      .filter((x) => x.idx != null && x.idx >= RISE_X).sort((a, b) => b.idx - a.idx);
     const silent = accts.filter((a) => a.silent).sort((a, b) => b.silentDays - a.silentDays).slice(0, 8);
     const fewer = hasPrev ? accts.filter((a) => a.postsPrev >= 5 && a.posts <= 0.6 * a.postsPrev && !a.silent).map((a) => Object.assign({d: rel(a.posts, a.postsPrev)}, a)).sort((a, b) => a.d - b.d).slice(0, 8) : [];
     const weaker = hasPrev ? accts.filter((a) => a.posts >= 5 && a.postsPrev >= 5 && a.medPrev >= 5 && rel(a.med, a.medPrev) <= -0.3).map((a) => Object.assign({d: rel(a.med, a.medPrev)}, a)).sort((a, b) => a.d - b.d).slice(0, 8) : [];
@@ -2263,12 +2231,6 @@
   }
 
   // Den v týdnu: medián výkonu proti obvyklému (aspoň 5 hodnocených příspěvků)
-  function dowTable(cur, base) {
-    return DOW.map((_, d) => {
-      const rs = cur.filter((r) => r.dow === d), idx = rs.map((r) => indexOf(r, base)).filter((x) => x != null);
-      return {dow: d, posts: rs.length, n: idx.length, idx: idx.length >= 5 ? median(idx) : null, med: median(rs.map((r) => r.inter))};
-    });
-  }
 
   // Čas se srovnává uvnitř stejného účtu, sítě, typu obsahu a měsíce: výkon ÷ medián výkonu vrstvy (aspoň TIME_MIN příspěvků).
   // Bez toho by čas vyhrál jen skladbou toho, kdo a co v něm publikuje.
@@ -2295,6 +2257,8 @@
   }
   // Den × hodina (7 × 24)
   const hourGrid = (rows, base) => timeGrid(rows, base, 24, (h) => h);
+  // Dny v týdnu stejným oknem a metodou jako časové mapy: jedna buňka na den (medián denních mediánů, rámeček sure)
+  const dowGrid = (rows, base) => timeGrid(rows, base, 1, () => 0).map((row, d) => ({dow: d, n: row[0].n, days: row[0].days, up: row[0].up, idx: row[0].med, sure: row[0].sure}));
   // Doporučené časy: hodiny s aspoň 10 příspěvky v 5 dnech a převahou dnů nad 1×, nejvýš jedna za den v týdnu
   function bestSlots(grid, k) {
     const all = [];
@@ -2474,7 +2438,7 @@
     if (s && s.med >= 1.2) out.push(`Plánovat důležité příspěvky na <b>${DOW_LONG[s.dow]} ${s.hour}:00–${s.hour + 1}:00</b>: za 120 dní tam vychází medián ${fmtX(s.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce (${s.n} příspěvků, nad 1× v ${s.up} z ${s.days} dnů). Ověřit pokusem.`);
     if (t && t.med >= 1.15) out.push(`Přidat <b>${esc((MT[t.mt] || t.mt).toLowerCase())} na síti ${esc(t.platform)}</b>: v období vycházejí na ${fmtX(t.med)} obvyklého výkonu (${t.n} příspěvků).`);
     const days = an.dow.filter((d) => d.idx != null).sort((a, b) => b.idx - a.idx), lo = days[days.length - 1];
-    if (days.length >= 3 && days[0].idx >= 1.15 && lo.idx <= 0.9) out.push(`Nejsilnější den období je <b>${DOW_LONG[days[0].dow]}</b> (${fmtX(days[0].idx)}), nejslabší ${DOW_LONG[lo.dow]} (${fmtX(lo.idx)}).`);
+    if (days.length >= 3 && days[0].sure && days[0].idx >= 1.15 && lo.idx <= 0.9) out.push(`Nejsilnější den za 120 dní je <b>${DOW_LONG[days[0].dow]}</b> (${fmtX(days[0].idx)} proti stejnému účtu, typu obsahu a měsíci, nad 1× v ${days[0].up} z ${days[0].days} dnů), nejslabší ${DOW_LONG[lo.dow]} (${fmtX(lo.idx)}).`);
     const tag = an.tags.filter((x) => x.n >= 3 && x.idx != null && x.idx >= 1.2).sort((a, b) => b.idx - a.idx)[0];
     if (tag) out.push(`Hashtag <b>#${esc(tag.tag)}</b> vychází na ${fmtX(tag.idx)} obvyklého (${tag.n}× v období); hashtag má jen ${pctR(m.counts.cur ? an.tagged / m.counts.cur : null)} příspěvků.`);
     const sil = m.alerts.silent, few = m.alerts.fewer;
@@ -2495,7 +2459,7 @@
   }
   // Model se přepočítá jen při změně dat nebo parametrů, které čte (MODEL_KEYS). Přepnutí pohledu, podstránky
   // nebo metriky grafu jen překreslí. Data se poznají podle identity polí, které vrací dash.data.
-  const MODEL_KEYS = ['period', 'station', 'net', 'account', 'goal', 'post', 'asort', 'rank', 'q', 'split', 'ctype', 'csort', 'cq', 'cret'], MODEL_MAX = 4, NO_ACC = [];
+  const MODEL_KEYS = ['period', 'station', 'net', 'account', 'goal', 'post', 'asort', 'split', 'ctype', 'csort', 'cq', 'cret'], MODEL_MAX = 4, NO_ACC = [];
   let modelCache = [];
   function modelFor(content, accounts, p) {
     const key = MODEL_KEYS.map((k) => (p[k] == null ? '' : String(p[k]))).join('\u0001');
@@ -2560,7 +2524,6 @@
     const accts = accountTable(wide, wideCur, widePrev, base, dataDay, p.asort);
     const hasUniq = accounts.some((a) => jsonList(a.uniqueReach).length);
     if (hasUniq) accts.forEach((t) => { t.uniq = uniqueReachOf(accounts, t.radio, t.platform, t.account, addDays(from, 1), to); });
-    const feed = feedPosts(cur, base, dataDay, RANKS.some(([k]) => k === p.rank) ? p.rank : 'new', p.q);
     const fol = accScoped.map((a) => num(a.followers)).filter((x) => x != null);
     const shownNets = net ? [net] : nets;
     // Celá skupina ukazuje vývoj po stanicích, stanice po sítích
@@ -2581,8 +2544,10 @@
       },
       table: pairTable(cur, prev, accScoped, rip),
       trend: split === 'stations' ? weeklySeries(scoped, endDay, stations, 'radio') : weeklySeries(scoped, endDay, shownNets),
+      // Celý výběr jednou řadou: hlavní graf Souhrnu a Vývoj · Celkem kreslí tutéž řadu (medián je skutečný medián týdne, ne medián řad)
+      trendAll: {key: 'Celkem', points: weekPoints(scoped, endDay)},
       types: typeTable(cur, shownNets),
-      accts, feed,
+      accts,
       alerts: alerts(account ? accts.filter((a) => a.account === account) : accts, scoped, base, dataDay, hasPrev),
       heat: heatGrid(scoped, base),
       counts: {cur: cur.length, all: all.length, organic: cur.filter((r) => r.paid === false).length,
@@ -2590,7 +2555,6 @@
         noDen: cur.filter((r) => r.reach == null && r.views == null).length},
     };
     m.bestType = bestType(cur, base);
-    m.insights = insights(m, cur, base);
     m.netPerf = netPerf(cur, base, dataDay, shownNets);
     m.shareKind = station || account ? 'účty' : 'stanice';
     m.share = shareBy(cur, (r) => (station || account ? r.account + (net ? '' : ' · ' + r.platform) : r.radio), 'inter');
@@ -2609,9 +2573,11 @@
     m.an = {
       parts: partWeeks(scoped, endDay), avg: PARTS.map(([k, label, color]) => ({k, label, color, v: avgOf(cur, k), d: hasPrev ? rel(avgOf(curR, k), avgOf(prevR, k)) : null})),
       er: {v: S.erReach, d: hasPrev && SR.erReach != null && PR.erReach != null ? SR.erReach - PR.erReach : null},
-      nets: netTable(cur, prev, shownNets, accScoped, hasPrev, rip), types: typeNet(cur, shownNets), dow: dowTable(cur, base),
+      nets: netTable(cur, prev, shownNets, accScoped, hasPrev, rip), types: typeNet(cur, shownNets), dow: dowGrid(scoped, base),
       hours, slots: bestSlots(hours, 3), tags: tagTable(cur, prev, base, hasPrev), tagged: cur.filter((r) => r.tags.length).length, video: Object.assign(videoStats(cur, prev, hasPrev), ripeVideo(curR, prevR, hasPrev, days < MIN_DAYS)), shorts: shortStats(cur, prev, base, hasPrev, rip),
     };
+    // Postřehy až po časových mapách: nejsilnější čas je první doporučený čas stránky Čas publikace
+    m.insights = insights(m, cur, base);
     const accKeys = [...new Set(scoped.map((r) => r.account))];
     m.talk = talk(cur, prev, scoped, endDay, split === 'stations' ? {keys: stations, field: 'radio'} : {keys: shownNets, field: 'platform'},
       !station && !account ? {keys: stations, field: 'radio'} : {keys: accKeys, field: 'account'}, hasPrev);
@@ -2648,17 +2614,17 @@
       out.unshift({tone: '', ic: '①', html: `Nejvíc interakcí ve skupině má <b>${esc(g0.radio)}</b>: ${Math.round(g0.share * 100)} % celé skupiny (${fmtN(g0.inter)}).`});
       if (mv && Math.abs(mv.dInter) >= 0.1) out.splice(1, 0, {tone: mv.dInter > 0 ? 'up' : 'down', ic: mv.dInter > 0 ? '↑' : '↓', html: `Nejvýraznější změna interakcí: <b>${esc(mv.radio)}</b> ${fmtRel(mv.dInter)} ${m.period.vs}.`});
     }
-    const best = rankPosts(cur, base, m.dataDay, 'best')[0];
+    // Stejný příspěvek jako první řádek Nejlepších příspěvků; odkaz (go) vykreslí jen stránka, report ho vynechá
+    const best = m.top[0];
     if (best && best.idx >= 2) {
-      out.push({tone: 'up', ic: '★', html: `Nejlepší příspěvek: <b>„${esc(best.r.title.slice(0, 70))}“</b> (${esc(who(best.r.account, best.r.platform))}) – ${fmtX(best.idx)} víc interakcí, než je u účtu obvyklé.`});
+      out.push({tone: 'up', ic: '★', html: `Nejlepší příspěvek: <b>„${esc(best.r.title.slice(0, 70))}“</b> (${esc(who(best.r.account, best.r.platform))}) – ${fmtX(best.idx)} víc interakcí, než je u účtu obvyklé.`, go: {page: 'prehled', sub: 'top5', tps: 'best'}, goLab: 'Nejlepší příspěvky'});
     }
     // Typ obsahu s nejvyšším výkonem proti obvyklému (aspoň MIN_CMP hodnocených příspěvků)
     const typ = m.bestType;
     if (typ && typ.med >= 1.15) out.push({tone: 'up', ic: '◆', html: `Nejlépe fungují <b>${esc((MT[typ.mt] || typ.mt).toLowerCase())} na síti ${esc(typ.platform)}</b>: medián ${fmtX(typ.med)} obvyklého výkonu (${typ.n} příspěvků).`});
-    // Nejsilnější čas publikace z heatmapy
-    let slot = null;
-    m.heat.forEach((row, d) => row.forEach((c, h) => { if (c.sure && c.n >= 10 && c.days >= 5 && (!slot || c.med > slot.med)) slot = {d, h, med: c.med, n: c.n, up: c.up, days: c.days}; }));
-    if (slot && slot.med >= 1.2) out.push({tone: '', ic: '◷', html: `Nejsilnější čas publikace: <b>${DOW[slot.d]} ${slot.h * 3}–${slot.h * 3 + 3} h</b>, medián ${fmtX(slot.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce (${slot.n} příspěvků, nad 1× v ${slot.up} z ${slot.days} dnů). Orientační, ne důkaz příčiny.`});
+    // Nejsilnější čas publikace: první doporučený čas ze stránky Čas publikace (stejná hodina jako rozcestník a reporty)
+    const slot = m.an.slots[0];
+    if (slot && slot.med >= 1.2) out.push({tone: '', ic: '◷', html: `Nejsilnější čas publikace: <b>${DOW[slot.dow]} ${slot.hour}–${slot.hour + 1} h</b>, medián ${fmtX(slot.med)} proti příspěvkům stejného účtu, typu obsahu a měsíce za 120 dní (${slot.n} příspěvků, nad 1× v ${slot.up} z ${slot.days} dnů). Orientační, ne důkaz příčiny.`});
     if (m.counts.cur && m.counts.noDen / m.counts.cur > 0.3) out.push({tone: '', ic: 'i', html: `U ${nf.format(m.counts.noDen)} z ${nf.format(m.counts.cur)} příspěvků chybí dosah i zhlédnutí (hlavně Facebook, archiv dosah nemá, pokud nemá sloupec „Dosah“), proto přehled stojí hlavně na interakcích.`});
     const headline = k.posts.v
       ? `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)}) ${m.account ? `účet <b>${esc(m.account)}</b>` : m.station ? `stanice <b>${esc(m.station)}</b>` : `${m.stations.length} stanice skupiny`}${m.net ? ` na síti <b>${esc(m.net)}</b>` : ''} ${m.account ? 'publikoval' : 'publikovaly'} <b>${nf.format(k.posts.v)} příspěvků</b>${dChg(k.posts.d)} a ${m.account ? 'získal' : 'získaly'} <b>${fmtN(k.inter.v)} interakcí</b>${dChg(k.inter.d)}. Běžný příspěvek měl <b>${fmtN(k.med.v)} interakcí</b>${dChg(k.med.d)}.${m.hasPrev ? ` Změny jsou ${m.period.vs}.` : ''}`
@@ -2669,7 +2635,14 @@
 
   // ---------- vykreslení ----------
   const $ = (id) => document.getElementById(id);
-  const params = () => Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', accFrom: '', metric: 'inter', vmet: 'inter', split: 'stations', page: 'prehled', sub: '', anet: 'inter', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', rank: 'new', view: 'pairs', asort: 'inter', q: '', feedN: FEED_STEP}, dash.params() || {});
+  // Stránky přesunuté sloučením (balík C): uložené parametry nebo starý odkaz vedou na novou stránku
+  const MOVED = {'analytika/times': ['prehled', 'heat'], 'prehled/feed': ['obsah', 'list'], 'analytika/nets': ['analytika', 'sum']};
+  const params = () => {
+    const p = Object.assign({tool: 'rn', cbs: '', cbm: 'CZ', cbv: 'plan', cbn: 'sure', twm: 'WORLD', twv: 'trends', twd: '7', twos: 'ratio', twst: '', period: '7', station: '', net: '', account: '', accFrom: '', vmet: 'inter', split: 'total', page: 'prehled', sub: '', rmet: 'inter', pmap: '', dsort: 'wild', smet: 'inter', tnet: 'clean', ctype: '', cret: '', csort: 'new', cq: '', cN: FEED_STEP, post: '', rep: '', exp: '', xedit: '', view: 'pairs', asort: 'inter', hgr: '1', tps: 'best', term: ''}, dash.params() || {});
+    const mv = MOVED[p.page + '/' + p.sub];
+    if (mv) { p.page = mv[0]; p.sub = mv[1]; }
+    return p;
+  };
   const dot = (pl) => `<i class="rn-dot" style="background:${NET_COL[pl] || '#888'}"></i>`;
   const ago = (n) => (n == null ? '—' : n === 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`);
   const accKey = (a) => `${esc(a.radio)}|${esc(a.platform)}|${esc(a.account)}`;
@@ -2690,13 +2663,7 @@
     const area = idx.map((i, j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(vals[i]).toFixed(1)).join('') + `L${x(l).toFixed(1)} ${H}L${x(f).toFixed(1)} ${H}Z`;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.32"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs><path d="${area}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M${x(l).toFixed(1)} ${y(vals[l]).toFixed(1)}h0" stroke="${color}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
-  function sumSeries(trend, key) {
-    if (!trend.length) return [];
-    return trend[0].points.map((_, i) => {
-      const vs = trend.map((t) => t.points[i][key]).filter((v) => v != null);
-      return {[key]: key === 'med' ? (vs.length ? median(vs) : null) : (vs.length ? sum(vs) : null)};
-    });
-  }
+
 
 
   // Stav období pro velín: lepší / horší / smíšené podle interakcí, mediánu a podílu nad obvyklým; orientační změny se nepočítají
@@ -2709,12 +2676,12 @@
   const VMET = {inter: ['Interakce', 'interakcí'], views: ['Zhlédnutí', 'zhlédnutí'], posts: ['Příspěvky', 'příspěvků']};
   let velPts = [], velSt = [], velS = [], velKey = 'inter', velSubs = false, velScanName = '', velStation = '', velBooted = false;
   function heroChart(m, col, key, S) {
-    const T = m.trend || [];
+    const P = m.trendAll ? m.trendAll.points : [];
     velPts = [];
-    if (!T.length) return '';
-    const dates = T[0].points, vals = sumSeries(T, key).map((p) => p[key]), known = vals.filter((v) => v != null);
+    if (!P.length) return '';
+    const dates = P, vals = P.map((p) => p[key]), known = vals.filter((v) => v != null);
     if (known.length < 2) return '';
-    const posts = sumSeries(T, 'posts').map((p) => p.posts), inter = sumSeries(T, 'inter').map((p) => p.inter);
+    const posts = P.map((p) => p.posts), inter = P.map((p) => p.inter);
     const W = 600, H = 170, top = 34, max = Math.max(...known) || 1, n = vals.length;
     const x = (i) => (i / (n - 1)) * W, y = (v) => H - 4 - (v / max) * (H - top - 4), pc = (v, of) => (v / of * 100).toFixed(2) + '%';
     const pathOf = (vs) => { let d = ''; vs.forEach((v, i) => { if (v == null) return; d += (d && vs[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }); return d; };
@@ -2821,12 +2788,13 @@
     const sTot = S.reduce((x, s) => x + (s.t[key] || 0), 0);
     const kv = k[key], seg = (q) => `<button type="button" data-set="vmet" data-v="${q}" aria-pressed="${String(q === key)}">${VMET[q][0]}</button>`;
     const bar = `<div class="rn-v-bar"><span class="rn-v-cap">Velín</span><div class="rn-v-seg" role="group" aria-label="Metrika velínu">${['inter', 'views', 'posts'].map(seg).join('')}</div><i class="rn-v-fill" aria-hidden="true"></i><span class="rn-v-cap rn-v-cap-r">Data k ${dShort(m.dataDay)}</span></div>`;
-    const miniOf = (q) => { const sp = spark(sumSeries(m.trend || [], q), q, col); return `<button type="button" class="rn-v-mi" data-set="vmet" data-v="${q}" title="Ukázat v grafu">${mini(VMET[q][0], fmtN(k[q].v), k[q].d, prevTxt, weakOf(q)).slice(5, -6)}${sp ? `<span class="rn-v-mspk">${sp}</span>` : ''}</button>`; };
+    const miniOf = (q) => { const sp = spark(m.trendAll ? m.trendAll.points : [], q, col); return `<button type="button" class="rn-v-mi" data-set="vmet" data-v="${q}" title="Ukázat v grafu">${mini(VMET[q][0], fmtN(k[q].v), k[q].d, prevTxt, weakOf(q)).slice(5, -6)}${sp ? `<span class="rn-v-mspk">${sp}</span>` : ''}</button>`; };
     const hero = `<div class="rn-v-hero" data-state="${st ? st[0] : 'none'}">
       <div class="rn-v-head"><div class="rn-v-main"><span class="rn-kpi-lab">${code('01')}${kName} · ${scope}${m.net ? ' · ' + esc(m.net) : ''} · ${dShort(m.from)} – ${dLong(m.to)}</span>
         <div class="rn-v-row"><span class="rn-kpi-val rn-v-big">${fmtN(kv.v)}</span><span class="rn-kpi-d">${delta(kv.d, fmtRel, weakOf(key))}${kv.d != null && weakOf(key) ? WEAK_TXT : prevTxt}</span></div></div>
         <dl class="rn-v-read">${st ? `<div><dt>Stav období</dt><dd><i class="rn-v-led" aria-hidden="true"></i>${st[1]}</dd></div>` : ''}${best ? `<div><dt>Nejsilnější síť</dt><dd>${dot(best.platform)} ${esc(best.platform)} <span>${fmtX(best.medIdx)} obvyklého</span></dd></div>` : ''}</dl></div>
       ${heroChart(m, col, key, S)}
+      <p class="rn-v-more"><button type="button" class="rn-golink" data-go='${esc(JSON.stringify({page: 'prehled', sub: 'trend', split: 'total'}))}'>Rozšířený graf ve Vývoji: rozpad na stanice a sítě, výběr období tažením →</button></p>
       <div class="rn-v-mini">${['inter', 'views', 'posts'].filter((q) => q !== key).map(miniOf).join('')}${mini('Běžný příspěvek', `${fmtN(k.med.v)} <small>interakcí</small>`, k.med.d, 'medián', m.small.d)}</div></div>`;
     const side = `<div class="rn-v-side">${[
       gaugeTile('02', 'Nad obvyklým', k.hit.v, 'var(--accent)', 0.5, hitPct, k.hit.d == null ? '' : delta(k.hit.d, fmtPp, m.small.hit), `${nf.format(m.counts.evaluated)} hodnocených${m.small.hit ? ' · malý vzorek, orientačně' : ''}`, 'dlouhý dílek: běžně kolem 50 %'),
@@ -2840,7 +2808,7 @@
       return `<button type="button" class="rn-v-stc" data-i="${j}" data-scan="${esc(t.radio)}" aria-expanded="false" aria-controls="rn-v-scanp" aria-current="${String(cur)}" style="--c:${c};--w:${sh == null ? 0 : (sh * 100).toFixed(1)}%"><i class="rn-v-share" aria-hidden="true"></i><span class="rn-v-stc-h"><b>${code((subs ? 'P' : 'S') + (j + 1))}<span>${esc(t.radio)}</span></b><small title="podíl na ${kUnit}">${sh == null ? '—' : Math.round(sh * 100) + ' %'}</small></span><span class="rn-kpi-val">${fmtN(t[key])}</span><span class="rn-kpi-d">${delta(t[dKey], fmtRel, weakOf(key))}${key === 'posts' ? `${fmtN(t.inter)} interakcí` : `${nf.format(t.posts)} příspěvků`}</span>${sp ? `<span class="rn-v-spk" data-i="${j}">${sp}<i class="rn-v-sc" hidden aria-hidden="true"><i></i></i><span class="rn-v-sv" hidden aria-hidden="true"></span></span>` : ''}</button>`; };
     const dist = sTot && S.length > 1 ? `<div class="rn-v-dist" role="group" aria-label="Rozložení ${kUnit} mezi ${subs ? 'podstanice' : 'stanice'}">${S.map((s, j) => { const sh = (s.t[key] || 0) / sTot, pct = Math.round(sh * 100); return sh > 0 ? `<button type="button" class="rn-v-dseg" data-i="${j}" data-scan="${esc(s.t.radio)}" style="--c:${s.c};flex-grow:${sh.toFixed(4)}" title="${esc(s.t.radio)}: ${pct} % ${kUnit}" aria-label="${esc(s.t.radio)}: ${pct} % ${kUnit}, otevřít sken"><b>${(subs ? 'P' : 'S') + (j + 1)}</b>${sh >= 0.12 ? `<span>${pct} %</span>` : ''}</button>` : ''; }).join('')}</div>` : '';
     const strip = S.length ? `<div class="rn-v-st"><div class="rn-v-st-head"><h2><span class="rn-v-cap">${subs ? 'Podstanice' : 'Stanice'}</span>${subs ? esc(m.station) : ''}</h2><small>pořadí (${subs ? 'P1' : 'S1'} = nejvíc ${kUnit}) a podíl na ${kUnit}${m.net ? ' na síti ' + esc(m.net) : ''} · najeď: průběh v grafu · klik: sken ${subs ? 'podstanice' : 'stanice'}</small></div>${dist}<div class="rn-v-st-grid">${S.map(stCard).join('')}</div><div class="rn-v-scanp" id="rn-v-scanp" hidden></div></div>` : '';
-    $('rn-kpis').innerHTML = bar + hero + side + strip + `<details class="rn-kpi-how"><summary>Jak číst tato čísla</summary><p>Stav období (lepší, horší, smíšené) skládá změny interakcí, běžného příspěvku a podílu nad obvyklým; orientační změny se nepočítají. Součty zahrnují všechny příspěvky: organických ${nf.format(m.counts.organic)}, placených ${nf.format(m.counts.paid)}, distribuce neznámá ${nf.format(m.counts.distributionUnknown)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${m.counts.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}. Měřítko je medián celého aktuálního výřezu, nikoli historický stav; příspěvky nejsou měřeny ve stejném stáří.</p></details>`;
+    $('rn-kpis').innerHTML = bar + hero + side + strip + `<p class="rn-kpi-how">Stav období, placené a organické příspěvky a měřítko výkonu: <button type="button" class="rn-golink" data-go='${howGo('period')}'>Jak číst tato čísla →</button></p>`;
     if (velScanName) velScan(velScanName, false);
     if (!velBooted) { velBooted = true; const v = $('rn-kpis'); v.classList.add('rn-boot'); setTimeout(() => v.classList.remove('rn-boot'), 1800); }
   }
@@ -2864,7 +2832,7 @@
         name: n.platform, val: n.hit == null ? '—' : pf1.format(n.hit * 100) + ' %', meta: `${st} · ${nf.format(n.posts)} přísp.`,
         read: n.hit == null ? `${n.platform}: bez hodnocených příspěvků` : `${n.platform}: ${pf1.format(n.hit * 100)} % z ${nf.format(n.n)} hodnocených příspěvků nad obvyklým, medián výkonu ${fmtX(n.medIdx)}`,
         act: on ? 'Zrušit filtr sítě' : 'Filtrovat na tuto síť'});
-    }).join('')}</ul><p class="rn-mr-foot"><span class="rn-mr-50" aria-hidden="true"></span>čárkovaná ryska = 50 %, běžná úroveň · klik na síť: filtr${m.net ? ' (znovu: zrušit)' : ''}</p>`;
+    }).join('')}</ul><p class="rn-mr-foot"><span class="rn-mr-50" aria-hidden="true"></span>čárkovaná ryska = 50 %, běžná úroveň · klik na síť: filtr${m.net ? ' (znovu: zrušit)' : ''} · <button type="button" class="rn-golink" data-go='${esc(JSON.stringify({page: 'analytika', sub: 'sum'}))}'>všechna čísla sítí v tabulce →</button></p>`;
   }
 
   function renderShare(m) {
@@ -2885,22 +2853,34 @@
     $('rn-mix').innerHTML = m.mix.map((x, i) => meterRow({i, rank: x.other ? '+' : String(i + 1).padStart(2, '0'), sh: 'm' + i, c: mxCol(x), w: ((x.share || 0) / mxM * 100).toFixed(1), name: x.key, val: x.share == null ? '—' : Math.round(x.share * 100) + ' %', meta: `${nf.format(x.posts)} přísp.`, read: mxRead(x)})).join('');
   }
 
-  // Nejlepší příspěvky: řádky LCARS s pořadím, titulkem (odkaz na příspěvek), údaji a výkonem jako světelný meč (výkon ÷ nejlepší výkon)
-  function renderTop(m) {
-    if (!m.top.length) { $('rn-top5').innerHTML = '<p class="rn-empty">V období nejsou hodnotitelné příspěvky (starší než 2 dny).</p>'; $('rn-top5-foot').textContent = ''; return; }
-    const mx = Math.max(0.0001, ...m.top.map((x) => x.idx || 0));
-    $('rn-top5').innerHTML = `<ol class="rn-mrs rn-tps">${m.top.map(({r, idx}, i) => {
+  // Nejlepší příspěvky: jediný seznam příspěvků podle výkonu se třemi záložkami (nejlepší a nejslabší za období, rozjíždějící se za poslední dny).
+  // Řádky LCARS s pořadím, titulkem (odkaz na příspěvek), údaji a výkonem jako světelný meč (výkon ÷ nejvyšší výkon v seznamu)
+  const TPS = {best: 'Nejlepší', worst: 'Nejslabší', rise: 'Rozjíždí se'};
+  function renderTop(m, tps0) {
+    const tps = TPS[tps0] ? tps0 : 'best', list = tps === 'worst' ? m.worst : tps === 'rise' ? m.alerts.rising.slice(0, RISE_MAX) : m.top;
+    $('rn-f-tps').innerHTML = segHtml('tps', Object.keys(TPS).map((k) => [k, k === 'rise' ? `${TPS[k]} (${nf.format(m.alerts.rising.length)})` : TPS[k]]), tps);
+    $('rn-top5-sub').textContent = tps === 'rise'
+      ? `Příspěvky z posledních ${RISE_DAYS} dní s aspoň ${RISE_X}× víc interakcemi, než je u účtu obvyklé, bez ohledu na zvolené období. Mladší než 2 dny se ještě mohou změnit.`
+      : `${tps === 'worst' ? 'Nejnižší' : 'Nejvyšší'} výkon proti obvyklému příspěvku stejného účtu, za zvolené období.`;
+    if (!list.length) {
+      $('rn-top5').innerHTML = `<p class="rn-empty">${tps === 'rise' ? `Za poslední ${RISE_DAYS} dny nic nad ${RISE_X}× obvyklého.` : 'V období nejsou hodnotitelné příspěvky (starší než 2 dny).'}</p>`;
+      $('rn-top5-foot').textContent = ''; return;
+    }
+    const mx = Math.max(0.0001, ...list.map((x) => x.idx || 0));
+    $('rn-top5').innerHTML = `<ol class="rn-mrs rn-tps">${list.map(({r, idx}, i) => {
       const c = NET_COL[r.platform] || 'var(--cyan)', title = esc(r.title || 'Bez popisku');
       const stats = [r.views != null ? `${fmtC(r.views)} zhl.` : '', `${fmtC(r.inter)} inter.`].filter(Boolean).join(' · ');
       return `<li><div class="rn-mr rn-tp" data-sh="p${i}" style="--c:${c};--w:${(100 * (idx || 0) / mx).toFixed(1)}%;--i:${i}">
         <span class="rn-mr-r" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
         <span class="rn-tp-t">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
         <small class="rn-tp-m"><span class="rn-who" title="${esc(r.platform)}">${dot(r.platform)}${esc(NET_SHORT[r.platform] || r.platform)}</span> ${esc(r.account)} · ${esc(MT[r.mt] || r.mt || '')} · ${dShort(r.date)} · ${stats}</small>
-        <span class="rn-mr-v rn-good" title="výkon proti obvyklému příspěvku účtu">${fmtX(idx)}</span>
+        <span class="rn-mr-v ${tps === 'worst' ? 'rn-down' : 'rn-good'}" title="výkon proti obvyklému příspěvku účtu">${fmtX(idx)}</span>
         <button type="button" class="rn-tp-go" data-go='${esc(JSON.stringify({page: 'obsah', post: r.key, sub: 'detail'}))}'>Detail →</button>
         <span class="rn-mr-t" aria-hidden="true"><i></i></span></div></li>`;
     }).join('')}</ol>`;
-    $('rn-top5-foot').textContent = `Zobrazeno ${m.top.length} z ${nf.format(m.counts.evaluated)} hodnocených příspěvků ${m.period.span}. Pruh = výkon ÷ nejlepší výkon v seznamu.`;
+    $('rn-top5-foot').textContent = tps === 'rise'
+      ? `Zobrazeno ${list.length} z ${nf.format(m.alerts.rising.length)} ${pl(m.alerts.rising.length, 'rozjíždějícího se příspěvku', 'rozjíždějících se příspěvků', 'rozjíždějících se příspěvků')}. Pruh = výkon ÷ nejvyšší výkon v seznamu.`
+      : `Zobrazeno ${list.length} z ${nf.format(m.counts.evaluated)} hodnocených příspěvků ${m.period.span}. Pruh = výkon ÷ nejvyšší výkon v seznamu.`;
   }
 
   // Anatomie hitu pro výřez, spočítaná jednou na model (karty Kam se podívat i mapa stránek)
@@ -2945,7 +2925,7 @@
   const HUB_Q = {prehled: 'Jak se skupině daří?', analytika: 'Co a kdy funguje?', listening: 'O čem a kde lidé mluví?', obsah: 'Co jsme publikovali a jak to dopadlo?'};
   // Skupiny podstránek v mapě; Přehled bere skupiny z bočního panelu (data-grp), aby se nerozcházely
   const HUB_GROUPS = {
-    analytika: [['Výkon', ['parts', 'nets', 'sum']], ['Kdy publikovat', ['times']], ['Srovnání', ['radar']], ['Hashtagy', ['tags', 'tagnet']], ['Video', ['shorts', 'video']]],
+    analytika: [['Výkon', ['parts', 'sum']], ['Srovnání', ['radar']], ['Hashtagy', ['tags', 'tagnet']], ['Video', ['shorts', 'video']]],
     listening: [['Nálada', ['sent']], ['Objem a místo', ['trend', 'where']], ['Příspěvky', ['top']]],
   };
   const SUB_DESC = {
@@ -2953,7 +2933,7 @@
     'prehled:trend': 'Průběh za 16 týdnů a dva nejsilnější týdny.',
     'prehled:nets': 'Podíl příspěvků nad obvyklým po sítích a podíl stanic na interakcích.',
     'prehled:types': 'Medián interakcí podle typu obsahu na každé síti.',
-    'prehled:top5': 'Pět příspěvků s nejvyšším výkonem proti obvyklému.',
+    'prehled:top5': 'Nejlepší, nejslabší a rozjíždějící se příspěvky podle výkonu proti obvyklému.',
     'prehled:race': '12 nejsilnějších účtů podle zvolené metriky.',
     'prehled:rank': 'Pořadí 10 nejlepších účtů za 12 týdnů.',
     'prehled:map': 'Každý hodnocený příspěvek jako tečka podle výkonu.',
@@ -2964,15 +2944,12 @@
     'prehled:tone': 'Témata a zabarvení u hitů proti běžným příspěvkům.',
     'prehled:same': 'Stejný text na Facebooku a Instagramu: kde vyšel lépe.',
     'prehled:kv': 'Výkon, interakce nebo příspěvky po dnech v kalendáři.',
-    'prehled:heat': 'Den a čas publikace proti obvyklému výkonu za 120 dní.',
+    'prehled:heat': 'Den, hodina a dny v týdnu proti obvyklému výkonu za 120 dní; doporučené časy.',
     'prehled:alerts': 'Účty, které se rozjíždějí, ztichly, slábnou nebo ubraly.',
     'prehled:story': 'Věta o období a automatické postřehy.',
     'prehled:table': 'Tabulka stanic × sítí nebo všech účtů.',
-    'prehled:feed': 'Každý příspěvek období s řazením a hledáním.',
     'analytika:parts': 'Reakce, komentáře, sdílení a uložení po týdnech.',
-    'analytika:nets': 'Sítě podle interakcí, zhlédnutí, dosahu a typy obsahu.',
-    'analytika:sum': 'Hlavní čísla každé sítě v jedné tabulce.',
-    'analytika:times': 'Dny v týdnu a hodiny s výkonem nad obvyklým.',
+    'analytika:sum': 'Jediná tabulka sítí: příspěvky, interakce, nad obvyklým, zhlédnutí, dosah a míra interakce.',
     'analytika:radar': 'Stanice na šesti ukazatelích proti nejlepší.',
     'analytika:tags': 'Nejpoužívanější hashtagy, jejich výkon a trend.',
     'analytika:tagnet': 'Které hashtagy se používají spolu.',
@@ -2989,11 +2966,10 @@
     const key = page + ':' + sub;
     if (key === 'prehled:group') { const n = (m.group || []).filter((g) => g.posts).length; return n ? `${nf.format(n)} ${pl(n, 'stanice', 'stanice', 'stanic')} s příspěvky` : ''; }
     if (key === 'prehled:trend') return k && k.inter.d != null ? `interakce ${fmtRel(k.inter.d)} ${m.period.vs}` : '';
-    if (key === 'prehled:types' || key === 'analytika:nets') return m.bestType ? `nejlíp ${(MT[m.bestType.mt] || m.bestType.mt).toLowerCase()} · ${m.bestType.platform}` : '';
+    if (key === 'prehled:types') return m.bestType ? `nejlíp ${(MT[m.bestType.mt] || m.bestType.mt).toLowerCase()} · ${m.bestType.platform}` : '';
     if (key === 'prehled:top5') return m.top && m.top[0] ? `nejlepší ${fmtX(m.top[0].idx)} obvyklého` : '';
     if (key === 'prehled:race') return k && k.active ? `${nf.format(k.active.v)} z ${nf.format(k.active.of)} účtů publikovalo` : '';
     if (key === 'prehled:alerts') { const n = ['rising', 'silent', 'weaker', 'fewer'].reduce((x, q) => x + (A[q] || []).length, 0); return n ? `${nf.format(n)} ${pl(n, 'věc', 'věci', 'věcí')} k pohledu` : 'nic neobvyklého'; }
-    if (key === 'prehled:feed') return m.counts ? `${nf.format(m.counts.cur)} příspěvků` : '';
     if (key === 'prehled:nets') { const n = (m.netPerf || []).filter((x) => x.n >= MIN_CMP && x.hit != null).sort((a, b) => b.hit - a.hit)[0]; return n ? `nejvíc nad obvyklým ${n.platform} ${pctR(n.hit)}` : ''; }
     if (key === 'prehled:map') return m.counts && m.counts.evaluated ? `${nf.format(m.counts.evaluated)} hodnocených příspěvků` : '';
     if (key === 'prehled:hit') { const H = hitsOf(m); return H && H.rate != null ? `hitem je ${pctR(H.rate)} příspěvků` : ''; }
@@ -3003,7 +2979,7 @@
     if (key === 'prehled:table') { const st = (m.group || []).filter((g) => g.posts).length, ns = (m.netPerf || []).length; return st && ns ? `${nf.format(st)} ${pl(st, 'stanice', 'stanice', 'stanic')} × ${nf.format(ns)} ${pl(ns, 'síť', 'sítě', 'sítí')}` : ''; }
     if (key === 'analytika:parts') { const a = (an.avg || []).find((q) => q.k === 'comments'); return a && a.v != null ? `${fmtA(a.v)} komentářů na příspěvek` : ''; }
     if (key === 'analytika:sum') return an.nets ? `${nf.format(an.nets.length)} ${pl(an.nets.length, 'síť', 'sítě', 'sítí')}` : '';
-    if (key === 'analytika:times') { const s = (an.slots || [])[0]; return s ? `${DOW_LONG[s.dow]} ${s.hour}:00 · ${fmtX(s.med)}` : 'žádný čas spolehlivě nevyčnívá'; }
+    if (key === 'prehled:heat') { const s = ((m.an && m.an.slots) || [])[0]; return s ? `${DOW_LONG[s.dow]} ${s.hour}:00 · ${fmtX(s.med)}` : 'žádný čas spolehlivě nevyčnívá'; }
     if (key === 'analytika:radar') { const n = (m.group || []).filter((g) => g.posts).length; return n >= 2 ? `${nf.format(n)} stanic` : ''; }
     if (key === 'analytika:tags') return m.counts && m.counts.cur ? `hashtag má ${pctR(an.tagged / m.counts.cur)} příspěvků` : '';
     if (key === 'analytika:shorts') return an.shorts ? `${nf.format(an.shorts.n)} krátkých videí` : '';
@@ -3041,16 +3017,16 @@
     }).join('')}</div>`; }).join('')}</div>`;
   }
   // Karty zjištění: {sub nebo post, lab, title, text}; post otevře detail příspěvku
-  const hubCard = (c) => `<button type="button" data-set="${c.post ? 'post' : 'sub'}" data-v="${esc(c.post || c.sub)}"><small>${esc(c.lab)}</small><b>${esc(c.title)}</b><span>${esc(c.text)}</span>${c.spark || ''}<em>Otevřít →</em></button>`;
+  const hubCard = (c) => `<button type="button" ${c.page ? `data-go="${esc(JSON.stringify({page: c.page, sub: c.sub}))}"` : `data-set="${c.post ? 'post' : 'sub'}" data-v="${esc(c.post || c.sub)}"`}><small>${esc(c.lab)}</small><b>${esc(c.title)}</b><span>${esc(c.text)}</span>${c.spark || ''}<em>Otevřít →</em></button>`;
   const cut = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
   function analyticsCards(m) {
     const an = m.an, out = [], s = an.slots[0], bt = m.bestType;
-    if (s) out.push({sub: 'times', lab: 'Nejlepší čas', title: `${cap(DOW_LONG[s.dow])} ${s.hour}:00–${s.hour + 1}:00`, text: `${fmtX(s.med)} obvyklého · ${nf.format(s.n)} příspěvků, nad 1× v ${s.up} z ${s.days} dnů`});
+    if (s) out.push({page: 'prehled', sub: 'heat', lab: 'Nejlepší čas', title: `${cap(DOW_LONG[s.dow])} ${s.hour}:00–${s.hour + 1}:00`, text: `${fmtX(s.med)} obvyklého · ${nf.format(s.n)} příspěvků, nad 1× v ${s.up} z ${s.days} dnů`});
     else {
-      const d = an.dow.filter((x) => x.idx != null && x.posts >= 5).sort((a, b) => b.idx - a.idx)[0];
-      if (d) out.push({sub: 'times', lab: 'Nejsilnější den', title: cap(DOW_LONG[d.dow]), text: `${fmtX(d.idx)} obvyklého · ${nf.format(d.posts)} příspěvků`});
+      const d = an.dow.filter((x) => x.sure).sort((a, b) => b.idx - a.idx)[0];
+      if (d) out.push({page: 'prehled', sub: 'heat', lab: 'Nejsilnější den', title: cap(DOW_LONG[d.dow]), text: `${fmtX(d.idx)} obvyklého za 120 dní · ${nf.format(d.n)} příspěvků, nad 1× v ${d.up} z ${d.days} dnů`});
     }
-    if (bt) out.push({sub: 'nets', lab: 'Nejsilnější formát', title: `${MT[bt.mt] || bt.mt} na síti ${bt.platform}`, text: `${fmtX(bt.med)} obvyklého · ${nf.format(bt.n)} příspěvků`});
+    if (bt) out.push({page: 'prehled', sub: 'types', lab: 'Nejsilnější formát', title: `${MT[bt.mt] || bt.mt} na síti ${bt.platform}`, text: `${fmtX(bt.med)} obvyklého · ${nf.format(bt.n)} příspěvků`});
     const tag = an.tags.filter((x) => x.n >= 3 && x.idx != null && x.idx >= 1.2).sort((a, b) => b.idx - a.idx)[0];
     if (tag) out.push({sub: 'tags', lab: 'Hashtag nad obvyklým', title: '#' + tag.tag, text: `${fmtX(tag.idx)} obvyklého · ${tag.n}× v období`});
     const v = an.video;
@@ -3119,7 +3095,7 @@
       h.hidden = h.dataset.page !== page;
       h.setAttribute('aria-expanded', String(navOpen.has(h.dataset.grp)));
     });
-    document.querySelectorAll('.rn-nav [data-grp][data-set="sub"]').forEach((btn) => btn.classList.toggle('rn-grp-shut', !navOpen.has(btn.dataset.grp)));
+    document.querySelectorAll('.rn-nav [data-grp][data-set="sub"], .rn-nav [data-grp][data-go]').forEach((btn) => btn.classList.toggle('rn-grp-shut', !navOpen.has(btn.dataset.grp)));
   }
   function toggleNavGroup(g) {
     if (!navOpen) navOpen = new Set();
@@ -3355,9 +3331,10 @@
     const A = m.alerts, MAX = 3;
     const acc = (a, right) => `<li data-acc="${accKey(a)}"><span>${esc(a.account)} <small class="rn-na">${esc(a.platform)}</small></span><span>${right}</span></li>`;
     const more = (n) => (n > MAX ? `<li><button type="button" data-set="view" data-v="accounts">+ ${n - MAX} další v tabulce účtů</button></li>` : '');
-    const card = (kind, ic, title, list, lineFn, none) => `<div class="rn-al rn-al-${kind}"><i class="rn-al-ic">${ic}</i><div><b>${title} <small>${list.length}</small></b><ul>${list.length ? list.slice(0, MAX).map(lineFn).join('') + more(list.length) : `<li class="rn-none">${none}</li>`}</ul></div></div>`;
+    const card = (kind, ic, title, list, lineFn, none, n = list.length) => `<div class="rn-al rn-al-${kind}"><i class="rn-al-ic">${ic}</i><div><b>${title} <small>${n}</small></b><ul>${list.length ? list.slice(0, MAX).map(lineFn).join('') + more(list.length) : `<li class="rn-none">${none}</li>`}</ul></div></div>`;
     $('rn-alerts').innerHTML = [
-      card('up', '↑', 'Rozjíždí se', A.rising, ({r, idx}) => `<li><span>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span><span class="rn-up">${fmtX(idx)}</span></li>`, `Za poslední ${RISE_DAYS} dny nic nad ${RISE_X}× obvyklého.`),
+      // Rozjíždějící se příspěvky jsou v Nejlepších příspěvcích (záložka Rozjíždí se); tady jen počet a odkaz
+      card('up', '↑', 'Rozjíždí se', A.rising.slice(0, 1), ({idx}) => `<li class="rn-al-sum">${nf.format(A.rising.length)} ${pl(A.rising.length, 'příspěvek', 'příspěvky', 'příspěvků')} z posledních ${RISE_DAYS} dní nad ${RISE_X}× obvyklého, nejvíc ${fmtX(idx)}.</li><li><button type="button" data-go='${esc(JSON.stringify({page: 'prehled', sub: 'top5', tps: 'rise'}))}'>Seznam v Nejlepších příspěvcích →</button></li>`, `Za poslední ${RISE_DAYS} dny nic nad ${RISE_X}× obvyklého.`, A.rising.length),
       card('warn', '!', 'Ztichlé účty', A.silent, (a) => acc(a, ago(a.silentDays)), 'Všechny účty publikují ve svém rytmu.'),
       card('down', '↓', 'Slabší výkon', A.weaker, (a) => acc(a, fmtRel(a.d)), m.hasPrev ? 'Žádný účet nepropadl o víc než 30 %.' : 'Chybí předchozí období.'),
       card('info', 'i', 'Méně příspěvků', A.fewer, (a) => acc(a, `${a.postsPrev} → ${a.posts}`), m.hasPrev ? 'Žádný účet výrazně nezpomalil.' : 'Chybí předchozí období.'),
@@ -3393,13 +3370,14 @@
     if (!tDrag) return;
     const {pts} = trendState, lo = Math.min(tDrag.a, tDrag.b), hi = Math.max(tDrag.a, tDrag.b);
     tDrag = null;
-    dash.setParams({period: `r${pts[lo].from}_${pts[hi].to}`, feedN: FEED_STEP});
+    dash.setParams({period: `r${pts[lo].from}_${pts[hi].to}`, cN: FEED_STEP});
   });
   document.addEventListener('pointercancel', () => { tDrag = null; });
-  function renderTrend(m, metric) {
+  function renderTrend(m, metric, total) {
     const el = $('rn-trend');
     const col = (k) => (m.split === 'stations' ? stCol(m, k) : NET_COL[k] || '#888');
-    const series = m.trend.map((t) => ({platform: t.key, color: col(t.key), vals: t.points.map((p) => p[metric])}));
+    const src = total ? [m.trendAll] : m.trend;
+    const series = src.map((t) => ({platform: t.key, color: total ? (m.net ? NET_COL[m.net] : 'var(--cyan)') : col(t.key), vals: t.points.map((p) => p[metric])}));
     const all = series.flatMap((s) => s.vals).filter((v) => v != null);
     if (!all.length) { el.innerHTML = '<p class="rn-empty">Pro tuto metriku nejsou data.</p>'; $('rn-trend-legend').innerHTML = ''; trendState = null; return; }
     const W = Math.max(320, el.clientWidth || 700), H = 260, L = 48, R = 82, T = 34, B = 26;
@@ -3407,7 +3385,7 @@
     const x = (i) => L + (i / (WEEKS - 1)) * (W - L - R), y = (v) => T + (1 - v / top) * (H - T - B);
     let g = '';
     for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`;
-    const pts = m.trend[0].points;
+    const pts = src[0].points;
     [0, 5, 10, 15].forEach((i) => { if (pts[i]) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${dShort(pts[i].to)}</text>`; });
     let lines = '', areas = '', labels = [];
     series.forEach((s) => {
@@ -3433,11 +3411,11 @@
     const inSel = pts.map((p, i) => (p.to > m.from && p.from <= m.to ? i : -1)).filter((i) => i >= 0), hs = (W - L - R) / (WEEKS - 1) / 2;
     const bx = (i) => Math.max(L, x(i) - hs), bw = (a, b) => Math.min(W - R, x(b) + hs) - bx(a), showBand = inSel.length > 0;
     const band = `<rect id="rn-tband" x="${showBand ? bx(inSel[0]) : L}" y="${T}" width="${showBand ? bw(inSel[0], inSel[inSel.length - 1]) : 0}" height="${H - T - B}"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech podle ${m.split === 'stations' ? 'stanic' : 'sítí'}">${wkGrid}${band}${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${wkMarks}${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(METRICS[metric])} po týdnech ${total ? 'za celý výběr' : `podle ${m.split === 'stations' ? 'stanic' : 'sítí'}`}">${wkGrid}${band}${g}${areas}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${lines}${lab}${peakSvg}<line id="rn-cross-trend" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>${wkMarks}${hitRects('trend', pts, x, L, R, T, B, W, H)}</svg><div class="rn-tip" id="rn-tip-trend" hidden></div>`;
     $('rn-trend-legend').innerHTML = '';
     // Kódy řad podle součtu za 16 týdnů (S1… stanice, N1… sítě); během odečtu se nemění
     const codeL = m.split === 'stations' ? 'S' : 'N', tot = (s) => sum(s.vals.map((v) => v || 0));
-    series.slice().sort((a, b) => tot(b) - tot(a)).forEach((s, i) => { s.code = codeL + (i + 1); });
+    series.slice().sort((a, b) => tot(b) - tot(a)).forEach((s, i) => { s.code = total ? 'Σ' : codeL + (i + 1); });
     trendState = {series, pts, metric, x, y, W, L, R, bx, bw, dataDay: m.dataDay};
     $('rn-trend-bar').innerHTML = `<span class="rn-g-tag"><i class="rn-g-led" aria-hidden="true"></i>Konzole vývoje · ${series.length} ${series.length === 1 ? 'řada' : series.length < 5 ? 'řady' : 'řad'} · ${pts.length} týdnů</span><span class="rn-g-wk" id="rn-t-wk" aria-hidden="true">Najeď na graf: odečet týdne</span>`;
     trendRail(-1);
@@ -3528,25 +3506,32 @@
     const mid = [38, 48, 74], pos = [57, 135, 229], neg = [230, 103, 103];
     return `rgb(${mix(mid, t >= 0 ? pos : neg, Math.abs(t)).join(',')})`;
   }
-  function renderHeat(m) {
-    let h = '<span></span>' + Array.from({length: 8}, (_, i) => `<span>${i * 3}–${i * 3 + 3}</span>`).join('');  // hodiny
-    m.heat.forEach((row, d) => {
-      h += `<span>${DOW[d]}</span>` + row.map((c, i) => c.med == null
-        ? `<i data-empty title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: málo dat (${c.n} příspěvků, ${c.days} dní)"></i>`
-        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" ${c.sure ? ' data-sure' : ''} title="${DOW[d]} ${i * 3}–${i * 3 + 3} h: medián ${fmtX(c.med)} proti stejnému účtu, typu a měsíci, ${c.n} příspěvků, nad 1× v ${c.up} z ${c.days} dnů">${pf1.format(c.med)}</i>`).join('');
+  // Čas publikace: mapa po 3 hodinách nebo po hodinách (parametr hgr), doporučené časy z právě zobrazené mapy
+  const slotTime = (x, step) => `${cap(DOW_LONG[x.dow])} ${x.hour * step}:00–${x.hour * step + step}:00`;
+  function renderHeat(m, hgr) {
+    const step = hgr === '3' ? 3 : 1, grid = step === 1 ? m.an.hours : m.heat, cls = step === 1 ? 'rn-heat24' : 'rn-heat';
+    $('rn-f-hgr').innerHTML = segHtml('hgr', [['1', 'Po hodinách'], ['3', 'Po 3 hodinách']], String(step));
+    $('rn-heat-sub').textContent = `Výkon podle dne a ${step === 1 ? 'hodiny' : 'času'} publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce (medián denních mediánů). 1,0 = čas na výkon nemá vliv. Prázdná buňka = méně než 5 příspěvků nebo 3 dny. Rámeček: dny nad 1,0 převažují víc než náhodou, orientačně.`;
+    let h = '<span></span>' + grid[0].map((_, i) => `<span>${step === 1 ? (i % 3 ? '' : i) : `${i * 3}–${i * 3 + 3}`}</span>`).join('');
+    grid.forEach((row, d) => {
+      h += `<span>${DOW[d]}</span>` + row.map((c, i) => {
+        const when = `${DOW[d]} ${i * step}–${i * step + step} h`;
+        return c.med == null
+          ? `<i data-empty title="${when}: málo dat (${c.n} příspěvků, ${c.days} dní)"></i>`
+          : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" ${c.sure ? ' data-sure' : ''} title="${when}: medián ${fmtX(c.med)} proti stejnému účtu, typu a měsíci, ${c.n} příspěvků, nad 1× v ${c.up} z ${c.days} dnů">${step === 1 ? '' : pf1.format(c.med)}</i>`;
+      }).join('');
     });
-    $('rn-heat').innerHTML = `<div class="rn-heat" role="img" aria-label="Výkon podle dne a času publikace">${h}</div>`;
+    $('rn-heat').innerHTML = `<div class="${cls}" role="img" aria-label="Výkon podle dne a ${step === 1 ? 'hodiny' : 'času'} publikace">${h}</div>`;
+    const slots = step === 1 ? m.an.slots : bestSlots(m.heat, 3);
+    $('rn-slots').innerHTML = slots.length
+      ? slots.map((x, i) => `<li><i>${i + 1}</i><span><b>${slotTime(x, step)}</b><small>${nf.format(x.n)} příspěvků, nad 1× v ${x.up} z ${x.days} dnů</small></span><span class="rn-pill-x">${fmtX(x.med)}</span></li>`).join('')
+      : `<li class="rn-empty">Žádný ${step === 1 ? 'hodinový úsek' : 'tříhodinový úsek'} spolehlivě nevyčnívá. Po srovnání se stejným účtem, typem obsahu a měsícem potřebuje aspoň 10 příspěvků v 5 dnech a převahu dnů nad 1×.</li>`;
   }
-
-  function renderPosts(m, shown) {
-    const list = m.feed.slice(0, shown);
-    $('rn-posts-sub').textContent = `${nf.format(m.feed.length)} příspěvků ${m.period.span}. Výkon = interakce ÷ obvyklý příspěvek stejného účtu; u příspěvků mladších než 2 dny je to „zatím“, ještě sbírají.`;
-    $('rn-more').innerHTML = m.feed.length > shown ? `<button type="button" class="rn-more" data-set="feedN" data-v="${shown + FEED_STEP}">Zobrazit dalších ${Math.min(FEED_STEP, m.feed.length - shown)} z ${nf.format(m.feed.length - shown)}</button>` : '';
-    if (!list.length) { $('rn-posts').innerHTML = '<li class="rn-empty">Nic tomu neodpovídá.</li>'; return; }
-    $('rn-posts').innerHTML = list.map(({r, idx, fresh}, i) => `<li class="rn-post"><span>${i + 1}</span><div>
-      ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : `<span>${esc(r.title)}</span>`}
-      <small><span>${dot(r.platform)} ${esc(r.platform)}</span><span>${esc(r.account)}</span><span>${esc(MT[r.mt] || r.mt || '')}</span><span>${dShort(r.date)}${r.time ? ' ' + r.time : ''}</span><span>${fmtN(r.inter)} interakcí</span>${r.views != null ? `<span>${fmtN(r.views)} zhlédnutí</span>` : ''}${r.reach != null ? `<span>${fmtN(r.reach)} dosah</span>` : ''}${r.clicks ? `<span>${fmtN(r.clicks)} prokliků</span>` : ''}${r.completion != null ? `<span>dokoukanost ${fmtPct(r.completion)}</span>` : ''}</small></div>
-      <span class="rn-idx${fresh ? ' rn-fresh' : ''}">${fmtX(idx)}<small>${fresh ? 'zatím' : 'obvyklého'}</small></span></li>`).join('');
+  // Dny v týdnu: stejné okno 120 dní a stejná metoda jako mapa; zvýrazněný je nejsilnější den s rámečkem
+  function renderDow(m) {
+    const d = m.an.dow, known = d.filter((x) => x.idx != null), max = Math.max(1, ...known.map((x) => x.idx)), best = known.filter((x) => x.sure).sort((a, b) => b.idx - a.idx)[0];
+    $('rn-dow-sub').textContent = 'Medián výkonu podle dne publikace za 120 dní proti příspěvkům stejného účtu, typu obsahu a měsíce, stejně jako v mapě. 1,0× = obvyklý výkon. Rámeček: dny nad 1,0 převažují víc než náhodou; oranžově je nejsilnější z nich.';
+    $('rn-dow').innerHTML = d.map((x) => `<div class="rn-trow"${x.sure ? ' data-sure' : ''}><span>${cap(DOW_LONG[x.dow])}</span><span class="rn-track" style="--c:${x === best ? 'var(--accent)' : 'var(--cyan)'}"><i style="width:${x.idx == null ? 0 : Math.round(100 * x.idx / max)}%"></i></span><span><b>${fmtX(x.idx)}</b> · ${nf.format(x.n)} přísp.${x.idx != null ? `, nad 1× v ${x.up} z ${x.days} dnů` : ''}</span></div>`).join('');
   }
 
   // ---------- vykreslení: analytika ----------
@@ -3594,56 +3579,9 @@
     $('rn-a-parts-sub').textContent = `Posledních 16 celých týdnů, ${scopeTxt(m)}. Podíl za 16 týdnů: ${parts.map(([k, label]) => `${label.toLowerCase()} ${pf1.format(100 * sum(pts.map((p) => p[k] || 0)) / (tot || 1))} %`).join(', ')}.`;
   }
 
-  function renderANets(m, metric) {
-    $('rn-f-anet').innerHTML = segHtml('anet', Object.entries(ANET), metric);
-    $('rn-a-nets-sub').textContent = `${cap(m.period.span)}${m.hasPrev && metric === 'inter' ? `, změna ${m.period.vs}` : ''}. ${metric === 'reach' ? `Dosah má ${m.reachNets.length ? m.reachNets.join(' a ') : 'žádná síť'}.` : metric === 'views' ? 'Zhlédnutí: Instagram příspěvky, Facebook videa, YouTube celkem za video.' : ''}`;
-    const list = m.an.nets.filter((n) => n[metric] != null && n[metric] > 0).sort((a, b) => b[metric] - a[metric]);
-    if (!list.length) { $('rn-a-nets').innerHTML = '<p class="rn-empty">Pro tuto metriku nejsou data.</p>'; return; }
-    const max = Math.max(1, ...list.map((n) => n[metric]));
-    $('rn-a-nets').innerHTML = list.map((n) => `<div class="rn-trow"><span>${dot(n.platform)} ${esc(n.platform)}</span><span class="rn-track" style="--c:${NET_COL[n.platform]}"><i style="width:${Math.max(1, Math.round(100 * n[metric] / max))}%"></i></span><span><b>${fmtN(n[metric])}</b>${metric === 'inter' && n.dInter != null ? ` <span class="rn-d ${tone(n.dInter)}">${fmtRel(n.dInter)}</span>` : ''}</span></div>`).join('');
-  }
 
-  function renderATypes(m) {
-    const el = $('rn-a-types'), types = m.an.types.filter((t) => t.by.some((b) => b.med != null)).slice(0, 6);
-    const nets = m.an.nets.map((n) => n.platform).filter((pl) => types.some((t) => t.by.some((b) => b.platform === pl && b.med != null)));
-    $('rn-a-types-sub').textContent = `Medián interakcí na příspěvek ${m.period.span}; sloupec se ukáže při aspoň 3 příspěvcích typu na síti. Hodnoty při najetí myší.`;
-    if (!types.length) { el.innerHTML = '<p class="rn-empty">Ve výběru je málo příspěvků.</p>'; $('rn-a-types-legend').innerHTML = ''; return; }
-    const W = Math.max(300, el.clientWidth || 520), H = 250, L = 44, R = 6, T = 14, B = 40;
-    const maxV = Math.max(1, ...types.flatMap((t) => t.by.map((b) => b.med || 0))), step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
-    const y = (v) => T + (1 - v / top) * (H - T - B), slot = (W - L - R) / types.length, bw = Math.max(4, Math.min(24, (slot * 0.8 - 2 * (nets.length - 1)) / nets.length));
-    let g = gridY(top, step, y, L, R, W);
-    types.forEach((t, i) => {
-      const x0 = L + slot * i + (slot - bw * nets.length - 2 * (nets.length - 1)) / 2;
-      nets.forEach((pl, j) => {
-        const b = t.by.find((z) => z.platform === pl);
-        if (!b || b.med == null) return;
-        const bx = x0 + j * (bw + 2), tp = y(b.med), h = y(0) - tp, r = Math.min(3, h / 2, bw / 2);
-        g += `<path d="M${bx} ${y(0)} V${tp + r} q0 -${r} ${r} -${r} H${bx + bw - r} q${r} 0 ${r} ${r} V${y(0)} Z" fill="${NET_COL[pl]}"><title>${esc(MT[t.mt] || t.mt)} · ${esc(pl)}: medián ${fmtN(b.med)} interakcí (${b.n} příspěvků)</title></path>`;
-      });
-      g += `<text class="rn-barlab" x="${L + slot * (i + 0.5)}" y="${H - 22}" text-anchor="middle">${esc(MT[t.mt] || t.mt)}</text><text x="${L + slot * (i + 0.5)}" y="${H - 8}" text-anchor="middle">${nf.format(t.n)} přísp.</text>`;
-    });
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Medián interakcí podle typu obsahu a sítě"><line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>${g}</svg>`;
-    $('rn-a-types-legend').innerHTML = nets.length > 1 ? nets.map((pl) => `<span>${dot(pl)}${esc(pl)}</span>`).join('') : '';
-  }
 
-  function renderADow(m) {
-    const d = m.an.dow, known = d.filter((x) => x.idx != null), max = Math.max(1, ...known.map((x) => x.idx)), best = known.slice().sort((a, b) => b.idx - a.idx)[0];
-    $('rn-a-dow-sub').textContent = `Medián výkonu proti obvyklému příspěvku účtu podle dne publikace, ${m.period.span}. 1,0× = obvyklý výkon; nejsilnější den je oranžově.`;
-    $('rn-a-dow').innerHTML = d.map((x) => `<div class="rn-trow"><span>${cap(DOW_LONG[x.dow])}</span><span class="rn-track" style="--c:${x === best ? 'var(--accent)' : 'var(--cyan)'}"><i style="width:${x.idx == null ? 0 : Math.round(100 * x.idx / max)}%"></i></span><span><b>${fmtX(x.idx)}</b> · ${nf.format(x.posts)} přísp.</span></div>`).join('');
-  }
 
-  function renderAHours(m) {
-    let h = '<span></span>' + Array.from({length: 24}, (_, i) => `<span>${i % 3 ? '' : i}</span>`).join('');
-    m.an.hours.forEach((row, d) => {
-      h += `<span>${DOW[d]}</span>` + row.map((c, i) => (c.med == null
-        ? `<i data-empty title="${DOW[d]} ${i}–${i + 1} h: málo dat (${c.n} příspěvků)"></i>`
-        : `<i data-v="${c.med}" style="background:${heatColor(c.med)}" ${c.sure ? ' data-sure' : ''} title="${DOW[d]} ${i}–${i + 1} h: ${fmtX(c.med)} proti stejnému účtu, typu a měsíci, ${c.n} příspěvků, nad 1× v ${c.up} z ${c.days} dnů"></i>`)).join('');
-    });
-    $('rn-a-hours').innerHTML = `<div class="rn-heat24" role="img" aria-label="Výkon podle dne a hodiny publikace">${h}</div>`;
-    $('rn-a-slots').innerHTML = m.an.slots.length
-      ? m.an.slots.map((x, i) => `<li><i>${i + 1}</i><span><b>${cap(DOW_LONG[x.dow])} ${x.hour}:00–${x.hour + 1}:00</b><small>${nf.format(x.n)} příspěvků, nad 1× v ${x.up} z ${x.days} dnů</small></span><span class="rn-pill-x">${fmtX(x.med)}</span></li>`).join('')
-      : '<li class="rn-empty">Žádná hodina spolehlivě nevyčnívá. Po srovnání se stejným účtem, typem obsahu a měsícem potřebuje aspoň 10 příspěvků v 5 dnech a převahu dnů nad 1×.</li>';
-  }
 
   const RADAR = [['inter', 'Interakce', fmtN], ['posts', 'Příspěvky', (v) => nf.format(v)], ['med', 'Běžný příspěvek', fmtN], ['hit', 'Nad obvyklým', pctR], ['er', 'Míra interakce IG', fmtPct], ['views', 'Zhlédnutí', fmtN]];
   function renderARadar(m) {
@@ -3730,19 +3668,28 @@
       : '<p class="rn-empty">V období nejsou videa se zhlédnutími.</p>';
   }
 
+  // Souhrn podle sítí: jediná tabulka sítí (dřív i Analytika · Sítě); Nad obvyklým je stejné číslo jako karta Sítě v Přehledu, klik na řádek nastaví filtr sítě
   function renderASum(m) {
-    const na = '<span class="rn-na">—</span>', L = m.an.nets;
-    $('rn-a-sum-sub').textContent = `${cap(m.period.span)}${m.hasPrev ? `, změna ${m.period.vs}` : ''}. Sledující jsou jeden snímek (jen Instagram) bez historie, proto u nich změna chybí.`;
+    const na = '<span class="rn-na">—</span>', L = m.an.nets, perf = new Map((m.netPerf || []).map((x) => [x.platform, x]));
+    $('rn-a-sum-sub').textContent = `${cap(m.period.span)}${m.hasPrev ? `, změna ${m.period.vs}` : ''}. Nad obvyklým = podíl hodnocených příspěvků (starších než 2 dny), které překonaly obvyklý příspěvek svého účtu. Dosah má ${m.reachNets.length ? m.reachNets.join(' a ') : 'žádná síť'}; zhlédnutí jsou u Instagramu za příspěvky, u Facebooku za videa a u YouTube celkem za video. Sledující jsou jeden snímek (jen Instagram) bez historie, proto u nich změna chybí. Klik na řádek nastaví filtr sítě.`;
     if (!L.length) { $('rn-a-sum').innerHTML = '<p class="rn-empty">Ve výběru nejsou žádné sítě.</p>'; return; }
-    $('rn-a-sum').innerHTML = `<table class="rn-table"><thead><tr><th>Síť</th><th>Sledující</th><th>Příspěvky</th><th>Interakce</th><th>změna</th><th>Zhlédnutí</th><th>Dosah</th>${ER_TH}</tr></thead><tbody>${L.map((n) => `<tr>
+    const hitTd = (n) => {
+      const x = perf.get(n.platform);
+      if (!x || x.hit == null) return `<td>${na}</td>`;
+      const weak = x.n < MIN_CMP;
+      return `<td title="${nf.format(x.n)} hodnocených příspěvků${weak ? `, ${WEAK_TXT}` : ''}"><span class="rn-d ${weak ? '' : x.hit >= 0.5 ? 'rn-up' : 'rn-down'}">${pf1.format(x.hit * 100)} %</span></td>`;
+    };
+    const weakHit = L.some((n) => { const x = perf.get(n.platform); return x && x.hit != null && x.n < MIN_CMP; });
+    $('rn-a-sum').innerHTML = `<table class="rn-table"><thead><tr><th>Síť</th><th>Sledující</th><th>Příspěvky</th><th>Interakce</th><th>změna</th><th title="Podíl hodnocených příspěvků nad obvyklým příspěvkem svého účtu; 50 % je běžná úroveň">Nad obvyklým</th><th>Zhlédnutí</th><th>Dosah</th>${ER_TH}</tr></thead><tbody>${L.map((n) => { const on = m.net === n.platform; return `<tr class="rn-row" tabindex="0" data-set="net" data-v="${on ? '' : esc(n.platform)}" aria-current="${on}" title="${on ? 'Zrušit filtr sítě' : 'Filtrovat na tuto síť'}">
       <td><span class="rn-who">${dot(n.platform)}${esc(n.platform)}</span></td><td>${n.followers == null ? na : fmtN(n.followers)}</td><td>${nf.format(n.posts)}</td><td>${fmtN(n.inter)}</td>
-      <td>${n.dInter == null ? na : dWeak(n.dInter, fmtRel, n.small)}</td><td>${n.views == null ? na : fmtN(n.views)}</td><td>${n.reach == null ? na : fmtN(n.reach)}</td>
-      ${erCols(n)}</tr>`).join('')}</tbody></table>${weakFoot(L.filter((n) => n.small && n.dInter != null).length)}`;
+      <td>${n.dInter == null ? na : dWeak(n.dInter, fmtRel, n.small)}</td>${hitTd(n)}<td>${n.views == null ? na : fmtN(n.views)}</td><td>${n.reach == null ? na : fmtN(n.reach)}</td>
+      ${erCols(n)}</tr>`; }).join('')}</tbody></table>${weakFoot(L.filter((n) => n.small && n.dInter != null).length)}${weakHit ? `<p class="rn-table-foot">Nad obvyklým bez barvy: méně než ${MIN_CMP} hodnocených příspěvků, malý vzorek, orientačně.</p>` : ''}`;
   }
 
+
   function renderAnalytics(m, p) {
-    renderAKpis(m); renderHub('analytika', m); renderAParts(m); renderANets(m, ANET[p.anet] ? p.anet : 'inter'); renderATypes(m); renderADow(m);
-    renderAHours(m); renderARadar(m); renderATags(m); if (p.sub === 'tagnet' && globalThis.RNVIZ) globalThis.RNVIZ.renderTagNet(m, p.tnet); renderAShorts(m); renderAVideo(m); renderASum(m);
+    renderAKpis(m); renderHub('analytika', m); renderAParts(m);
+    renderARadar(m); renderATags(m); if (p.sub === 'tagnet' && globalThis.RNVIZ) globalThis.RNVIZ.renderTagNet(m, p.tnet); renderAShorts(m); renderAVideo(m); renderASum(m);
   }
 
   // ---------- vykreslení: listening ----------
@@ -3883,7 +3830,7 @@
     const tile = (label, v, f, b) => (v == null ? '' : kpiTile(label, f(v), null, null, b != null ? `obvykle ${f(b)}` : ''));
     const parts = PARTS.filter(([k]) => r[k] != null && r[k] > 0), tot = sum(parts.map(([k]) => r[k]));
     const ret = retHtml(r);
-    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p>${globalThis.RNEXP ? globalThis.RNEXP.badgeFor(r.key) : ''}</div><button type="button" class="rn-more" data-close="post">Zavřít ✕</button></div>
+    $('rn-c-detail').innerHTML = `<div class="rn-card-head"><div><h2>Detail příspěvku${howBtn('base')}</h2><p class="rn-sub">${esc(r.radio)} · ${esc(r.account)} · ${esc(r.platform)} · ${esc(MT[r.mt] || r.mt || '')} · ${dLong(r.date)}${r.time ? ' ' + r.time : ''} (${ago(d.age)})</p>${globalThis.RNEXP ? globalThis.RNEXP.badgeFor(r.key) : ''}</div><button type="button" class="rn-more" data-close="post">Zavřít ✕</button></div>
       <div class="rn-cdet">
         <div class="rn-cdet-text">${previewHtml(r)}<div><p>${esc(r.title)}</p>
           ${r.tags.length ? `<div class="rn-tagrow">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
@@ -4050,7 +3997,7 @@
     $('rn-f-csort').innerHTML = segHtml('csort', CSORT, c.sort);
     const q = $('rn-cq');
     if (q && document.activeElement !== q) q.value = p.cq || '';
-    $('rn-c-sub').textContent = `${nf.format(c.list.length)} příspěvků ${m.period.span}, ${scopeTxt(m)}. Kliknutím otevřete detail. Stav je výkon proti obvyklému příspěvku stejného účtu; příspěvky mladší než 2 dny ještě sbírají${c.sort === 'best' ? ' a v řazení podle výkonu nejsou' : ''}.`;
+    $('rn-c-sub').textContent = `${nf.format(c.list.length)} příspěvků ${m.period.span}, ${scopeTxt(m)}. Kliknutím otevřete detail. Stav je výkon proti obvyklému příspěvku stejného účtu; příspěvky mladší než 2 dny ještě sbírají${c.sort === 'best' || c.sort === 'worst' ? ' a v řazení podle výkonu nejsou' : ''}.`;
     const rw = $('rn-c-ret');
     rw.hidden = !c.ret;
     if (c.ret) {
@@ -4076,6 +4023,59 @@
     el.textContent = t; el.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 7000);
   }
+  // Jak číst čísla: jediná stránka metodiky pro celý dashboard. Oddíly a pojmy mají kotvy rn-m-<klíč>;
+  // karty na ně vedou otazníkem u nadpisu (h2[data-how], howBtn) a odkazem s parametrem term.
+  const ABOUT = [
+    ['vykon', 'Výkon a srovnání', [
+      ['inter', 'Interakce', 'Reakce a lajky + komentáře + sdílení + uložení. Jediná metrika, kterou mají všechny sítě, proto je v přehledu hlavní.'],
+      ['typical', 'Běžný příspěvek', 'Medián interakcí: prostřední příspěvek období. Nepřeskočí ho jeden virální kus ani hromada malých, proto se hodí na srovnání stanic s různým objemem.'],
+      ['base', 'Výkon proti obvyklému', 'Interakce ÷ medián známých interakcí stejného účtu a sítě, bez prokazatelně placených příspěvků. Příspěvek s vyplněným cílem se srovnává jen s příspěvky stejného cíle, příspěvek bez cíle s ostatními bez cíle; u neznámé distribuce není organika ověřená. Medián je v celém aktuálním výřezu (až 120 dní, včetně samotného příspěvku). Měřítko není historický stav k vybranému období a příspěvky nejsou měřeny ve stejném stáří. 2,0× znamená dvojnásobek tohoto mediánu, nikoli prokázaný účinek.'],
+      ['hit', 'Nad obvyklým', 'Podíl příspěvků bez prokázané placené podpory starších než 2 dny s aspoň tolika interakcemi jako medián účtu. Započítávají se i shody s mediánem; proto podíl nemusí být 50 % a neprokazuje příčinu změny.'],
+      ['period', 'Stav období', 'Štítek velínu v Souhrnu (lepší, horší, smíšené) skládá změny interakcí, běžného příspěvku a podílu nad obvyklým; orientační změny (krátké období nebo malý vzorek) se nepočítají.'],
+      ['change', 'Změna', 'Proti stejně dlouhému období těsně předtím. U měr v procentních bodech.'],
+      ['rate', 'Míra interakce', 'Podle dostupných dat: interakce ÷ dosah, jinak interakce ÷ zhlédnutí. Jmenovatele se nesčítají ani nesrovnávají: tabulky mají zvlášť sloupec míry z dosahu a míry ze zhlédnutí. Při změně typu jmenovatele mezi obdobími se změna míry neukazuje.'],
+      ['views', 'Zhlédnutí', 'Instagram: zhlédnutí příspěvku. Facebook: zhlédnutí videa. YouTube: celkový počet zhlédnutí videa.'],
+      ['parts', 'Skladba interakcí', 'Reakce a lajky, komentáře, sdílení a uložení zvlášť. Uložení mají jen Instagram, sdílení chybí u části YouTube.'],
+    ]],
+    ['prispevky', 'Příspěvky a účty', [
+      ['state', 'Stav příspěvku', 'Prokazatelně placený obsah nemá výkon proti obvyklému. U ostatních „zatím sbírá“ znamená méně než 2 dny; měřítko vyžaduje aspoň 10 příspěvků bez prokázané placené podpory se známými interakcemi a kladný medián. Neznámá distribuce se hodnotí s upozorněním.'],
+      ['paid', 'Placené a organické', (m, c) => `Součty zahrnují všechny příspěvky; v aktuálním výběru je organických ${nf.format(c.organic || 0)}, placených ${nf.format(c.paid || 0)} a s neznámou distribucí ${nf.format(c.distributionUnknown || 0)}. Výkon proti obvyklému vynechává jen prokazatelně placené příspěvky${c.distributionUnknown ? '; u příspěvků s neznámou distribucí není organika ověřená a výkon může zahrnovat placenou podporu' : ''}.`],
+      ['rise', 'Rozjíždí se', 'Příspěvek z posledních 3 dní, který už teď má aspoň 3× víc interakcí než obvyklý příspěvek účtu, i když ještě sbírá.'],
+      ['quiet', 'Ztichlý účet', 'Od posledního příspěvku uběhlo aspoň 3× víc dní, než je u účtu obvyklá mezera mezi publikačními dny (a nejméně 3 dny).'],
+      ['active', 'Aktivní účty', 'Kolik účtů ve výběru v období aspoň jednou publikovalo.'],
+      ['goal', 'Filtr cíle', 'Cíl dodá import archivu ze sloupce „Cíl“, jinak štítek cíle v textu příspěvku. Vybraný cíl zúží všechna čísla na jeho příspěvky. Když cíle v datech nejsou, filtr se nezobrazí. Archiv nemá hlavní výsledky cílů (dosah mimo sledující, dobu sledování, vracející se diváky), proto se cíle hodnotí stejnými interakcemi jako ostatní příspěvky.'],
+    ]],
+    ['listening', 'Listening', [
+      ['sent', 'Sentiment', '(Pozitivní − negativní komentáře) ÷ všechny ohodnocené, od −1 do +1. Komentáře hodnotí Claude, ironii nepozná spolehlivě, proto je číslo orientační a pod 20 komentáři se neukazuje. Reakce mají vlastní skóre: srdíčko a objetí proti smutku a hněvu, jen Facebook.'],
+      ['cpp', 'Komentáře na příspěvek', 'Součet komentářů ÷ počet příspěvků se známým počtem komentářů. Jde o objem konverzace, ne o její naladění.'],
+    ]],
+    ['reporty', 'Reporty', [
+      ['report', 'Report', 'Sestaví se z týchž dat a pravidel jako dashboard. Doporučení vznikají pevnými pravidly z čísel období (nejlepší čas, typ obsahu, den, hashtag, ztichlé účty), nic se nedomýšlí.'],
+    ]],
+  ];
+  const ABOUT_SECS = ABOUT.map(([k, t]) => [k, t]).concat([['chybi', 'Co v datech chybí']]);
+  function aboutName(k) {
+    const sec = ABOUT_SECS.find(([sk]) => sk === k);
+    if (sec) return sec[1];
+    for (const [, , terms] of ABOUT) { const t = terms.find(([tk]) => tk === k); if (t) return t[1]; }
+    return '';
+  }
+  const howGo = (k) => esc(JSON.stringify({sub: 'about', term: k}));
+  const howBtn = (k) => { const lab = esc(`Jak číst: ${aboutName(k)}`); return `<button type="button" class="rn-how" data-go='${howGo(k)}' aria-label="${lab}" title="${lab}">?</button>`; };
+  function renderAbout(m) {
+    const c = m.counts || {};
+    $('rn-m-toc').innerHTML = ABOUT_SECS.map(([k, t]) => `<button type="button" class="rn-golink" data-go='${howGo(k)}'>${esc(t)}</button>`).join('');
+    $('rn-m-body').innerHTML = ABOUT.map(([k, t, terms]) => `<h3 id="rn-m-${k}">${esc(t)}</h3><dl>${terms.map(([tk, name, d]) => `<div class="rn-m-term" id="rn-m-${tk}"><dt>${esc(name)}</dt><dd>${esc(typeof d === 'function' ? d(m, c) : d)}</dd></div>`).join('')}</dl>`).join('');
+  }
+  // Posun na kotvu metodiky a krátké zvýraznění pojmu
+  function showTerm(k) {
+    setTimeout(() => {
+      const el = document.getElementById('rn-m-' + k);
+      if (!el || !el.scrollIntoView) return;
+      el.scrollIntoView({block: 'start', behavior: 'smooth'});
+      if (el.classList) { el.classList.remove('rn-flash'); void el.offsetWidth; el.classList.add('rn-flash'); }
+    }, 60);
+  }
   function renderGaps(m, content) {
     const g = [];
     const fb = prepared(content).filter((r) => r.platform === 'Facebook');
@@ -4087,7 +4087,7 @@
     $('rn-gaps').innerHTML = g.map((x) => `<li>${esc(x)}</li>`).join('');
   }
 
-  let lastM = null, lastRep = null, shownPage = '';
+  let lastM = null, lastRep = null, shownPage = '', termShown = null;
   // Navigace uvnitř stránky: zásobník míst, odkud uživatel přišel (pohled, podstránka, detail, výběr, období), pro Zpět a Zavřít.
   // Místo se ukládá při vykreslení, takže zachytí každou změnu bez ohledu na to, které tlačítko ji udělalo.
   const NAV_KEYS = ['page', 'sub', 'post', 'rep', 'exp', 'station', 'net', 'account', 'accFrom', 'period'], NAV_MAX = 30;
@@ -4118,13 +4118,17 @@
   }
   function navLabel(nv, cur) {
     const pg = PAGES.find(([k]) => k === nv.page), sb = (SUBS[nv.page] || []).find(([k]) => k === nv.sub);
-    if (nv.page !== cur.page || nv.sub !== cur.sub) return `${pg ? pg[1] : 'Přehled'} · ${nv.sub === 'about' ? SUB_ABOUT : sb ? sb[1] : ''}`;
+    if (nv.page !== cur.page || nv.sub !== cur.sub) return nv.sub === 'about' ? SUB_ABOUT : `${pg ? pg[1] : 'Přehled'} · ${sb ? sb[1] : ''}`;
     if (nv.station !== cur.station || nv.net !== cur.net || nv.account !== cur.account) return nv.account || [nv.station || 'Celá skupina', nv.net].filter(Boolean).join(' · ');
     return nv.period !== cur.period ? 'předchozí období' : 'předchozí výběr';
   }
   // Výběr účtu si pamatuje stanici a síť před ním (accFrom); zrušení účtu je vrátí. Přímá volba stanice nebo sítě paměť smaže.
   function setP(patch) {
-    const p = params(), q = Object.assign({}, patch), scope = 'station' in q || 'net' in q;
+    const p = params(), q = Object.assign({}, patch), scope = 'station' in q || 'net' in q, raw = dash.params() || {};
+    // Stará adresa sloučené stránky (MOVED) se při první změně přepíše na novou, jinak by další klik vedl zpět na starou stránku
+    if (MOVED[raw.page + '/' + raw.sub]) { if (!('page' in q)) q.page = p.page; if (!('sub' in q)) q.sub = p.sub; }
+    // Kotva metodiky platí jen pro odkaz, který ji nese; jiný přechod na stránku ji smaže
+    if ('sub' in q && !('term' in q)) q.term = '';
     if ('account' in q && q.account && !p.account) q.accFrom = `${p.station}|${p.net}`;
     else if ('account' in q && !q.account && p.account && !scope && p.accFrom) {
       const [station = '', net = ''] = p.accFrom.split('|');
@@ -4156,7 +4160,7 @@
   const moAll = (sel) => Array.from(document.querySelectorAll(sel)).filter((e) => !e.closest('[hidden]'));
   const moClear = (els) => els.forEach((e) => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
   function moKeyOf(el) { return el.dataset.scope || el.dataset.v || ''; }
-  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.goal, p.metric, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.anet, p.page, p.sub, p.vmet].join('|'); };
+  const moSig = () => { const p = params(); return [p.period, p.station, p.net, p.account, p.goal, p.split, p.rmet, p.pmap, p.dsort, p.smet, p.tnet, p.page, p.sub, p.vmet].join('|'); };
   function motionBefore() {
     Mo.changed = moOn() && moSig() !== Mo.sig;
     if (!Mo.changed) return;
@@ -4241,7 +4245,7 @@
     }
     moPaths();
     moHeat('#rn-heat .rn-heat', 8);
-    moHeat('#rn-a-hours .rn-heat24', 24);
+    moHeat('#rn-heat .rn-heat24', 24);
     const lists = moAll('#rn-callouts > li, #rn-alerts > *');
     if (lists.length) moGo(lists, {opacity: [0, 1], translateY: [8, 0], delay: moStag(45, {start: 120}), duration: 380, ease: 'outQuart', onComplete: () => moClear(lists)});
     moAll('.rn-gc').forEach((el) => {
@@ -4281,11 +4285,12 @@
     const real = src.status === 'ok' ? src.data.filter((r) => r.real).map((r) => r.label) : [];
     const lastRun = runs.status === 'ok' && runs.data.length ? runs.data.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] : null;
     const loaded = lastRun ? dShort(String(lastRun.at).slice(0, 10)) : '';
-    $('rn-f-split').innerHTML = !m.station && !m.account ? segHtml('split', [['stations', 'Stanice'], ['nets', 'Sítě']], m.split) : '';
-    $('rn-trend-sub').textContent = `Posledních 16 celých týdnů podle ${m.split === 'stations' ? 'stanic' : 'sítí'}; vyznačené jsou dva nejsilnější týdny.`;
-    $('rn-f-metric').innerHTML = segHtml('metric', Object.entries(METRICS), METRICS[p.metric] ? p.metric : 'inter');
-    const rank = RANKS.some(([k]) => k === p.rank) ? p.rank : 'new', view = p.view === 'accounts' ? 'accounts' : 'pairs';
-    $('rn-f-rank').innerHTML = segHtml('rank', RANKS, rank);
+    // Vývoj: Celkem = stejná řada jako hlavní graf Souhrnu, jinak rozpad na stanice nebo sítě; metrika je sdílená s velínem (vmet)
+    const tview = p.split === 'total' ? 'total' : m.split, tmet = METRICS[p.vmet] ? p.vmet : 'inter';
+    $('rn-f-split').innerHTML = segHtml('split', [['total', 'Celkem']].concat(!m.station && !m.account ? [['stations', 'Stanice'], ['nets', 'Sítě']] : [['nets', 'Sítě']]), tview);
+    $('rn-trend-sub').textContent = `Posledních 16 celých týdnů ${tview === 'total' ? `za celý výběr jednou řadou (${tmet === 'med' ? 'medián ze všech příspěvků týdne; hlavní graf Souhrnu medián nemá' : 'stejná řada jako hlavní graf Souhrnu'})` : `podle ${m.split === 'stations' ? 'stanic' : 'sítí'}`}; vyznačené jsou dva nejsilnější týdny.`;
+    $('rn-f-metric').innerHTML = segHtml('vmet', Object.entries(METRICS), tmet);
+    const view = p.view === 'accounts' ? 'accounts' : 'pairs';
     $('rn-f-view').innerHTML = segHtml('view', [['pairs', 'Stanice a sítě'], ['accounts', `Účty (${m.accts.length})`]], view);
     const accTo = accBackTo(p), accLab = `Zrušit výběr účtu${accTo ? `, zpět na ${accTo}` : ''}`;
     $('rn-f-account').innerHTML = m.account ? `<span class="rn-chip">${esc(m.account)}<button type="button" data-set="account" data-v="" aria-label="${esc(accLab)}" title="${esc(accLab)}">✕</button></span>` : '';
@@ -4294,12 +4299,10 @@
     $('rn-f-goal').innerHTML = m.goals.length
       ? `<span class="rn-seg" title="Bez cíle: ${nf.format(m.goalLess)} příspěvků">${segHtml('goal', [['', 'Všechny cíle']].concat(m.goals.map((x) => [x.k, `${GOAL[x.k]} (${nf.format(x.n)})`])), m.goal)}</span>`
       : '';
-    const q = $('rn-q');
-    if (q && document.activeElement !== q) q.value = p.q || '';
     // Nadpis = pohled, pod ním období a co přesně je vidět; zdroj a načtení jsou ve stavu dat v bočním panelu
     const sub = subOf(m.page, p.sub, Boolean(m.post), REPORTS.some(([id]) => id === p.rep), Boolean(p.exp));
     const subName = sub === 'about' ? SUB_ABOUT : sub === 'group' ? groupName(m) : SUBS[m.page].find(([k]) => k === sub)[1];
-    $('rn-title').textContent = `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
+    $('rn-title').textContent = sub === 'about' ? SUB_ABOUT : `${PAGES.find(([k]) => k === m.page)[1]} · ${subName}`;
     const dayWord = `${m.days} ${pl(m.days, 'den', 'dny', 'dní')}`;
     $('rn-date').innerHTML = `${CAL_ICON}${m.period.kind === 'month' ? `${esc(cap(m.period.label))}<small>${dShort(m.from)} – ${dLong(m.to)}</small>` : `${dShort(m.from)} – ${dLong(m.to)}<small>${dayWord}</small>`}${CHEV}`;
     $('rn-meta').textContent = `${m.station || 'Celá skupina'}${m.account ? ' · ' + m.account : ''}${m.net ? ' · ' + m.net : ''}${m.goal ? ' · cíl ' + GOAL[m.goal] : ''} · ${m.hasPrev ? 'změny ' + m.period.vs + (m.lag ? `, interakce a zhlédnutí bez ${m.lag === 1 ? 'posledního dne' : 'posledních ' + m.lag + ' dnů'} (ještě rostou)` : '') : 'bez srovnání s minulým obdobím'}${m.part && m.to === m.endDay ? ` · ${dShort(m.part.date)} je neúplný den exportu, nepočítá se` : ''}`;
@@ -4313,21 +4316,23 @@
     if (moved && typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
     shownPage = place;
     document.querySelectorAll('[data-sub]').forEach((el) => { el.hidden = el.dataset.sub !== sub || (sub !== 'about' && el.dataset.page !== m.page); });
-    document.querySelectorAll('.rn-nav [data-set="sub"]').forEach((b) => {
+    document.querySelectorAll('.rn-nav [data-set="sub"], .rn-nav [data-go]').forEach((b) => {
       b.hidden = Boolean(b.dataset.page) && b.dataset.page !== m.page;
       if (b.dataset.v !== sub) { b.removeAttribute('aria-current'); return; }
       b.setAttribute('aria-current', 'page');
       if (moved && b.scrollIntoView) b.scrollIntoView({block: 'nearest', inline: 'center'});
     });
     renderNavGroups(m.page, sub);
+    if (sub === 'about') { if (termShown !== p.term) { termShown = p.term; if (p.term) showTerm(p.term); } } else termShown = null;
     lastM = m;
     $('rn-headline').innerHTML = m.insights.headline;
-    $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}</span></li>`).join('');
+    $('rn-callouts').innerHTML = m.insights.items.map((x) => `<li data-ic="${x.ic}" data-tone="${x.tone === 'up' ? 'up' : x.tone === 'down' ? 'down' : ''}"><span>${x.html}${x.go ? ` <button type="button" class="rn-golink" data-go='${esc(JSON.stringify(x.go))}'>${esc(x.goLab)} →</button>` : ''}</span></li>`).join('');
     $('rn-table-sub').textContent = `${cap(m.period.span)} (${dShort(m.from)} – ${dLong(m.to)})${m.hasPrev ? `, změna ${m.period.vs}` : ''}. ${view === 'accounts' ? 'Řadit jde kliknutím na název sloupce. Kliknutím na řádek vyberete účet.' : 'Kliknutím na řádek vyberete stanici a síť, druhým kliknutím výběr zrušíte.'}`;
     $('rn-types-sub').textContent = `Medián interakcí na příspěvek podle typu ${m.period.span}. Typy seřazené od nejsilnějšího, pruh = medián ÷ nejsilnější typ sítě; u řádku počet příspěvků a podíl na objemu sítě.`;
     renderScope(m);
     renderCal(m);
     renderSide(m, real.join(', '), loaded);
+    renderAbout(m);
     renderGaps(m, c.data);
     // Kreslí se jen viditelný pohled; skryté karty nemají šířku a zbytečně by zdržovaly
     if (m.page === 'analytika') { renderAnalytics(m, p); return; }
@@ -4350,11 +4355,12 @@
     renderAlerts(m);
     renderNets(m);
     renderShare(m);
-    renderTop(m);
+    renderTop(m, p.tps);
     if (m.page === 'prehled' && sub === 'kpi') { renderNext(m); renderHub('prehled', m); }
-    renderTrend(m, METRICS[p.metric] ? p.metric : 'inter');
+    renderTrend(m, METRICS[p.vmet] ? p.vmet : 'inter', p.split === 'total');
     renderTypes(m);
-    renderHeat(m);
+    renderHeat(m, p.hgr);
+    renderDow(m);
     // Vizualizace jsou v rn-viz.js; než se načte, zůstanou jejich místa prázdná a soubor si pak vyžádá nové vykreslení
     const V = globalThis.RNVIZ;
     if (V) {
@@ -4369,7 +4375,6 @@
       if (sub === 'same') V.renderSame(m);
       if (sub === 'kv') V.renderKv(m, p.kmet);
     }
-    renderPosts(m, Math.max(FEED_STEP, Number(p.feedN) || FEED_STEP));
   }
 
   // ---------- ovládání (delegace na dokument; posluchače na vykreslených prvcích nemusí přežít) ----------
@@ -4384,7 +4389,7 @@
       const [station, net, account] = sc.dataset.scope.split('|');
       scopeExp = station; scopeSub = account;
       if (net) scopeOpen = false;
-      setP({station, net, account, feedN: FEED_STEP, cN: FEED_STEP});
+      setP({station, net, account, cN: FEED_STEP});
       return;
     }
     const nav = near('[data-calnav]');
@@ -4395,7 +4400,7 @@
       if (!calStart) { calStart = d; renderCal(lastM); return; }
       const [a, b] = calStart < d ? [calStart, d] : [d, calStart];
       setCal(false);
-      dash.setParams({period: `r${a}_${b}`, feedN: FEED_STEP});
+      dash.setParams({period: `r${a}_${b}`, cN: FEED_STEP});
       return;
     }
     const ex = e.target.closest && e.target.closest('[data-export]');
@@ -4405,7 +4410,7 @@
     const vs = e.target.closest && e.target.closest('[data-scan],[data-scanclose]');
     if (vs) { velScan(vs.dataset.scan || '', true); return; }
     const go = e.target.closest && e.target.closest('[data-go]');
-    if (go) { let to = null; try { to = JSON.parse(go.dataset.go); } catch (err) { /* neplatný cíl */ } if (to) setP(to); return; }
+    if (go) { let to = null; try { to = JSON.parse(go.dataset.go); } catch (err) { /* neplatný cíl */ } if (to) { const p0 = params(); setP(to); if (to.term && p0.sub === 'about' && p0.term === to.term) showTerm(to.term); } return; }
     if (near('[data-back]')) { if (navStack.length) navGo(navStack.length - 1); return; }
     if (near('[data-close]')) { navClose(); return; }
     const ht = e.target.closest && e.target.closest('[data-nctab]');
@@ -4413,7 +4418,7 @@
     const b = e.target.closest && e.target.closest('[data-set]');
     if (b && b.dataset.flash) { const fl = b.dataset.flash; setTimeout(() => { const el = document.querySelector('.' + fl); if (!el) return; el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.remove('rn-flash'); void el.offsetWidth; el.classList.add('rn-flash'); }, 160); }
     if (b) {
-      const k = b.dataset.set, extra = k === 'rank' || k === 'q' ? {feedN: FEED_STEP} : k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' || k === 'exp' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
+      const k = b.dataset.set, extra = k === 'ctype' || k === 'csort' || k === 'cret' ? {cN: FEED_STEP} : k === 'station' || k === 'net' ? {account: ''} : k === 'page' ? {sub: ''} : k === 'post' || k === 'exp' ? {sub: b.dataset.v ? 'detail' : 'list'} : k === 'rep' ? {sub: b.dataset.v ? 'doc' : 'tpl'} : {};
       if (k === 'period') setCal(false);
       setP(Object.assign({[k]: b.dataset.v}, extra)); return;
     }
@@ -4428,16 +4433,17 @@
     if (acc) {
       const [radio, platform, account] = acc.dataset.acc.split('|'), p = params();
       // Druhý klik na vybraný účet výběr zruší a vrátí stanici a síť z doby před ním
-      setP(p.account === account && p.net === platform ? {account: ''} : {station: radio, net: platform, account, feedN: FEED_STEP});
+      setP(p.account === account && p.net === platform ? {account: ''} : {station: radio, net: platform, account, cN: FEED_STEP});
     }
   });
+  document.querySelectorAll('h2[data-how]').forEach((h) => h.insertAdjacentHTML('beforeend', howBtn(h.dataset.how)));
   let qTimer = null;
   document.addEventListener('input', (e) => {
     const id = e.target && e.target.id;
-    if (id !== 'rn-q' && id !== 'rn-cq') return;
+    if (id !== 'rn-cq') return;
     clearTimeout(qTimer);
     const v = e.target.value;
-    qTimer = setTimeout(() => dash.setParams(id === 'rn-q' ? {q: v, feedN: FEED_STEP} : {cq: v, cN: FEED_STEP}), 250);
+    qTimer = setTimeout(() => dash.setParams({cq: v, cN: FEED_STEP}), 250);
   });
   // Velín: odečet týdne v hlavním grafu a průběh stanice při najetí na její kartu
   const velMove = (e) => {

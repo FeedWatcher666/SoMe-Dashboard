@@ -4,7 +4,7 @@
 let __n = 0;
 const post = (o) => Object.assign({id: 'p' + (++__n), radio: 'A', account: 'A', platform: 'Instagram', mediaType: 'photo', paid: false, published: '2026-11-01', publishedAt: '2026-11-01T10:00', reach: 100, likes: 5, comments: 1, shares: 0, saves: 0}, o);
 const many = (n, o, f) => Array.from({length: n}, (_, i) => post(Object.assign({}, o, f ? f(i) : {})));
-const P = (o) => Object.assign({period: '7', station: '', net: '', metric: 'inter', rank: 'best'}, o);
+const P = (o) => Object.assign({period: '7', station: '', net: '', metric: 'inter'}, o);
 
 // 1. Základní pomocné funkce
 test('median, addDays, dayDiff', () => {
@@ -780,23 +780,25 @@ test('Rozcestníky: karty bez dat se vynechají, mapa bere skupiny', () => {
   eq(listeningCards({talk: {weeks: [], top: [], nets: [], per: []}}).length, 0, 'listening bez dat');
   eq(contentCards({top: [], worst: [], bestType: null, cur: [], dataDay: '2026-11-03'}).length, 0, 'obsah bez dat');
   const c = analyticsCards({an: Object.assign({}, an, {tags: [{tag: 'a', n: 2, idx: 3}, {tag: 'b', n: 3, idx: 1.3}]}), bestType: {platform: 'Instagram', mt: 'reel', med: 1.4, n: 9}});
-  eq(c.map((x) => x.sub).join(), 'nets,tags', 'formát a hashtag nad prahem'); eq(c[1].title, '#b', 'hashtag s aspoň 3 použitími');
+  eq(c.map((x) => x.sub).join(), 'types,tags', 'formát a hashtag nad prahem'); eq(c[1].title, '#b', 'hashtag s aspoň 3 použitími');
   eq(HUB_GROUPS.analytika.flatMap(([, s]) => s).sort().join(), SUBS.analytika.map(([k]) => k).filter((k) => k !== 'kpi').sort().join(), 'mapa analytiky má všechny podstránky');
   eq(HUB_GROUPS.listening.flatMap(([, s]) => s).sort().join(), SUBS.listening.map(([k]) => k).filter((k) => k !== 'kpi').sort().join(), 'mapa Listeningu má všechny podstránky');
 });
 test('render nad ukázkovými daty nespadne a model nemá NaN', () => {
   render();
-  ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter'].forEach((rank) => {
-    const m = model(rowsOf('content'), rowsOf('accounts'), P({period, rank}));
+  ['7', '28', '56'].forEach((period) => ['new', 'best', 'worst', 'inter', 'comments'].forEach((csort) => {
+    const m = model(rowsOf('content'), rowsOf('accounts'), P({period, csort}));
     ok(m, 'model ' + period);
     JSON.stringify(m, (k, x) => { if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(period + '.' + k + ' = ' + x); return x; });
   }));
   dash.setParams({station: 'Neexistuje', metric: 'views'}); render();
-  dash.setParams({station: '', view: 'accounts', asort: 'silent', q: 'a', feedN: '60'}); render();
+  dash.setParams({station: '', view: 'accounts', asort: 'silent', cq: 'a', cN: '60'}); render();
   const st = model(rowsOf('content'), rowsOf('accounts'), P()).stations;
   dash.setParams({station: st[0], view: 'pairs', period: 'm' + model(rowsOf('content'), [], P()).dataDay.slice(0, 7)}); render();
   dash.setParams({station: '', split: 'nets'}); render();
-  dash.setParams({page: 'analytika', anet: 'reach'}); render();
+  dash.setParams({split: 'stations', vmet: 'med'}); render();
+  dash.setParams({split: 'total', vmet: 'views'}); render();
+  dash.setParams({page: 'analytika', sub: 'sum'}); render();
   dash.setParams({page: 'listening', station: st[1]}); render();
   dash.setParams({page: 'analytika', net: 'Instagram'}); render();
   const key = prep(rowsOf('content')[0]).key;
@@ -1211,4 +1213,119 @@ test('model se přepočítá jen při změně dat nebo filtrů, ne při změně 
   eq(modelFor(rows, acc, P({page: 'prehled'})).page, 'prehled');
   const read = [...new Set((model.toString().match(/\bp\.[a-zA-Z]+/g) || []).map((x) => x.slice(2)))];
   eq(read.filter((k) => k !== 'page' && !MODEL_KEYS.includes(k)), [], 'každý parametr, který model čte, je v klíči mezipaměti');
+});
+test('Čas publikace: dny v týdnu stejným oknem a metodou jako mapa, stará stránka Nejlepší časy vede sem', () => {
+  const days = ['2026-03-02', '2026-03-09', '2026-03-16', '2026-03-23', '2026-03-30', '2026-04-06', '2026-04-13', '2026-04-20', '2026-04-27', '2026-05-04'];
+  const base = ['2026-03-03', '2026-04-07', '2026-05-05'].flatMap((d) => many(12, {likes: 10, comments: 0, published: d, publishedAt: d + 'T09:00'}));
+  const strong = days.flatMap((d) => many(2, {likes: 30, comments: 0, published: d, publishedAt: d + 'T19:30'}));
+  const rs = base.concat(strong).map(prep), b = baselines(rs);
+  const d = dowGrid(rs, b), h = timeGrid(rs, b, 1, () => 0);
+  eq(d.length, 7); eq(d[0].idx, h[0][0].med); eq([d[0].n, d[0].days, d[0].sure], [h[0][0].n, h[0][0].days, h[0][0].sure]);
+  eq(d[0].sure, true, 'pondělí: převaha dnů nad 1×'); eq(d[1].sure, false);
+  const m = model(base.concat(strong), [], P({period: '7'}));
+  eq(m.an.dow[0].n, 20, 'dny v týdnu berou celé okno dat, ne jen zvolené období');
+  PARAMS = {page: 'analytika', sub: 'times'}; eq([params().page, params().sub], ['prehled', 'heat']);
+  PARAMS = {page: 'analytika', sub: 'tags'}; eq([params().page, params().sub], ['analytika', 'tags']);
+});
+test('Nejlepší příspěvky: jediný seznam se záložkami, Upozornění a postřeh jen odkazují', () => {
+  const el = {}, byId = document.getElementById;
+  document.getElementById = (id) => (el[id] = el[id] || {innerHTML: '', textContent: ''});
+  try {
+    const r = (t) => ({key: t, title: t, account: 'A', platform: 'Facebook', mt: 'photo', date: '2026-11-01', inter: 10});
+    const m = {top: [{r: r('Hit'), idx: 9}, {r: r('Druhý'), idx: 3}], worst: [{r: r('Slabý'), idx: 0.1}], alerts: {rising: [{r: r('Nový'), idx: 4}], silent: [], weaker: [], fewer: []}, counts: {evaluated: 40}, period: {span: 'za 7 dní'}, hasPrev: true};
+    renderTop(m, 'best'); const t = el['rn-top5'].innerHTML;
+    ok(t.indexOf('Hit') > 0 && t.indexOf('Druhý') > 0 && t.indexOf('Slabý') < 0, 'Nejlepší = m.top');
+    ok(el['rn-f-tps'].innerHTML.indexOf('Rozjíždí se (1)') > 0, 'záložka Rozjíždí se ukazuje počet');
+    renderTop(m, 'worst'); ok(el['rn-top5'].innerHTML.indexOf('Slabý') > 0 && el['rn-top5'].innerHTML.indexOf('rn-down') > 0, 'Nejslabší = m.worst');
+    renderTop(m, 'rise'); ok(el['rn-top5'].innerHTML.indexOf('Nový') > 0, 'Rozjíždí se = m.alerts.rising');
+    ok(el['rn-top5-sub'].textContent.indexOf('bez ohledu na zvolené období') > 0);
+    renderTop(m, 'nic'); ok(el['rn-f-tps'].innerHTML.indexOf('data-v="best" aria-pressed="true"') > 0, 'neznámá záložka = Nejlepší');
+    renderTop(Object.assign({}, m, {alerts: {rising: []}}), 'rise'); ok(el['rn-top5'].innerHTML.indexOf('nic nad 3×') > 0, 'prázdná záložka');
+    renderAlerts(m); const al = el['rn-alerts'].innerHTML;
+    ok(al.indexOf('Nový') < 0, 'Upozornění příspěvky nevypisuje');
+    ok(al.indexOf('1 příspěvek z posledních 3 dní nad 3× obvyklého, nejvíc 4,0×.') > 0 && al.indexOf('rise') > 0, 'počet a odkaz na záložku');
+  } finally { document.getElementById = byId; }
+  const rows = many(20, {likes: 10, published: '2026-10-20', publishedAt: '2026-10-20T10:00'}).concat([post({likes: 80, published: '2026-10-27', publishedAt: '2026-10-27T10:00'})], many(3, {likes: 10, published: '2026-10-30', publishedAt: '2026-10-30T10:00'}));
+  const mm = model(rows, [], P({period: '7'})), star = mm.insights.items.find((x) => x.ic === '★');
+  ok(star && mm.top[0] && star.html.indexOf(mm.top[0].r.title.slice(0, 20)) > 0, 'postřeh Nejlepší příspěvek = první řádek seznamu');
+  eq(star.go, {page: 'prehled', sub: 'top5', tps: 'best'}); ok(star.html.indexOf('data-go') < 0, 'odkaz není v textu (report ho nevypíše)');
+  eq(params().tps, 'best');
+});
+test('Seznam příspěvků je jen v Obsahu: řazení Nejslabší, stará stránka Všechny příspěvky vede sem', () => {
+  ok(CSORT.some(([k]) => k === 'worst'), 'Obsah umí řadit od nejslabšího');
+  const rs = ['2026-10-20', '2026-10-21', '2026-10-22'].flatMap((d) => many(5, {published: d, publishedAt: d + 'T10:00'}, (i) => ({likes: 5 + i * 10}))).concat([post({likes: 1, published: '2026-11-04', publishedAt: '2026-11-04T10:00'})]).map(prep), b = baselines(rs);
+  const w = contentList(rs, b, '2026-11-05', '', 'worst', '');
+  eq(w.sort, 'worst'); ok(w.list.length && w.list.every((x) => !x.fresh && x.idx != null), 'bez čerstvých a nehodnocených');
+  ok(w.list.every((x, i) => !i || w.list[i - 1].idx <= x.idx), 'od nejnižšího výkonu');
+  eq(w.list[0].idx, Math.min(...w.list.map((x) => x.idx)), 'první je nejslabší');
+  PARAMS = {page: 'prehled', sub: 'feed', station: 'A'}; eq([params().page, params().sub, params().station], ['obsah', 'list', 'A']);
+  ok(!SUBS.prehled.some(([k]) => k === 'feed'), 'Přehled stránku nemá');
+  setP({csort: 'worst'}); eq([PARAMS.page, PARAMS.sub, PARAMS.csort], ['obsah', 'list', 'worst'], 'první změna přepíše starou adresu na novou');
+  PARAMS = {page: 'analytika', sub: 'times'}; setP({sub: 'kv'}); eq([params().page, params().sub], ['prehled', 'kv'], 'klik v Přehledu po přesměrování zůstane v Přehledu');
+  PARAMS = {page: 'prehled', sub: 'kpi'}; setP({sub: 'top5'}); eq([PARAMS.page, PARAMS.sub], ['prehled', 'top5'], 'bez přesměrování se adresa nemění');
+});
+test('Typy obsahu po sítích jen v Přehledu: Analytika je bez typů a odkazuje sem', () => {
+  ok(typeof renderATypes === 'undefined', 'graf typů v Analytice je pryč');
+  const m = model(many(12, {}, (i) => ({mediaType: i % 2 ? 'photo' : 'reel', likes: 5 + i})), [], P());
+  ok(m.types.length && m.types[0].types.every((t) => t.share != null && 'med' in t), 'Přehled · Typy obsahu: podíl a medián po sítích');
+  ok(m.an.types.length, 'data pro report zůstávají');
+  const card = analyticsCards(Object.assign({}, m, {bestType: {mt: 'reel', platform: 'Instagram', med: 2, n: 9}})).find((c) => c.lab === 'Nejsilnější formát');
+  eq([card.page, card.sub], ['prehled', 'types'], 'karta formátu vede na Typy obsahu');
+});
+test('Souhrn podle sítí je jediná tabulka sítí: Nad obvyklým, filtr klikem, stará stránka Sítě vede sem', () => {
+  const el = {}, byId = document.getElementById;
+  document.getElementById = (id) => (el[id] = el[id] || {innerHTML: '', textContent: ''});
+  try {
+    const m = {period: {span: 'za 7 dní', vs: 'proti 7 dnům předtím'}, hasPrev: true, net: 'YouTube', reachNets: ['Instagram'],
+      an: {nets: [{platform: 'Instagram', posts: 40, inter: 900, dInter: 0.1, small: false, views: null, reach: 5000, er: 0.18, erBasis: 'dosah', followers: null}, {platform: 'YouTube', posts: 5, inter: 90, dInter: null, small: true, views: 800, reach: null, er: null, erBasis: null, followers: null}]},
+      netPerf: [{platform: 'Instagram', posts: 40, n: 36, hit: 0.61}, {platform: 'YouTube', posts: 5, n: 4, hit: 0.25}]};
+    renderASum(m); const t = el['rn-a-sum'].innerHTML;
+    ok(t.indexOf('Nad obvyklým') > 0 && t.indexOf('61,0 %') > 0 && t.indexOf('25,0 %') > 0, 'sloupec Nad obvyklým z netPerf');
+    ok(/rn-up">61,0 %/.test(t) && /rn-d ">25,0 %/.test(t), 'malý vzorek bez barvy');
+    ok(t.indexOf('data-set="net" data-v="Instagram"') > 0 && t.indexOf('data-set="net" data-v="" aria-current="true"') > 0, 'klik nastaví nebo zruší filtr sítě');
+    ok(el['rn-a-sum-sub'].textContent.indexOf('Dosah má Instagram') > 0);
+  } finally { document.getElementById = byId; }
+  ok(!SUBS.analytika.some(([k]) => k === 'nets'), 'Analytika · Sítě je pryč');
+  PARAMS = {page: 'analytika', sub: 'nets'}; eq([params().page, params().sub], ['analytika', 'sum']);
+  ok(typeof renderANets === 'undefined');
+});
+test('Vývoj je rozšířený hlavní graf: Celkem je stejná řada jako velín, metrika je sdílená', () => {
+  const rows = ['2026-10-06', '2026-10-13', '2026-10-20', '2026-10-27'].flatMap((d, w) => many(6, {published: d, publishedAt: d + 'T10:00'}, (i) => ({radio: i % 2 ? 'A' : 'B', account: i % 2 ? 'A' : 'B', likes: 4 + i + w, platform: i % 3 ? 'Instagram' : 'Facebook'})));
+  const m = model(rows, [], P({period: '28'}));
+  eq(m.trendAll.points.length, WEEKS);
+  // Stejný součet, jaký dřív hlavní graf skládal z řad stanic (týden bez hodnot zůstane prázdný)
+  const old = (i, k) => { const vs = m.trend.map((t) => t.points[i][k]).filter((v) => v != null); return vs.length ? sum(vs) : null; };
+  m.trendAll.points.forEach((pt, i) => ['inter', 'posts', 'views'].forEach((k) => eq(pt[k] || null, old(i, k) || null, 'týden ' + i + ' ' + k)));
+  const wk = m.trendAll.points.find((pt) => pt.posts), inWk = rows.map(prep).filter((r) => inRange(r, addDays(wk.from, -1), wk.to));
+  eq(wk.med, median(inWk.map((r) => r.inter)), 'medián celku je medián všech příspěvků týdne');
+  eq(params().split, 'total', 'Vývoj začíná pohledem Celkem');
+  eq(Object.keys(METRICS).join(), 'inter,views,posts,med');
+  PARAMS = {split: 'total'}; eq(model(rows, [], P({period: '28', split: 'total'})).split, 'stations', 'model a Listening dál dělí po stanicích');
+});
+test('Jak číst čísla: jedna stránka metodiky s kotvami, karty a Souhrn na ni odkazují', () => {
+  ok(HOW_KEYS.length >= 10, 'karty mají odkazy na metodiku: ' + HOW_KEYS.join());
+  HOW_KEYS.forEach((k) => ok(aboutName(k), 'kotva ' + k + ' na stránce metodiky existuje'));
+  const keys = []; ABOUT.forEach(([k, , terms]) => { keys.push(k); terms.forEach(([tk]) => keys.push(tk)); });
+  eq(new Set(keys).size, keys.length, 'kotvy jsou jedinečné'); ok(keys.indexOf('chybi') < 0, 'chybi patří jen seznamu chybějících dat');
+  const el = {}, byId = document.getElementById;
+  document.getElementById = (id) => (el[id] = el[id] || Object.assign(fakeEl(), {innerHTML: '', textContent: ''}));
+  try {
+    renderAbout({counts: {organic: 120, paid: 3, distributionUnknown: 7}});
+    const b = el['rn-m-body'].innerHTML, toc = el['rn-m-toc'].innerHTML;
+    ['vykon', 'prispevky', 'listening', 'reporty', 'chybi'].forEach((k) => ok(toc.indexOf('&quot;term&quot;:&quot;' + k + '&quot;') > 0, 'rozcestník ' + k));
+    keys.forEach((k) => ok(b.indexOf('id="rn-m-' + k + '"') > 0, 'kotva ' + k));
+    ok(b.indexOf('organických 120, placených 3 a s neznámou distribucí 7') > 0 && b.indexOf('může zahrnovat placenou podporu') > 0, 'počty placených a organických z výběru');
+    renderAbout({counts: {organic: 5, paid: 0, distributionUnknown: 0}}); ok(el['rn-m-body'].innerHTML.indexOf('může zahrnovat placenou podporu') < 0, 'bez neznámé distribuce bez upozornění');
+    ok(howBtn('hit').indexOf('aria-label="Jak číst: Nad obvyklým"') > 0, 'otazník má popis pojmu');
+    const rows = many(20, {likes: 10, published: '2026-10-27', publishedAt: '2026-10-27T10:00'});
+    renderKpis(model(rows, [], P({period: '7'})));
+    const k = el['rn-kpis'].innerHTML;
+    ok(k.indexOf('<details') < 0 && k.indexOf('&quot;term&quot;:&quot;period&quot;') > 0, 'Souhrn má místo bloku odkaz na Stav období');
+    setData({content: rows}); dash.setParams({page: 'listening', sub: 'about', term: ''}); render();
+    eq(el['rn-title'].textContent, 'Jak číst čísla', 'nadpis bez jména pohledu');
+  } finally { document.getElementById = byId; }
+  setP({sub: 'about', term: 'sent'}); eq(params().term, 'sent');
+  setP({station: ''}); eq(params().term, 'sent', 'změna výběru kotvu nechá');
+  setP({sub: 'kpi'}); eq(params().term, '', 'přechod na jinou stránku kotvu smaže');
+  eq(navLabel({page: 'analytika', sub: 'about'}, {page: 'analytika', sub: 'kpi'}), 'Jak číst čísla');
 });

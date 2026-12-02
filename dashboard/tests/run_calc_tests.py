@@ -33,6 +33,8 @@ def build_bundle():
     tests = (HERE / "calc_tests.js").read_text(encoding="utf-8")
     return (
         "var SAMPLE = " + json.dumps(sample, ensure_ascii=False) + ";\n"
+        # Kotvy metodiky, na které vedou karty (otazník u nadpisu, odkazy v kódu): test ověří, že každá existuje
+        + "var HOW_KEYS = " + json.dumps(sorted(set(re.findall(r'data-how="(\w+)"', html) + re.findall(r"how(?:Btn|Go)\('(\w+)'\)", html)))) + ";\n"
         + prelude
         + "\n(function (dash, d3, document, requestAnimationFrame) {\n"
         + script
